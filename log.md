@@ -286,3 +286,11 @@
 - 文件里的 16–40 字节是 TSTCell/TSTCellStorage 的紧凑序列化，不是 protobuf；要改数字格式需逆向该序列化函数（后续可用 REA 分析 `TSTCell` 的编码/解码方法）
 - AppleScript 的 `cell` 无 format 属性，无法用它生成对照样例
 - 本轮结论：表格逐格数字格式暂保持「已知限制」，已记录逆向入口
+
+## 2026-12-01 01:41 · 对象：表格（隐藏行列补齐）
+
+- 完成：隐藏行/列数量（number_of_hidden_rows/columns）
+- 命令：`kn table ... hidden-rows=N hidden-cols=N`
+- 测试：`tests/table.rs::hidden_rows_and_cols`
+- 验证：Keynote 打开 OK（23 页）
+- 提交：本轮提交

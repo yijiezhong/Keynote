@@ -93,6 +93,8 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
                 continue;
             }
             "name-height" => "table_name_height",
+            "hidden-rows" => "number_of_hidden_rows",
+            "hidden-cols" => "number_of_hidden_columns",
             "banded-rows" | "banded-fill" => {
                 style_changed = true;
                 style_ops.push((key.to_string(), value.to_string()));
