@@ -29,19 +29,19 @@
 
 | 对象 | 命令 | 覆盖属性 |
 |---|---|---|
-| 文本 | `text-get` `text-set` `text-style` `para` `columns` `list` `tabs` `dropcap` | 文字、字体字号颜色、粗斜下划删除线、基线字距大小写、描边、对齐行距缩进、分栏、列表、制表位、首字下沉 |
-| 形状 | `shape` `shape-props` `path` | 填充（纯色/渐变/无）、描边、阴影、倒影、透明度、几何、路径顶点 |
+| 文本 | `text-get` `text-set` `text-style` `para` `columns` `list` `tabs` `dropcap` | 文字、字体字号颜色、粗斜下划删除线、基线字距大小写、描边、高亮、阴影、强调标记、语言方向、对齐行距缩进、分页控制、等宽/不等宽分栏、列表、制表位、首字下沉 |
+| 形状 | `shape` `shape-props` `path` | 填充（纯色/渐变/图像/无）、描边（含虚线）、阴影、倒影、透明度、几何、路径顶点 |
 | 图像 | `image` `image-props` `image-mask` | 几何、透明度、边框、阴影、8 项调整、矩形遮罩/裁剪 |
-| 表格 | `table` `table-props` `table-style` | 表头表尾、冻结、行高列宽、名称与显隐、隐藏行列、交替行色、文字样式、单元格填充 |
+| 表格 | `table` `table-props` `table-style` `table-sort` | 表头表尾、冻结、行高列宽、名称与显隐、隐藏行列、交替行色、文字样式、单元格填充、按列排序 |
 | 图表 | `chart` `chart-props` `chart-data` `chart-style` `chart-axis` | 27 种类型、系列方向、图例框、批量数据、系列填充/描边/透明度、坐标轴颜色/线宽/透明度 |
-| 幻灯片 | `slide` `slide-props` | 背景（纯色/渐变/无）、占位符显隐、页码位置 |
+| 幻灯片 | `slide` `slide-props` | 背景（纯色/渐变/图片/无）、占位符显隐、页码位置 |
 | 文档 | `doc` `doc-props` | 尺寸（`--scale` 等比缩放对象与字号）、页码、循环、自动播放、语言、空闲计时 |
 | 动画/转场 | `build` `transition` | 效果、动画类型、时长、延迟、方向、投递、自动标志 |
 | 链接/批注 | `link` `link-get` `comment-add` `comment-get` `comment-set` | URL/跳页/邮件/退出、批注新建与读写 |
 | 对象通用 | `object` `object-props` | 锁定、纵横比、无障碍描述、题注显隐、翻转 |
 | 媒体 | `media` `media-props` | 起止时间、海报帧、音量、自动播放、跨页、循环 |
 | 母版/主题 | `layouts` `theme-colors` | 版式列举与 `master:N` 寻址、主题色板只读 |
-| 导出 | `export-pdf` `export-png` | 预览与视觉验证（非交付格式） |
+| 导出/工具 | `export-pdf` `export-png` `doctor` | PDF 导出、逐页 PNG 导出（验证用）、环境自检 |
 
 反射基础设施：`schema` `refs` `props` `get` `set` `check` `dump` `diff`。
 
@@ -51,7 +51,7 @@
 
 | 手段 | 结果 |
 |---|---|
-| 单元/集成测试 | 16 个文件全量通过（含端到端组合编辑） |
+| 单元/集成测试 | 20 个文件、92 个用例全量通过（含端到端组合编辑） |
 | `kn check` | 真实 deck 引用完整性 OK |
 | Keynote 打开 | 每类修改后均用 `scripts/keynote-open-check.sh` 验证（自动处理崩溃/对话框） |
 | 视觉验证 | `kn export-png` 导出逐页 PNG 抽查 |
