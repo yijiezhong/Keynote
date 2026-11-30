@@ -73,20 +73,42 @@ pub fn set_text(src: &str, dst: &str, ref_str: &str, text: &str) -> Result<(), S
 }
 
 /// 追加一个样式对象到指定文档，返回新 ident。
+///
+/// `template` 是同类对象的原段：复制它的 MessageInfo（含 Keynote 写入的
+/// 版本字节与引用列表 field 5），只改对象类型与长度。缺省时用最小结构。
 pub fn append_object(
     docs: &mut [write::Doc],
     di: usize,
     type_id: u64,
     blob: Vec<u8>,
     ident: u64,
+    template: Option<&iwa::Segment>,
 ) {
     use iwa::{Node, NodeValue, Segment};
-    let mi = vec![
-        Node { field: 1, value: NodeValue::Varint(type_id) },
-        // field 2 沿用 Keynote 自身写入的 MessageInfo 版本字节（旧命令验证可用）
-        Node { field: 2, value: NodeValue::Bytes(vec![1, 0, 5]) },
-        Node { field: 3, value: NodeValue::Varint(blob.len() as u64) },
-    ];
+    let mut mi = match template
+        .and_then(|seg| seg.ainfo.iter().find(|n| n.field == 2))
+        .and_then(|n| match &n.value {
+            NodeValue::Bytes(b) => iwa::pb_parse_nodes(b).ok(),
+            _ => None,
+        }) {
+        Some(nodes) => nodes,
+        None => vec![
+            Node { field: 1, value: NodeValue::Varint(type_id) },
+            Node { field: 2, value: NodeValue::Bytes(vec![1, 0, 5]) },
+            Node { field: 3, value: NodeValue::Varint(blob.len() as u64) },
+        ],
+    };
+    let mut has_type = false;
+    for n in &mut mi {
+        match n.field {
+            1 => { n.value = NodeValue::Varint(type_id); has_type = true; }
+            3 => { n.value = NodeValue::Varint(blob.len() as u64); }
+            _ => {}
+        }
+    }
+    if !has_type {
+        mi.insert(0, Node { field: 1, value: NodeValue::Varint(type_id) });
+    }
     let ainfo = vec![
         Node { field: 1, value: NodeValue::Varint(ident) },
         Node { field: 2, value: NodeValue::Bytes(iwa::pb_serialize_nodes(&mi)) },
@@ -418,7 +440,9 @@ pub fn style_text(
     docs[di].segs[si].objs[oi] = st.encode_to_vec();
 
     let type_id = schema::type_id("TSWP.CharacterStyleArchive").ok_or("registry 缺 CharacterStyleArchive")?;
-    append_object(&mut docs, di, type_id, blob, new_id);
+    let template = style_id.and_then(|sid| write::find_object(&docs, sid, "").map(|(d2, s2, _)| (d2, s2)));
+    let tpl = template.and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
+    append_object(&mut docs, di, type_id, blob, new_id, tpl.as_ref());
     write::save_docs(src, dst, &docs)?;
     Ok(new_id)
 }
@@ -513,7 +537,9 @@ pub fn style_para(
     docs[di].segs[si].objs[oi] = st.encode_to_vec();
 
     let type_id = schema::type_id("TSWP.ParagraphStyleArchive").ok_or("registry 缺 ParagraphStyleArchive")?;
-    append_object(&mut docs, di, type_id, blob, new_id);
+    let template = style_id.and_then(|sid| write::find_object(&docs, sid, "").map(|(d2, s2, _)| (d2, s2)));
+    let tpl = template.and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
+    append_object(&mut docs, di, type_id, blob, new_id, tpl.as_ref());
     write::save_docs(src, dst, &docs)?;
     Ok(new_id)
 }

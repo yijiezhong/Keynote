@@ -366,17 +366,25 @@ fn parse_scalar(f: &prost_reflect::FieldDescriptor, raw: &str) -> Result<Value, 
             // 只支持颜色简写：message 名为 TSP.Color 时接受 #RRGGBB / #RRGGBBAA
             if md.full_name() == "TSP.Color" && raw.starts_with('#') {
                 let hex = raw.trim_start_matches('#');
-                let mut c = DynamicMessage::new(md);
+                let mut c = DynamicMessage::new(md.clone());
                 let pick = |i: usize| -> Result<f32, String> {
                     u8::from_str_radix(&hex[i..i + 2], 16)
                         .map(|v| v as f32 / 255.0)
                         .map_err(|_| "颜色格式应为 #RRGGBB".to_string())
                 };
                 if hex.len() != 6 && hex.len() != 8 { return Err("颜色格式应为 #RRGGBB 或 #RRGGBBAA".into()) }
+                // TSP.Color.model 是 required 枚举：rgb=1。缺了 Keynote 会判定文件损坏。
+                if md.get_field_by_name("model").is_some() {
+                    c.set_field_by_name("model", Value::EnumNumber(1));
+                }
                 c.set_field_by_name("r", Value::F32(pick(0)?));
                 c.set_field_by_name("g", Value::F32(pick(2)?));
                 c.set_field_by_name("b", Value::F32(pick(4)?));
-                if hex.len() == 8 { c.set_field_by_name("a", Value::F32(pick(6)?)) }
+                if hex.len() == 8 {
+                    c.set_field_by_name("a", Value::F32(pick(6)?));
+                } else if md.get_field_by_name("a").is_some() {
+                    c.set_field_by_name("a", Value::F32(1.0));
+                }
                 Value::Message(c)
             } else {
                 return Err(format!("{} 是结构体，请下沉到子字段（如 {}.x）", f.name(), f.name()));

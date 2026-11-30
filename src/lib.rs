@@ -17,6 +17,7 @@ pub mod propcmd;
 pub mod reflect;
 pub mod schema;
 pub mod shape;
+pub mod shapecmd;
 pub mod slide;
 pub mod style;
 pub mod table;

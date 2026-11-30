@@ -49,3 +49,13 @@
 - 测试：`tests/text.rs`（读写回环、样式新建、子串范围）
 - 验证：Keynote 打开 21 页正常；`kn check` 无新增悬空引用
 - 提交：本轮提交
+
+## 2026-12-01 00:50 · 对象：形状（填充 / 描边 / 阴影 / 倒影 / 几何）
+
+- 完成：填充（纯色/无）、描边（颜色/宽度/端点/连接）、阴影（开关/颜色/偏移/角度/半径/透明度/类型）、倒影、透明度、几何（x/y/w/h/角度）
+- 关键修复：`TSP.Color.model` 是 required 枚举（rgb=1），缺失会让 Keynote 判定「文件已损坏」；颜色简写现在自动补 model/a
+- 关键修复：修改样式一律复制新样式对象并注册进 `StylesheetArchive.styles`，共享样式不被污染
+- 命令：`kn shape <src> <dst> <ref> k=v...`、`kn shape-props <deck> <ref>`
+- 测试：`tests/shape.rs`（填充/描边/透明度、阴影倒影、纯几何不复制、未知属性、共享样式隔离）
+- 验证：Keynote 打开 OK（14 页）；新增 `scripts/keynote-open-check.sh` 非阻塞验证（失败自动清理 Keynote，不再卡测试）
+- 提交：本轮提交
