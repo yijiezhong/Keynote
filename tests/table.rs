@@ -176,3 +176,19 @@ fn move_row() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn move_col() {
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let id = t.trim_start_matches("table:").to_string();
+    let dir = common::temp_dir("table-movecol");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-move-col", deck.to_str().unwrap(), dst.to_str().unwrap(), &id, "1", "2",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("列移到"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

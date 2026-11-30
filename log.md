@@ -511,3 +511,11 @@
 - 验证：check 引用完整；Keynote 打开 OK（23 页）
 - 测试：`tests/table.rs::move_row`
 - 提交：本轮提交
+
+## 2026-12-01 02:27 · 对象：表格（列移动）
+
+- 完成：`kn table-move-col <src> <dst> <ident> <源列> <目标列>`
+- 实现：逐行 split_cells → 重排列 → rebuild_cells，重建 cell_storage_buffer / offsets
+- 验证：check 引用完整；Keynote 打开 OK（23 页）
+- 测试：`tests/table.rs::move_col`
+- 提交：本轮提交

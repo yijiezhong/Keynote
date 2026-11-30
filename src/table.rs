@@ -597,3 +597,37 @@ pub fn merge_cells(src: &str, dst: &str, ident: u64, r1: u32, c1: u32, r2: u32, 
     if !merged_text.is_empty() { println!("  文字串接：{merged_text:?}"); }
     Ok(())
 }
+
+/// 移动表格列（1 基，from → to）。
+pub fn move_col(src: &str, dst: &str, ident: u64, from: u32, to: u32) -> Result<(), String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let (_, tb) = map.get(&ident).ok_or(format!("找不到表格 {ident}"))?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|_| "不是表格")?;
+    let cols = tm.number_of_columns;
+    if from == 0 || from > cols { return Err(format!("源列越界：1..{cols}")) }
+    if to == 0 || to > cols { return Err(format!("目标列越界：1..{cols}")) }
+    if from == to { return Ok(()) }
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (di, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
+    let mut tile = <tst::Tile as Message>::decode(docs[di].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    for ri in tile.row_infos.iter_mut() {
+        let offs = ri.cell_offsets.clone().unwrap_or(ri.cell_offsets_pre_bnc.clone());
+        let buf = ri.cell_storage_buffer.clone().unwrap_or(ri.cell_storage_buffer_pre_bnc.clone());
+        let count = ri.cell_count;
+        if count < cols { continue }
+        let mut cells = split_cells(&buf, &offs, count);
+        if (from as usize) > cells.len() || (to as usize) > cells.len() { continue }
+        let c = cells.remove((from - 1) as usize);
+        cells.insert((to - 1) as usize, c);
+        let (nb, no, nc) = rebuild_cells(&cells);
+        ri.cell_storage_buffer = Some(nb);
+        ri.cell_offsets = Some(no);
+        ri.cell_count = nc.max(count);
+        ri.cell_storage_buffer_pre_bnc = Vec::new();
+        ri.cell_offsets_pre_bnc = Vec::new();
+    }
+    docs[di].segs[si].objs[oi] = tile.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(())
+}
