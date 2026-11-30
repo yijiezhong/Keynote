@@ -443,3 +443,48 @@ fn set_inner(m: &mut DynamicMessage, segs: &[Seg], raw: &str) -> Result<(), Stri
     m.set_field(&f, Value::Message(child));
     Ok(())
 }
+
+/// 递归收集 message 中的 TSP.Reference 指向（路径, ident）。
+pub fn collect_refs(m: &DynamicMessage, prefix: &str, out: &mut Vec<(String, u64)>) {
+    let fields: Vec<_> = m.descriptor().fields().collect();
+    for f in fields {
+        if !m.has_field(&f) {
+            continue;
+        }
+        let name = if prefix.is_empty() {
+            f.name().to_string()
+        } else {
+            format!("{prefix}.{}", f.name())
+        };
+        let v = m.get_field(&f);
+        match v.as_ref() {
+            Value::Message(child) => {
+                if child.descriptor().full_name() == "TSP.Reference" {
+                    if let Some(id) = child.get_field_by_name("identifier").and_then(|x| x.as_u64()) {
+                        if id != 0 {
+                            out.push((name, id));
+                        }
+                    }
+                } else {
+                    collect_refs(child, &name, out);
+                }
+            }
+            Value::List(l) => {
+                for (i, item) in l.iter().enumerate() {
+                    if let Value::Message(child) = item {
+                        if child.descriptor().full_name() == "TSP.Reference" {
+                            if let Some(id) = child.get_field_by_name("identifier").and_then(|x| x.as_u64()) {
+                                if id != 0 {
+                                    out.push((format!("{name}[{i}]"), id));
+                                }
+                            }
+                        } else {
+                            collect_refs(child, &format!("{name}[{i}]"), out);
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}

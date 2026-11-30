@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{apple, audit, batch, build, chart, color, inspect2, legacy, media, object, propcmd, reflect, schema, shape, slide, style, table, textstyle, write};
+use kn::{apple, audit, batch, build, chart, check, color, inspect2, legacy, media, object, propcmd, reflect, schema, shape, slide, style, table, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -69,6 +69,7 @@ fn usage() {
   kn props  <deck.key> <ref> [--all]        对象全部字段（JSON）
   kn get    <deck.key> <ref> <path>        读单个字段
   kn set    <src> <dst> <ref> <path=值>... 写字段（自动自检）
+  kn check  <deck.key> [-v]                对象可解码性 + 引用完整性
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -80,6 +81,12 @@ fn usage() {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
+        Some("check") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            let verbose = args.iter().any(|a| a == "-v" || a == "--verbose");
+            check::check(p, verbose).map_err(|e| e.to_string())?;
+            Ok(())
+        }
         Some("props") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let r = args.get(2).ok_or("缺少对象 ref")?;

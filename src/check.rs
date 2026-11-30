@@ -1,0 +1,63 @@
+//! `kn check`：写后自检——对象可解码性 + 引用完整性。
+use std::collections::BTreeMap;
+
+use crate::{reflect, schema, write};
+
+pub fn check(path: &str, verbose: bool) -> Result<(), String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let mut decode_fail: Vec<String> = Vec::new();
+    let mut dangling: Vec<(u64, String, u64)> = Vec::new();
+    let mut checked = 0usize;
+
+    let prefixes = ["KN.", "TSD.", "TST.", "TSCH.", "TSWP.", "TSS.", "TSK."];
+    for (ident, (t, b)) in &map {
+        let Some(name) = schema::type_name(*t) else { continue };
+        if !prefixes.iter().any(|p| name.starts_with(p)) {
+            continue;
+        }
+        match reflect::decode_ident(&map, *ident) {
+            Ok((_n, msg)) => {
+                checked += 1;
+                let mut refs = Vec::new();
+                reflect::collect_refs(&msg, "", &mut refs);
+                for (p, id) in refs {
+                    if !map.contains_key(&id) {
+                        dangling.push((*ident, p, id));
+                    }
+                }
+            }
+            Err(e) => decode_fail.push(format!("{ident} {name}: {e}")),
+        }
+    }
+
+    println!("对象 {} 个，可解码 {checked} 个", map.len());
+    if !decode_fail.is_empty() {
+        println!("解码失败 {} 个：", decode_fail.len());
+        for line in decode_fail.iter().take(20) {
+            println!("  {line}");
+        }
+    }
+    if dangling.is_empty() {
+        println!("引用完整性：OK");
+    } else {
+        println!("悬空引用 {} 处：", dangling.len());
+        let mut by_target: BTreeMap<u64, usize> = BTreeMap::new();
+        for (_src, _p, id) in &dangling {
+            *by_target.entry(*id).or_default() += 1;
+        }
+        for (id, n) in by_target.iter().take(20) {
+            println!("  → {id}（被引用 {n} 次）");
+        }
+        if verbose {
+            for (src, p, id) in dangling.iter().take(50) {
+                println!("  {src}.{p} → {id}");
+            }
+        }
+    }
+    if decode_fail.is_empty() && dangling.is_empty() {
+        Ok(())
+    } else {
+        Err("自检未通过".into())
+    }
+}

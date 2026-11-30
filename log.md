@@ -1,0 +1,43 @@
+# kn 4.0 实现日志
+
+> 规则：每个对象/属性组完成后追加一条，只追加不修改历史条目。
+>
+> 字段说明：对象 · 完成内容 · 命令 · 测试 · 验证 · 提交
+
+---
+
+## 2026-12-01 · 基础层：反射内核
+
+- 对象：全部 protobuf 类型（通用地基）
+- 完成：descriptor 编译期嵌入（1074 message / 5780 字段）、字段枚举、枚举取值、未知字段保留
+- 命令：`kn schema [包|类型] [--json]`
+- 测试：`tests/reflect.rs`
+- 验证：真实 deck 817 个对象可解码
+- 提交：`e48f028`
+
+## 2026-12-01 · 基础层：对象索引
+
+- 对象：幻灯片、占位符、形状、图像、组、表格、图表
+- 完成：按页/绘制顺序建立对象索引；`slide:N/title`、`slide:N/shape/P`、`table:IDENT` 寻址与回环
+- 命令：`kn refs <deck> [--kind K] [--page N]`
+- 测试：`tests/object.rs`
+- 验证：LiquidGlass deck 上形状/图像/占位符均可定位
+- 提交：`6bc10e3`
+
+## 2026-12-01 · 基础层：属性读写
+
+- 对象：任意对象（反射式）
+- 完成：DynamicMessage→JSON、字段路径（嵌套/列表/枚举）、标量解析、`#RRGGBB` 颜色简写、写后自动读回自检
+- 命令：`kn props <deck> <ref> [--all]`、`kn get`、`kn set <src> <dst> <ref> path=value...`
+- 测试：`tests/props.rs`、`tests/reflect.rs` 颜色/枚举/嵌套用例
+- 验证：改写形状宽度后 Keynote 打开正常（14 页）
+- 提交：`ad9cee6`
+
+## 2026-12-01 · 基础层：写后自检
+
+- 对象：全文档
+- 完成：对象可解码性 + TSP.Reference 悬空引用扫描
+- 命令：`kn check <deck> [-v]`
+- 测试：`tests/check.rs`
+- 验证：LiquidGlass deck 3491 对象，引用完整性 OK
+- 提交：本轮提交
