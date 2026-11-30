@@ -168,6 +168,9 @@ pub fn index(map: &HashMap<u64, (u64, Vec<u8>)>) -> Vec<ObjRef> {
 
 /// 解析 ref 字符串到 ident。
 pub fn resolve(map: &HashMap<u64, (u64, Vec<u8>)>, spec: &str) -> Result<ObjRef, String> {
+    if let Some(name) = spec.strip_prefix("master:") {
+        return resolve_master(map, name);
+    }
     if spec == "doc" {
         for (id, (t, _)) in map {
             if schema::type_name(*t) == Some("KN.DocumentArchive") {
@@ -267,5 +270,62 @@ pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>) -
     } else {
         println!("共 {shown} 个对象");
     }
+    Ok(())
+}
+
+/// 解析 `master:名字` 或 `master:序号`（1 基）到模板 SlideArchive。
+pub fn resolve_master(
+    map: &HashMap<u64, (u64, Vec<u8>)>,
+    name: &str,
+) -> Result<ObjRef, String> {
+    let slides = master_slides(map);
+    if slides.is_empty() {
+        return Err("文档没有母版/版式".into());
+    }
+    if let Ok(n) = name.parse::<usize>() {
+        let s = slides.get(n.saturating_sub(1)).ok_or_else(|| format!("母版序号越界：1..{}", slides.len()))?;
+        return Ok(s.clone());
+    }
+    slides
+        .into_iter()
+        .find(|s| s.label == name)
+        .ok_or_else(|| format!("找不到版式：{name}"))
+}
+
+/// 列出主题里的模板页（母版/版式）。
+pub fn master_slides(map: &HashMap<u64, (u64, Vec<u8>)>) -> Vec<ObjRef> {
+    let mut out = Vec::new();
+    let Some((theme_id, theme_bytes)) = map
+        .iter()
+        .find(|(_, (t, _))| schema::type_name(*t) == Some("KN.ThemeArchive"))
+    else {
+        return out;
+    };
+    let _ = theme_id;
+    let Ok(theme) = <kn::ThemeArchive as Message>::decode(theme_bytes.1.as_slice()) else { return out };
+    for (i, r) in theme.templates.iter().enumerate() {
+        let Some((t, b)) = map.get(&r.identifier) else { continue };
+        let _ = t;
+        let Ok(node) = <kn::SlideNodeArchive as Message>::decode(b.as_slice()) else { continue };
+        let Some(sr) = node.slide else { continue };
+        let Some((_, sb)) = map.get(&sr.identifier) else { continue };
+        let name = <kn::SlideArchive as Message>::decode(sb.as_slice())
+            .ok()
+            .and_then(|sa| sa.name.clone())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| format!("版式{}", i + 1));
+        out.push(ObjRef { ident: sr.identifier, kind: "master", page: 0, path: vec![], label: name });
+    }
+    out
+}
+
+pub fn list_masters(path: &str) -> Result<(), String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let list = master_slides(&map);
+    for (i, m) in list.iter().enumerate() {
+        println!("{:<3} master:{:<28} ident={}", i + 1, m.label, m.ident);
+    }
+    println!("共 {} 个版式", list.len());
     Ok(())
 }

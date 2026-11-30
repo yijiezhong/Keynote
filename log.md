@@ -128,3 +128,12 @@
 - 测试：`tests/dump.rs`（JSON 可解析、修改可检出、同文件无差异）
 - 用途：写回审计、回归对比、批量验证
 - 提交：本轮提交
+
+## 2026-12-01 01:03 · 对象：母版 / 版式
+
+- 完成：列出版式（序号 + ident + 名称）；用 `master:N` 寻址母版页并复用 slide 命令改背景/显隐
+- 命令：`kn layouts <deck>`，配合 `kn slide <src> <dst> master:1 k=v...`
+- 限制：版式名称多为 "Default"（Keynote 不在文件里存中文版式名），按序号寻址更可靠；新建版式仍需 Keynote 本体
+- 测试：`tests/master.rs`（列举、背景修改、越界）
+- 验证：Keynote 打开 OK（14 页）
+- 提交：本轮提交

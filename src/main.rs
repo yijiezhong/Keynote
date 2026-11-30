@@ -93,6 +93,7 @@ fn usage() {
   kn comment-get/set <…>                    批注读写
   kn dump     <deck.key> [--page N] [--all]  结构化导出（JSON）
   kn diff     <a.key> <b.key>               对象级差异
+  kn layouts  <deck.key>                   列出版式/母版（master:名字）
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -290,6 +291,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("diff") => {
             if args.len() < 3 { eprintln!("用法: kn diff <a.key> <b.key>"); std::process::exit(2); }
             dumpcmd::diff(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("layouts") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            object::list_masters(p).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {
