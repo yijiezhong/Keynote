@@ -102,13 +102,24 @@ pub fn set_link(src: &str, dst: &str, ident: u64, url: &str) -> Result<(), Strin
 }
 
 
-pub fn images(path: &str) -> Result<(), String> {
+pub fn images(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut n = 0usize;
+    let mut rows = Vec::new();
     for (id, (_t, b)) in &map {
         if let Ok(m) = <tsd::ImageArchive as Message>::decode(b.as_slice()) {
             let Some(data) = m.data.as_ref() else { continue };
+            if json {
+                rows.push(serde_json::json!({
+                    "ident": id,
+                    "data": data.identifier,
+                    "natural_width": m.natural_size.as_ref().map(|s| s.width),
+                    "natural_height": m.natural_size.as_ref().map(|s| s.height),
+                }));
+                n += 1;
+                continue;
+            }
             let nat = m.natural_size.as_ref()
                 .map(|s| format!("{}x{}", s.width as i64, s.height as i64))
                 .unwrap_or_else(|| "?".into());
@@ -127,7 +138,11 @@ pub fn images(path: &str) -> Result<(), String> {
             n += 1;
         }
     }
-    println!("共 {n} 张图片");
+    if json {
+        println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+    } else {
+        println!("共 {n} 张图片");
+    }
     Ok(())
 }
 

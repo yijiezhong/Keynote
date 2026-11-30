@@ -45,7 +45,7 @@ fn usage() {
     println!("  kn colors <deck.key>");
     println!("  kn set-color <src> <dst> <序号> <#RRGGBB> [--alpha a]");
     println!("  kn batch <in-dir> <out-dir> <子命令> [参数...]");
-    println!("  kn images <deck.key>");
+    println!("  kn images <deck.key> [--json]");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
     println!("  kn links <deck.key> [--json]");
     println!("  kn builds <deck.key>            列出构建块");
@@ -1020,7 +1020,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("images") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            inspect2::images(p).map_err(|e| e.to_string())?;
+            let json = args.iter().any(|a| a == "--json");
+            inspect2::images(p, json).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("links") => {
