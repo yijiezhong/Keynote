@@ -121,3 +121,87 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
     write::save_docs(src, dst, &docs)?;
     Ok(model_id)
 }
+
+/// 表格整体文字样式与单元格填充（正文/表头）。
+pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<(), String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_t, mut model) = reflect::decode_ident(&map, model_id)?;
+
+    // 分组参数
+    let mut body_text: Vec<(String, String)> = Vec::new();
+    let mut header_text: Vec<(String, String)> = Vec::new();
+    let mut body_fill: Option<String> = None;
+    let mut header_fill: Option<String> = None;
+    for pair in pairs {
+        let (k, v) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
+        match k.trim() {
+            "text-size" | "text-color" | "text-bold" | "text-font" => body_text.push((k.trim().into(), v.into())),
+            "header-text-size" | "header-text-color" | "header-text-bold" => header_text.push((k.trim().into(), v.into())),
+            "fill" => body_fill = Some(v.to_string()),
+            "header-fill" => header_fill = Some(v.to_string()),
+            other => return Err(format!("未知表格样式属性：{other}")),
+        }
+    }
+
+    // 直接改原样式对象（表格样式通常由本表独占；复制+注册路径会导致 Keynote 崩溃）
+    let apply_ref_style = |docs: &mut Vec<write::Doc>,
+                           map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
+                           ref_field: &str,
+                           mutate: &dyn Fn(&mut prost_reflect::DynamicMessage) -> Result<(), String>|
+     -> Result<(), String> {
+        let id = reflect::get_path(&model, &format!("{ref_field}.identifier"))
+            .ok()
+            .and_then(|v| v.as_u64())
+            .filter(|i| *i > 0)
+            .ok_or_else(|| format!("表格缺少 {ref_field}"))?;
+        let (_stype, mut smsg) = reflect::decode_ident(map, id)?;
+        mutate(&mut smsg)?;
+        let blob = smsg.encode_to_vec();
+        let (di, si, oi) = write::find_object(docs, id, "").ok_or("找不到样式")?;
+        docs[di].segs[si].objs[oi] = blob;
+        Ok(())
+    };
+
+    let apply_text = |smsg: &mut prost_reflect::DynamicMessage, key: &str, v: &str| -> Result<(), String> {
+        let (prop, val) = match key {
+            "text-size" | "header-text-size" => ("font_size", v.to_string()),
+            "text-color" | "header-text-color" => ("font_color", v.to_string()),
+            "text-bold" | "header-text-bold" => ("bold", match v { "on" | "yes" | "true" => "true".into(), "off" | "no" | "false" => "false".into(), o => o.into() }),
+            "text-font" => ("font_name", v.to_string()),
+            _ => return Ok(()),
+        };
+        reflect::set_path(smsg, &format!("char_properties.{prop}"), &val)
+    };
+
+    if !body_text.is_empty() {
+        let ops = body_text.clone();
+        apply_ref_style(&mut docs, &map, "body_text_style", &|m| {
+            for (k, v) in &ops { apply_text(m, k, v)?; }
+            Ok(())
+        })?;
+    }
+    if !header_text.is_empty() {
+        let ops = header_text.clone();
+        apply_ref_style(&mut docs, &map, "header_row_text_style", &|m| {
+            for (k, v) in &ops { apply_text(m, k, v)?; }
+            Ok(())
+        })?;
+    }
+    if let Some(c) = body_fill.clone() {
+        apply_ref_style(&mut docs, &map, "body_cell_style", &|m| {
+            reflect::set_path(m, "cell_properties.cell_fill.color", &c)
+        })?;
+    }
+    if let Some(c) = header_fill.clone() {
+        apply_ref_style(&mut docs, &map, "header_row_style", &|m| {
+            reflect::set_path(m, "cell_properties.cell_fill.color", &c)
+        })?;
+    }
+
+    let (di, si, oi) = write::find_object(&docs, model_id, "").ok_or("找不到表格模型")?;
+    docs[di].segs[si].objs[oi] = model.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(())
+}

@@ -227,3 +227,12 @@
 - 版本 bump：kn 3.0.1 → 3.1.0；插件 dsh-keynote 3.0.0 → 3.1.0
 - 全量测试：全部通过（reflect/object/props/check/text/shape/image/table/chart/slide/doc/anim/annot/dump/media/master）
 - 提交：本轮提交
+
+## 2026-12-01 01:31 · 对象：表格（文字样式与单元格填充）
+
+- 完成：表格正文/表头文字样式（字号/颜色/字体/粗体）、正文/表头单元格填充色
+- 关键决策：直接改表格引用的原样式对象；「复制+注册」路径会让 Keynote 崩溃（表格样式查找机制与形状不同）
+- 命令：`kn table-style <src> <dst> <ref> k=v...`
+- 测试：`tests/table.rs` 追加 2 个用例
+- 验证：Keynote 打开 OK（23 页）；守卫脚本在首次超时后自动重试成功
+- 提交：本轮提交

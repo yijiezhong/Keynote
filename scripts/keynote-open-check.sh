@@ -13,6 +13,9 @@ close_dialogs() {
     try
       repeat with w in windows of p
         try
+          if exists button "不重新打开" of w then click button "不重新打开" of w
+        end try
+        try
           if exists button "忽略" of w then click button "忽略" of w
         end try
         try

@@ -61,3 +61,32 @@ fn unknown_prop_rejected() {
     assert!(err.contains("未知表格属性"), "{err}");
     assert!(!dst.exists());
 }
+
+#[test]
+fn table_text_and_fill_style() {
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let dir = common::temp_dir("table-style");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-style", deck.to_str().unwrap(), dst.to_str().unwrap(), &t,
+        "text-size=18", "text-color=#1D1D1F", "fill=#F2F2F7",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+    assert!(out.contains("表格文字"), "{out}");
+}
+
+#[test]
+fn table_style_rejects_unknown() {
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let dir = common::temp_dir("table-style-bad");
+    let dst = dir.join("bad.key");
+    let (code, _o, err) = common::run_kn(&[
+        "table-style", deck.to_str().unwrap(), dst.to_str().unwrap(), &t, "nonsense=1",
+    ]);
+    assert_ne!(code, 0);
+    assert!(err.contains("未知表格样式属性"), "{err}");
+}

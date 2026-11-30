@@ -85,6 +85,7 @@ fn usage() {
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
   kn table-props <deck.key> <ref>           查看表格模型全字段
+  kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
   kn chart-props <deck.key> <ref>           查看图表字段
   kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/占位符显隐
@@ -370,6 +371,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn tabs <src> <dst> <ref> \"1.0:left,2.5:right:dot\""); std::process::exit(2); }
             let id = textcmd::set_tabs(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
             println!("已写出 {}（制表位已设置，新段落样式 ident={id}）", args[2]);
+            Ok(())
+        }
+        Some("table-style") => {
+            if args.len() < 5 { eprintln!("用法: kn table-style <src> <dst> <ref> k=v...（text-size/text-color/text-bold/text-font/header-text-*/fill/header-fill）"); std::process::exit(2); }
+            tablecmd::apply_style(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（表格文字/填充样式已更新）", args[2]);
             Ok(())
         }
         Some("check") => {
