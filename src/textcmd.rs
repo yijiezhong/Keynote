@@ -350,6 +350,7 @@ pub struct CharOpts {
     pub shadow_offset: Option<f32>,
     pub shadow_radius: Option<i32>,
     pub shadow_opacity: Option<f32>,
+    pub emphasis: Option<String>,
 }
 
 fn color_of(rgb: (f32, f32, f32)) -> tsp::Color {
@@ -397,6 +398,10 @@ pub fn style_text(
     if let Some(c) = opts.color { cp.font_color = Some(color_of(c)); cp.font_color_null = Some(false); }
     if let Some(c) = opts.outline_color { cp.outline_color = Some(color_of(c)); cp.outline_color_null = Some(false); }
     if let Some(c) = opts.highlight { cp.background_color = Some(color_of(c)); cp.background_color_null = Some(false); }
+    if let Some(e) = &opts.emphasis {
+        cp.emphasis_marks = if e == "none" { None } else { Some(e.clone()) };
+        cp.emphasis_marks_null = Some(e == "none");
+    }
     if opts.shadow.is_some() || opts.shadow_color.is_some() || opts.shadow_offset.is_some() || opts.shadow_radius.is_some() || opts.shadow_opacity.is_some() {
         let mut sh = cp.shadow.clone().unwrap_or_default();
         if let Some(v) = opts.shadow { sh.is_enabled = Some(v); }

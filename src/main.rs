@@ -160,6 +160,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--shadow-offset" if i + 1 < args.len() => { o.shadow_offset = Some(args[i+1].parse().map_err(|_| "--shadow-offset 不是数字")?); i += 2; }
                     "--shadow-radius" if i + 1 < args.len() => { o.shadow_radius = Some(args[i+1].parse().map_err(|_| "--shadow-radius 不是整数")?); i += 2; }
                     "--shadow-opacity" if i + 1 < args.len() => { o.shadow_opacity = Some(args[i+1].parse().map_err(|_| "--shadow-opacity 不是数字")?); i += 2; }
+                    "--emphasis" if i + 1 < args.len() => { o.emphasis = Some(args[i+1].clone()); i += 2; }
                     "--underline" if i + 1 < args.len() => { o.underline = Some(args[i+1].clone()); i += 2; }
                     "--strike" if i + 1 < args.len() => { o.strikethru = Some(args[i+1].clone()); i += 2; }
                     "--baseline" if i + 1 < args.len() => { o.baseline = Some(args[i+1].parse().map_err(|_| "--baseline 不是数字")?); i += 2; }

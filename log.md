@@ -452,3 +452,10 @@
 - 输出：版本、Keynote 安装路径（Creator Studio / 经典）、pdftoppm 可用性、descriptor 类型数
 - 测试：`tests/doctor.rs`
 - 提交：本轮提交
+
+## 2026-12-01 02:19 · 对象：文本（强调标记）
+
+- 完成：`kn text-style --emphasis <字符>`，写 char_properties.emphasis_marks（`none` 清除）
+- 验证：Keynote 打开 OK（21 页）；导出 PNG 目检标题上方出现着重号，视觉确认
+- 测试：`tests/text.rs::text_emphasis_marks`
+- 提交：本轮提交
