@@ -351,6 +351,9 @@ pub struct CharOpts {
     pub shadow_radius: Option<i32>,
     pub shadow_opacity: Option<f32>,
     pub emphasis: Option<String>,
+    pub underline_color: Option<(f32, f32, f32)>,
+    pub underline_width: Option<f32>,
+    pub strike_color: Option<(f32, f32, f32)>,
 }
 
 fn color_of(rgb: (f32, f32, f32)) -> tsp::Color {
@@ -398,6 +401,9 @@ pub fn style_text(
     if let Some(c) = opts.color { cp.font_color = Some(color_of(c)); cp.font_color_null = Some(false); }
     if let Some(c) = opts.outline_color { cp.outline_color = Some(color_of(c)); cp.outline_color_null = Some(false); }
     if let Some(c) = opts.highlight { cp.background_color = Some(color_of(c)); cp.background_color_null = Some(false); }
+    if let Some(c) = opts.underline_color { cp.underline_color = Some(color_of(c)); cp.underline_color_null = Some(false); }
+    if let Some(v) = opts.underline_width { cp.underline_width = Some(v); }
+    if let Some(c) = opts.strike_color { cp.strikethru_color = Some(color_of(c)); cp.strikethru_color_null = Some(false); }
     if let Some(e) = &opts.emphasis {
         cp.emphasis_marks = if e == "none" { None } else { Some(e.clone()) };
         cp.emphasis_marks_null = Some(e == "none");

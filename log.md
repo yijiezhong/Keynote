@@ -459,3 +459,10 @@
 - 验证：Keynote 打开 OK（21 页）；导出 PNG 目检标题上方出现着重号，视觉确认
 - 测试：`tests/text.rs::text_emphasis_marks`
 - 提交：本轮提交
+
+## 2026-12-01 02:19 · 对象：文本（下划线/删除线颜色）
+
+- 完成：`--underline-color`、`--underline-width`、`--strike-color`
+- 验证：Keynote 打开 OK（21 页）；导出 PNG 目检标题出现红色粗下划线，视觉确认
+- 测试：`tests/text.rs::underline_style`
+- 提交：本轮提交
