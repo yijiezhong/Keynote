@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{apple, audit, batch, build, chart, check, color, inspect2, legacy, media, object, propcmd, reflect, schema, shape, slide, style, table, textstyle, write};
+use kn::{apple, audit, batch, build, chart, check, color, inspect2, legacy, media, object, propcmd, reflect, schema, shape, slide, style, table, textcmd, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -69,7 +69,11 @@ fn usage() {
   kn props  <deck.key> <ref> [--all]        对象全部字段（JSON）
   kn get    <deck.key> <ref> <path>        读单个字段
   kn set    <src> <dst> <ref> <path=值>... 写字段（自动自检）
-  kn check  <deck.key> [-v]                对象可解码性 + 引用完整性
+  kn check  <deck.key> [-v] [--strict]     对象可解码性 + 引用完整性
+  kn text-get <deck.key> <ref>              读任意文本对象
+  kn text-set <src> <dst> <ref> <文字>      写任意文本对象
+  kn text-style <src> <dst> <ref> [选项]    字符样式（字号/字体/颜色/下划线…）
+  kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -81,10 +85,75 @@ fn usage() {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
+        Some("text-get") => {
+            if args.len() < 3 { eprintln!("用法: kn text-get <deck.key> <ref>"); std::process::exit(2); }
+            let t = textcmd::get_text(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            println!("{t}");
+            Ok(())
+        }
+        Some("text-set") => {
+            if args.len() < 5 { eprintln!("用法: kn text-set <src> <dst> <ref> <文字>"); std::process::exit(2); }
+            textcmd::set_text(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（文字已更新）", args[2]);
+            Ok(())
+        }
+        Some("text-style") => {
+            if args.len() < 4 { eprintln!("用法: kn text-style <src> <dst> <ref> [--size N] [--font F] [--bold] [--italic] [--color HEX] [--underline T] [--strike T] [--baseline F] [--tracking F] [--caps T] [--outline F] [--outline-color HEX] [--substr S]"); std::process::exit(2); }
+            let mut o = textcmd::CharOpts::default();
+            let mut substr: Option<String> = None;
+            let mut i = 4usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--size" if i + 1 < args.len() => { o.size = Some(args[i+1].parse().map_err(|_| "--size 不是数字")?); i += 2; }
+                    "--font" if i + 1 < args.len() => { o.font = Some(args[i+1].clone()); i += 2; }
+                    "--bold" => { o.bold = Some(true); i += 1; }
+                    "--not-bold" => { o.bold = Some(false); i += 1; }
+                    "--italic" => { o.italic = Some(true); i += 1; }
+                    "--color" if i + 1 < args.len() => { o.color = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
+                    "--outline-color" if i + 1 < args.len() => { o.outline_color = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
+                    "--underline" if i + 1 < args.len() => { o.underline = Some(args[i+1].clone()); i += 2; }
+                    "--strike" if i + 1 < args.len() => { o.strikethru = Some(args[i+1].clone()); i += 2; }
+                    "--baseline" if i + 1 < args.len() => { o.baseline = Some(args[i+1].parse().map_err(|_| "--baseline 不是数字")?); i += 2; }
+                    "--tracking" if i + 1 < args.len() => { o.tracking = Some(args[i+1].parse().map_err(|_| "--tracking 不是数字")?); i += 2; }
+                    "--caps" if i + 1 < args.len() => { o.caps = Some(args[i+1].clone()); i += 2; }
+                    "--outline" if i + 1 < args.len() => { o.outline = Some(args[i+1].parse().map_err(|_| "--outline 不是数字")?); i += 2; }
+                    "--substr" if i + 1 < args.len() => { substr = Some(args[i+1].clone()); i += 2; }
+                    other => return Err(format!("未知参数：{other}").into()),
+                }
+            }
+            let id = textcmd::style_text(&args[1], &args[2], &args[3], &o, substr.as_deref()).map_err(|e| e.to_string())?;
+            println!("已写出 {}（新字符样式 ident={id}）", args[2]);
+            Ok(())
+        }
+        Some("para") => {
+            if args.len() < 4 { eprintln!("用法: kn para <src> <dst> <ref> [--align left|center|right|justify] [--line-spacing F] [--line-mode M] [--space-before F] [--space-after F] [--left-indent F] [--right-indent F] [--first-line-indent F] [--keep-together] [--substr S]"); std::process::exit(2); }
+            let mut o = textcmd::ParaOpts::default();
+            let mut substr: Option<String> = None;
+            let mut i = 4usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--align" if i + 1 < args.len() => { o.align = Some(args[i+1].clone()); i += 2; }
+                    "--line-spacing" if i + 1 < args.len() => { o.line_spacing = Some(args[i+1].parse().map_err(|_| "--line-spacing 不是数字")?); i += 2; }
+                    "--line-mode" if i + 1 < args.len() => { o.line_spacing_mode = Some(args[i+1].clone()); i += 2; }
+                    "--space-before" if i + 1 < args.len() => { o.space_before = Some(args[i+1].parse().map_err(|_| "--space-before 不是数字")?); i += 2; }
+                    "--space-after" if i + 1 < args.len() => { o.space_after = Some(args[i+1].parse().map_err(|_| "--space-after 不是数字")?); i += 2; }
+                    "--left-indent" if i + 1 < args.len() => { o.left_indent = Some(args[i+1].parse().map_err(|_| "--left-indent 不是数字")?); i += 2; }
+                    "--right-indent" if i + 1 < args.len() => { o.right_indent = Some(args[i+1].parse().map_err(|_| "--right-indent 不是数字")?); i += 2; }
+                    "--first-line-indent" if i + 1 < args.len() => { o.first_line_indent = Some(args[i+1].parse().map_err(|_| "--first-line-indent 不是数字")?); i += 2; }
+                    "--keep-together" => { o.keep_together = Some(true); i += 1; }
+                    "--substr" if i + 1 < args.len() => { substr = Some(args[i+1].clone()); i += 2; }
+                    other => return Err(format!("未知参数：{other}").into()),
+                }
+            }
+            let id = textcmd::style_para(&args[1], &args[2], &args[3], &o, substr.as_deref()).map_err(|e| e.to_string())?;
+            println!("已写出 {}（新段落样式 ident={id}）", args[2]);
+            Ok(())
+        }
         Some("check") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let verbose = args.iter().any(|a| a == "-v" || a == "--verbose");
-            check::check(p, verbose).map_err(|e| e.to_string())?;
+            let strict = args.iter().any(|a| a == "--strict");
+            check::check(p, verbose, strict).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("props") => {

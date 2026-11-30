@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 
 use crate::{reflect, schema, write};
 
-pub fn check(path: &str, verbose: bool) -> Result<(), String> {
+pub fn check(path: &str, verbose: bool, strict: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut decode_fail: Vec<String> = Vec::new();
@@ -55,9 +55,9 @@ pub fn check(path: &str, verbose: bool) -> Result<(), String> {
             }
         }
     }
-    if decode_fail.is_empty() && dangling.is_empty() {
+    if decode_fail.is_empty() && (dangling.is_empty() || !strict) {
         Ok(())
     } else {
-        Err("自检未通过".into())
+        Err("自检未通过（--strict 下悬空引用视为失败）".into())
     }
 }

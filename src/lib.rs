@@ -20,6 +20,7 @@ pub mod shape;
 pub mod slide;
 pub mod style;
 pub mod table;
+pub mod textcmd;
 pub mod textstyle;
 pub mod write;
 

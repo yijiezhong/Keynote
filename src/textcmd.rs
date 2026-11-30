@@ -1,0 +1,519 @@
+//! 文本对象：任意形状/文本框/占位符/备注的文字读写与字符/段落样式。
+use prost::Message;
+
+use crate::{iwa, object, schema, tsp, tss, tswp, write};
+
+/// 解析任意文本对象到 TSWP.StorageArchive 的 ident。
+pub fn storage_of(
+    map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
+    ident: u64,
+) -> Result<u64, String> {
+    let (t, b) = map.get(&ident).ok_or_else(|| format!("对象不存在：{ident}"))?;
+    let name = schema::type_name(*t).ok_or("未知类型")?;
+    let get_ref = |r: &Option<tsp::Reference>| r.as_ref().map(|x| x.identifier);
+    match name {
+        "TSWP.StorageArchive" => Ok(ident),
+        "TSWP.ShapeInfoArchive" => {
+            let si = <tswp::ShapeInfoArchive as Message>::decode(b.as_slice()).map_err(|e| e.to_string())?;
+            get_ref(&si.owned_storage).or_else(|| get_ref(&si.deprecated_storage))
+                .ok_or_else(|| "该形状没有文本存储".to_string())
+        }
+        "KN.PlaceholderArchive" => {
+            let ph = <crate::kn::PlaceholderArchive as Message>::decode(b.as_slice()).map_err(|e| e.to_string())?;
+            get_ref(&ph.super_.owned_storage).or_else(|| get_ref(&ph.super_.deprecated_storage))
+                .ok_or_else(|| "该占位符没有文本存储".to_string())
+        }
+        "KN.NoteArchive" => {
+            let na = <crate::kn::NoteArchive as Message>::decode(b.as_slice()).map_err(|e| e.to_string())?;
+            Ok(na.contained_storage.identifier)
+        }
+        other => Err(format!("{other} 不是文本对象")),
+    }
+}
+
+fn load_storage(
+    docs: &[write::Doc],
+    ident: u64,
+) -> Result<(usize, usize, usize, tswp::StorageArchive), String> {
+    let (di, si, oi) = write::find_object(docs, ident, "storage").ok_or("找不到文本存储")?;
+    let st = <tswp::StorageArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice())
+        .map_err(|e| e.to_string())?;
+    Ok((di, si, oi, st))
+}
+
+/// 读文字。
+pub fn get_text(path: &str, ref_str: &str) -> Result<String, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let sid = storage_of(&map, ident)?;
+    let (_di, _si, _oi, st) = load_storage(&docs, sid)?;
+    Ok(st.text.join("\n"))
+}
+
+/// 写文字。按换行拆成段落写入。
+pub fn set_text(src: &str, dst: &str, ref_str: &str, text: &str) -> Result<(), String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let sid = storage_of(&map, ident)?;
+    let (di, si, oi, mut st) = load_storage(&docs, sid)?;
+    st.text = text.split('\n').map(|s| s.to_string()).collect();
+    let bytes = st.encode_to_vec();
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &bytes)?;
+    // 读回校验
+    let docs2 = write::load_docs(dst)?;
+    let map2 = write::ident_map(&docs2);
+    let (_, _, _, st2) = load_storage(&docs2, sid)?;
+    if st2.text.join("\n") != text {
+        return Err("写后读回不一致".into());
+    }
+    let _ = map2;
+    Ok(())
+}
+
+/// 追加一个样式对象到指定文档，返回新 ident。
+pub fn append_object(
+    docs: &mut [write::Doc],
+    di: usize,
+    type_id: u64,
+    blob: Vec<u8>,
+    ident: u64,
+) {
+    use iwa::{Node, NodeValue, Segment};
+    let mi = vec![
+        Node { field: 1, value: NodeValue::Varint(type_id) },
+        // field 2 沿用 Keynote 自身写入的 MessageInfo 版本字节（旧命令验证可用）
+        Node { field: 2, value: NodeValue::Bytes(vec![1, 0, 5]) },
+        Node { field: 3, value: NodeValue::Varint(blob.len() as u64) },
+    ];
+    let ainfo = vec![
+        Node { field: 1, value: NodeValue::Varint(ident) },
+        Node { field: 2, value: NodeValue::Bytes(iwa::pb_serialize_nodes(&mi)) },
+    ];
+    let len = blob.len() as u64;
+    docs[di].segs.push(Segment { ainfo, objs: vec![blob], meta: vec![(type_id, len)] });
+}
+
+pub fn max_ident(docs: &[write::Doc]) -> u64 {
+    let mut top = 0u64;
+    for d in docs {
+        for s in &d.segs {
+            if let Some(id) = iwa::ident_of(s) {
+                top = top.max(id);
+            }
+        }
+    }
+    top
+}
+
+/// 解析颜色 #RRGGBB。
+pub fn rgb(hex: &str) -> Result<(f32, f32, f32), String> {
+    let s = hex.trim().trim_start_matches('#');
+    if s.len() != 6 {
+        return Err("颜色格式应为 #RRGGBB".into());
+    }
+    let p = |i: usize| u8::from_str_radix(&s[i..i + 2], 16).map(|v| v as f32 / 255.0).map_err(|_| "颜色格式错误".to_string());
+    Ok((p(0)?, p(2)?, p(4)?))
+}
+
+/// 找基础段落样式（super 名为「无」或空）。
+pub fn base_para_style(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>) -> Option<u64> {
+    let mut first = None;
+    for (id, (t, b)) in map {
+        if schema::type_name(*t) != Some("TSWP.ParagraphStyleArchive") {
+            continue;
+        }
+        let Ok(p) = <tswp::ParagraphStyleArchive as Message>::decode(b.as_slice()) else { continue };
+        if first.is_none() {
+            first = Some(*id);
+        }
+        if matches!(p.super_.name.as_deref(), Some("无") | Some("None") | Some("")) {
+            return Some(*id);
+        }
+    }
+    first
+}
+
+pub fn base_char_style(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>) -> Option<u64> {
+    let mut first = None;
+    for (id, (t, b)) in map {
+        if schema::type_name(*t) != Some("TSWP.CharacterStyleArchive") {
+            continue;
+        }
+        let Ok(c) = <tswp::CharacterStyleArchive as Message>::decode(b.as_slice()) else { continue };
+        if first.is_none() {
+            first = Some(*id);
+        }
+        if matches!(c.super_.name.as_deref(), Some("无") | Some("None") | Some("")) {
+            return Some(*id);
+        }
+    }
+    first
+}
+
+pub fn stylesheet_of(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>, style_id: u64) -> Option<u64> {
+    let (t, b) = map.get(&style_id)?;
+    match schema::type_name(*t)? {
+        "TSWP.ParagraphStyleArchive" => {
+            let p = <tswp::ParagraphStyleArchive as Message>::decode(b.as_slice()).ok()?;
+            p.super_.stylesheet.as_ref().map(|r| r.identifier)
+        }
+        "TSWP.CharacterStyleArchive" => {
+            let c = <tswp::CharacterStyleArchive as Message>::decode(b.as_slice()).ok()?;
+            c.super_.stylesheet.as_ref().map(|r| r.identifier)
+        }
+        _ => None,
+    }
+}
+
+pub fn style_sheet_of_storage(
+    map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
+    sid: u64,
+) -> Option<u64> {
+    let (t, b) = map.get(&sid)?;
+    if schema::type_name(*t)? != "TSWP.StorageArchive" {
+        return None;
+    }
+    let st = <tswp::StorageArchive as Message>::decode(b.as_slice()).ok()?;
+    st.style_sheet.as_ref().map(|r| r.identifier)
+}
+
+/// 段落样式对象构造。
+pub fn make_para_style(
+    props: tswp::ParagraphStylePropertiesArchive,
+    parent: Option<u64>,
+    stylesheet: Option<u64>,
+    name: &str,
+) -> tswp::ParagraphStyleArchive {
+    let mut sup = tss::StyleArchive::default();
+    sup.name = Some(name.to_string());
+    sup.parent = parent.map(|id| tsp::Reference { identifier: id, ..Default::default() });
+    sup.is_variation = Some(true);
+    sup.stylesheet = stylesheet.map(|id| tsp::Reference { identifier: id, ..Default::default() });
+    tswp::ParagraphStyleArchive { super_: sup, override_count: Some(2), char_properties: None, para_properties: Some(props) }
+}
+
+/// 字符样式对象构造。
+pub fn make_char_style(
+    props: tswp::CharacterStylePropertiesArchive,
+    parent: Option<u64>,
+    stylesheet: Option<u64>,
+    name: &str,
+) -> tswp::CharacterStyleArchive {
+    let mut sup = tss::StyleArchive::default();
+    sup.name = Some(name.to_string());
+    sup.parent = parent.map(|id| tsp::Reference { identifier: id, ..Default::default() });
+    sup.is_variation = Some(true);
+    sup.stylesheet = stylesheet.map(|id| tsp::Reference { identifier: id, ..Default::default() });
+    tswp::CharacterStyleArchive { super_: sup, override_count: Some(4), char_properties: Some(props) }
+}
+
+/// 写 ObjectAttributeTable 的范围（start..end 用 style_id，其余保留）。
+pub fn apply_range(tbl: &mut tswp::ObjectAttributeTable, start: usize, end: usize, style_id: u64, text_len: usize) {
+    use std::collections::BTreeMap;
+    let mut cur: Vec<(u32, u64)> = tbl
+        .entries
+        .iter()
+        .map(|e| (e.character_index, e.object.as_ref().map(|r| r.identifier).unwrap_or(0)))
+        .collect();
+    cur.sort();
+    let mut default = 0u64;
+    for (idx, sid) in &cur {
+        if (*idx as usize) <= start {
+            default = *sid;
+        }
+    }
+    let mut out: BTreeMap<u32, u64> = BTreeMap::new();
+    for (i, s) in &cur {
+        if (*i as usize) < start {
+            out.insert(*i, *s);
+        }
+    }
+    if start > 0 && !out.contains_key(&0) {
+        out.insert(0, default);
+    }
+    out.insert(start as u32, style_id);
+    if end < text_len {
+        let existing = cur.iter().find(|(i, _)| *i as usize == end).map(|(_, s)| *s);
+        out.insert(end as u32, existing.unwrap_or(default));
+    }
+    for (i, s) in &cur {
+        if (*i as usize) > end {
+            out.insert(*i, *s);
+        }
+    }
+    tbl.entries = out
+        .into_iter()
+        .map(|(i, s)| tswp::object_attribute_table::ObjectAttribute {
+            character_index: i,
+            object: Some(tsp::Reference { identifier: s, ..Default::default() }),
+        })
+        .collect();
+}
+
+// ── 样式：字符 / 段落 ─────────────────────────────────────────
+
+/// 合并继承链上的字符属性。
+pub fn merged_char_props(
+    map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
+    style_id: u64,
+) -> tswp::CharacterStylePropertiesArchive {
+    let mut chain = Vec::new();
+    let mut cur = Some(style_id);
+    let mut depth = 0;
+    while let Some(id) = cur {
+        let Some((t, b)) = map.get(&id) else { break };
+        let Ok(c) = <tswp::CharacterStyleArchive as Message>::decode(b.as_slice()) else { break };
+        let parent = c.super_.parent.as_ref().map(|r| r.identifier);
+        let _ = t;
+        chain.push(c);
+        depth += 1;
+        if depth >= 8 { break }
+        cur = parent;
+    }
+    let mut merged = tswp::CharacterStylePropertiesArchive::default();
+    for c in chain.iter().rev() {
+        if let Some(cp) = c.char_properties.as_ref() {
+            let _ = merged.merge(cp.encode_to_vec().as_slice());
+        }
+    }
+    merged
+}
+
+pub fn merged_para_props(
+    map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
+    style_id: u64,
+) -> tswp::ParagraphStylePropertiesArchive {
+    let mut chain = Vec::new();
+    let mut cur = Some(style_id);
+    let mut depth = 0;
+    while let Some(id) = cur {
+        let Some((_t, b)) = map.get(&id) else { break };
+        let Ok(p) = <tswp::ParagraphStyleArchive as Message>::decode(b.as_slice()) else { break };
+        let parent = p.super_.parent.as_ref().map(|r| r.identifier);
+        chain.push(p);
+        depth += 1;
+        if depth >= 8 { break }
+        cur = parent;
+    }
+    let mut merged = tswp::ParagraphStylePropertiesArchive::default();
+    for p in chain.iter().rev() {
+        if let Some(pp) = p.para_properties.as_ref() {
+            let _ = merged.merge(pp.encode_to_vec().as_slice());
+        }
+    }
+    merged
+}
+
+/// 字符属性选项。
+#[derive(Default)]
+pub struct CharOpts {
+    pub size: Option<f32>,
+    pub font: Option<String>,
+    pub bold: Option<bool>,
+    pub italic: Option<bool>,
+    pub color: Option<(f32, f32, f32)>,
+    pub underline: Option<String>,
+    pub strikethru: Option<String>,
+    pub baseline: Option<f32>,
+    pub tracking: Option<f32>,
+    pub caps: Option<String>,
+    pub outline: Option<f32>,
+    pub outline_color: Option<(f32, f32, f32)>,
+}
+
+fn color_of(rgb: (f32, f32, f32)) -> tsp::Color {
+    tsp::Color {
+        model: 1,
+        r: Some(rgb.0),
+        g: Some(rgb.1),
+        b: Some(rgb.2),
+        a: Some(1.0),
+        rgbspace: Some(1),
+        ..Default::default()
+    }
+}
+
+/// 改字符样式（范围默认整个文本，可 --substr 限定）。
+pub fn style_text(
+    src: &str,
+    dst: &str,
+    ref_str: &str,
+    opts: &CharOpts,
+    substr: Option<&str>,
+) -> Result<u64, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let sid = storage_of(&map, ident)?;
+    let (di, si, oi, mut st) = load_storage(&docs, sid)?;
+
+    // 现有字符样式：优先取 range 表第一项的样式
+    let style_id = st
+        .table_char_style
+        .as_ref()
+        .and_then(|t| t.entries.first())
+        .and_then(|e| e.object.as_ref())
+        .map(|r| r.identifier);
+    let mut cp = match style_id {
+        Some(id) => merged_char_props(&map, id),
+        None => tswp::CharacterStylePropertiesArchive::default(),
+    };
+
+    if let Some(v) = opts.size { cp.font_size = Some(v); }
+    if let Some(v) = &opts.font { cp.font_name = Some(v.clone()); cp.font_name_null = Some(false); }
+    if let Some(v) = opts.bold { cp.bold = Some(v); }
+    if let Some(v) = opts.italic { cp.italic = Some(v); }
+    if let Some(c) = opts.color { cp.font_color = Some(color_of(c)); cp.font_color_null = Some(false); }
+    if let Some(c) = opts.outline_color { cp.outline_color = Some(color_of(c)); cp.outline_color_null = Some(false); }
+    if let Some(v) = opts.outline { cp.outline = Some(v); }
+    if let Some(v) = opts.baseline { cp.baseline_shift = Some(v); }
+    if let Some(v) = opts.tracking { cp.tracking = Some(v); }
+    if let Some(v) = &opts.underline {
+        cp.underline = Some(match v.as_str() {
+            "none" | "kNoUnderline" => 0,
+            "single" | "kSingleUnderline" => 1,
+            "double" | "kDoubleUnderline" => 2,
+            "wavy" | "kWavyUnderline" => 3,
+            other => other.parse::<i32>().map_err(|_| format!("未知下划线类型：{other}"))?,
+        });
+    }
+    if let Some(v) = &opts.strikethru {
+        cp.strikethru = Some(match v.as_str() {
+            "none" | "kNoStrikethru" => 0,
+            "single" | "kSingleStrikethru" => 1,
+            "double" | "kDoubleStrikethru" => 2,
+            "triple" | "kTripleStrikethru" => 3,
+            other => other.parse::<i32>().map_err(|_| format!("未知删除线类型：{other}"))?,
+        });
+    }
+    if let Some(v) = &opts.caps {
+        cp.capitalization = Some(match v.as_str() {
+            "none" | "kNoCaps" => 0,
+            "all" | "kAllCaps" => 1,
+            "small" | "kSmallCaps" => 2,
+            "title" | "kTitled" => 3,
+            other => other.parse::<i32>().map_err(|_| format!("未知大小写类型：{other}"))?,
+        });
+    }
+
+    let stylesheet = style_sheet_of_storage(&map, sid).or_else(|| style_id.and_then(|id| stylesheet_of(&map, id)));
+    let base = base_char_style(&map);
+    let new_id = max_ident(&docs) + 1;
+    let cs = make_char_style(cp, base, stylesheet, &format!("kn 自定义字符 {new_id}"));
+    let blob = cs.encode_to_vec();
+
+    let full = st.text.join("");
+    let text_len = full.chars().count();
+    let (start, end) = match substr {
+        Some(sub) => {
+            let pos = full.find(sub).ok_or_else(|| format!("文字里找不到「{sub}」"))?;
+            (full[..pos].chars().count(), full[..pos + sub.len()].chars().count())
+        }
+        None => (0, text_len),
+    };
+    let tbl = st.table_char_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+    apply_range(tbl, start, end, new_id, text_len);
+    docs[di].segs[si].objs[oi] = st.encode_to_vec();
+
+    let type_id = schema::type_id("TSWP.CharacterStyleArchive").ok_or("registry 缺 CharacterStyleArchive")?;
+    append_object(&mut docs, di, type_id, blob, new_id);
+    write::save_docs(src, dst, &docs)?;
+    Ok(new_id)
+}
+
+/// 段落属性选项。
+#[derive(Default)]
+pub struct ParaOpts {
+    pub align: Option<String>,
+    pub line_spacing: Option<f32>,
+    pub line_spacing_mode: Option<String>,
+    pub space_before: Option<f32>,
+    pub space_after: Option<f32>,
+    pub left_indent: Option<f32>,
+    pub right_indent: Option<f32>,
+    pub first_line_indent: Option<f32>,
+    pub keep_together: Option<bool>,
+}
+
+pub fn style_para(
+    src: &str,
+    dst: &str,
+    ref_str: &str,
+    opts: &ParaOpts,
+    substr: Option<&str>,
+) -> Result<u64, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let sid = storage_of(&map, ident)?;
+    let (di, si, oi, mut st) = load_storage(&docs, sid)?;
+
+    let style_id = st
+        .table_para_style
+        .as_ref()
+        .and_then(|t| t.entries.first())
+        .and_then(|e| e.object.as_ref())
+        .map(|r| r.identifier);
+    let mut pp = match style_id {
+        Some(id) => merged_para_props(&map, id),
+        None => tswp::ParagraphStylePropertiesArchive::default(),
+    };
+
+    if let Some(v) = &opts.align {
+        pp.alignment = Some(match v.as_str() {
+            "left" | "TATvalue0" | "0" => 0,
+            "right" | "TATvalue1" | "1" => 1,
+            "center" | "TATvalue2" | "2" => 2,
+            "justify" | "TATvalue3" | "3" => 3,
+            other => other.parse::<i32>().map_err(|_| format!("未知对齐：{other}"))?,
+        });
+    }
+    if let Some(v) = opts.line_spacing {
+        let mut ls = pp.line_spacing.clone().unwrap_or_default();
+        ls.amount = Some(v);
+        if let Some(m) = &opts.line_spacing_mode {
+            ls.mode = Some(match m.as_str() {
+                "relative" | "kRelativeLineSpacing" => 0,
+                "minimum" | "kMinimumLineSpacing" => 1,
+                "exact" | "kExactLineSpacing" => 2,
+                "maximum" | "kMaximumLineSpacing" => 3,
+                "between" | "kSpaceBetweenLineSpacing" => 4,
+                other => other.parse::<i32>().map_err(|_| format!("未知行距模式：{other}"))?,
+            });
+        }
+        pp.line_spacing = Some(ls);
+        pp.line_spacing_null = Some(false);
+    }
+    if let Some(v) = opts.space_before { pp.space_before = Some(v); }
+    if let Some(v) = opts.space_after { pp.space_after = Some(v); }
+    if let Some(v) = opts.left_indent { pp.left_indent = Some(v); }
+    if let Some(v) = opts.right_indent { pp.right_indent = Some(v); }
+    if let Some(v) = opts.first_line_indent { pp.first_line_indent = Some(v); }
+    if let Some(v) = opts.keep_together { pp.keep_lines_together = Some(v); }
+
+    let stylesheet = style_sheet_of_storage(&map, sid).or_else(|| style_id.and_then(|id| stylesheet_of(&map, id)));
+    let base = base_para_style(&map);
+    let new_id = max_ident(&docs) + 1;
+    let ps = make_para_style(pp, base, stylesheet, &format!("kn 自定义段落 {new_id}"));
+    let blob = ps.encode_to_vec();
+
+    let full = st.text.join("");
+    let text_len = full.chars().count();
+    let (start, end) = match substr {
+        Some(sub) => {
+            let pos = full.find(sub).ok_or_else(|| format!("文字里找不到「{sub}」"))?;
+            (full[..pos].chars().count(), full[..pos + sub.len()].chars().count())
+        }
+        None => (0, text_len),
+    };
+    let tbl = st.table_para_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+    apply_range(tbl, start, end, new_id, text_len);
+    docs[di].segs[si].objs[oi] = st.encode_to_vec();
+
+    let type_id = schema::type_id("TSWP.ParagraphStyleArchive").ok_or("registry 缺 ParagraphStyleArchive")?;
+    append_object(&mut docs, di, type_id, blob, new_id);
+    write::save_docs(src, dst, &docs)?;
+    Ok(new_id)
+}

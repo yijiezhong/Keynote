@@ -1,0 +1,79 @@
+//! 文本对象：读取、写入、字符样式、段落样式。
+mod common;
+
+use std::fs;
+
+fn deck() -> Option<std::path::PathBuf> {
+    common::sample_deck()
+}
+
+#[test]
+fn read_placeholder_text() {
+    let Some(k) = deck() else { return };
+    let (code, out, err) = common::run_kn(&["text-get", k.to_str().unwrap(), "slide:1/title"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(!out.trim().is_empty(), "标题不应为空");
+}
+
+#[test]
+fn write_text_and_read_back() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("text");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&[
+        "text-set", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/title", "命令行写入的标题",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    let (code, out, err) = common::run_kn(&["text-get", dst.to_str().unwrap(), "slide:1/title"]);
+    assert_eq!(code, 0, "{err}");
+    assert_eq!(out.trim(), "命令行写入的标题");
+}
+
+#[test]
+fn char_style_creates_new_object() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("text-style");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "text-style", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/title",
+        "--size", "88", "--bold", "--color", "#FF0000",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("字符样式"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "写后 check 失败：{err}");
+}
+
+#[test]
+fn paragraph_style_creates_new_object() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("para");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "para", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/title",
+        "--align", "center", "--line-spacing", "1.15",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("段落样式"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "写后 check 失败：{err}");
+}
+
+#[test]
+fn substr_only_affects_slice() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("text-sub");
+    let dst = dir.join("out.key");
+    let text = {
+        let (_, out, _) = common::run_kn(&["text-get", k.to_str().unwrap(), "slide:1/title"]);
+        out.trim().to_string()
+    };
+    if text.is_empty() { return }
+    let sub: String = text.chars().take(2).collect();
+    let (code, _o, err) = common::run_kn(&[
+        "text-style", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/title",
+        "--color", "#00AA00", "--substr", &sub,
+    ]);
+    assert_eq!(code, 0, "{err}");
+    assert!(fs::metadata(&dst).unwrap().len() > 0);
+}
