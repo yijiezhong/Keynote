@@ -1,7 +1,7 @@
 //! 文本对象：任意形状/文本框/占位符/备注的文字读写与字符/段落样式。
 use prost::Message;
 
-use crate::{iwa, object, schema, tsp, tss, tswp, write};
+use crate::{iwa, object, reflect, schema, tsp, tss, tswp, write};
 
 /// 解析任意文本对象到 TSWP.StorageArchive 的 ident。
 pub fn storage_of(
@@ -542,4 +542,87 @@ pub fn style_para(
     append_object(&mut docs, di, type_id, blob, new_id, tpl.as_ref());
     write::save_docs(src, dst, &docs)?;
     Ok(new_id)
+}
+
+/// 文本所在形状对象（占位符取其 ShapeInfoArchive）。
+pub fn shape_of(
+    map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
+    ident: u64,
+) -> Result<u64, String> {
+    let (t, b) = map.get(&ident).ok_or("对象不存在")?;
+    match schema::type_name(*t) {
+        Some("TSWP.ShapeInfoArchive") => Ok(ident),
+        Some("KN.PlaceholderArchive") => {
+            let ph = <crate::kn::PlaceholderArchive as Message>::decode(b.as_slice()).map_err(|e| e.to_string())?;
+            let _ = &ph;
+            // PlaceholderArchive 的 super 是内嵌 ShapeInfoArchive，不是引用；
+            // 占位符本身即 drawable，样式在 slide 级。用自身 ident 兜底。
+            Ok(ident)
+        }
+        other => Err(format!("{other:?} 不是文本形状")),
+    }
+}
+
+/// 文本分栏：设置所属形状样式的 columns。
+pub fn set_columns(src: &str, dst: &str, ref_str: &str, count: u32, gap: Option<f32>) -> Result<u64, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let shape_id = shape_of(&map, ident)?;
+    let (shape_type, shape_msg) = reflect::decode_ident(&map, shape_id)?;
+
+    // 取样式引用（形状或占位符的父级链）
+    let style_id = style_ref_of(&shape_msg, &shape_type)?;
+    let (style_type, mut style_msg) = reflect::decode_ident(&map, style_id)?;
+    if !style_type.starts_with("TSWP.ShapeStyle") {
+        return Err(format!("{style_type} 不支持分栏"));
+    }
+    reflect::set_path(&mut style_msg, "shape_properties.columns_null", "false")?;
+    reflect::set_path(&mut style_msg, "shape_properties.columns.equal_columns.count", &count.to_string())?;
+    if let Some(g) = gap {
+        reflect::set_path(&mut style_msg, "shape_properties.columns.equal_columns.gap", &g.to_string())?;
+    }
+
+    let new_id = max_ident(&docs) + 1;
+    let type_id = schema::type_id(&style_type).ok_or("registry 缺形状样式")?;
+    let blob = style_msg.encode_to_vec();
+    let (sdi, ssi, _soi) = write::find_object(&docs, style_id, "").ok_or("找不到形状样式")?;
+    let tpl = docs[sdi].segs[ssi].clone();
+    append_object(&mut docs, sdi, type_id, blob, new_id, Some(&tpl));
+    if let Some(ss) = reflect::get_path(&style_msg, "super.stylesheet.identifier").ok().and_then(|v| v.as_u64()) {
+        let (d2, s2, o2) = write::find_object(&docs, ss, "").ok_or("找不到样式表")?;
+        let mut sheet = <crate::tss::StylesheetArchive as Message>::decode(docs[d2].segs[s2].objs[o2].as_slice())
+            .map_err(|e| e.to_string())?;
+        if !sheet.styles.iter().any(|r| r.identifier == new_id) {
+            sheet.styles.push(tsp::Reference { identifier: new_id, ..Default::default() });
+        }
+        docs[d2].segs[s2].objs[o2] = sheet.encode_to_vec();
+    }
+    // 写回形状的样式引用
+    let path = match shape_type.as_str() {
+        "TSWP.ShapeInfoArchive" => "super.style.identifier",
+        _ => "style.identifier",
+    };
+    let mut shape2 = shape_msg.clone();
+    reflect::set_path(&mut shape2, path, &new_id.to_string())?;
+    let (di, si, oi) = write::find_object(&docs, shape_id, "").ok_or("找不到形状")?;
+    docs[di].segs[si].objs[oi] = shape2.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(new_id)
+}
+
+fn style_ref_of(msg: &prost_reflect::DynamicMessage, type_name: &str) -> Result<u64, String> {
+    let candidates = match type_name {
+        "TSWP.ShapeInfoArchive" => vec!["super.style.identifier"],
+        "KN.PlaceholderArchive" => vec!["super.style.identifier", "style.identifier"],
+        _ => vec!["style.identifier"],
+    };
+    for p in candidates {
+        if let Ok(v) = reflect::get_path(msg, p) {
+            if let Some(id) = v.as_u64() {
+                return Ok(id);
+            }
+        }
+    }
+    Err("该对象没有样式引用".into())
 }

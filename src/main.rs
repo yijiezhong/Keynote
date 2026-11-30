@@ -96,6 +96,7 @@ fn usage() {
   kn layouts  <deck.key>                   列出版式/母版（master:名字）
   kn media    <src> <dst> <ref> k=v...      影片/音频播放属性
   kn media-props <deck.key> <ref>           查看媒体字段
+  kn columns  <src> <dst> <ref> <列数> [间距] 文本分栏
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -309,6 +310,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("media-props") => {
             if args.len() < 3 { eprintln!("用法: kn media-props <deck.key> <ref>"); std::process::exit(2); }
             mediacmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("columns") => {
+            if args.len() < 6 { eprintln!("用法: kn columns <src> <dst> <ref> <列数> [间距]"); std::process::exit(2); }
+            let count: u32 = args[4].parse().map_err(|_| "列数不是整数")?;
+            let gap: Option<f32> = args.get(5).and_then(|v| v.parse().ok());
+            let id = textcmd::set_columns(&args[1], &args[2], &args[3], count, gap).map_err(|e| e.to_string())?;
+            println!("已写出 {}（分栏已设置，新样式 ident={id}）", args[2]);
             Ok(())
         }
         Some("check") => {

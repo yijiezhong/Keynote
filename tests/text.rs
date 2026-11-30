@@ -7,6 +7,10 @@ fn deck() -> Option<std::path::PathBuf> {
     common::sample_deck()
 }
 
+fn rich() -> Option<std::path::PathBuf> {
+    common::sample_deck_rich()
+}
+
 #[test]
 fn read_placeholder_text() {
     let Some(k) = deck() else { return };
@@ -76,4 +80,18 @@ fn substr_only_affects_slice() {
     ]);
     assert_eq!(code, 0, "{err}");
     assert!(fs::metadata(&dst).unwrap().len() > 0);
+}
+
+#[test]
+fn columns_on_text_box() {
+    let Some(d) = rich() else { return };
+    let dir = common::temp_dir("text-col");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "columns", d.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/shape/1", "2", "24",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("分栏"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
 }

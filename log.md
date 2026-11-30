@@ -154,3 +154,12 @@
 - 测试：`tests/shape.rs::gradient_fill`
 - 验证：Keynote 打开 OK（14 页）
 - 提交：本轮提交
+
+## 2026-12-01 01:07 · 对象：文本（分栏补齐）
+
+- 完成：文本框分栏（列数 + 间距），写入 TSWP.ShapeStyleArchive.shape_properties.columns
+- 限制：占位符没有独立形状样式引用（样式来自版式），暂不支持单独分栏
+- 命令：`kn columns <src> <dst> <ref> <列数> [间距]`
+- 测试：`tests/text.rs::columns_on_text_box`
+- 验证：Keynote 打开 OK（14 页）
+- 提交：本轮提交
