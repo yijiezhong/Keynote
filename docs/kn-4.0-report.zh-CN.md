@@ -38,7 +38,7 @@
 | 文档 | `doc` `doc-props` | 尺寸（`--scale` 等比缩放对象与字号）、页码、循环、自动播放、语言、空闲计时 |
 | 动画/转场 | `build` `transition` | 效果、动画类型、时长、延迟、方向、投递、自动标志 |
 | 链接/批注 | `link` `link-get` `comment-add` `comment-get` `comment-set` | URL/跳页/邮件/退出、批注新建与读写 |
-| 对象通用 | `object` `object-props` | 锁定、纵横比、无障碍描述、题注显隐、翻转 |
+| 对象通用 | `object` `object-props` `align` `zorder` | 锁定、纵横比、无障碍描述、题注显隐、翻转、多对象对齐、层级 |
 | 媒体 | `media` `media-props` | 起止时间、海报帧、音量、自动播放、跨页、循环 |
 | 母版/主题 | `layouts` `theme-colors` | 版式列举与 `master:N` 寻址、主题色板只读 |
 | 导出/工具 | `export-pdf` `export-png` `doctor` | PDF 导出、逐页 PNG 导出（验证用）、环境自检 |
