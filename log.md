@@ -595,3 +595,9 @@
 - 说明：按用户要求不推 NAS/GitHub（第 50 轮本应 push，已遵循用户口径跳过）
 - 测试：`tests/charts_json.rs`
 - 提交：本轮提交
+
+## 2026-12-01 02:38 · 改进：`kn links --json`
+
+- 超链接清单支持 JSON（ident/kind/url）
+- 测试：`tests/links_json.rs`
+- 提交：本轮提交

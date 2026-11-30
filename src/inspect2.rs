@@ -4,10 +4,11 @@ use prost::Message;
 use crate::write;
 use crate::{kn, tsd, tswp};
 
-pub fn links(path: &str) -> Result<(), String> {
+pub fn links(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut n = 0usize;
+    let mut rows = Vec::new();
     for (id, (_t, b)) in &map {
         if let Ok(m) = <tswp::HyperlinkFieldArchive as Message>::decode(b.as_slice()) {
             let url = m.url_ref.clone().unwrap_or_default();
@@ -19,11 +20,19 @@ pub fn links(path: &str) -> Result<(), String> {
                 continue;
             }
             let kind = if url.starts_with("?slideid=") { "页内跳转" } else { "URL" };
-            println!("{id:>10}  {kind}  {url}");
+            if json {
+                rows.push(serde_json::json!({ "ident": id, "kind": kind, "url": url }));
+            } else {
+                println!("{id:>10}  {kind}  {url}");
+            }
             n += 1;
         }
     }
-    println!("共 {n} 个超链接");
+    if json {
+        println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+    } else {
+        println!("共 {n} 个超链接");
+    }
     Ok(())
 }
 
