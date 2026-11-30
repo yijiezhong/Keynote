@@ -85,6 +85,7 @@ fn usage() {
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
   kn export-png <src.key> <out-dir> [dpi]   导出每页 PNG（验证用）
   kn doctor                                  环境自检（Keynote/pdftoppm/descriptor）
+  kn version                                 显示版本
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
   kn theme-colors <deck.key>                列出主题色
@@ -598,6 +599,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let filter = args.get(1).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
             let json = args.iter().any(|a| a == "--json");
             reflect::schema(filter, json).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("version") | Some("--version") | Some("-V") => {
+            println!("kn {}（descriptor {} 类型）", env!("CARGO_PKG_VERSION"), reflect::pool().all_messages().count());
             Ok(())
         }
         None | Some("help") | Some("--help") | Some("-h") => {
