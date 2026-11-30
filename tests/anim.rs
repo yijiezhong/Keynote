@@ -58,3 +58,18 @@ fn reject_unknown() {
     assert_ne!(code, 0);
     assert!(err.contains("未知构建属性"), "{err}");
 }
+
+#[test]
+fn build_order() {
+    let Some(deck) = deck() else { return };
+    let Some(id) = first_build(&deck) else { return };
+    let dir = common::temp_dir("anim-order");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "build-order", deck.to_str().unwrap(), dst.to_str().unwrap(), &id, "3",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("顺序设为"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

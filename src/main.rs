@@ -104,6 +104,7 @@ fn usage() {
   kn doc      <src> <dst> k=v... [--scale]  文档尺寸/页码/循环/自动播放/语言（--scale 等比缩放对象）
   kn doc-props <deck.key>                   查看演示设置
   kn build    <src> <dst> <ident> k=v...    构建动画效果/时长/延迟/方向
+  kn build-order <src> <dst> <ident> <序号>  设置构建顺序
   kn transition <src> <dst> <slide:N> k=v... 转场参数
   kn link     <src> <dst> <ref> <目标>      对象链接（URL/跳页/邮件/退出）
   kn link-get <deck.key> <ref>              读链接
@@ -536,6 +537,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let to: u32 = args[5].parse().map_err(|_| "目标列不是整数")?;
             table::move_col(&args[1], &args[2], ident, from, to).map_err(|e| e.to_string())?;
             println!("已写出 {}（第 {from} 列移到第 {to} 列）", args[2]);
+            Ok(())
+        }
+        Some("build-order") => {
+            if args.len() < 5 { eprintln!("用法: kn build-order <src> <dst> <build-ident> <序号>"); std::process::exit(2); }
+            let id: u64 = args[3].parse().map_err(|_| "build ident 不是整数")?;
+            let idx: u32 = args[4].parse().map_err(|_| "序号不是整数")?;
+            animcmd::set_build_order(&args[1], &args[2], id, idx).map_err(|e| e.to_string())?;
+            println!("已写出 {}（build {id} 顺序设为 {idx}）", args[2]);
             Ok(())
         }
         Some("check") => {

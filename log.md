@@ -527,3 +527,10 @@
 - 验证：check 引用完整；Keynote 打开 OK（23 页）
 - 测试：`tests/table.rs::cell_alignment_and_padding`
 - 提交：本轮提交
+
+## 2026-12-01 02:28 · 对象：动画（构建顺序）
+
+- 完成：`kn build-order <src> <dst> <build-ident> <序号>`，遍历 BuildChunkArchive 找到对应块并设 index
+- 验证：check 通过（悬空 2 处为原文件自带）；Keynote 打开 OK（123 页）
+- 测试：`tests/anim.rs::build_order`
+- 提交：本轮提交

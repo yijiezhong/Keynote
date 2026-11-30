@@ -63,3 +63,24 @@ pub fn transition_apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &slide.encode_to_vec())?;
     Ok(())
 }
+
+/// 设置构建块的顺序号（index）。
+pub fn set_build_order(src: &str, dst: &str, build_id: u64, index: u32) -> Result<(), String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let mut found = 0usize;
+    for (id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("KN.BuildChunkArchive") { continue }
+        let Ok(mut chunk) = <crate::kn::BuildChunkArchive as prost::Message>::decode(b.as_slice()) else { continue };
+        if chunk.build.as_ref().map(|r| r.identifier) != Some(build_id) { continue }
+        chunk.index = Some(index);
+        let (di, si, oi) = write::find_object(&docs, *id, "").ok_or("找不到构建块")?;
+        write::save_rewrite(src, dst, &docs[di].name, si, oi, &chunk.encode_to_vec())?;
+        found += 1;
+        break;
+    }
+    if found == 0 {
+        return Err(format!("找不到 build {build_id} 对应的构建块"));
+    }
+    Ok(())
+}
