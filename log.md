@@ -278,3 +278,11 @@
 - 测试：`tests/annot.rs::comment_add_and_read`
 - 验证：Keynote 打开 OK（21 页），check 无新增悬空
 - 提交：本轮提交
+
+## 2026-12-01 01:40 · 调查：表格 Cell 紧凑编码（REA 方向）
+
+- 结论：Keynote 的表格实现位于 `/Applications/Keynote.app/Contents/Frameworks/TSTables.framework`（52 MB，arm64+x86_64）
+- 符号可用：`_OBJC_CLASS_$_TSTCell`、`TSTCellStorage`、`cellStorageRefAtCellID:`、`enumerateCellStoragesRowByRowToMaxID:withBlock:` 等
+- 文件里的 16–40 字节是 TSTCell/TSTCellStorage 的紧凑序列化，不是 protobuf；要改数字格式需逆向该序列化函数（后续可用 REA 分析 `TSTCell` 的编码/解码方法）
+- AppleScript 的 `cell` 无 format 属性，无法用它生成对照样例
+- 本轮结论：表格逐格数字格式暂保持「已知限制」，已记录逆向入口
