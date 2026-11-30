@@ -163,3 +163,11 @@
 - 测试：`tests/text.rs::columns_on_text_box`
 - 验证：Keynote 打开 OK（14 页）
 - 提交：本轮提交
+
+## 2026-12-01 01:08 · 对象：文本（列表样式补齐）
+
+- 完成：给选中文本套用文档内已有列表样式（项目符号/编号等），生成独立段落样式
+- 命令：`kn list <src> <dst> <ref> <列表样式ident>`（ident 用 `kn styles` 查）
+- 测试：`tests/text.rs::apply_list_style`（自动从 styles 输出取 ident）
+- 验证：Keynote 打开 OK（21 页）
+- 提交：本轮提交

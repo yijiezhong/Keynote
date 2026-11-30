@@ -95,3 +95,20 @@ fn columns_on_text_box() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn apply_list_style() {
+    let Some(k) = deck() else { return };
+    let (_, styles, _e) = common::run_kn(&["styles", k.to_str().unwrap()]);
+    let line = match styles.lines().find(|l| l.contains("列表")) { Some(l) => l, None => return };
+    let id = match line.split_whitespace().next() { Some(s) => s.to_string(), None => return };
+    let dir = common::temp_dir("text-list");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "list", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/body", &id,
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("列表样式"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

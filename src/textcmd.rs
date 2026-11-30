@@ -626,3 +626,38 @@ fn style_ref_of(msg: &prost_reflect::DynamicMessage, type_name: &str) -> Result<
     }
     Err("该对象没有样式引用".into())
 }
+
+/// 给文本段落套用已有列表样式。
+pub fn set_list(src: &str, dst: &str, ref_str: &str, list_style_id: u64) -> Result<u64, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let sid = storage_of(&map, ident)?;
+    let (di, si, oi, mut st) = load_storage(&docs, sid)?;
+
+    let para_id = st
+        .table_para_style
+        .as_ref()
+        .and_then(|t| t.entries.first())
+        .and_then(|e| e.object.as_ref())
+        .map(|r| r.identifier)
+        .ok_or("该文本没有段落样式记录")?;
+    let (_pt, mut para_msg) = reflect::decode_ident(&map, para_id)?;
+    reflect::set_path(&mut para_msg, "para_properties.list_style_null", "false")?;
+    reflect::set_path(&mut para_msg, "para_properties.list_style.identifier", &list_style_id.to_string())?;
+
+    let new_id = max_ident(&docs) + 1;
+    let blob = para_msg.encode_to_vec();
+    let type_id = schema::type_id("TSWP.ParagraphStyleArchive").ok_or("registry 缺段落样式")?;
+    let (pdi, psi, _poi) = write::find_object(&docs, para_id, "").ok_or("找不到段落样式")?;
+    let tpl = docs[pdi].segs[psi].clone();
+    append_object(&mut docs, pdi, type_id, blob, new_id, Some(&tpl));
+
+    let full = st.text.join("");
+    let text_len = full.chars().count();
+    let tbl = st.table_para_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+    apply_range(tbl, 0, text_len, new_id, text_len);
+    docs[di].segs[si].objs[oi] = st.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(new_id)
+}

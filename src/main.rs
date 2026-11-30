@@ -97,6 +97,7 @@ fn usage() {
   kn media    <src> <dst> <ref> k=v...      影片/音频播放属性
   kn media-props <deck.key> <ref>           查看媒体字段
   kn columns  <src> <dst> <ref> <列数> [间距] 文本分栏
+  kn list     <src> <dst> <ref> <列表样式ident> 套用列表样式
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -318,6 +319,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let gap: Option<f32> = args.get(5).and_then(|v| v.parse().ok());
             let id = textcmd::set_columns(&args[1], &args[2], &args[3], count, gap).map_err(|e| e.to_string())?;
             println!("已写出 {}（分栏已设置，新样式 ident={id}）", args[2]);
+            Ok(())
+        }
+        Some("list") => {
+            if args.len() < 5 { eprintln!("用法: kn list <src> <dst> <ref> <列表样式ident>（用 kn styles 查）"); std::process::exit(2); }
+            let id: u64 = args[4].parse().map_err(|_| "列表样式 ident 不是整数")?;
+            let new_id = textcmd::set_list(&args[1], &args[2], &args[3], id).map_err(|e| e.to_string())?;
+            println!("已写出 {}（新段落样式 ident={new_id}，列表样式 {id}）", args[2]);
             Ok(())
         }
         Some("check") => {
