@@ -49,3 +49,25 @@ fn image_geometry() {
     assert_eq!(code, 0);
     assert_eq!(v.trim(), "100.0");
 }
+
+#[test]
+fn mask_create_and_update() {
+    let Some(deck) = rich() else { return };
+    let dir = common::temp_dir("image-mask");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "image-mask", deck.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/image/0",
+        "10", "20", "400", "300", "16",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+
+    // 二次修改走「已有遮罩」分支
+    let dst2 = dir.join("out2.key");
+    let (code, _o, err) = common::run_kn(&[
+        "image-mask", dst.to_str().unwrap(), dst2.to_str().unwrap(), "slide:1/image/0",
+        "0", "0", "200", "150",
+    ]);
+    assert_eq!(code, 0, "{err}");
+}

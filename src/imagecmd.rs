@@ -145,3 +145,116 @@ pub fn list_props(path: &str, ref_str: &str) -> Result<(), String> {
     println!("{}", serde_json::to_string_pretty(&reflect::message_to_json(&msg, false)).map_err(|e| e.to_string())?);
     Ok(())
 }
+
+/// 矩形遮罩：有则改，无则建。参数是遮罩矩形（相对图像坐标）。
+pub fn set_mask(
+    src: &str,
+    dst: &str,
+    ref_str: &str,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    radius: Option<f32>,
+) -> Result<(), String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (type_name, mut img) = reflect::decode_ident(&map, ident)?;
+    if type_name != "TSD.ImageArchive" {
+        return Err(format!("{ref_str} 不是图像对象"));
+    }
+
+    // 已有遮罩？
+    let existing = reflect::get_path(&img, "mask.identifier")
+        .ok()
+        .and_then(|v| v.as_u64())
+        .filter(|id| *id > 0 && map.contains_key(id));
+    let mut mask_id = existing;
+    if let Some(mid) = existing {
+        // 改路径源尺寸与几何
+        let (mtype, mut mask) = reflect::decode_ident(&map, mid)?;
+        if mtype != "TSD.MaskArchive" {
+            return Err("遮罩对象类型异常".into());
+        }
+        reflect::set_path(&mut mask, "pathsource.scalar_path_source.naturalSize.width", &w.to_string())?;
+        reflect::set_path(&mut mask, "pathsource.scalar_path_source.naturalSize.height", &h.to_string())?;
+        if let Some(r) = radius {
+            reflect::set_path(&mut mask, "pathsource.scalar_path_source.scalar", &r.to_string())?;
+        }
+        reflect::set_path(&mut mask, "super.geometry.position.x", &x.to_string())?;
+        reflect::set_path(&mut mask, "super.geometry.position.y", &y.to_string())?;
+        reflect::set_path(&mut mask, "super.geometry.size.width", &w.to_string())?;
+        reflect::set_path(&mut mask, "super.geometry.size.height", &h.to_string())?;
+        let (di, si, oi) = write::find_object(&docs, mid, "").ok_or("找不到遮罩")?;
+        docs[di].segs[si].objs[oi] = mask.encode_to_vec();
+    } else {
+        // 新建矩形遮罩
+        let mask_id_new = crate::textcmd::max_ident(&docs) + 1;
+        let mask_json = serde_json::json!({
+            "pathsource": {
+                "scalar_path_source": {
+                    "type": 0,
+                    "naturalSize": {"width": w, "height": h},
+                    "scalar": radius.unwrap_or(0.0)
+                }
+            },
+            "super": {
+                "geometry": {
+                    "position": {"x": x, "y": y},
+                    "size": {"width": w, "height": h}
+                }
+            }
+        });
+        // 用反射从 JSON 构造
+        let md = crate::reflect::pool()
+            .get_message_by_name("TSD.MaskArchive")
+            .ok_or("descriptor 缺 MaskArchive")?;
+        let text = serde_json::to_string(&mask_json).map_err(|e| e.to_string())?;
+        let mut msg = prost_reflect::DynamicMessage::new(md);
+        apply_json(&mut msg, &text)?;
+        let type_id = schema::type_id("TSD.MaskArchive").ok_or("registry 缺 MaskArchive")?;
+        let blob = msg.encode_to_vec();
+        let (di, _si, _oi) = write::find_object(&docs, ident, "").ok_or("找不到图像对象")?;
+        crate::textcmd::append_object(&mut docs, di, type_id, blob, mask_id_new, None);
+        reflect::set_path(&mut img, "mask.identifier", &mask_id_new.to_string())?;
+        mask_id = Some(mask_id_new);
+    }
+
+    let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到图像对象")?;
+    docs[di].segs[si].objs[oi] = img.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    let _ = mask_id;
+    Ok(())
+}
+
+fn apply_json(msg: &mut prost_reflect::DynamicMessage, text: &str) -> Result<(), String> {
+    let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    fn walk(msg: &mut prost_reflect::DynamicMessage, v: &serde_json::Value) -> Result<(), String> {
+        let obj = v.as_object().ok_or("JSON 应为对象")?;
+        for (k, val) in obj {
+            if val.is_null() { continue }
+            if let Some(o) = val.as_object() {
+                let f = msg.descriptor().get_field_by_name(k).ok_or_else(|| format!("字段不存在：{k}"))?;
+                let md = match f.kind() {
+                    prost_reflect::Kind::Message(md) => md.clone(),
+                    _ => return Err(format!("{k} 不是结构体")),
+                };
+                let mut child = match msg.get_field(&f).as_ref() {
+                    prost_reflect::Value::Message(m) => m.clone(),
+                    _ => prost_reflect::DynamicMessage::new(md),
+                };
+                walk(&mut child, val)?;
+                msg.set_field(&f, prost_reflect::Value::Message(child));
+            } else {
+                let s = match val {
+                    serde_json::Value::String(s) => s.clone(),
+                    other => other.to_string(),
+                };
+                reflect::set_path(msg, k, &s)?;
+            }
+        }
+        Ok(())
+    }
+    walk(msg, &v)
+}

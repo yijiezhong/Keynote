@@ -78,6 +78,7 @@ fn usage() {
   kn shape-props <deck.key> <ref>           查看形状样式全字段
   kn image    <src> <dst> <ref> k=v...      图像几何/透明度/边框/阴影/调整
   kn image-props <deck.key> <ref>           查看图像全字段
+  kn image-mask <src> <dst> <ref> x y w h [r] 图像矩形遮罩/裁剪
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
   kn table-props <deck.key> <ref>           查看表格模型全字段
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
@@ -326,6 +327,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let id: u64 = args[4].parse().map_err(|_| "列表样式 ident 不是整数")?;
             let new_id = textcmd::set_list(&args[1], &args[2], &args[3], id).map_err(|e| e.to_string())?;
             println!("已写出 {}（新段落样式 ident={new_id}，列表样式 {id}）", args[2]);
+            Ok(())
+        }
+        Some("image-mask") => {
+            if args.len() < 8 { eprintln!("用法: kn image-mask <src> <dst> <ref> <x> <y> <w> <h> [圆角]"); std::process::exit(2); }
+            let parse = |i: usize| args[i].parse::<f32>().map_err(|_| "参数不是数字".to_string());
+            let x = parse(4)?; let y = parse(5)?; let w = parse(6)?; let h = parse(7)?;
+            let r = if args.len() > 8 { Some(parse(8)?) } else { None };
+            imagecmd::set_mask(&args[1], &args[2], &args[3], x, y, w, h, r).map_err(|e| e.to_string())?;
+            println!("已写出 {}（图像遮罩已设置）", args[2]);
             Ok(())
         }
         Some("check") => {
