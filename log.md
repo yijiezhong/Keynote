@@ -294,3 +294,11 @@
 - 测试：`tests/table.rs::hidden_rows_and_cols`
 - 验证：Keynote 打开 OK（23 页）
 - 提交：本轮提交
+
+## 2026-12-01 01:53 · 尝试并回滚：AppleScript 新建版式
+
+- 调查：Keynote 的 sdef 确实有 `slide layout` 与 `theme` 类，`make new slide layout` 单步测试返回 OK
+- 实测：完整脚本（打开→建版式→保存）在 Keynote Creator Studio 上卡住无返回，90 秒超时
+- 判断：版式创建会触发 UI 流程（命名/模板选择），不适合无人值守
+- 处理：移除 `layout-add`/`layout-del`，保留 `layouts` 只读列举
+- 提交：本轮提交
