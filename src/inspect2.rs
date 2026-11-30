@@ -36,11 +36,12 @@ pub fn links(path: &str, json: bool) -> Result<(), String> {
     Ok(())
 }
 
-pub fn transitions(path: &str) -> Result<(), String> {
+pub fn transitions(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let slides = write::slides(&map);
     let mut n = 0usize;
+    let mut rows = Vec::new();
     for (i, sa) in slides.iter().enumerate() {
         let attrs = sa.transition.attributes.animation_attributes.as_ref();
         let effect = attrs.and_then(|a| a.effect.clone()).unwrap_or_default();
@@ -48,10 +49,18 @@ pub fn transitions(path: &str) -> Result<(), String> {
         if effect.is_empty() && dur == 0.0 {
             continue;
         }
-        println!("第 {} 页：effect={} duration={dur}", i + 1, if effect.is_empty() { "(默认)" } else { &effect });
+        if json {
+            rows.push(serde_json::json!({ "page": i + 1, "effect": effect, "duration": dur }));
+        } else {
+            println!("第 {} 页：effect={} duration={dur}", i + 1, if effect.is_empty() { "(默认)" } else { &effect });
+        }
         n += 1;
     }
-    println!("共 {n} 页有转场");
+    if json {
+        println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+    } else {
+        println!("共 {n} 页有转场");
+    }
     Ok(())
 }
 

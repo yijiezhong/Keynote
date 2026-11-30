@@ -54,7 +54,7 @@ fn usage() {
     println!("  kn set-transition <src> <dst> <页> <effect> [duration]");
     println!("  kn add-build <src> <dst> <页> <路径> [effect]");
     println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true]");
-    println!("  kn transitions <deck.key>");
+    println!("  kn transitions <deck.key> [--json]");
     println!("  kn audit <deck.key>
   kn stats <deck.key>                      页数/字数统计");
     println!("  kn check-notes <deck.key> [--require 文本]");
@@ -1076,7 +1076,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("transitions") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            inspect2::transitions(p).map_err(|e| e.to_string())?;
+            let json = args.iter().any(|a| a == "--json");
+            inspect2::transitions(p, json).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("builds") | Some("builds-list") => {

@@ -607,3 +607,9 @@
 - 图片清单支持 JSON（ident/data/natural 尺寸）
 - 测试：`tests/images_json.rs`
 - 提交：本轮提交
+
+## 2026-12-01 02:39 · 改进：`kn transitions --json`
+
+- 转场清单支持 JSON（page/effect/duration）
+- 测试：`tests/transitions_json.rs`
+- 提交：本轮提交
