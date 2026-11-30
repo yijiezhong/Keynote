@@ -571,7 +571,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("table-format") => {
-            if args.len() < 8 { eprintln!("用法: kn table-format <src> <dst> <ref> <行> <列> <currency|number|percent|date|text> [--currency CNY] [--decimals N] [--thousands]"); std::process::exit(2); }
+            if args.len() < 7 { eprintln!("用法: kn table-format <src> <dst> <ref> <行> <列> <currency|number|percent|date|text> [--currency CNY] [--decimals N] [--thousands]"); std::process::exit(2); }
             let row: u32 = args[4].parse().map_err(|_| "行不是整数")?;
             let col: u32 = args[5].parse().map_err(|_| "列不是整数")?;
             let mut currency = None; let mut decimals = None; let mut thousands = false;

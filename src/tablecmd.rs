@@ -397,7 +397,7 @@ pub fn set_cell_format(
         "currency" => 257u32,
         "number" => 256,
         "percent" => 258,
-        "date" => 260,
+        "date" => return Err("日期格式暂不支持（单元格编码与其他类型不同）".into()),
         "text" => 0,
         other => return Err(format!("未知格式：{other}（currency|number|percent|date|text）")),
     };
@@ -447,16 +447,22 @@ pub fn set_cell_format(
     if e <= s || e - s < 36 || s + 36 > buf.len() {
         return Err("该单元格不是数字格（只有数字格支持数字格式）".into());
     }
-    // 「有格式」单元格需要在头部标记与尾部两处一起改（从 Keynote 改格式后的样本对照得出）
-    let val = [buf[s + 12], buf[s + 13], buf[s + 14], buf[s + 15]];
-    let pat: [u8; 36] = [
-        0x05, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x02, 0x08, 0x01, 0x50, 0x00, 0x00,
-        val[0], val[1], val[2], val[3],
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x30,
-        0x02, 0x00, 0x00, 0x00,
-        (key & 0xFF) as u8, ((key >> 8) & 0xFF) as u8, ((key >> 16) & 0xFF) as u8, ((key >> 24) & 0xFF) as u8,
-    ];
-    buf[s..s + 36].copy_from_slice(&pat);
+    // 货币格式需要同时改头部标记；百分比/数字只改尾部 key（对照样本得出）
+    if fmt == "currency" {
+        let val = [buf[s + 12], buf[s + 13], buf[s + 14], buf[s + 15]];
+        let pat: [u8; 36] = [
+            0x05, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x02, 0x08, 0x01, 0x50, 0x00, 0x00,
+            val[0], val[1], val[2], val[3],
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x30,
+            0x02, 0x00, 0x00, 0x00,
+            (key & 0xFF) as u8, ((key >> 8) & 0xFF) as u8, ((key >> 16) & 0xFF) as u8, ((key >> 24) & 0xFF) as u8,
+        ];
+        buf[s..s + 36].copy_from_slice(&pat);
+    } else {
+        for (i, b) in key.to_le_bytes().iter().enumerate() {
+            buf[s + 32 + i] = *b;
+        }
+    }
     row_info.cell_storage_buffer = Some(buf);
     row_info.cell_storage_buffer_pre_bnc = Vec::new();
     docs[ti].segs[si].objs[oi] = tile.encode_to_vec();
