@@ -474,3 +474,11 @@
 - 测试：`tests/text.rs::text_language_and_direction`
 - 注：竖排仍不支持（已验证会崩溃），这里只做 LTR/RTL 横排方向
 - 提交：本轮提交
+
+## 2026-12-01 02:21 · 对象：文本（段落分页控制）
+
+- 完成：`kn para --keep-next --page-break --widow --hyphenate`
+- 对应字段：keep_with_next / page_break_before / widow_control / hyphenate
+- 验证：Keynote 打开 OK（21 页）；check 引用完整
+- 测试：`tests/text.rs::paragraph_pagination_controls`
+- 提交：本轮提交

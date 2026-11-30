@@ -502,6 +502,10 @@ pub struct ParaOpts {
     pub right_indent: Option<f32>,
     pub first_line_indent: Option<f32>,
     pub keep_together: Option<bool>,
+    pub keep_with_next: Option<bool>,
+    pub page_break_before: Option<bool>,
+    pub widow_control: Option<bool>,
+    pub hyphenate: Option<bool>,
 }
 
 pub fn style_para(
@@ -559,6 +563,10 @@ pub fn style_para(
     if let Some(v) = opts.right_indent { pp.right_indent = Some(v); }
     if let Some(v) = opts.first_line_indent { pp.first_line_indent = Some(v); }
     if let Some(v) = opts.keep_together { pp.keep_lines_together = Some(v); }
+    if let Some(v) = opts.keep_with_next { pp.keep_with_next = Some(v); }
+    if let Some(v) = opts.page_break_before { pp.page_break_before = Some(v); }
+    if let Some(v) = opts.widow_control { pp.widow_control = Some(v); }
+    if let Some(v) = opts.hyphenate { pp.hyphenate = Some(v); }
 
     let stylesheet = style_sheet_of_storage(&map, sid).or_else(|| style_id.and_then(|id| stylesheet_of(&map, id)));
     let base = base_para_style(&map);

@@ -196,6 +196,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--right-indent" if i + 1 < args.len() => { o.right_indent = Some(args[i+1].parse().map_err(|_| "--right-indent 不是数字")?); i += 2; }
                     "--first-line-indent" if i + 1 < args.len() => { o.first_line_indent = Some(args[i+1].parse().map_err(|_| "--first-line-indent 不是数字")?); i += 2; }
                     "--keep-together" => { o.keep_together = Some(true); i += 1; }
+                    "--keep-next" => { o.keep_with_next = Some(true); i += 1; }
+                    "--page-break" => { o.page_break_before = Some(true); i += 1; }
+                    "--widow" => { o.widow_control = Some(true); i += 1; }
+                    "--hyphenate" => { o.hyphenate = Some(true); i += 1; }
                     "--substr" if i + 1 < args.len() => { substr = Some(args[i+1].clone()); i += 2; }
                     other => return Err(format!("未知参数：{other}").into()),
                 }
