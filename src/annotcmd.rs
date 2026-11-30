@@ -107,3 +107,51 @@ pub fn comment_set(src: &str, dst: &str, ref_str: &str, text: &str) -> Result<()
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &cs.encode_to_vec())?;
     Ok(())
 }
+
+/// 给对象新建批注（构造 CommentInfoArchive + CommentStorageArchive）。
+pub fn comment_add(src: &str, dst: &str, ref_str: &str, text: &str) -> Result<(), String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (type_name, mut obj) = reflect::decode_ident(&map, ident)?;
+
+    let top = crate::textcmd::max_ident(&docs);
+    let storage_id = top + 1;
+    let info_id = top + 2;
+
+    // 1) CommentStorageArchive
+    let cs_md = reflect::pool()
+        .get_message_by_name("TSD.CommentStorageArchive")
+        .ok_or("descriptor 缺 CommentStorageArchive")?;
+    let mut cs = prost_reflect::DynamicMessage::new(cs_md);
+    cs.set_field_by_name("text", prost_reflect::Value::String(text.to_string()));
+    let cs_type = schema::type_id("TSD.CommentStorageArchive").ok_or("registry 缺 CommentStorageArchive")?;
+    let (di, _si, _oi) = write::find_object(&docs, ident, "").ok_or("找不到对象")?;
+    crate::textcmd::append_object(&mut docs, di, cs_type, cs.encode_to_vec(), storage_id, None);
+
+    // 2) CommentInfoArchive
+    let ci_md = reflect::pool()
+        .get_message_by_name("TSWP.CommentInfoArchive")
+        .ok_or("descriptor 缺 CommentInfoArchive")?;
+    let mut ci = prost_reflect::DynamicMessage::new(ci_md);
+    reflect::set_path(&mut ci, "super.super.super.geometry.position.x", "0")?;
+    reflect::set_path(&mut ci, "super.super.super.geometry.position.y", "0")?;
+    reflect::set_path(&mut ci, "super.super.super.geometry.size.width", "200")?;
+    reflect::set_path(&mut ci, "super.super.super.geometry.size.height", "80")?;
+    reflect::set_path(&mut ci, "super.is_text_box", "false")?;
+    reflect::set_path(&mut ci, "comment_storage.identifier", &storage_id.to_string())?;
+    let ci_type = schema::type_id("TSWP.CommentInfoArchive").ok_or("registry 缺 CommentInfoArchive")?;
+    crate::textcmd::append_object(&mut docs, di, ci_type, ci.encode_to_vec(), info_id, None);
+
+    // 3) 目标对象的 comment 引用
+    let path = match type_name.as_str() {
+        "KN.PlaceholderArchive" => "super.super.super.comment.identifier",
+        "TSWP.ShapeInfoArchive" => "super.super.comment.identifier",
+        _ => "super.comment.identifier",
+    };
+    reflect::set_path(&mut obj, path, &info_id.to_string())?;
+    let (di2, si2, oi2) = write::find_object(&docs, ident, "").ok_or("找不到对象")?;
+    docs[di2].segs[si2].objs[oi2] = obj.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(())
+}

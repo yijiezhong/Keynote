@@ -100,6 +100,7 @@ fn usage() {
   kn link     <src> <dst> <ref> <目标>      对象链接（URL/跳页/邮件/退出）
   kn link-get <deck.key> <ref>              读链接
   kn comment-get/set <…>                    批注读写
+  kn comment-add <src> <dst> <ref> <文本>   新建批注
   kn dump     <deck.key> [--page N] [--all]  结构化导出（JSON）
   kn diff     <a.key> <b.key>               对象级差异
   kn layouts  <deck.key>                   列出版式/母版（master:名字）
@@ -399,6 +400,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("theme-colors") => {
             let p = args.get(1).ok_or("缺少文件")?;
             themecmd::list(p).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("comment-add") => {
+            if args.len() < 5 { eprintln!("用法: kn comment-add <src> <dst> <ref> <文本>"); std::process::exit(2); }
+            annotcmd::comment_add(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（批注已新建）", args[2]);
             Ok(())
         }
         Some("check") => {

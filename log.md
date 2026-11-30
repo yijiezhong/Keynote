@@ -269,3 +269,12 @@
 - 测试：`tests/theme.rs`、`tests/doc.rs::idle_timer_settings`
 - 教训：主题色被大量对象间接引用，直接改色值破坏一致性
 - 提交：本轮提交
+
+## 2026-12-01 01:38 · 对象：批注（新建补齐）
+
+- 完成：给任意对象新建批注（构造 CommentStorageArchive + CommentInfoArchive 并挂到 DrawableArchive.comment）
+- 关键：CommentInfoArchive 的几何在 3 层 super 之后（CommentInfo → ShapeInfo → Shape → Drawable）
+- 命令：`kn comment-add <src> <dst> <ref> <文本>`
+- 测试：`tests/annot.rs::comment_add_and_read`
+- 验证：Keynote 打开 OK（21 页），check 无新增悬空
+- 提交：本轮提交
