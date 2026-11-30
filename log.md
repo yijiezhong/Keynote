@@ -582,3 +582,9 @@
 - 大纲输出支持 JSON（page/title/body），便于脚本消费
 - 测试：`tests/outline.rs`
 - 提交：本轮提交
+
+## 2026-12-01 02:37 · 改进：`kn tables --json`
+
+- 表格清单支持 JSON（ident/rows/columns/name）
+- 测试：`tests/tables_json.rs`
+- 提交：本轮提交

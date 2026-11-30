@@ -18,11 +18,21 @@ fn tables_from(docs: &[write::Doc]) -> Vec<(u64, tst::TableModelArchive)> {
     out
 }
 
-pub fn list(path: &str) -> Result<(), String> {
+pub fn list(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let tables = tables_from(&docs);
     if tables.is_empty() {
         return Err("文档中没有表格".into());
+    }
+    if json {
+        let rows: Vec<serde_json::Value> = tables.iter().map(|(id, tm)| serde_json::json!({
+            "ident": id,
+            "rows": tm.number_of_rows,
+            "columns": tm.number_of_columns,
+            "name": tm.table_name,
+        })).collect();
+        println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        return Ok(());
     }
     println!("共 {} 个表格：", tables.len());
     for (id, tm) in &tables {
