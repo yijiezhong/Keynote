@@ -83,6 +83,7 @@ fn usage() {
   kn object   <src> <dst> <ref> k=v...      锁定/无障碍/题注显隐/翻转
   kn object-props <deck.key> <ref>          查看对象通用属性
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
+  kn export-png <src.key> <out-dir> [dpi]   导出每页 PNG（验证用）
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
   kn theme-colors <deck.key>                列出主题色
@@ -451,6 +452,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 3 { eprintln!("用法: kn export-pdf <src.key> <out.pdf>"); std::process::exit(2); }
             apple::export_pdf(&args[1], &args[2]).map_err(|e| e.to_string())?;
             println!("已导出 {}", args[2]);
+            Ok(())
+        }
+        Some("export-png") => {
+            if args.len() < 3 { eprintln!("用法: kn export-png <src.key> <out-dir> [dpi]"); std::process::exit(2); }
+            let dpi: u32 = args.get(3).and_then(|v| v.parse().ok()).unwrap_or(120);
+            let n = apple::export_png(&args[1], &args[2], dpi).map_err(|e| e.to_string())?;
+            println!("已导出 {n} 张 PNG 到 {}", args[2]);
             Ok(())
         }
         Some("check") => {

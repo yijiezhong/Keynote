@@ -368,3 +368,10 @@
 - 用途：预览与视觉验证（不是交付格式）；`tests/e2e.rs` 有 #[ignore] 用例，手动验证
 - 验证：Karpathy deck 导出成功（462 KB）
 - 提交：本轮提交
+
+## 2026-12-01 02:10 · 能力：PNG 逐页导出（验证用）
+
+- 完成：`kn export-png <src.key> <out-dir> [dpi]`，先经 Keynote 导出 PDF，再用 pdftoppm 转 PNG，临时 PDF 自动删除
+- 验证：Karpathy deck 导出 21 张 2400×1350 PNG，首页标题清晰
+- 用途：本地视觉验证（规则要求验证用 PNG）
+- 提交：本轮提交

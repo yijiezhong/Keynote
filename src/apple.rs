@@ -571,3 +571,27 @@ pub fn export_pdf(src: &str, dst: &str) -> Result<(), String> {
     run(EXPORT_PDF, &[src.into(), dst.into()])?;
     Ok(())
 }
+
+/// 导出每页 PNG（先经 PDF，再用 pdftoppm 转图；临时 PDF 自动删除）。
+pub fn export_png(src: &str, out_dir: &str, dpi: u32) -> Result<usize, String> {
+    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
+    let tmp = std::env::temp_dir().join(format!("kn_export_{}_{}.pdf", std::process::id(), nanos));
+    let tmp_s = tmp.to_string_lossy().to_string();
+    export_pdf(src, &tmp_s)?;
+    fs::create_dir_all(out_dir).map_err(|e| e.to_string())?;
+    let prefix = format!("{out_dir}/slide");
+    let out = Command::new("pdftoppm")
+        .args(["-png", "-r", &dpi.to_string(), &tmp_s, &prefix])
+        .output()
+        .map_err(|e| format!("需要 pdftoppm（poppler）：{e}"))?;
+    let _ = fs::remove_file(&tmp);
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+    }
+    let n = fs::read_dir(out_dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_name().to_string_lossy().starts_with("slide") && e.file_name().to_string_lossy().ends_with(".png"))
+        .count();
+    Ok(n)
+}
