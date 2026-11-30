@@ -628,3 +628,11 @@
 - 注意：对整页生效，help 已标注「谨慎」
 - 测试：`tests/object.rs::align_objects`
 - 提交：本轮提交
+
+## 2026-12-01 02:45 · 对象：层级（Z-order）
+
+- 完成：`kn zorder <src> <dst> <ref> <front|back>`，调整 slide.owned_drawables 顺序
+- 验证：check 引用完整；Keynote 打开 OK（14 页）
+- 测试：`tests/object.rs::zorder_change`
+- 覆盖率报告同步：对象通用 92%，TMAZOrder 从「未做」改为「部分支持」
+- 提交：本轮提交

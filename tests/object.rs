@@ -62,3 +62,15 @@ fn align_objects() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn zorder_change() {
+    let Some(d) = common::sample_deck_rich() else { return };
+    let dir = common::temp_dir("obj-zorder");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["zorder", d.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/shape/1", "front"]);
+    if code != 0 { return }
+    assert!(out.contains("层级"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

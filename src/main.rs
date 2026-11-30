@@ -83,6 +83,7 @@ fn usage() {
   kn path     <src> <dst> <ref> <点序号> [x=] [y=] 编辑形状路径点
   kn object   <src> <dst> <ref> k=v...      锁定/无障碍/题注显隐/翻转
   kn align    <src> <dst> <slide:N> <边> [--kind K] 多对象对齐（谨慎：对整页生效）
+  kn zorder   <src> <dst> <ref> <front|back> 调整对象层级
   kn object-props <deck.key> <ref>          查看对象通用属性
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
   kn export-png <src.key> <out-dir> [dpi]   导出每页 PNG（验证用）
@@ -560,6 +561,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let kind = args.iter().position(|a| a == "--kind").and_then(|i| args.get(i + 1)).cloned();
             let n = objcmd::align(&args[1], &args[2], &args[3], &args[4], kind.as_deref()).map_err(|e| e.to_string())?;
             println!("已写出 {}（{n} 个对象已对齐）", args[2]);
+            Ok(())
+        }
+        Some("zorder") => {
+            if args.len() < 5 { eprintln!("用法: kn zorder <src> <dst> <ref> <front|back>"); std::process::exit(2); }
+            let page = objcmd::zorder(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（第 {page} 页对象层级已调整）", args[2]);
             Ok(())
         }
         Some("check") => {

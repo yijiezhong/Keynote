@@ -123,3 +123,29 @@ pub fn align(src: &str, dst: &str, slide_ref: &str, edge: &str, kind_filter: Opt
     write::save_docs(src, dst, &docs)?;
     Ok(n)
 }
+
+/// 调整对象层级：front 置于最上，back 置于最下。
+pub fn zorder(src: &str, dst: &str, ref_str: &str, to: &str) -> Result<usize, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let target = object::resolve(&map, ref_str)?.ident;
+    let page = object::resolve(&map, ref_str)?.page;
+    if page == 0 { return Err("需要页面对象（slide:N/...）".into()) }
+    let ids = write::slide_node_ids(&map);
+    let node = <crate::kn::SlideNodeArchive as prost::Message>::decode(map.get(&ids[page - 1]).ok_or("页码越界")?.1.as_slice())
+        .map_err(|e| e.to_string())?;
+    let slide_id = node.slide.as_ref().ok_or("该页没有 SlideArchive")?.identifier;
+    let (_st, sb) = map.get(&slide_id).ok_or("找不到 SlideArchive")?;
+    let mut sa = <crate::kn::SlideArchive as prost::Message>::decode(sb.as_slice()).map_err(|e| e.to_string())?;
+    let pos = sa.owned_drawables.iter().position(|r| r.identifier == target).ok_or("该对象不在本页")?;
+    let item = sa.owned_drawables.remove(pos);
+    match to {
+        "front" => sa.owned_drawables.push(item),
+        "back" => sa.owned_drawables.insert(0, item),
+        other => return Err(format!("未知层级：{other}（front|back）")),
+    }
+    let (di, si, oi) = write::find_object(&docs, slide_id, "").ok_or("找不到 SlideArchive")?;
+    docs[di].segs[si].objs[oi] = sa.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(page)
+}
