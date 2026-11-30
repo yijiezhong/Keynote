@@ -164,6 +164,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--underline-color" if i + 1 < args.len() => { o.underline_color = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
                     "--underline-width" if i + 1 < args.len() => { o.underline_width = Some(args[i+1].parse().map_err(|_| "--underline-width 不是数字")?); i += 2; }
                     "--strike-color" if i + 1 < args.len() => { o.strike_color = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
+                    "--language" if i + 1 < args.len() => { o.language = Some(args[i+1].clone()); i += 2; }
+                    "--direction" if i + 1 < args.len() => { o.direction = Some(args[i+1].clone()); i += 2; }
                     "--underline" if i + 1 < args.len() => { o.underline = Some(args[i+1].clone()); i += 2; }
                     "--strike" if i + 1 < args.len() => { o.strikethru = Some(args[i+1].clone()); i += 2; }
                     "--baseline" if i + 1 < args.len() => { o.baseline = Some(args[i+1].parse().map_err(|_| "--baseline 不是数字")?); i += 2; }

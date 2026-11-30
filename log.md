@@ -466,3 +466,11 @@
 - 验证：Keynote 打开 OK（21 页）；导出 PNG 目检标题出现红色粗下划线，视觉确认
 - 测试：`tests/text.rs::underline_style`
 - 提交：本轮提交
+
+## 2026-12-01 02:20 · 对象：文本（语言 / 书写方向）
+
+- 完成：`--language zh-Hans`（char_properties.language）、`--direction ltr|rtl`（writing_direction）
+- 验证：Keynote 打开 OK（21 页），check 引用完整
+- 测试：`tests/text.rs::text_language_and_direction`
+- 注：竖排仍不支持（已验证会崩溃），这里只做 LTR/RTL 横排方向
+- 提交：本轮提交

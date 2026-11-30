@@ -354,6 +354,8 @@ pub struct CharOpts {
     pub underline_color: Option<(f32, f32, f32)>,
     pub underline_width: Option<f32>,
     pub strike_color: Option<(f32, f32, f32)>,
+    pub language: Option<String>,
+    pub direction: Option<String>,
 }
 
 fn color_of(rgb: (f32, f32, f32)) -> tsp::Color {
@@ -401,6 +403,17 @@ pub fn style_text(
     if let Some(c) = opts.color { cp.font_color = Some(color_of(c)); cp.font_color_null = Some(false); }
     if let Some(c) = opts.outline_color { cp.outline_color = Some(color_of(c)); cp.outline_color_null = Some(false); }
     if let Some(c) = opts.highlight { cp.background_color = Some(color_of(c)); cp.background_color_null = Some(false); }
+    if let Some(l) = &opts.language {
+        cp.language = Some(l.clone());
+        cp.language_null = Some(false);
+    }
+    if let Some(d) = &opts.direction {
+        cp.writing_direction = Some(match d.as_str() {
+            "ltr" | "left-to-right" => 0,
+            "rtl" | "right-to-left" => 1,
+            other => other.parse::<i32>().map_err(|_| format!("未知方向：{other}"))?,
+        });
+    }
     if let Some(c) = opts.underline_color { cp.underline_color = Some(color_of(c)); cp.underline_color_null = Some(false); }
     if let Some(v) = opts.underline_width { cp.underline_width = Some(v); }
     if let Some(c) = opts.strike_color { cp.strikethru_color = Some(color_of(c)); cp.strikethru_color_null = Some(false); }
