@@ -261,3 +261,11 @@
 - 测试：`tests/text.rs::drop_cap_toggle`
 - 验证：Keynote 打开 OK（21 页）
 - 提交：本轮提交
+
+## 2026-12-01 01:37 · 主题色板（只读）与演示空闲设置
+
+- 完成：`kn theme-colors` 列出主题色板（本机样例 30 色）；`kn doc` 增加空闲计时器开关与延时
+- 回滚：`kn theme` 写主题色会让 Keynote 打不开（open 返回 missing value），已移除写命令，保留只读列举
+- 测试：`tests/theme.rs`、`tests/doc.rs::idle_timer_settings`
+- 教训：主题色被大量对象间接引用，直接改色值破坏一致性
+- 提交：本轮提交

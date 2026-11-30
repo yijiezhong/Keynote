@@ -43,6 +43,11 @@ pub fn apply(src: &str, dst: &str, pairs: &[String]) -> Result<(), String> {
                 }
             }
             "autoplay-delay" => reflect::set_path(&mut show_msg, "autoplay_transition_delay", value)?,
+            "idle-timer" => {
+                let v = match value { "on" | "yes" => "true", "off" | "no" => "false", o => o };
+                reflect::set_path(&mut show_msg, "idle_timer_active", v)?;
+            }
+            "idle-delay" => reflect::set_path(&mut show_msg, "idle_timer_delay", value)?,
             "mode" => {
                 let m = match value {
                     "normal" => 0,

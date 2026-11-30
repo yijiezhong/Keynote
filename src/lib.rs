@@ -32,6 +32,7 @@ pub mod style;
 pub mod table;
 pub mod tablecmd;
 pub mod textcmd;
+pub mod themecmd;
 pub mod textstyle;
 pub mod write;
 

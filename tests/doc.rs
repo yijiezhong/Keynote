@@ -41,3 +41,17 @@ fn language_and_reject_unknown() {
     assert!(err.contains("未知文档属性"), "{err}");
     assert!(!dst2.exists());
 }
+
+#[test]
+fn idle_timer_settings() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("doc-idle");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&[
+        "doc", k.to_str().unwrap(), dst.to_str().unwrap(), "idle-timer=on", "idle-delay=120",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    let (code, props, _e) = common::run_kn(&["doc-props", dst.to_str().unwrap()]);
+    assert_eq!(code, 0);
+    assert!(props.contains("\"idle_timer_active\": true"), "{props}");
+}
