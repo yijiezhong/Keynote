@@ -496,3 +496,11 @@
 - 验证：check 引用完整；Keynote 打开 OK（14 页）；导出第 2 页视觉变化不明显（样例图片接近背景色），视觉待确认
 - 测试：`tests/slide.rs::background_image`
 - 提交：本轮提交
+
+## 2026-12-01 02:23 · 对象：文本（不等宽分栏）
+
+- 完成：`kn columns <src> <dst> <ref> <列数> [间距] --widths "3,1,1"`
+- 实现：构造 ColumnsArchive.NonEqualColumnsArchive（first + following[gap,width]）
+- 验证：check 引用完整；Keynote 打开 OK（14 页）
+- 测试：`tests/text.rs::unequal_columns`
+- 提交：本轮提交

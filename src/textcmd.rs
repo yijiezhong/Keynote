@@ -615,7 +615,7 @@ pub fn shape_of(
 }
 
 /// 文本分栏：设置所属形状样式的 columns。
-pub fn set_columns(src: &str, dst: &str, ref_str: &str, count: u32, gap: Option<f32>) -> Result<u64, String> {
+pub fn set_columns(src: &str, dst: &str, ref_str: &str, count: u32, gap: Option<f32>, widths: Option<&[f32]>) -> Result<u64, String> {
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
@@ -629,6 +629,78 @@ pub fn set_columns(src: &str, dst: &str, ref_str: &str, count: u32, gap: Option<
         return Err(format!("{style_type} 不支持分栏"));
     }
     reflect::set_path(&mut style_msg, "shape_properties.columns_null", "false")?;
+    if let Some(ws) = widths {
+        // 不等宽分栏：首个宽度 + 后续 (gap,width)
+        if ws.is_empty() { return Err("widths 不能为空".into()) }
+        let g = gap.unwrap_or(0.2);
+        reflect::set_path(&mut style_msg, "shape_properties.columns.non_equal_columns.first", &ws[0].to_string())?;
+        let col_field = style_msg
+            .descriptor()
+            .get_field_by_name("shape_properties")
+            .ok_or("缺 shape_properties")?;
+        let sp_md = match col_field.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("shape_properties 不是结构体".into()),
+        };
+        let mut sp = match style_msg.get_field(&col_field).as_ref() {
+            prost_reflect::Value::Message(m) => m.clone(),
+            _ => prost_reflect::DynamicMessage::new(sp_md),
+        };
+        let cols_field = sp.descriptor().get_field_by_name("columns").ok_or("缺 columns")?;
+        let cols_md = match cols_field.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("columns 不是结构体".into()),
+        };
+        let mut cols = match sp.get_field(&cols_field).as_ref() {
+            prost_reflect::Value::Message(m) => m.clone(),
+            _ => prost_reflect::DynamicMessage::new(cols_md),
+        };
+        let ne_field = cols.descriptor().get_field_by_name("non_equal_columns").ok_or("缺 non_equal_columns")?;
+        let ne_md = match ne_field.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("non_equal_columns 不是结构体".into()),
+        };
+        let mut ne = prost_reflect::DynamicMessage::new(ne_md);
+        ne.set_field_by_name("first", prost_reflect::Value::F32(ws[0]));
+        let follow_field = ne.descriptor().get_field_by_name("following").ok_or("缺 following")?;
+        let fw_md = match follow_field.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("following 不是结构体".into()),
+        };
+        let mut items = Vec::new();
+        for w in &ws[1..] {
+            let mut it = prost_reflect::DynamicMessage::new(fw_md.clone());
+            it.set_field_by_name("gap", prost_reflect::Value::F32(g));
+            it.set_field_by_name("width", prost_reflect::Value::F32(*w));
+            items.push(prost_reflect::Value::Message(it));
+        }
+        ne.set_field(&follow_field, prost_reflect::Value::List(items));
+        cols.set_field(&ne_field, prost_reflect::Value::Message(ne));
+        sp.set_field(&cols_field, prost_reflect::Value::Message(cols));
+        style_msg.set_field(&col_field, prost_reflect::Value::Message(sp));
+        let new_id = max_ident(&docs) + 1;
+        let type_id = schema::type_id(&style_type).ok_or("registry 缺形状样式")?;
+        let blob = style_msg.encode_to_vec();
+        let (sdi, ssi, _soi) = write::find_object(&docs, style_id, "").ok_or("找不到形状样式")?;
+        let tpl = docs[sdi].segs[ssi].clone();
+        append_object(&mut docs, sdi, type_id, blob, new_id, Some(&tpl));
+        if let Some(ss) = reflect::get_path(&style_msg, "super.stylesheet.identifier").ok().and_then(|v| v.as_u64()) {
+            let (d2, s2, o2) = write::find_object(&docs, ss, "").ok_or("找不到样式表")?;
+            let mut sheet = <crate::tss::StylesheetArchive as Message>::decode(docs[d2].segs[s2].objs[o2].as_slice())
+                .map_err(|e| e.to_string())?;
+            if !sheet.styles.iter().any(|r| r.identifier == new_id) {
+                sheet.styles.push(tsp::Reference { identifier: new_id, ..Default::default() });
+            }
+            docs[d2].segs[s2].objs[o2] = sheet.encode_to_vec();
+        }
+        let mut shape2 = shape_msg.clone();
+        let path = if shape_type == "TSWP.ShapeInfoArchive" { "super.style.identifier" } else { "style.identifier" };
+        reflect::set_path(&mut shape2, path, &new_id.to_string())?;
+        let (di, si, oi) = write::find_object(&docs, shape_id, "").ok_or("找不到形状")?;
+        docs[di].segs[si].objs[oi] = shape2.encode_to_vec();
+        write::save_docs(src, dst, &docs)?;
+        return Ok(new_id);
+    }
     reflect::set_path(&mut style_msg, "shape_properties.columns.equal_columns.count", &count.to_string())?;
     if let Some(g) = gap {
         reflect::set_path(&mut style_msg, "shape_properties.columns.equal_columns.gap", &g.to_string())?;

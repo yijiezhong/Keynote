@@ -224,3 +224,16 @@ fn paragraph_pagination_controls() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn unequal_columns() {
+    let Some(d) = rich() else { return };
+    let dir = common::temp_dir("text-necol");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "columns", d.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/shape/1", "3", "0.2", "--widths", "3,1,1",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

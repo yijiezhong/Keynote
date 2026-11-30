@@ -351,10 +351,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("columns") => {
-            if args.len() < 6 { eprintln!("用法: kn columns <src> <dst> <ref> <列数> [间距]"); std::process::exit(2); }
+            if args.len() < 6 { eprintln!("用法: kn columns <src> <dst> <ref> <列数> [间距] [--widths 3,1,1]"); std::process::exit(2); }
             let count: u32 = args[4].parse().map_err(|_| "列数不是整数")?;
             let gap: Option<f32> = args.get(5).and_then(|v| v.parse().ok());
-            let id = textcmd::set_columns(&args[1], &args[2], &args[3], count, gap).map_err(|e| e.to_string())?;
+            let mut widths: Option<Vec<f32>> = None;
+            let mut i = 5usize;
+            while i < args.len() {
+                if args[i] == "--widths" && i + 1 < args.len() {
+                    let ws: Result<Vec<f32>, _> = args[i+1].split(',').map(|v| v.trim().parse::<f32>()).collect();
+                    widths = Some(ws.map_err(|_| "--widths 里有非数字")?);
+                    i += 2;
+                } else { i += 1; }
+            }
+            let id = textcmd::set_columns(&args[1], &args[2], &args[3], count, gap, widths.as_deref()).map_err(|e| e.to_string())?;
             println!("已写出 {}（分栏已设置，新样式 ident={id}）", args[2]);
             Ok(())
         }
