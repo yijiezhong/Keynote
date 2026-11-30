@@ -19,6 +19,26 @@ pub fn audit(path: &str) -> Result<(), String> {
     }
     let map = write::ident_map(&docs);
     let slides = write::slides(&map);
+
+    // 内容体检：空标题 / 空正文 / 缺备注
+    let mut empty_title = 0usize;
+    let mut empty_body = 0usize;
+    let mut no_note = 0usize;
+    for sa in &slides {
+        let (t, b) = write::title_body_storage_ids(&map, sa);
+        let text_of = |sid: Option<u64>| -> String {
+            let Some(sid) = sid else { return String::new() };
+            let Some((_, raw)) = map.get(&sid) else { return String::new() };
+            <crate::tswp::StorageArchive as prost::Message>::decode(raw.as_slice())
+                .map(|s| s.text.join(""))
+                .unwrap_or_default()
+        };
+        if text_of(t).trim().is_empty() { empty_title += 1 }
+        if text_of(b).trim().is_empty() { empty_body += 1 }
+        if write::note_text(&map, sa).unwrap_or_default().trim().is_empty() { no_note += 1 }
+    }
+    println!("内容体检：空标题 {empty_title} 页，空正文 {empty_body} 页，无备注 {no_note} 页");
+
     let dups: Vec<u64> = idents.iter().filter(|(_, c)| **c > 1).map(|(id, _)| *id).collect();
     println!("IWA 文档：{} 个", docs.len());
     println!("段：{segments}，对象：{objects}，页面：{}", slides.len());

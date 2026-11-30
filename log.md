@@ -554,3 +554,9 @@
 - 对象索引支持机器可读输出（ref/ident/kind/page/label），便于脚本化
 - 测试：`tests/object.rs::refs_json`
 - 提交：本轮提交
+
+## 2026-12-01 02:33 · 改进：`kn audit` 增加内容体检
+
+- 输出空标题页数、空正文页数、无备注页数，再给结构检查结果
+- 测试：`tests/audit.rs`
+- 提交：本轮提交
