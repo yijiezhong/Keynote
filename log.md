@@ -542,3 +542,9 @@
 - 验证：check 引用完整；Keynote 打开 OK（23 页）
 - 测试：`tests/table.rs::header_column_and_footer_style`
 - 提交：本轮提交
+
+## 2026-12-01 02:32 · 改进：`kn types` 显示类型名
+
+- 之前只输出 type id，现在按对象数排序并显示 protobuf 全名（如 TSWP.StorageArchive）
+- 测试：`tests/types.rs`
+- 提交：本轮提交

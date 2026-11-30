@@ -443,8 +443,11 @@ pub fn types(path: &str) -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     println!("对象总数 {total}");
-    for (t, c) in counts.iter().take(30) {
-        println!("  {c:5}  type {t}");
+    let mut rows: Vec<(&u64, &usize)> = counts.iter().collect();
+    rows.sort_by(|a, b| b.1.cmp(a.1));
+    for (t, c) in rows.iter().take(30) {
+        let name = crate::schema::type_name(**t).unwrap_or("(未登记类型)");
+        println!("  {c:5}  {name}");
     }
     Ok(())
 }
