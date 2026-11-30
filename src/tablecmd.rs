@@ -142,6 +142,10 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
     let mut header_text: Vec<(String, String)> = Vec::new();
     let mut body_fill: Option<String> = None;
     let mut header_fill: Option<String> = None;
+    let mut header_col_text: Vec<(String, String)> = Vec::new();
+    let mut footer_text: Vec<(String, String)> = Vec::new();
+    let mut header_col_fill: Option<String> = None;
+    let mut footer_fill: Option<String> = None;
     let mut body_align: Option<String> = None;
     let mut body_wrap: Option<String> = None;
     let mut body_padding: Option<String> = None;
@@ -150,6 +154,10 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
         match k.trim() {
             "text-size" | "text-color" | "text-bold" | "text-font" => body_text.push((k.trim().into(), v.into())),
             "header-text-size" | "header-text-color" | "header-text-bold" => header_text.push((k.trim().into(), v.into())),
+            "header-col-text-size" | "header-col-text-color" => header_col_text.push((k.trim().into(), v.into())),
+            "footer-text-size" | "footer-text-color" => footer_text.push((k.trim().into(), v.into())),
+            "header-col-fill" => header_col_fill = Some(v.to_string()),
+            "footer-fill" => footer_fill = Some(v.to_string()),
             "fill" => body_fill = Some(v.to_string()),
             "v-align" => body_align = Some(v.to_string()),
             "wrap" => body_wrap = Some(v.to_string()),
@@ -180,8 +188,8 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
 
     let apply_text = |smsg: &mut prost_reflect::DynamicMessage, key: &str, v: &str| -> Result<(), String> {
         let (prop, val) = match key {
-            "text-size" | "header-text-size" => ("font_size", v.to_string()),
-            "text-color" | "header-text-color" => ("font_color", v.to_string()),
+            "text-size" | "header-text-size" | "header-col-text-size" | "footer-text-size" => ("font_size", v.to_string()),
+            "text-color" | "header-text-color" | "header-col-text-color" | "footer-text-color" => ("font_color", v.to_string()),
             "text-bold" | "header-text-bold" => ("bold", match v { "on" | "yes" | "true" => "true".into(), "off" | "no" | "false" => "false".into(), o => o.into() }),
             "text-font" => ("font_name", v.to_string()),
             _ => return Ok(()),
@@ -228,6 +236,30 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
                 reflect::set_path(m, &format!("cell_properties.padding.{k}"), &p)?;
             }
             Ok(())
+        })?;
+    }
+    if !header_col_text.is_empty() {
+        let ops = header_col_text.clone();
+        apply_ref_style(&mut docs, &map, "header_column_text_style", &|m| {
+            for (k, v) in &ops { apply_text(m, k, v)?; }
+            Ok(())
+        })?;
+    }
+    if !footer_text.is_empty() {
+        let ops = footer_text.clone();
+        apply_ref_style(&mut docs, &map, "footer_row_text_style", &|m| {
+            for (k, v) in &ops { apply_text(m, k, v)?; }
+            Ok(())
+        })?;
+    }
+    if let Some(c) = header_col_fill.clone() {
+        apply_ref_style(&mut docs, &map, "header_column_style", &|m| {
+            reflect::set_path(m, "cell_properties.cell_fill.color", &c)
+        })?;
+    }
+    if let Some(c) = footer_fill.clone() {
+        apply_ref_style(&mut docs, &map, "footer_row_style", &|m| {
+            reflect::set_path(m, "cell_properties.cell_fill.color", &c)
         })?;
     }
     if let Some(c) = header_fill.clone() {

@@ -534,3 +534,11 @@
 - 验证：check 通过（悬空 2 处为原文件自带）；Keynote 打开 OK（123 页）
 - 测试：`tests/anim.rs::build_order`
 - 提交：本轮提交
+
+## 2026-12-01 02:29 · 对象：表格（表头列 / 表尾样式）
+
+- 完成：`header-col-text-size/color`、`header-col-fill`、`footer-text-size/color`、`footer-fill`
+- 实现：分别改 header_column_text_style / header_column_style / footer_row_text_style / footer_row_style
+- 验证：check 引用完整；Keynote 打开 OK（23 页）
+- 测试：`tests/table.rs::header_column_and_footer_style`
+- 提交：本轮提交

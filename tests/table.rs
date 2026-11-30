@@ -207,3 +207,18 @@ fn cell_alignment_and_padding() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn header_column_and_footer_style() {
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let dir = common::temp_dir("table-headcol");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&[
+        "table-style", deck.to_str().unwrap(), dst.to_str().unwrap(), &t,
+        "header-col-text-size=16", "header-col-fill=#E8E8ED", "footer-fill=#F2F2F7",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}
