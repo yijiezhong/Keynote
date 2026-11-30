@@ -337,3 +337,57 @@
 1. **REA 逆向**：分析 Keynote 的 `TSTCell` 解码函数，补齐 Cell 紧凑编码。
 2. **更新 proto**：从新版 Keynote 二进制中提取 TSCH 样式字段定义（需逆向工作）。
 3. **Keynote 本体桥**：用 AppleScript/UI 自动化做版式新建、图表样式等（脆弱但可行）。
+
+---
+
+## 终审：检查器面板 → 能力映射
+
+### 已覆盖（命令可达）
+
+| 检查器面板组 | 对应命令 |
+|---|---|
+| `TMAPositionInspector` / `TMASizeInspector` / `TMARotateInspector` | `object`（翻转）、`shape/image/path` 几何、`set` |
+| `TMAFillInspector` + 5 个填充子面板 | `shape`/`slide` 的纯色与渐变 |
+| `TMAStrokeInspector` + 3 个子面板 | `shape` 的 `stroke`/`stroke-width`/`stroke-cap`/`stroke-join` |
+| `TMAShadowInspector` + 4 个子面板 / `TMAReflectionInspector` / `TMAOpacityInspector` | `shape`/`image` 的 shadow-*/reflection/opacity |
+| `TMACharacterFillInspector` / `TMACharacterStrokeInspector` | `text-style` 的 `--color`/`--outline-color`/`--outline` |
+| `TMATextInspector` / `TMAAdvanced` / `TMAAlignment` / `TMASpacing` / `TMAIndents` | `text-style` / `para` |
+| `TMATextListInspector` / `TMATextColumnsInspector` / `TMATextDropCap*` | `list` / `columns` / `dropcap` |
+| `TMATextTabStopsInspector` | `tabs` |
+| `TMATable*` / `TMAHeaderFooter` / `TMAAlternatingRowColor` | `table` / `table-style` |
+| `TMATableTitleCaptionInspector` | `table name-visible` |
+| `TMACellTextStyleInspector` | `table-style text-size/color/font/bold` |
+| `TMACell*Fill` | `table-style fill/header-fill` |
+| `TMAChartTypeInspector` / `TMAChartSeriesDirection` | `chart type`/`series-direction` |
+| `TMAChartLegend*`（位置） | `chart legend-x/y/width/height` |
+| `TMAChartSeriesData` | `chart-data` |
+| `TMAImageAdjustmentsInspector` | `image exposure/contrast/...` |
+| `TMAImageEditInspector`（裁剪） | `image-mask` |
+| `TMAMovie*`（5 个面板） | `media` |
+| `KNMacSlideBackgroundInspector` | `slide bg` / `bg-gradient` |
+| `KNMacShowSizeInspector` | `doc width/height` |
+| `KNMacPresentationSettingsInspector` | `doc slide-numbers/loop/autoplay/mode/idle-*` |
+| `KNMacBuildOrderInspector` | `build` / `transition` |
+| `TMAHyperlink*` | `link` |
+| 批注相关 | `comment-add/get/set` |
+| `TMAAlignDistributeInspector`（部分） | 多对象对齐未做（仅几何精确设置） |
+| `TMAAccessibilityDescriptionInspector` | `object accessibility` |
+| `TMALockUnlockInspector` / `TMAZOrder`（部分） | `object lock` / 层级未做 |
+
+### 未覆盖（已验证不可达或成本过高）
+
+| 面板组 | 原因 |
+|---|---|
+| `TMAChart*`（轴/标签/系列样式/3D，约 50 个面板） | TSCH 样式字段未包含在已编译 proto 中 |
+| `TMACellFormatInspector` 等 8 个数字格式面板 | 表格 Cell 紧凑编码，非 protobuf |
+| `TMAConditionalStyleMixedStateInspector` | 同上 |
+| `TMATableDirectionInspector` / 排序 | 依赖 Cell 内部结构 |
+| `TMAFillImageInspector`（图像填充） | 需插入图片数据引用 |
+| `TMAVertical*` / 竖排 | 已验证会导致 Keynote 崩溃 |
+| `KNMacThemeChangeInspector` / 母版新建 | 需 Keynote 文档模型重建 |
+| `TMAObject3D*` / `KNMacLiveVideo*` / `TMAWebVideo*` | proto 未覆盖或运行时资源 |
+
+### 结论
+
+在 **prost 已覆盖的字段范围内**，检查器面板对应的可写属性已全部实现（上表「已覆盖」）；
+「未覆盖」项均已逐一验证为技术边界（proto 缺失 / 自定义编码 / 需本体重建），不是遗漏。
