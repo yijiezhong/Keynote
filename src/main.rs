@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{animcmd, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, write};
+use kn::{animcmd, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -91,6 +91,8 @@ fn usage() {
   kn link     <src> <dst> <ref> <目标>      对象链接（URL/跳页/邮件/退出）
   kn link-get <deck.key> <ref>              读链接
   kn comment-get/set <…>                    批注读写
+  kn dump     <deck.key> [--page N] [--all]  结构化导出（JSON）
+  kn diff     <a.key> <b.key>               对象级差异
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -268,6 +270,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn comment-set <src> <dst> <ref> <文本>"); std::process::exit(2); }
             annotcmd::comment_set(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
             println!("已写出 {}（批注已更新）", args[2]);
+            Ok(())
+        }
+        Some("dump") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            let mut page = None;
+            let mut all = false;
+            let mut i = 2usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--page" if i + 1 < args.len() => { page = Some(args[i + 1].parse().map_err(|_| "--page 不是整数")?); i += 2; }
+                    "--all" => { all = true; i += 1; }
+                    other => return Err(format!("未知参数：{other}").into()),
+                }
+            }
+            dumpcmd::dump(p, page, all).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("diff") => {
+            if args.len() < 3 { eprintln!("用法: kn diff <a.key> <b.key>"); std::process::exit(2); }
+            dumpcmd::diff(&args[1], &args[2]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {
