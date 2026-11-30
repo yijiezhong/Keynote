@@ -7,9 +7,10 @@
 - 分支：`main`
 - 当前提交：以 `git log -1 --oneline` 为准
 - v3.0.0 release 基线：`d2c8d44`
-- 当前发布版本：`v3.0.1`（57 条命令，brew 资产已对齐）
+- 当前发布版本：`v3.1.3`（118 条帮助条目，反射内核 + 全对象命令）
 - universal release job：`5e8363e`
-- 当前状态：57 条命令已实现；全量回归完成；工作区干净
+- 当前状态：4.0 可达范围完成；34 个测试文件全绿；验收记录见 `docs/kn-4.0-acceptance.zh-CN.md`
+- 覆盖率终审：`docs/kn-coverage.zh-CN.md`（207 个检查器面板映射 + 技术边界）
 - GitHub：`https://github.com/yijiezhong/Keynote`（public）
 
 ## 快速验收
@@ -31,7 +32,7 @@ cargo build --release
 
 ## 当前能力
 
-57 条命令分为：
+118 条帮助条目分为：
 
 | 分组 | 数量 |
 |---|---:|
