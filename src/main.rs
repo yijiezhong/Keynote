@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{apple, audit, batch, build, chart, color, inspect2, legacy, media, object, reflect, schema, shape, slide, style, table, textstyle, write};
+use kn::{apple, audit, batch, build, chart, color, inspect2, legacy, media, object, propcmd, reflect, schema, shape, slide, style, table, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -66,6 +66,9 @@ fn usage() {
     println!("  kn note <src> <dst> <页> <文本>");
     println!("  kn schema [包|类型] [--json]     列出 protobuf 类型与字段（可写属性参考）
   kn refs   <deck.key> [--kind K] [--page N]  列出可寻址对象（slide:N/shape:P）
+  kn props  <deck.key> <ref> [--all]        对象全部字段（JSON）
+  kn get    <deck.key> <ref> <path>        读单个字段
+  kn set    <src> <dst> <ref> <path=值>... 写字段（自动自检）
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -77,6 +80,29 @@ fn usage() {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
+        Some("props") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            let r = args.get(2).ok_or("缺少对象 ref")?;
+            let all = args.iter().any(|a| a == "--all");
+            propcmd::props(p, r, all).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("get") => {
+            if args.len() < 4 {
+                eprintln!("用法: kn get <deck.key> <ref> <字段路径>");
+                std::process::exit(2);
+            }
+            propcmd::get(&args[1], &args[2], &args[3]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("set") => {
+            if args.len() < 5 {
+                eprintln!("用法: kn set <src> <dst> <ref> <path=value>...");
+                std::process::exit(2);
+            }
+            propcmd::set(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
         Some("refs") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let mut kind = None;

@@ -111,3 +111,36 @@ fn real_deck_objects_decode() {
     assert!(slides > 0, "应至少有一页 SlideArchive");
     println!("{decoded} objects / {slides} slides");
 }
+
+#[test]
+fn set_path_handles_color_and_enum() {
+    use kn::reflect::pool;
+    let pool = pool();
+    // 颜色简写：#FF8000 → TSP.Color(r=1, g≈0.5, b=0)
+    let shadow_md = pool.get_message_by_name("TSD.ShadowArchive").unwrap();
+    let mut shadow = DynamicMessage::new(shadow_md);
+    kn::reflect::set_path(&mut shadow, "color", "#FF8000").unwrap();
+    let c = kn::reflect::get_path(&shadow, "color").unwrap();
+    assert!((c["r"].as_f64().unwrap() - 1.0).abs() < 1e-6);
+    assert!((c["g"].as_f64().unwrap() - 0.502).abs() < 0.01);
+    assert!(c["b"].as_f64().unwrap() < 1e-6);
+
+    // 枚举名写入
+    let cp_md = pool.get_message_by_name("TSWP.CharacterStylePropertiesArchive").unwrap();
+    let mut cp = DynamicMessage::new(cp_md);
+    kn::reflect::set_path(&mut cp, "underline", "kDoubleUnderline").unwrap();
+    let got = kn::reflect::get_path(&cp, "underline").unwrap();
+    assert_eq!(got.as_str().unwrap(), "kDoubleUnderline");
+}
+
+#[test]
+fn set_path_creates_nested_message() {
+    use kn::reflect::pool;
+    let pool = pool();
+    let md = pool.get_message_by_name("TSD.ShadowArchive").unwrap();
+    let mut msg = DynamicMessage::new(md);
+    kn::reflect::set_path(&mut msg, "color.r", "1").unwrap();
+    kn::reflect::set_path(&mut msg, "color.g", "0.25").unwrap();
+    let v = kn::reflect::get_path(&mut msg, "color.g").unwrap();
+    assert_eq!(v.as_f64().unwrap(), 0.25);
+}

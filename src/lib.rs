@@ -12,6 +12,7 @@ pub mod iwa;
 pub mod legacy;
 pub mod media;
 pub mod object;
+pub mod propcmd;
 pub mod reflect;
 pub mod schema;
 pub mod shape;
