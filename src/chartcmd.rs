@@ -126,3 +126,43 @@ pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
     println!("图例框：{:?}", chart.legend_frame);
     Ok(())
 }
+
+/// 批量改图表数据：spec 形如 "0:0=12,0:1=34,1:0=56"（行:列=值）。
+pub fn set_data(src: &str, dst: &str, ref_str: &str, spec: &str) -> Result<usize, String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (t, b) = map.get(&ident).ok_or("图表不存在")?;
+    if schema::type_name(*t) != Some("TSCH.ChartDrawableArchive") {
+        return Err(format!("{ref_str} 不是图表对象"));
+    }
+    let mut chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
+    let grid = chart.grid.as_mut().ok_or("图表没有数据网格")?;
+    let mut n = 0usize;
+    let mut skipped = 0usize;
+    for pair in spec.split(',').filter(|s| !s.trim().is_empty()) {
+        let (pos, val) = pair.split_once('=').ok_or_else(|| format!("参数应为 行:列=值：{pair}"))?;
+        let (r, c) = pos.split_once(':').ok_or_else(|| format!("缺少行列：{pos}"))?;
+        let (r, c): (usize, usize) = (r.trim().parse().map_err(|_| "行不是整数")?, c.trim().parse().map_err(|_| "列不是整数")?);
+        let v: f64 = val.trim().parse().map_err(|_| format!("值不是数字：{val}"))?;
+        let cell = grid
+            .grid_row
+            .get_mut(r)
+            .and_then(|row| row.value.get_mut(c))
+            .ok_or_else(|| format!("行列越界：{r}:{c}"))?;
+        if cell.numeric_value.is_none() {
+            skipped += 1;
+            continue;
+        }
+        cell.numeric_value = Some(v);
+        n += 1;
+    }
+    chart.is_dirty = Some(true);
+    let new_bytes = write_chart(b, &chart);
+    let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到图表对象")?;
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &new_bytes)?;
+    if skipped > 0 {
+        println!("跳过 {skipped} 个非数值格");
+    }
+    Ok(n)
+}

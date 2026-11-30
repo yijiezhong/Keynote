@@ -51,3 +51,29 @@ fn chart_props_readable() {
     assert_eq!(code, 0, "{err}");
     assert!(out.contains("类型"), "{out}");
 }
+
+#[test]
+fn chart_data_batch() {
+    let Some(deck) = deck() else { return };
+    let Some(r) = first_chart(&deck) else { return };
+    let dir = common::temp_dir("chart-data");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "chart-data", deck.to_str().unwrap(), dst.to_str().unwrap(), &r, "0:0=5,1:0=8",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("已写出"), "{out}");
+}
+
+#[test]
+fn chart_data_rejects_bad_spec() {
+    let Some(deck) = deck() else { return };
+    let Some(r) = first_chart(&deck) else { return };
+    let dir = common::temp_dir("chart-data-bad");
+    let dst = dir.join("bad.key");
+    let (code, _o, err) = common::run_kn(&[
+        "chart-data", deck.to_str().unwrap(), dst.to_str().unwrap(), &r, "nonsense",
+    ]);
+    assert_ne!(code, 0);
+    assert!(!err.is_empty());
+}

@@ -88,6 +88,7 @@ fn usage() {
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
   kn chart-props <deck.key> <ref>           查看图表字段
+  kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
   kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/占位符显隐
   kn slide-props <deck.key> <slide:N>       查看幻灯片样式
   kn doc      <src> <dst> k=v...            文档尺寸/页码/循环/自动播放/语言
@@ -377,6 +378,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn table-style <src> <dst> <ref> k=v...（text-size/text-color/text-bold/text-font/header-text-*/fill/header-fill）"); std::process::exit(2); }
             tablecmd::apply_style(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（表格文字/填充样式已更新）", args[2]);
+            Ok(())
+        }
+        Some("chart-data") => {
+            if args.len() < 5 { eprintln!("用法: kn chart-data <src> <dst> <ref> \"0:0=12,0:1=34\""); std::process::exit(2); }
+            let n = chartcmd::set_data(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（{n} 个数据点已更新）", args[2]);
             Ok(())
         }
         Some("check") => {
