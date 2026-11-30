@@ -10,7 +10,7 @@ fn usage() {
     println!("  kn text   <deck.key> [关键字]    按对象提取可见字符串");
     println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字");
     println!("  kn types  <deck.key>             对象类型计数");
-    println!("  kn outline <deck.key>           按页导出标题/正文");
+    println!("  kn outline <deck.key> [--json]  按页导出标题/正文");
     println!("  kn set-text <src> <dst> <页> <title|body> <文本>");
     println!("  kn skip <src> <dst> <页码|1-3,7> [--off]");
     println!("  kn skip-many <src> <dst> <表达式> [--off]");
@@ -637,7 +637,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("outline") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            legacy::outline(p)
+            {
+                let json = args.iter().any(|a| a == "--json");
+                legacy::outline(p, json)
+            }
         }
         Some("del-col") => {
             if args.len() < 5 {

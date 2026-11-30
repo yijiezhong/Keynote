@@ -576,3 +576,9 @@
 - 性能参考：968 MB 的 deck 上 `kn refs`/`kn check` 各约 0.7 秒
 - 测试：`tests/stats.rs`
 - 提交：本轮提交
+
+## 2026-12-01 02:36 · 改进：`kn outline --json`
+
+- 大纲输出支持 JSON（page/title/body），便于脚本消费
+- 测试：`tests/outline.rs`
+- 提交：本轮提交

@@ -558,11 +558,20 @@ pub fn placeholder_text(
     Some(st.text.join(""))
 }
 
-pub fn outline(path: &str) -> Result<(), Box<dyn std::error::Error>> {
+pub fn outline(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     let map = ident_map(path)?;
     let slides = slides_of(&map);
     if slides.is_empty() {
         println!("未找到幻灯片树（可能不是 Keynote 演示文稿）。");
+        return Ok(());
+    }
+    if json {
+        let rows: Vec<serde_json::Value> = slides.iter().enumerate().map(|(i, sa)| {
+            let title = placeholder_text(&map, &sa.title_placeholder).unwrap_or_default();
+            let body = placeholder_text(&map, &sa.body_placeholder).unwrap_or_default();
+            serde_json::json!({ "page": i + 1, "title": title, "body": body })
+        }).collect();
+        println!("{}", serde_json::to_string_pretty(&rows)?);
         return Ok(());
     }
     println!("共 {} 页\n", slides.len());
