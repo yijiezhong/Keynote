@@ -636,3 +636,13 @@
 - 测试：`tests/object.rs::zorder_change`
 - 覆盖率报告同步：对象通用 92%，TMAZOrder 从「未做」改为「部分支持」
 - 提交：本轮提交
+
+## 2026-12-01 05:42 · 调查：表格数字格式的存储位置（有突破）
+
+- 用户提供的「已改格式」样本与原始完全相同（kn diff 修改 0，TSTables.iwa 未变）——说明 Keynote 里没保存成功
+- 但拆解样本后发现格式表：`TST.TableDataList` 的 **listType=2（FORMAT）** 条目里存 `TSK.FormatStructArchive`（format_type/decimal_places/currency_code…）
+- 样本里：key=1 → format_type=260；key=2 → format_type=256（B 列数字格引用 key=2）
+- 已有 deck 扫描：只出现 256 / 257 / 260 三个值
+- 试验：把 key=2 改成 258/259/260/261/262 并设 currency_code=CNY，导出 PNG 后显示仍是「1234」——说明 cell 的 32–35 不是唯一的格式引用，或还需要配套字段
+- 下一步：需要一次成功保存的「货币格式」样本，或从 TSTables 二进制中定位 FormatStruct 的消费者
+- 提交：本轮提交
