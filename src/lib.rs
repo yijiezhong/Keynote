@@ -20,6 +20,7 @@ pub mod legacy;
 pub mod media;
 pub mod mediacmd;
 pub mod object;
+pub mod objcmd;
 pub mod propcmd;
 pub mod reflect;
 pub mod schema;
