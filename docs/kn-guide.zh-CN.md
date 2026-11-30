@@ -412,13 +412,14 @@ master:N                    母版/版式（kn layouts 查）
 
 | 对象 | 命令 | 覆盖属性 |
 |---|---|---|
-| 文本 | `text-get` `text-set` `text-style` `para` `columns` `list` `tabs` `dropcap` | 文字、字体字号颜色、粗斜下划删除线、基线字距大小写、对齐行距缩进、分栏、列表、制表位、首字下沉 |
-| 形状 | `shape` `shape-props` `path` | 填充（纯色/渐变/无）、描边、阴影、倒影、透明度、几何、路径顶点 |
+| 文本 | `text-get` `text-set` `text-style` `para` `columns` `list` `tabs` `dropcap` | 文字、字体字号颜色、粗斜下划删除线、基线字距大小写、描边、高亮、阴影、强调标记、语言方向、对齐行距缩进、分页控制、分栏、列表、制表位、首字下沉 |
+| 形状 | `shape` `shape-props` `path` | 填充（纯色/渐变/图像/无）、描边（颜色/宽度/虚线）、阴影、倒影、透明度、几何、路径顶点 |
 | 图像 | `image` `image-props` `image-mask` | 几何、透明度、边框、阴影、8 项调整、矩形遮罩/裁剪 |
-| 表格 | `table` `table-props` `table-style` | 表头表尾、冻结、行高列宽、名称、隐藏行列、交替行色、文字样式、单元格填充 |
+| 表格 | `table` `table-props` `table-style` `table-sort` | 表头表尾、冻结、行高列宽、名称、隐藏行列、交替行色、文字样式、单元格填充、按列排序 |
 | 图表 | `chart` `chart-props` `chart-data` `chart-style` `chart-axis` | 27 种类型、系列方向、图例框、批量数据、系列填充/描边/透明度、坐标轴颜色线宽 |
-| 幻灯片 | `slide` `slide-props` | 背景（纯色/渐变/无）、占位符显隐 |
+| 幻灯片 | `slide` `slide-props` | 背景（纯色/渐变/图片/无）、占位符显隐、页码位置 |
 | 文档 | `doc` `doc-props` | 尺寸（`--scale` 等比缩放）、页码、循环、自动播放、语言、空闲计时 |
+| 工具 | `doctor` `export-pdf` `export-png` | 环境自检、PDF 导出、逐页 PNG 导出（验证用） |
 | 动画 | `build` | 构建效果、动画类型、时长、延迟、方向、投递 |
 | 转场 | `transition` | 效果、时长、延迟、方向、自动标志 |
 | 链接/批注 | `link` `link-get` `comment-add` `comment-get` `comment-set` | URL/跳页/邮件/退出、批注新建与读写 |
