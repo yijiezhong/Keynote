@@ -252,3 +252,12 @@
 - 测试：`tests/table.rs::table_name_visible`、`tests/slide.rs::page_number_position`
 - 验证：Keynote 打开 OK（23 页 / 21 页）
 - 提交：本轮提交
+
+## 2026-12-01 01:35 · 对象：文本（首字下沉补齐）
+
+- 完成：首字下沉开关（DropCapStyleArchive，支持行数/字符数/换行方式）
+- 关键：registry 里没有 `TSWP.DropCapArchive` 的 type id，实际要创建的是 `TSWP.DropCapStyleArchive`（内嵌 drop_cap 属性）
+- 命令：`kn dropcap <src> <dst> <ref> on|off [行数]`
+- 测试：`tests/text.rs::drop_cap_toggle`
+- 验证：Keynote 打开 OK（21 页）
+- 提交：本轮提交

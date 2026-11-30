@@ -83,6 +83,7 @@ fn usage() {
   kn object   <src> <dst> <ref> k=v...      锁定/无障碍/题注显隐/翻转
   kn object-props <deck.key> <ref>          查看对象通用属性
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
+  kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
   kn table-props <deck.key> <ref>           查看表格模型全字段
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
@@ -384,6 +385,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn chart-data <src> <dst> <ref> \"0:0=12,0:1=34\""); std::process::exit(2); }
             let n = chartcmd::set_data(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
             println!("已写出 {}（{n} 个数据点已更新）", args[2]);
+            Ok(())
+        }
+        Some("dropcap") => {
+            if args.len() < 4 { eprintln!("用法: kn dropcap <src> <dst> <ref> on|off [行数]"); std::process::exit(2); }
+            let on = matches!(args[4].as_str(), "on" | "true" | "1" | "yes");
+            let lines: u32 = args.get(5).and_then(|v| v.parse().ok()).unwrap_or(3);
+            let id = textcmd::set_dropcap(&args[1], &args[2], &args[3], on, lines).map_err(|e| e.to_string())?;
+            println!("已写出 {}（首字下沉 {}，对象 ident={id}）", args[2], if on { "已开启" } else { "已关闭" });
             Ok(())
         }
         Some("check") => {

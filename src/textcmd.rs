@@ -742,3 +742,40 @@ pub fn set_tabs(src: &str, dst: &str, ref_str: &str, spec: &str) -> Result<u64, 
     write::save_docs(src, dst, &docs)?;
     Ok(new_id)
 }
+
+/// 首字下沉：在文本开头挂一个 DropCapStyleArchive。
+pub fn set_dropcap(src: &str, dst: &str, ref_str: &str, on: bool, lines: u32) -> Result<u64, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let sid = storage_of(&map, ident)?;
+    let (di, si, oi, mut st) = load_storage(&docs, sid)?;
+
+    let new_id = max_ident(&docs) + 1;
+    let type_id = schema::type_id("TSWP.DropCapStyleArchive").ok_or("registry 缺 DropCapStyleArchive")?;
+    let md = crate::reflect::pool()
+        .get_message_by_name("TSWP.DropCapStyleArchive")
+        .ok_or("descriptor 缺 DropCapStyleArchive")?;
+    let mut dc = prost_reflect::DynamicMessage::new(md);
+    reflect::set_path(&mut dc, "super.name", &format!("kn 首字下沉 {new_id}"))?;
+    reflect::set_path(&mut dc, "super.is_variation", "true")?;
+    if on {
+        reflect::set_path(&mut dc, "drop_cap_properties.drop_cap.type", "0")?;
+        reflect::set_path(&mut dc, "drop_cap_properties.drop_cap.number_of_lines", &lines.max(2).to_string())?;
+        reflect::set_path(&mut dc, "drop_cap_properties.drop_cap.number_of_characters", "1")?;
+        reflect::set_path(&mut dc, "drop_cap_properties.drop_cap.shape_enabled", "false")?;
+        reflect::set_path(&mut dc, "drop_cap_properties.drop_cap.wrap_type", "0")?;
+    }
+    append_object(&mut docs, di, type_id, dc.encode_to_vec(), new_id, None);
+
+    let tbl = st.table_drop_cap_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+    let text_len = st.text.join("").chars().count();
+    if on && text_len > 0 {
+        apply_range(tbl, 0, 1, new_id, text_len);
+    } else {
+        tbl.entries.clear();
+    }
+    docs[di].segs[si].objs[oi] = st.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(new_id)
+}

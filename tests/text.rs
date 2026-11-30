@@ -126,3 +126,17 @@ fn set_tab_stops() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn drop_cap_toggle() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("text-dropcap");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "dropcap", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/body", "on", "3",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("首字下沉"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}
