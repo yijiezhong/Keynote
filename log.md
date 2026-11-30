@@ -220,3 +220,10 @@
 - 处理：已移除 `kn vertical`；守卫脚本升级为「崩溃自动重启并重试一次」
 - 教训：结构性排版特性（竖排）不在本轮做，需完整理解 Keynote 的竖排布局字段
 - 提交：本轮提交
+
+## 2026-12-01 01:27 · 收尾：文档与版本
+
+- `docs/kn-guide.zh-CN.md` 新增「4.0 反射命令」章（寻址、命令表、对象语义命令表、写回约定、已知限制）
+- 版本 bump：kn 3.0.1 → 3.1.0；插件 dsh-keynote 3.0.0 → 3.1.0
+- 全量测试：全部通过（reflect/object/props/check/text/shape/image/table/chart/slide/doc/anim/annot/dump/media/master）
+- 提交：本轮提交

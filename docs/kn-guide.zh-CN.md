@@ -2,7 +2,7 @@
 
 > 适用：macOS 26 / Keynote 15.4（v14_5 schema，兼容 M6.5–M15.4）
 >
-> 状态：Rust 3.0，57 条命令已完成
+> 状态：Rust 3.1，100+ 条命令（4.0 反射内核）
 >
 > 原则：普通命令只读源文件、写新文件；需要 Keynote 文档模型的命令会短暂调用 Keynote
 
@@ -369,6 +369,82 @@ done
 | 加密文件报错 | 文档带密码 | 在 Keynote 里移除密码后另存 |
 | iWork '09 被拒 | 旧格式 `index.apxl` | 在 Keynote 中另存为当前格式 |
 | 输出已存在 | `new` 默认不覆盖 | 加 `--force` 或换输出路径 |
+
+---
+
+## 十一、4.0 反射命令（任意对象属性）
+
+4.0 引入 protobuf 反射内核：不必为每个属性写一条命令，任意字段都能通过统一寻址读写。
+
+### 11.1 寻址
+
+```text
+doc
+slide:N                     第 N 页（1 基）
+slide:N/title|body          标题/正文占位符
+slide:N/shape:P             形状，P 是 0 基路径（组内 2/1）
+slide:N/image:P  slide:N/table:P  slide:N/chart:P  slide:N/group:P
+table:IDENT  chart:IDENT  image:IDENT  movie:IDENT
+master:N                    母版/版式（kn layouts 查）
+```
+
+字段路径用 proto 字段名，嵌套用 `.`，数组用 `[i]`：
+
+```bash
+./bin/kn get 文件.key slide:1/shape/0 super.super.geometry.size.width
+./bin/kn set in.key out.key slide:1/shape/0 opacity=0.8
+```
+
+### 11.2 反射命令
+
+| 命令 | 用途 |
+|---|---|
+| `kn schema [包\|类型] [--json]` | 列 protobuf 类型与字段（1074 类型 / 5780 字段） |
+| `kn refs <deck> [--kind K] [--page N]` | 对象索引（ref / ident / 类型 / 文字摘要） |
+| `kn props <deck> <ref> [--all]` | 对象全部字段（JSON） |
+| `kn get <deck> <ref> <path>` | 读单个字段 |
+| `kn set <src> <dst> <ref> path=值...` | 写字段（写后自动读回自检） |
+| `kn check <deck> [-v] [--strict]` | 可解码性 + 引用完整性 |
+| `kn dump <deck> [--page N] [--all]` | 结构化导出 |
+| `kn diff <a.key> <b.key>` | 对象级差异 |
+
+### 11.3 对象语义命令
+
+| 对象 | 命令 | 覆盖属性 |
+|---|---|---|
+| 文本 | `text-get` `text-set` `text-style` `para` `columns` `list` `tabs` | 文字、字体字号颜色、粗斜下划删除线、基线字距大小写、对齐行距缩进、分栏、列表、制表位 |
+| 形状 | `shape` `shape-props` `path` | 填充（纯色/渐变/无）、描边、阴影、倒影、透明度、几何、路径顶点 |
+| 图像 | `image` `image-props` `image-mask` | 几何、透明度、边框、阴影、8 项调整、矩形遮罩/裁剪 |
+| 表格 | `table` `table-props` | 表头表尾、冻结、行高列宽、名称、交替行色 |
+| 图表 | `chart` `chart-props` | 27 种类型、系列方向、图例框 |
+| 幻灯片 | `slide` `slide-props` | 背景（纯色/渐变/无）、占位符显隐 |
+| 文档 | `doc` `doc-props` | 尺寸、页码、循环、自动播放、语言 |
+| 动画 | `build` | 构建效果、动画类型、时长、延迟、方向、投递 |
+| 转场 | `transition` | 效果、时长、延迟、方向、自动标志 |
+| 链接/批注 | `link` `link-get` `comment-get` `comment-set` | URL/跳页/邮件/退出、批注读写 |
+| 对象通用 | `object` `object-props` | 锁定、纵横比、无障碍描述、题注显隐、翻转 |
+| 媒体 | `media` `media-props` | 起止时间、海报帧、音量、自动播放、跨页、循环 |
+| 母版 | `layouts` | 版式列举（配合 `slide ... master:N` 改背景） |
+
+### 11.4 写回约定
+
+- 写命令一律 `<src> <dst>`，源文件不动。
+- 改样式时先复制样式对象并注册进 `StylesheetArchive`，共享样式不被污染。
+- 颜色自动补 `TSP.Color.model=rgb`（缺失会让 Keynote 判定文件损坏）。
+- `set` 写后自动读回比对，不一致直接报错。
+- 交付前仍须用 Keynote 打开抽查；`scripts/keynote-open-check.sh` 可做非阻塞验证
+  （自动处理崩溃/损坏对话框，崩溃自动重启重试）。
+
+### 11.5 已知限制
+
+| 能力 | 状态 |
+|---|---|
+| 表格单元格数字/货币/日期格式、条件高亮、排序、公式 | 未实现（单元格为紧凑二进制编码） |
+| 图表坐标轴 / 数据标签 / 系列样式 / 3D 场景 | 未实现（样式在预设与专用 archive） |
+| 竖排文字 | 已回滚：单改标志会让 Keynote 崩溃 |
+| 首字下沉 | 未实现（需 DropCapArchive 配套） |
+| 3D 对象 / 实时视频 / 网页视频 | 未实现（依赖运行时资源） |
+| 新建版式 / 换主题 | 未实现（需 Keynote 本体重建） |
 
 ---
 
