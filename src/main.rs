@@ -96,6 +96,7 @@ fn usage() {
   kn table-props <deck.key> <ref>           查看表格模型全字段
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn table-sort <src> <dst> <ref> <列> <asc|desc> 表格按列排序
+  kn table-format <src> <dst> <ref> <行> <列> <格式> 单元格数字格式
   kn table-move <src> <dst> <ref> <源行> <目标行> 移动表格行
   kn table-move-col <src> <dst> <ident> <源列> <目标列> 移动表格列
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
@@ -567,6 +568,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn zorder <src> <dst> <ref> <front|back>"); std::process::exit(2); }
             let page = objcmd::zorder(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
             println!("已写出 {}（第 {page} 页对象层级已调整）", args[2]);
+            Ok(())
+        }
+        Some("table-format") => {
+            if args.len() < 8 { eprintln!("用法: kn table-format <src> <dst> <ref> <行> <列> <currency|number|percent|date|text> [--currency CNY] [--decimals N] [--thousands]"); std::process::exit(2); }
+            let row: u32 = args[4].parse().map_err(|_| "行不是整数")?;
+            let col: u32 = args[5].parse().map_err(|_| "列不是整数")?;
+            let mut currency = None; let mut decimals = None; let mut thousands = false;
+            let mut i = 7usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--currency" if i + 1 < args.len() => { currency = Some(args[i+1].clone()); i += 2; }
+                    "--decimals" if i + 1 < args.len() => { decimals = Some(args[i+1].parse().map_err(|_| "--decimals 不是数字")?); i += 2; }
+                    "--thousands" => { thousands = true; i += 1; }
+                    other => return Err(format!("未知参数：{other}").into()),
+                }
+            }
+            let key = tablecmd::set_cell_format(&args[1], &args[2], &args[3], row, col, &args[6], currency.as_deref(), decimals, thousands).map_err(|e| e.to_string())?;
+            println!("已写出 {}（R{row}C{col} 格式已设为 {}，格式 key={key}）", args[2], args[6]);
             Ok(())
         }
         Some("check") => {

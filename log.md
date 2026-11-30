@@ -646,3 +646,17 @@
 - 试验：把 key=2 改成 258/259/260/261/262 并设 currency_code=CNY，导出 PNG 后显示仍是「1234」——说明 cell 的 32–35 不是唯一的格式引用，或还需要配套字段
 - 下一步：需要一次成功保存的「货币格式」样本，或从 TSTables 二进制中定位 FormatStruct 的消费者
 - 提交：本轮提交
+
+## 2026-12-01 05:55 · 对象：表格（单元格数字格式，视觉验证通过）
+
+- 用户提供了有效的对照样本：同一单元格改货币格式前后的字节差异
+- 机制（对照得出）：
+  - 格式定义在 `TST.TableDataList`（list_type=2）的 ListEntry.format（TSK.FormatStructArchive，format_type/currency_code/decimal_places）
+  - 单元格尾部 4 字节是该格式的 key
+  - 「有格式」单元格还需要头部标记：`05 02`→`05 0a`、字节 6–7 `02 08`、字节 9 `50`、字节 28–31 `02`
+  - 同一文档里有多张 list_type=2 表（部分为空），需要在每张表里都登记同 key 条目
+- 完成：`kn table-format <src> <dst> <ref> <行> <列> <currency|number|percent|date|text> [--currency CNY] [--decimals N] [--thousands]`
+- 验证：B2 单元格导出 PNG 显示 **¥1234.00**（货币格式生效）
+- 顺带修复：`export-png`/`export-pdf` 在 Keynote 后台时打不开文档的问题（改为按文件名匹配 + activate）
+- 测试：`tests/table.rs::cell_number_format`
+- 提交：本轮提交

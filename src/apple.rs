@@ -554,13 +554,30 @@ const EXPORT_PDF: &str = r#"
 on run argv
 	set inPath to item 1 of argv
 	set outPath to item 2 of argv
+	set baseName to do shell script "basename " & quoted form of inPath
 	tell application "Keynote"
-		open POSIX file inPath
-		delay 2
-		set d to front document
+		activate
+		delay 0.5
+		set d to missing value
+		repeat with x in documents
+			if name of x is baseName then
+				set d to x
+				exit repeat
+			end if
+		end repeat
+		if d is missing value then
+			open POSIX file inPath
+			delay 2
+			repeat with x in documents
+				if name of x is baseName then
+					set d to x
+					exit repeat
+				end if
+			end repeat
+		end if
+		if d is missing value then error "无法打开：" & baseName
 		export d to POSIX file outPath as PDF
 		delay 1
-		close d saving no
 	end tell
 	return "ok"
 end run

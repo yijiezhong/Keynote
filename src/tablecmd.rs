@@ -357,3 +357,115 @@ pub fn move_row(src: &str, dst: &str, ref_str: &str, from: u32, to: u32) -> Resu
     write::save_docs(src, dst, &docs)?;
     Ok(())
 }
+
+/// 设置单元格数字格式（货币/数字/百分比/文本）。
+pub fn set_cell_format(
+    src: &str,
+    dst: &str,
+    ref_str: &str,
+    row: u32,
+    col: u32,
+    fmt: &str,
+    currency: Option<&str>,
+    decimals: Option<u32>,
+    thousands: bool,
+) -> Result<u32, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    if row == 0 || row > tm.number_of_rows { return Err(format!("行越界：1..{}", tm.number_of_rows)) }
+    if col == 0 || col > tm.number_of_columns { return Err(format!("列越界：1..{}", tm.number_of_columns)) }
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+
+    // 1) 找 FORMAT 数据表（list_type=2）
+    // 表格里有多张 list_type=2 的数据表（部分为空）；Keynote 读哪张不确定，
+    // 因此在每张里都登记同一个格式条目（key 取全局最大 +1），确保 cell 尾部引用能解析。
+    let mut fmt_tables: Vec<(u64, tst::TableDataList)> = Vec::new();
+    let mut max_key = 0u32;
+    for (id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TST.TableDataList") { continue }
+        let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
+        if tdl.list_type != 2 { continue }
+        for e in &tdl.entries { if e.key >= max_key { max_key = e.key + 1 } }
+        fmt_tables.push((*id, tdl));
+    }
+    if fmt_tables.is_empty() { return Err("表格没有格式表".into()) }
+
+    let format_type = match fmt {
+        "currency" => 257u32,
+        "number" => 256,
+        "percent" => 258,
+        "date" => 260,
+        "text" => 0,
+        other => return Err(format!("未知格式：{other}（currency|number|percent|date|text）")),
+    };
+    let dec = decimals.unwrap_or(if fmt == "currency" || fmt == "number" { 2 } else { 0 });
+    let cur = currency.map(|s| s.to_string());
+
+    // 复用已有同参数条目，否则用全局新的 key
+    let mut key = None;
+    for (_id, tdl) in &fmt_tables {
+        for e in &tdl.entries {
+            let Some(f) = &e.format else { continue };
+            if f.format_type == Some(format_type)
+                && f.decimal_places.map(|d| d as u32) == Some(dec)
+                && f.currency_code.clone() == cur
+            {
+                key = Some(e.key);
+                break;
+            }
+        }
+        if key.is_some() { break }
+    }
+    let key = key.unwrap_or(max_key);
+    for (_id, tdl) in fmt_tables.iter_mut() {
+        let exists = tdl.entries.iter().any(|e| e.key == key && e.format.is_some());
+        if exists { continue }
+        let mut f = crate::tsk::FormatStructArchive::default();
+        f.format_type = Some(format_type);
+        f.decimal_places = Some(dec);
+        f.currency_code = cur.clone();
+        f.show_thousands_separator = Some(thousands);
+        tdl.entries.push(tst::table_data_list::ListEntry { key, refcount: 1, format: Some(f), ..Default::default() });
+        if tdl.next_list_id <= key { tdl.next_list_id = key + 1; }
+    }
+
+    // 3) 改 cell 尾部 4 字节为格式 key
+    let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
+    let mut tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    let row_info = tile.row_infos.get_mut((row - 1) as usize).ok_or("行不存在")?;
+    let offs = row_info.cell_offsets.clone().unwrap_or(row_info.cell_offsets_pre_bnc.clone());
+    let mut buf = row_info.cell_storage_buffer.clone().unwrap_or(row_info.cell_storage_buffer_pre_bnc.clone());
+    let c = (col - 1) as usize;
+    if c * 2 + 1 >= offs.len() { return Err("列偏移缺失".into()) }
+    let s = u16::from_le_bytes([offs[c * 2], offs[c * 2 + 1]]) as usize;
+    let e = if (c + 1) * 2 + 1 < offs.len() {
+        u16::from_le_bytes([offs[(c + 1) * 2], offs[(c + 1) * 2 + 1]]) as usize
+    } else { buf.len() };
+    if e <= s || e - s < 36 || s + 36 > buf.len() {
+        return Err("该单元格不是数字格（只有数字格支持数字格式）".into());
+    }
+    // 「有格式」单元格需要在头部标记与尾部两处一起改（从 Keynote 改格式后的样本对照得出）
+    let val = [buf[s + 12], buf[s + 13], buf[s + 14], buf[s + 15]];
+    let pat: [u8; 36] = [
+        0x05, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x02, 0x08, 0x01, 0x50, 0x00, 0x00,
+        val[0], val[1], val[2], val[3],
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x30,
+        0x02, 0x00, 0x00, 0x00,
+        (key & 0xFF) as u8, ((key >> 8) & 0xFF) as u8, ((key >> 16) & 0xFF) as u8, ((key >> 24) & 0xFF) as u8,
+    ];
+    buf[s..s + 36].copy_from_slice(&pat);
+    row_info.cell_storage_buffer = Some(buf);
+    row_info.cell_storage_buffer_pre_bnc = Vec::new();
+    docs[ti].segs[si].objs[oi] = tile.encode_to_vec();
+
+    for (dl_id, tdl) in &fmt_tables {
+        if let Some((di, si2, oi2)) = write::find_object(&docs, *dl_id, "") {
+            docs[di].segs[si2].objs[oi2] = tdl.encode_to_vec();
+        }
+    }
+    write::save_docs(src, dst, &docs)?;
+    Ok(key)
+}

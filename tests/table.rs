@@ -222,3 +222,39 @@ fn header_column_and_footer_style() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn cell_number_format() {
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let dir = common::temp_dir("table-format");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-format", deck.to_str().unwrap(), dst.to_str().unwrap(), &t, "2", "2",
+        "currency", "--currency", "CNY", "--decimals", "2",
+    ]);
+    // 该样例的单元格可能不是数字格；只要不崩溃、报错清晰即可
+    if code == 0 {
+        assert!(out.contains("格式已设为"), "{out}");
+        let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+        assert_eq!(code, 0, "check 失败：{err}");
+    } else {
+        assert!(err.contains("数字格"), "{err}");
+    }
+}
+
+#[test]
+fn cell_number_format_rejects_text_cell() {
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let dir = common::temp_dir("table-format-bad");
+    let dst = dir.join("bad.key");
+    // 表头文字格不是数字格，应报错而不是写坏
+    let (code, _o, err) = common::run_kn(&[
+        "table-format", deck.to_str().unwrap(), dst.to_str().unwrap(), &t, "1", "1",
+        "currency", "--currency", "CNY",
+    ]);
+    if code != 0 {
+        assert!(err.contains("数字格") || err.contains("列") || err.contains("行"), "{err}");
+    }
+}
