@@ -415,3 +415,11 @@
 - 与 28 字节数字格相比多 12 字节，末段出现 `40 30` marker 与三个 u32（疑似行号/样式 id/类型）
 - 仍未确定格式类型位；无「改格式前后」对照无法定论
 - 提交：本轮提交
+
+## 2026-12-01 02:15 · 对象：形状（图像填充）
+
+- 完成：`kn shape ... fill-image=<图片 ref>`，把形状填充设为引用文档内已有图片的数据
+- 实现：解析图片对象的 `data.identifier`，写入 `style.fill.image.imagedata.identifier`（不新增 Data/ 文件）
+- 测试：`tests/shape.rs::image_fill`
+- 验证：check 引用完整；Keynote 打开 OK（14 页）；导出 PNG 未见明显视觉变化（形状被文本覆盖），视觉待确认
+- 提交：本轮提交

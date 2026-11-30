@@ -114,6 +114,20 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
         } else {
             value
         };
+        if let Some(img_ref) = key.strip_prefix("fill-image=").or_else(|| Some(value).filter(|_| key == "fill-image")) {
+            let spec = if key == "fill-image" { value } else { img_ref };
+            let img_id = crate::object::resolve(&map, spec)?.ident;
+            let (_it, img_msg) = reflect::decode_ident(&map, img_id)?;
+            let data_id = reflect::get_path(&img_msg, "data.identifier")
+                .ok()
+                .and_then(|v| v.as_u64())
+                .ok_or_else(|| format!("{spec} 没有图片数据"))?;
+            reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.imagedata.identifier"), &data_id.to_string())?;
+            // 清空纯色，避免优先显示颜色
+            let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.color"), "#FFFFFF");
+            style_changed = true;
+            continue;
+        }
         if key == "fill-gradient" {
             set_gradient_on(&mut style_msg, &format!("{prefix}.fill"), value)?;
             style_changed = true;

@@ -123,3 +123,20 @@ fn edit_path_point() {
     assert_eq!(code, 0);
     assert_eq!(v.trim(), "300.0");
 }
+
+#[test]
+fn image_fill() {
+    let Some(deck) = rich() else { return };
+    let dir = common::temp_dir("shape-imgfill");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "shape", deck.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/shape/1",
+        "fill-image=slide:1/image/0",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, props, _e) = common::run_kn(&["shape-props", dst.to_str().unwrap(), "slide:1/shape/1"]);
+    assert_eq!(code, 0);
+    assert!(props.contains("image"), "图像填充未写入：{props}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}
