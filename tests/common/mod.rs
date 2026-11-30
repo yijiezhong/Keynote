@@ -1,0 +1,45 @@
+//! 测试共用工具：样例 deck 路径、临时目录、运行 kn 二进制。
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// 样例 deck：优先环境变量 KN_SAMPLE_DECK，否则用本机 AIDoc 里的一份真实文件。
+pub fn sample_deck() -> Option<PathBuf> {
+    if let Ok(p) = std::env::var("KN_SAMPLE_DECK") {
+        let p = PathBuf::from(p);
+        return p.exists().then_some(p);
+    }
+    let p = PathBuf::from(
+        "/Users/yijiezhong/PARA/8.Code/AIDoc/Karpathy的LLM-Wiki搭建操作指南.key",
+    );
+    p.exists().then_some(p)
+}
+
+/// 测试专用临时目录（进程级，测试结束不自动删，便于失败排查）。
+pub fn temp_dir(tag: &str) -> PathBuf {
+    let mut p = std::env::temp_dir();
+    p.push(format!("kn-test-{tag}-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&p);
+    p
+}
+
+/// 编译出的 kn 二进制路径（cargo test 时由 CARGO_BIN_EXE_kn 提供）。
+pub fn kn_bin() -> &'static str {
+    env!("CARGO_BIN_EXE_kn")
+}
+
+/// 运行 kn，返回 (退出码, stdout, stderr)。
+pub fn run_kn(args: &[&str]) -> (i32, String, String) {
+    let out = Command::new(kn_bin())
+        .args(args)
+        .output()
+        .expect("无法启动 kn");
+    (
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stdout).to_string(),
+        String::from_utf8_lossy(&out.stderr).to_string(),
+    )
+}
+
+pub fn assert_file(p: &Path) {
+    assert!(p.exists(), "期望文件存在：{}", p.display());
+}

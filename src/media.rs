@@ -1,6 +1,5 @@
 //! Image replacement.
 use prost::Message;
-use std::io::Read;
 
 use crate::{tsd, write};
 
