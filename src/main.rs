@@ -99,7 +99,8 @@ fn usage() {
   kn transition <src> <dst> <slide:N> k=v... 转场参数
   kn link     <src> <dst> <ref> <目标>      对象链接（URL/跳页/邮件/退出）
   kn link-get <deck.key> <ref>              读链接
-  kn comment-get/set <…>                    批注读写
+  kn comment-get <deck.key> <ref>           读批注
+  kn comment-set <src> <dst> <ref> <文本>   改批注
   kn comment-add <src> <dst> <ref> <文本>   新建批注
   kn dump     <deck.key> [--page N] [--all]  结构化导出（JSON）
   kn diff     <a.key> <b.key>               对象级差异
