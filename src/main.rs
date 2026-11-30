@@ -92,6 +92,7 @@ fn usage() {
   kn chart-props <deck.key> <ref>           查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
   kn chart-style <src> <dst> <ref> <序号> [--fill HEX] [--stroke HEX] [--opacity F] 图表系列样式
+  kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] 图表轴/网格线
   kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/占位符显隐
   kn slide-props <deck.key> <slide:N>       查看幻灯片样式
   kn doc      <src> <dst> k=v... [--scale]  文档尺寸/页码/循环/自动播放/语言（--scale 等比缩放对象）
@@ -427,6 +428,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             let n = chartcmd::set_series_fill(&args[1], &args[2], &args[3], idx, fill.as_deref(), stroke.as_deref(), opacity).map_err(|e| e.to_string())?;
             println!("已写出 {}（系列 {n} 样式已修改）", args[2]);
+            Ok(())
+        }
+        Some("chart-axis") => {
+            if args.len() < 6 { eprintln!("用法: kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] [--opacity F]"); std::process::exit(2); }
+            let mut color = None; let mut width = None; let mut opacity = None;
+            let mut i = 5usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--color" if i + 1 < args.len() => { color = Some(args[i+1].clone()); i += 2; }
+                    "--width" if i + 1 < args.len() => { width = Some(args[i+1].parse().map_err(|_| "--width 不是数字")?); i += 2; }
+                    "--opacity" if i + 1 < args.len() => { opacity = Some(args[i+1].parse().map_err(|_| "--opacity 不是数字")?); i += 2; }
+                    other => return Err(format!("未知参数：{other}").into()),
+                }
+            }
+            chartcmd::set_axis_style(&args[1], &args[2], &args[3], &args[4], color.as_deref(), width, opacity).map_err(|e| e.to_string())?;
+            println!("已写出 {}（坐标轴样式已更新）", args[2]);
             Ok(())
         }
         Some("check") => {

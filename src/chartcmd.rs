@@ -308,3 +308,117 @@ pub fn set_series_fill(src: &str, dst: &str, ref_str: &str, series: usize, hex: 
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &new_style)?;
     Ok(series)
 }
+
+/// 修改坐标轴/网格线样式（字段 17/23 的颜色与宽度）。
+pub fn set_axis_style(
+    src: &str,
+    dst: &str,
+    ref_str: &str,
+    which: &str,
+    color: Option<&str>,
+    width: Option<f32>,
+    opacity: Option<f32>,
+) -> Result<(), String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (t, b) = map.get(&ident).ok_or("图表不存在")?;
+    if schema::type_name(*t) != Some("TSCH.ChartDrawableArchive") {
+        return Err(format!("{ref_str} 不是图表对象"));
+    }
+    let chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
+    let sid = match which {
+        "value" => chart.value_axis_styles.first().map(|r| r.identifier),
+        "category" => chart.category_axis_styles.first().map(|r| r.identifier),
+        other => return Err(format!("未知轴：{other}（value|category）")),
+    }
+    .ok_or("该图表没有对应坐标轴样式")?;
+
+    let (_st, sb) = map.get(&sid).ok_or("找不到轴样式")?;
+    let mut top = iwa::pb_parse_nodes(sb.as_slice()).map_err(|e| e.to_string())?;
+    let rgb = match color {
+        Some(h) => Some(crate::textcmd::rgb(h)?),
+        None => None,
+    };
+    let mut changed = false;
+    // 轴样式数据在扩展字段 10000 内
+    let mut ext = None;
+    for n in &top {
+        if n.field == 10000 {
+            if let iwa::NodeValue::Bytes(v) = &n.value {
+                ext = Some(iwa::pb_parse_nodes(v).map_err(|e| e.to_string())?);
+            }
+        }
+    }
+    let mut ext = ext.ok_or("轴样式没有扩展字段 10000")?;
+    for n in ext.iter_mut() {
+        // 字段 17 / 23 是轴线/网格线样式（颜色 f1、透明度 f2、宽度 f5）
+        if n.field != 17 && n.field != 23 {
+            continue;
+        }
+        let iwa::NodeValue::Bytes(inner) = &n.value else { continue };
+        let mut sub = iwa::pb_parse_nodes(inner).map_err(|e| e.to_string())?;
+        for f in sub.iter_mut() {
+            match f.field {
+                1 => {
+                    if let Some(rgb) = rgb {
+                        // 轴样式的 f1 可能是 29 字节（颜色+线型），只处理内嵌 20 字节颜色的情况
+                        if let iwa::NodeValue::Bytes(cb) = &f.value {
+                            if cb.len() == 20 {
+                                let mut c = iwa::pb_parse_nodes(cb).map_err(|e| e.to_string())?;
+                                for ch in c.iter_mut() {
+                                    let val = match ch.field { 1 => rgb.0, 2 => rgb.1, 3 => rgb.2, 4 => 1.0, _ => continue };
+                                    ch.value = iwa::NodeValue::F32(val.to_le_bytes());
+                                }
+                                f.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&c));
+                                changed = true;
+                            } else if let Ok(mut c) = iwa::pb_parse_nodes(cb) {
+                                // 29 字节结构：尝试在内部找 20 字节颜色子节点
+                                for ch in c.iter_mut() {
+                                    if let iwa::NodeValue::Bytes(inner) = &ch.value {
+                                        if inner.len() == 20 {
+                                            let mut col = iwa::pb_parse_nodes(inner).map_err(|e| e.to_string())?;
+                                            for cc in col.iter_mut() {
+                                                let val = match cc.field { 1 => rgb.0, 2 => rgb.1, 3 => rgb.2, 4 => 1.0, _ => continue };
+                                                cc.value = iwa::NodeValue::F32(val.to_le_bytes());
+                                            }
+                                            ch.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&col));
+                                            changed = true;
+                                        }
+                                    }
+                                }
+                                f.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&c));
+                            }
+                        }
+                    }
+                }
+                2 => {
+                    if let Some(o) = opacity {
+                        f.value = iwa::NodeValue::F32(o.to_le_bytes());
+                        changed = true;
+                    }
+                }
+                5 => {
+                    if let Some(w) = width {
+                        f.value = iwa::NodeValue::F32(w.to_le_bytes());
+                        changed = true;
+                    }
+                }
+                _ => {}
+            }
+        }
+        n.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&sub));
+    }
+    if !changed {
+        return Err("没有可修改的轴字段（需要 --color/--width/--opacity 至少一项）".into());
+    }
+    for n in top.iter_mut() {
+        if n.field == 10000 {
+            n.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&ext));
+        }
+    }
+    let new_bytes = iwa::pb_serialize_nodes(&top);
+    let (di, si, oi) = write::find_object(&docs, sid, "").ok_or("找不到轴样式对象")?;
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &new_bytes)?;
+    Ok(())
+}

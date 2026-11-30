@@ -105,3 +105,32 @@ fn series_fill_rejects_bad_index() {
     assert_ne!(code, 0);
     assert!(!err.is_empty());
 }
+
+#[test]
+fn axis_style_edit() {
+    let Some(deck) = deck() else { return };
+    let Some(r) = first_chart(&deck) else { return };
+    let dir = common::temp_dir("chart-axis");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "chart-axis", deck.to_str().unwrap(), dst.to_str().unwrap(), &r, "value",
+        "--color", "#FF3B30", "--width", "2", "--opacity", "0.5",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("坐标轴样式已更新"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}
+
+#[test]
+fn axis_style_rejects_bad_axis() {
+    let Some(deck) = deck() else { return };
+    let Some(r) = first_chart(&deck) else { return };
+    let dir = common::temp_dir("chart-axis-bad");
+    let dst = dir.join("bad.key");
+    let (code, _o, err) = common::run_kn(&[
+        "chart-axis", deck.to_str().unwrap(), dst.to_str().unwrap(), &r, "nonsense", "--width", "2",
+    ]);
+    assert_ne!(code, 0);
+    assert!(err.contains("未知轴"), "{err}");
+}
