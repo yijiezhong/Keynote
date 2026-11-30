@@ -64,3 +64,62 @@ pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
     }
     Ok(())
 }
+
+/// 多对象对齐：left/center/right/top/middle/bottom。
+pub fn align(src: &str, dst: &str, slide_ref: &str, edge: &str, kind_filter: Option<&str>) -> Result<usize, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let page = crate::object::resolve(&map, slide_ref)?.page;
+    let ids = write::slide_node_ids(&map);
+    let node = <crate::kn::SlideNodeArchive as prost::Message>::decode(map.get(&ids[page - 1]).ok_or("页码越界")?.1.as_slice())
+        .map_err(|e| e.to_string())?;
+    let slide_id = node.slide.as_ref().ok_or("该页没有 SlideArchive")?.identifier;
+    let (_st, sb) = map.get(&slide_id).ok_or("找不到 SlideArchive")?;
+    let sa = <crate::kn::SlideArchive as prost::Message>::decode(sb.as_slice()).map_err(|e| e.to_string())?;
+    let mut items: Vec<(u64, String, f32, f32, f32, f32)> = Vec::new(); // id, prefix, x, y, w, h
+    for r in &sa.owned_drawables {
+        let Some((_t, b)) = map.get(&r.identifier) else { continue };
+        let (t, _) = map.get(&r.identifier).unwrap();
+        let Some(name) = schema::type_name(*t) else { continue };
+        if let Some(k) = kind_filter {
+            if !name.to_lowercase().contains(&k.to_lowercase()) { continue }
+        }
+        let Ok(msg) = reflect::decode_bytes(name, b.as_slice()) else { continue };
+        let prefix = ["super.geometry", "super.super.geometry", "super.super.super.geometry"]
+            .into_iter()
+            .find(|p| reflect::get_path(&msg, &format!("{p}.size.width")).is_ok());
+        let Some(prefix) = prefix else { continue };
+        let get = |f: &str| reflect::get_path(&msg, &format!("{prefix}.{f}")).ok().and_then(|v| v.as_f64()).unwrap_or(0.0) as f32;
+        items.push((r.identifier, prefix.to_string(), get("position.x"), get("position.y"), get("size.width"), get("size.height")));
+    }
+    if items.len() < 2 {
+        return Err("该页可对齐的对象少于 2 个".into());
+    }
+    let min_x = items.iter().map(|i| i.2).fold(f32::MAX, f32::min);
+    let max_x = items.iter().map(|i| i.2 + i.4).fold(f32::MIN, f32::max);
+    let min_y = items.iter().map(|i| i.3).fold(f32::MAX, f32::min);
+    let max_y = items.iter().map(|i| i.3 + i.5).fold(f32::MIN, f32::max);
+    let mut n = 0usize;
+    for (id, prefix, x, y, w, h) in &items {
+        let (nx, ny) = match edge {
+            "left" => (min_x, *y),
+            "center" | "horizontal" => ((min_x + max_x - w) / 2.0, *y),
+            "right" => (max_x - w, *y),
+            "top" => (*x, min_y),
+            "middle" | "vertical" => (*x, (min_y + max_y - h) / 2.0),
+            "bottom" => (*x, max_y - h),
+            other => return Err(format!("未知对齐方式：{other}（left|center|right|top|middle|bottom）")),
+        };
+        let (_t, b) = map.get(id).ok_or("对象消失")?;
+        let (t, _) = map.get(id).unwrap();
+        let name = schema::type_name(*t).ok_or("类型未登记")?;
+        let mut msg = reflect::decode_bytes(name, b.as_slice())?;
+        reflect::set_path(&mut msg, &format!("{prefix}.position.x"), &format!("{nx}"))?;
+        reflect::set_path(&mut msg, &format!("{prefix}.position.y"), &format!("{ny}"))?;
+        let (di, si, oi) = write::find_object(&docs, *id, "").ok_or("找不到对象")?;
+        docs[di].segs[si].objs[oi] = msg.encode_to_vec();
+        n += 1;
+    }
+    write::save_docs(src, dst, &docs)?;
+    Ok(n)
+}

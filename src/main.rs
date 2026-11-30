@@ -82,6 +82,7 @@ fn usage() {
   kn image-mask <src> <dst> <ref> x y w h [r] 图像矩形遮罩/裁剪
   kn path     <src> <dst> <ref> <点序号> [x=] [y=] 编辑形状路径点
   kn object   <src> <dst> <ref> k=v...      锁定/无障碍/题注显隐/翻转
+  kn align    <src> <dst> <slide:N> <边> [--kind K] 多对象对齐（谨慎：对整页生效）
   kn object-props <deck.key> <ref>          查看对象通用属性
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
   kn export-png <src.key> <out-dir> [dpi]   导出每页 PNG（验证用）
@@ -552,6 +553,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("stats") => {
             if args.len() < 2 { eprintln!("用法: kn stats <deck.key>"); std::process::exit(2); }
             audit::stats(&args[1]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("align") => {
+            if args.len() < 5 { eprintln!("用法: kn align <src> <dst> <slide:N> <left|center|right|top|middle|bottom> [--kind 类型片段]"); std::process::exit(2); }
+            let kind = args.iter().position(|a| a == "--kind").and_then(|i| args.get(i + 1)).cloned();
+            let n = objcmd::align(&args[1], &args[2], &args[3], &args[4], kind.as_deref()).map_err(|e| e.to_string())?;
+            println!("已写出 {}（{n} 个对象已对齐）", args[2]);
             Ok(())
         }
         Some("check") => {

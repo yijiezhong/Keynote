@@ -619,3 +619,12 @@
 - 构建清单支持 JSON（page/ident/drawable/delivery/effect/duration）
 - 测试：`tests/builds_json.rs`
 - 提交：本轮提交
+
+## 2026-12-01 02:44 · 对象：多对象对齐（TMAAlignDistribute 面板）
+
+- 完成：`kn align <src> <dst> <slide:N> <left|center|right|top|middle|bottom> [--kind K]`
+- 实现：读页面所有 drawable 的 geometry，按边计算基准并设置 position
+- 验证：check 引用完整；Keynote 打开 OK（14 页）；导出门检可见对齐生效（整页对象堆叠，实际使用需配合 --kind 或先分组）
+- 注意：对整页生效，help 已标注「谨慎」
+- 测试：`tests/object.rs::align_objects`
+- 提交：本轮提交

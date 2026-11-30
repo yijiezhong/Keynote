@@ -46,3 +46,19 @@ fn refs_json() {
     assert!(!arr.is_empty());
     assert!(arr[0].get("ref").is_some());
 }
+
+#[test]
+fn align_objects() {
+    let Some(d) = common::sample_deck_rich() else { return };
+    let dir = common::temp_dir("obj-align");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["align", d.to_str().unwrap(), dst.to_str().unwrap(), "slide:1", "left"]);
+    if code != 0 {
+        // 页面上可对齐对象少于 2 个时允许报错
+        assert!(err.contains("少于 2 个"), "{err}");
+        return;
+    }
+    assert!(out.contains("对齐"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}
