@@ -519,3 +519,11 @@
 - 验证：check 引用完整；Keynote 打开 OK（23 页）
 - 测试：`tests/table.rs::move_col`
 - 提交：本轮提交
+
+## 2026-12-01 02:28 · 对象：表格（单元格对齐/换行/内边距）
+
+- 完成：`kn table-style ... v-align=top|middle|bottom wrap=on|off padding=8`
+- 实现：改 body_cell_style 的 cell_properties.vertical_alignment/text_wrap/padding（四边）
+- 验证：check 引用完整；Keynote 打开 OK（23 页）
+- 测试：`tests/table.rs::cell_alignment_and_padding`
+- 提交：本轮提交

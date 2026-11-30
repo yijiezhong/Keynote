@@ -192,3 +192,18 @@ fn move_col() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn cell_alignment_and_padding() {
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let dir = common::temp_dir("table-cellfmt");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&[
+        "table-style", deck.to_str().unwrap(), dst.to_str().unwrap(), &t,
+        "v-align=middle", "wrap=on", "padding=8",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

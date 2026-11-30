@@ -142,12 +142,18 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
     let mut header_text: Vec<(String, String)> = Vec::new();
     let mut body_fill: Option<String> = None;
     let mut header_fill: Option<String> = None;
+    let mut body_align: Option<String> = None;
+    let mut body_wrap: Option<String> = None;
+    let mut body_padding: Option<String> = None;
     for pair in pairs {
         let (k, v) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
         match k.trim() {
             "text-size" | "text-color" | "text-bold" | "text-font" => body_text.push((k.trim().into(), v.into())),
             "header-text-size" | "header-text-color" | "header-text-bold" => header_text.push((k.trim().into(), v.into())),
             "fill" => body_fill = Some(v.to_string()),
+            "v-align" => body_align = Some(v.to_string()),
+            "wrap" => body_wrap = Some(v.to_string()),
+            "padding" => body_padding = Some(v.to_string()),
             "header-fill" => header_fill = Some(v.to_string()),
             other => return Err(format!("未知表格样式属性：{other}")),
         }
@@ -200,6 +206,28 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
     if let Some(c) = body_fill.clone() {
         apply_ref_style(&mut docs, &map, "body_cell_style", &|m| {
             reflect::set_path(m, "cell_properties.cell_fill.color", &c)
+        })?;
+    }
+    if let Some(a) = body_align.clone() {
+        apply_ref_style(&mut docs, &map, "body_cell_style", &|m| {
+            reflect::set_path(m, "cell_properties.vertical_alignment", match a.as_str() {
+                "top" => "0", "middle" | "center" => "1", "bottom" => "2", other => other,
+            })
+        })?;
+    }
+    if let Some(w) = body_wrap.clone() {
+        apply_ref_style(&mut docs, &map, "body_cell_style", &|m| {
+            reflect::set_path(m, "cell_properties.text_wrap", match w.as_str() {
+                "on" | "yes" | "true" => "true", "off" | "no" | "false" => "false", other => other,
+            })
+        })?;
+    }
+    if let Some(p) = body_padding.clone() {
+        apply_ref_style(&mut docs, &map, "body_cell_style", &|m| {
+            for k in ["left", "top", "right", "bottom"] {
+                reflect::set_path(m, &format!("cell_properties.padding.{k}"), &p)?;
+            }
+            Ok(())
         })?;
     }
     if let Some(c) = header_fill.clone() {
