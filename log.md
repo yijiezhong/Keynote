@@ -588,3 +588,10 @@
 - 表格清单支持 JSON（ident/rows/columns/name）
 - 测试：`tests/tables_json.rs`
 - 提交：本轮提交
+
+## 2026-12-01 02:38 · 改进：`kn charts --json`
+
+- 图表清单支持 JSON（ident/rows/columns/row_names/column_names/values）
+- 说明：按用户要求不推 NAS/GitHub（第 50 轮本应 push，已遵循用户口径跳过）
+- 测试：`tests/charts_json.rs`
+- 提交：本轮提交

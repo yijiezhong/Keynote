@@ -28,10 +28,29 @@ fn charts_of(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>) -> Vec<(u64, 
     out
 }
 
-pub fn list(path: &str) -> Result<(), String> {
+pub fn list(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let charts = charts_of(&map);
+    if json {
+        let mut rows = Vec::new();
+        for (id, c) in &charts {
+            let Some(g) = c.grid.as_ref() else { continue };
+            let values: Vec<Vec<Option<f64>>> = g.grid_row.iter()
+                .map(|r| r.value.iter().map(|v| v.numeric_value).collect())
+                .collect();
+            rows.push(serde_json::json!({
+                "ident": id,
+                "rows": g.grid_row.len(),
+                "columns": g.column_name.len(),
+                "row_names": g.row_name,
+                "column_names": g.column_name,
+                "values": values,
+            }));
+        }
+        println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
     for (id, c) in &charts {
         let g = c.grid.as_ref().ok_or("图表没有 grid")?;
         println!("--- 图表 {id}（{} 行 × {} 列）", g.grid_row.len(), g.column_name.len());

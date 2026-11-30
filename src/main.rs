@@ -40,7 +40,7 @@ fn usage() {
     println!("  kn set-shape-geometry <src> <dst> <页> <路径> [x= y= w= h=]");
     println!("  kn styles <deck.key> [关键字]");
     println!("  kn set-style <src> <dst> <样式ident> <属性=值>");
-    println!("  kn charts <deck.key>");
+    println!("  kn charts <deck.key> [--json]");
     println!("  kn set-chart <src> <dst> <图表ident> <行> <列> <新值>");
     println!("  kn colors <deck.key>");
     println!("  kn set-color <src> <dst> <序号> <#RRGGBB> [--alpha a]");
@@ -979,7 +979,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("charts") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            chart::list(p).map_err(|e| e.to_string())?;
+            let json = args.iter().any(|a| a == "--json");
+            chart::list(p, json).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("set-chart") => {
