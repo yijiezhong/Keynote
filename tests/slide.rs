@@ -73,3 +73,19 @@ fn page_number_position() {
     assert_eq!(code, 0);
     assert_eq!(v.trim(), "900.0");
 }
+
+#[test]
+fn background_image() {
+    let Some(d) = common::sample_deck_rich() else { return };
+    let dir = common::temp_dir("slide-bgimg");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "slide", d.to_str().unwrap(), dst.to_str().unwrap(), "slide:2", "bg-image=slide:1/image/0",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, props, _e) = common::run_kn(&["slide-props", dst.to_str().unwrap(), "slide:2"]);
+    assert_eq!(code, 0);
+    assert!(props.contains("image"), "背景图片未写入：{props}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

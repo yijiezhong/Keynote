@@ -489,3 +489,10 @@
 - 验证：check 引用完整；Keynote 打开 OK（14 页）；导出门检可见红色描边
 - 测试：`tests/shape.rs::stroke_dash`
 - 提交：本轮提交
+
+## 2026-12-01 02:22 · 对象：幻灯片（背景图片）
+
+- 完成：`kn slide ... bg-image=<图片 ref>`，背景填充引用文档内已有图片（technique=ScaleToFill）
+- 验证：check 引用完整；Keynote 打开 OK（14 页）；导出第 2 页视觉变化不明显（样例图片接近背景色），视觉待确认
+- 测试：`tests/slide.rs::background_image`
+- 提交：本轮提交

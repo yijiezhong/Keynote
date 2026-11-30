@@ -117,6 +117,15 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
                 }
             }
             "bg-gradient" => set_gradient(&mut style_msg, value, None)?,
+            "bg-image" => {
+                let img_id = object::resolve(&map, value)?.ident;
+                let (_it, img_msg) = reflect::decode_ident(&map, img_id)?;
+                let data_id = reflect::get_path(&img_msg, "data.identifier")
+                    .ok()
+                    .and_then(|v| v.as_u64())
+                    .ok_or_else(|| format!("{value} 没有图片数据"))?;
+                set_image_fill(&mut style_msg, data_id)?;
+            }
             "title-visible" => reflect::set_path(&mut style_msg, "slide_properties.titlePlaceholderVisibility", boolv(value))?,
             "body-visible" => reflect::set_path(&mut style_msg, "slide_properties.bodyPlaceholderVisibility", boolv(value))?,
             "number-visible" => reflect::set_path(&mut style_msg, "slide_properties.slideNumberPlaceholderVisibility", boolv(value))?,
@@ -187,5 +196,45 @@ pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
         println!("幻灯片 {ref_str} 样式 {t}#{sid}");
         println!("{}", serde_json::to_string_pretty(&reflect::message_to_json(&m, false)).map_err(|e| e.to_string())?);
     }
+    Ok(())
+}
+
+/// 把幻灯片背景设为引用已有图片。
+fn set_image_fill(style_msg: &mut DynamicMessage, data_id: u64) -> Result<(), String> {
+    let sp_field = style_msg.descriptor().get_field_by_name("slide_properties").ok_or("缺 slide_properties")?;
+    let sp_md = match sp_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("slide_properties 不是结构体".into()),
+    };
+    let mut props = match style_msg.get_field(&sp_field).as_ref() {
+        prost_reflect::Value::Message(m) => m.clone(),
+        _ => DynamicMessage::new(sp_md),
+    };
+    let fill_field = props.descriptor().get_field_by_name("fill").ok_or("缺 fill")?;
+    let fill_md = match fill_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("fill 不是结构体".into()),
+    };
+    let mut fill = DynamicMessage::new(fill_md);
+    let img_field = fill.descriptor().get_field_by_name("image").ok_or("缺 image")?;
+    let img_md = match img_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("image 不是结构体".into()),
+    };
+    let mut image = DynamicMessage::new(img_md);
+    image.set_field_by_name("imagedata", {
+        let f = image.descriptor().get_field_by_name("imagedata").ok_or("缺 imagedata")?;
+        let md = match f.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("imagedata 不是结构体".into()),
+        };
+        let mut refm = DynamicMessage::new(md);
+        refm.set_field_by_name("identifier", prost_reflect::Value::U64(data_id));
+        prost_reflect::Value::Message(refm)
+    });
+    image.set_field_by_name("technique", prost_reflect::Value::EnumNumber(3)); // ScaleToFill
+    fill.set_field(&img_field, prost_reflect::Value::Message(image));
+    props.set_field(&fill_field, prost_reflect::Value::Message(fill));
+    style_msg.set_field(&sp_field, prost_reflect::Value::Message(props));
     Ok(())
 }
