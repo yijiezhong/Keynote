@@ -438,3 +438,11 @@
 - 验证：Keynote 打开 OK（21 页）；导出 PNG 目检标题出现阴影，视觉确认
 - 测试：`tests/text.rs::text_shadow`
 - 提交：本轮提交
+
+## 2026-12-01 02:17 · 对象：媒体（替换影片/音频数据）
+
+- 完成：`kn media-set <src> <dst> <媒体ident> <文件>`，替换 Data/ 下的媒体数据，对象引用与播放属性保留
+- 实现：复用图片替换的 Data/ 定位逻辑（DataReference identifier → zip 条目）
+- 测试：`tests/media.rs::media_set_rejects_non_movie`（无素材时验证错误路径）
+- 说明：本机样例库仍无影片素材，deck 级替换待有素材时验证
+- 提交：本轮提交

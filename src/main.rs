@@ -112,6 +112,7 @@ fn usage() {
   kn layouts  <deck.key>                   列出版式/母版（master:名字）
   kn media    <src> <dst> <ref> k=v...      影片/音频播放属性
   kn media-props <deck.key> <ref>           查看媒体字段
+  kn media-set <src> <dst> <ident> <文件>    替换影片/音频数据
   kn columns  <src> <dst> <ref> <列数> [间距] 文本分栏
   kn list     <src> <dst> <ref> <列表样式ident> 套用列表样式
   kn info   <deck.key>             verify 的别名");
@@ -475,6 +476,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let desc = args[5] == "desc" || args[5] == "降序";
             let n = tablecmd::sort_rows(&args[1], &args[2], &args[3], col, desc).map_err(|e| e.to_string())?;
             println!("已写出 {}（表格按第 {col} 列{}排序，共 {n} 行）", args[2], if desc { "降序" } else { "升序" });
+            Ok(())
+        }
+        Some("media-set") => {
+            if args.len() < 5 { eprintln!("用法: kn media-set <src> <dst> <媒体ident> <新文件>"); std::process::exit(2); }
+            let ident: u64 = args[3].parse().map_err(|_| "ident 不是整数")?;
+            media::set_movie(&args[1], &args[2], ident, &args[4]).map_err(|e| e.to_string())?;
+            println!("已写出 {}", args[2]);
             Ok(())
         }
         Some("check") => {
