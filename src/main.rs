@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{apple, audit, batch, build, chart, chartcmd, check, color, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, style, table, tablecmd, textcmd, textstyle, write};
+use kn::{apple, audit, batch, build, chart, chartcmd, check, color, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -82,6 +82,8 @@ fn usage() {
   kn table-props <deck.key> <ref>           查看表格模型全字段
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
   kn chart-props <deck.key> <ref>           查看图表字段
+  kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/占位符显隐
+  kn slide-props <deck.key> <slide:N>       查看幻灯片样式
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -199,6 +201,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("chart-props") => {
             if args.len() < 3 { eprintln!("用法: kn chart-props <deck.key> <ref>"); std::process::exit(2); }
             chartcmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("slide") => {
+            if args.len() < 5 { eprintln!("用法: kn slide <src> <dst> <slide:N> key=value...（bg/bg-gradient/title-visible/body-visible/number-visible/object-visible）"); std::process::exit(2); }
+            let id = slidecmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（幻灯片背景/显隐已更新，新样式 ident={id}）", args[2]);
+            Ok(())
+        }
+        Some("slide-props") => {
+            if args.len() < 3 { eprintln!("用法: kn slide-props <deck.key> <slide:N>"); std::process::exit(2); }
+            slidecmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {

@@ -1,0 +1,187 @@
+//! 幻灯片对象：背景（纯色/渐变/无）、占位符显隐。
+//!
+//! 背景写在 `KN.SlideStyleArchive.slide_properties.fill`；样式可能共享，
+//! 修改前先复制并注册。
+use prost::Message;
+use prost_reflect::{DynamicMessage, ReflectMessage};
+
+use crate::{object, reflect, schema, write};
+
+fn register(docs: &mut [write::Doc], stylesheet_id: u64, new_id: u64) -> Result<(), String> {
+    let (di, si, oi) = write::find_object(docs, stylesheet_id, "").ok_or("找不到样式表")?;
+    let mut sheet = <crate::tss::StylesheetArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice())
+        .map_err(|e| e.to_string())?;
+    if !sheet.styles.iter().any(|r| r.identifier == new_id) {
+        sheet.styles.push(crate::tsp::Reference { identifier: new_id, ..Default::default() });
+    }
+    docs[di].segs[si].objs[oi] = sheet.encode_to_vec();
+    Ok(())
+}
+
+fn set_gradient(msg: &mut DynamicMessage, hexes: &str, angle: Option<f32>) -> Result<(), String> {
+    let parts: Vec<&str> = hexes.split(',').collect();
+    if parts.len() != 2 {
+        return Err("bg-gradient 需要两个颜色，如 #FFFFFF,#F5F5F7".into());
+    }
+    let (c1, c2) = (crate::textcmd::rgb(parts[0])?, crate::textcmd::rgb(parts[1])?);
+
+    let sp_field = msg.descriptor().get_field_by_name("slide_properties").ok_or("缺 slide_properties")?;
+    let sp_md = match sp_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("slide_properties 不是结构体".into()),
+    };
+    let mut props = match msg.get_field(&sp_field).as_ref() {
+        prost_reflect::Value::Message(m) => m.clone(),
+        _ => DynamicMessage::new(sp_md),
+    };
+    let fill_field = props.descriptor().get_field_by_name("fill").ok_or("缺 fill")?;
+    let fill_md = match fill_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("fill 不是结构体".into()),
+    };
+    let mut fill = DynamicMessage::new(fill_md.clone());
+    let grad_field = fill.descriptor().get_field_by_name("gradient").ok_or("缺 gradient")?;
+    let grad_md = match grad_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("gradient 不是结构体".into()),
+    };
+    let mut grad = DynamicMessage::new(grad_md);
+    grad.set_field_by_name("type", prost_reflect::Value::EnumNumber(0));
+    grad.set_field_by_name("opacity", prost_reflect::Value::F32(1.0));
+    if let Some(a) = angle {
+        let ang_field = grad.descriptor().get_field_by_name("anglegradient").ok_or("缺 anglegradient")?;
+        let ang_md = match ang_field.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("anglegradient 不是结构体".into()),
+        };
+        let mut ang = DynamicMessage::new(ang_md);
+        ang.set_field_by_name("gradientangle", prost_reflect::Value::F32(a));
+        grad.set_field(&ang_field, prost_reflect::Value::Message(ang));
+    }
+    let stops_field = grad.descriptor().get_field_by_name("stops").ok_or("缺 stops")?;
+    let stop_md = match stops_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("stops 不是结构体".into()),
+    };
+    let make_stop = |rgb: (f32, f32, f32), frac: f32| -> Result<DynamicMessage, String> {
+        let mut s = DynamicMessage::new(stop_md.clone());
+        let color_field = s.descriptor().get_field_by_name("color").ok_or("缺 color")?;
+        let color_md = match color_field.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("color 不是结构体".into()),
+        };
+        let mut c = DynamicMessage::new(color_md);
+        c.set_field_by_name("model", prost_reflect::Value::EnumNumber(1));
+        c.set_field_by_name("r", prost_reflect::Value::F32(rgb.0));
+        c.set_field_by_name("g", prost_reflect::Value::F32(rgb.1));
+        c.set_field_by_name("b", prost_reflect::Value::F32(rgb.2));
+        c.set_field_by_name("a", prost_reflect::Value::F32(1.0));
+        s.set_field(&color_field, prost_reflect::Value::Message(c));
+        s.set_field_by_name("fraction", prost_reflect::Value::F32(frac));
+        Ok(s)
+    };
+    let s1 = make_stop(c1, 0.0)?;
+    let s2 = make_stop(c2, 1.0)?;
+    grad.set_field(&stops_field, prost_reflect::Value::List(vec![
+        prost_reflect::Value::Message(s1),
+        prost_reflect::Value::Message(s2),
+    ]));
+    fill.set_field(&grad_field, prost_reflect::Value::Message(grad));
+    props.set_field(&fill_field, prost_reflect::Value::Message(fill));
+    msg.set_field(&sp_field, prost_reflect::Value::Message(props));
+    Ok(())
+}
+
+pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u64, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let slide_ident = object::resolve(&map, ref_str)?.ident;
+    let (type_name, mut slide_msg) = reflect::decode_ident(&map, slide_ident)?;
+    if type_name != "KN.SlideArchive" {
+        return Err(format!("{ref_str} 不是幻灯片（{type_name}）"));
+    }
+    let style_ident = reflect::get_path(&slide_msg, "style.identifier")
+        .ok()
+        .and_then(|v| v.as_u64())
+        .ok_or("幻灯片没有样式引用")?;
+    let (style_type, mut style_msg) = reflect::decode_ident(&map, style_ident)?;
+
+    for pair in pairs {
+        let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
+        match key.trim() {
+            "bg" => {
+                if value == "none" {
+                    clear_fill(&mut style_msg)?;
+                } else {
+                    reflect::set_path(&mut style_msg, "slide_properties.fill.color", value)?;
+                }
+            }
+            "bg-gradient" => set_gradient(&mut style_msg, value, None)?,
+            "title-visible" => reflect::set_path(&mut style_msg, "slide_properties.titlePlaceholderVisibility", boolv(value))?,
+            "body-visible" => reflect::set_path(&mut style_msg, "slide_properties.bodyPlaceholderVisibility", boolv(value))?,
+            "number-visible" => reflect::set_path(&mut style_msg, "slide_properties.slideNumberPlaceholderVisibility", boolv(value))?,
+            "object-visible" => reflect::set_path(&mut style_msg, "slide_properties.objectPlaceholderVisibility", boolv(value))?,
+            other => return Err(format!("未知幻灯片属性：{other}")),
+        }
+    }
+
+    let new_id = crate::textcmd::max_ident(&docs) + 1;
+    let type_id = schema::type_id(&style_type).ok_or("registry 缺幻灯片样式")?;
+    let blob = style_msg.encode_to_vec();
+    let (sdi, ssi, _soi) = write::find_object(&docs, style_ident, "").ok_or("找不到幻灯片样式")?;
+    let tpl = docs[sdi].segs[ssi].clone();
+    crate::textcmd::append_object(&mut docs, sdi, type_id, blob, new_id, Some(&tpl));
+    if let Some(ss) = reflect::get_path(&style_msg, "super.stylesheet.identifier").ok().and_then(|v| v.as_u64()) {
+        register(&mut docs, ss, new_id)?;
+    }
+    reflect::set_path(&mut slide_msg, "style.identifier", &new_id.to_string())?;
+    let (di, si, oi) = write::find_object(&docs, slide_ident, "").ok_or("找不到幻灯片")?;
+    docs[di].segs[si].objs[oi] = slide_msg.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(new_id)
+}
+
+fn clear_fill(msg: &mut DynamicMessage) -> Result<(), String> {
+    let sp = msg
+        .descriptor()
+        .get_field_by_name("slide_properties")
+        .ok_or("缺 slide_properties")?;
+    let sp_md = match sp.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("slide_properties 不是结构体".into()),
+    };
+    let mut props = match msg.get_field(&sp).as_ref() {
+        prost_reflect::Value::Message(m) => m.clone(),
+        _ => DynamicMessage::new(sp_md),
+    };
+    let fill_field = props.descriptor().get_field_by_name("fill").ok_or("缺 fill")?;
+    let fill_md = match fill_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("fill 不是结构体".into()),
+    };
+    props.set_field(&fill_field, prost_reflect::Value::Message(DynamicMessage::new(fill_md)));
+    msg.set_field(&sp, prost_reflect::Value::Message(props));
+    Ok(())
+}
+
+fn boolv(v: &str) -> &str {
+    match v {
+        "on" | "yes" => "true",
+        "off" | "no" => "false",
+        other => other,
+    }
+}
+
+pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (_, slide_msg) = reflect::decode_ident(&map, ident)?;
+    let style_ident = reflect::get_path(&slide_msg, "style.identifier").ok().and_then(|v| v.as_u64());
+    if let Some(sid) = style_ident {
+        let (t, m) = reflect::decode_ident(&map, sid)?;
+        println!("幻灯片 {ref_str} 样式 {t}#{sid}");
+        println!("{}", serde_json::to_string_pretty(&reflect::message_to_json(&m, false)).map_err(|e| e.to_string())?);
+    }
+    Ok(())
+}

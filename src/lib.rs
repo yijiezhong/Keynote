@@ -21,6 +21,7 @@ pub mod schema;
 pub mod shape;
 pub mod shapecmd;
 pub mod slide;
+pub mod slidecmd;
 pub mod style;
 pub mod table;
 pub mod tablecmd;

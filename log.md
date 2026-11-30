@@ -85,3 +85,12 @@
 - 测试：`tests/chart.rs`（类型/方向回读、未知类型、props）
 - 验证：Keynote 打开 OK（225 页）
 - 提交：本轮提交
+
+## 2026-12-01 00:56 · 对象：幻灯片（背景 / 渐变 / 占位符显隐）
+
+- 完成：纯色背景、两色线性渐变（可带角度）、清空背景、标题/正文/页码/对象占位符显隐
+- 实现：背景写在 `KN.SlideStyleArchive.slide_properties.fill`；样式复制后注册，避免污染
+- 命令：`kn slide <src> <dst> <slide:N> k=v...`、`kn slide-props <deck> <slide:N>`
+- 测试：`tests/slide.rs`（纯色+显隐、渐变、清空/未知属性）
+- 验证：Keynote 打开 OK（21 页）
+- 提交：本轮提交
