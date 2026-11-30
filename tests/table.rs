@@ -90,3 +90,20 @@ fn table_style_rejects_unknown() {
     assert_ne!(code, 0);
     assert!(err.contains("未知表格样式属性"), "{err}");
 }
+
+#[test]
+fn table_name_visible() {
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let dir = common::temp_dir("table-name");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&[
+        "table", deck.to_str().unwrap(), dst.to_str().unwrap(), &t,
+        "name=标题甲", "name-visible=on", "name-height=40",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    let (code, props, _e) = common::run_kn(&["table-props", dst.to_str().unwrap(), &t]);
+    assert_eq!(code, 0);
+    assert!(props.contains("标题甲"), "{props}");
+    assert!(props.contains("\"table_name_enabled\": true"), "{props}");
+}

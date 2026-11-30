@@ -56,3 +56,20 @@ fn clear_background_and_bad_input() {
     assert!(err.contains("未知幻灯片属性"), "{err}");
     assert!(!dst2.exists());
 }
+
+#[test]
+fn page_number_position() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("slide-pn");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&[
+        "slide", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:2",
+        "page-number-x=900", "page-number-y=520",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    let (code, v, _e) = common::run_kn(&[
+        "get", dst.to_str().unwrap(), "slide:2", "slideNumberPlaceholderGeometry.position.x",
+    ]);
+    assert_eq!(code, 0);
+    assert_eq!(v.trim(), "900.0");
+}

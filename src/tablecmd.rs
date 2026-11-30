@@ -87,6 +87,12 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
             "row-height" => "default_row_height",
             "col-width" => "default_column_width",
             "name" => "table_name",
+            "name-visible" => {
+                let v = match value { "on" | "yes" => "true", "off" | "no" => "false", o => o };
+                reflect::set_path(&mut model, "table_name_enabled", v)?;
+                continue;
+            }
+            "name-height" => "table_name_height",
             "banded-rows" | "banded-fill" => {
                 style_changed = true;
                 style_ops.push((key.to_string(), value.to_string()));

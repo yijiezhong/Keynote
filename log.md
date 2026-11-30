@@ -244,3 +244,11 @@
 - 测试：`tests/chart.rs` 追加 2 个用例
 - 说明：本机样例图表的数值格为文本/空，命令走跳过路径也验证了 Keynote 可打开
 - 提交：本轮提交
+
+## 2026-12-01 01:34 · 对象：表格标题 / 幻灯片页码位置
+
+- 完成：表格标题显隐与高度（`name`/`name-visible`/`name-height`）；幻灯片页码占位符位置尺寸（`page-number-x/y/w/h`）
+- 命令：`kn table ...`、`kn slide ...` 扩展字段
+- 测试：`tests/table.rs::table_name_visible`、`tests/slide.rs::page_number_position`
+- 验证：Keynote 打开 OK（23 页 / 21 页）
+- 提交：本轮提交
