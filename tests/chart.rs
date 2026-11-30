@@ -85,10 +85,10 @@ fn series_fill_style() {
     let dir = common::temp_dir("chart-style");
     let dst = dir.join("out.key");
     let (code, out, err) = common::run_kn(&[
-        "chart-style", deck.to_str().unwrap(), dst.to_str().unwrap(), &r, "0", "#FF3B30",
+        "chart-style", deck.to_str().unwrap(), dst.to_str().unwrap(), &r, "0", "--fill", "#FF3B30", "--opacity", "0.8",
     ]);
     assert_eq!(code, 0, "{err}\n{out}");
-    assert!(out.contains("填充色已修改"), "{out}");
+    assert!(out.contains("样式已修改"), "{out}");
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
@@ -100,7 +100,7 @@ fn series_fill_rejects_bad_index() {
     let dir = common::temp_dir("chart-style-bad");
     let dst = dir.join("bad.key");
     let (code, _o, err) = common::run_kn(&[
-        "chart-style", deck.to_str().unwrap(), dst.to_str().unwrap(), &r, "99", "#FF0000",
+        "chart-style", deck.to_str().unwrap(), dst.to_str().unwrap(), &r, "99", "--fill", "#FF0000",
     ]);
     assert_ne!(code, 0);
     assert!(!err.is_empty());
