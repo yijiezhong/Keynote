@@ -11,14 +11,14 @@ Keynote 本体（新建文稿、新增页、插入图片，以及部分表格样
 
 ## 状态
 
-**Rust 3.0 —— 57 条命令已全部迁移。**
+**Rust 3.1 —— 110+ 条命令，含 4.0 反射内核（任意 protobuf 字段可读写）。**
 
 - 不依赖外部运行时 schema 包；
 - 公开仓库只包含 Rust 实现；
 - 写操作统一使用 `<src> <dst>`，源文件保持不变；
 - 需要 Keynote 的命令仍需安装 macOS Keynote，并授予自动化权限。
 
-完整说明见：[简体中文 PDF](docs/kn-guide.zh-CN.pdf) · [English PDF](docs/kn-guide.en.pdf)。
+完整说明见：[简体中文指南](docs/kn-guide.zh-CN.md) · [English guide](docs/kn-guide.en.md) · [覆盖率审计](docs/kn-coverage.zh-CN.md)。
 
 ## 快速上手
 
