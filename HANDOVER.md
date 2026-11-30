@@ -267,3 +267,46 @@ nas  ssh://gitcommiter@nas/volume2/gitrepos/Keynote.git
 ```
 
 并用 Keynote 打开输出确认。
+
+---
+
+## 4.0 进展（2026-12-01）
+
+### 状态
+
+- 版本：**3.1.0**（Cargo.toml / 插件同步）
+- 代码：`src/lib.rs` 承载全部模块，`src/main.rs` 只做分发；新增反射内核与 15 个对象命令模块
+- 测试：`tests/` 15 个测试文件（reflect / object / props / check / text / shape / image / table / chart / slide / doc / anim / annot / dump / media / theme / master），全量通过
+- 日志：`log.md` 按对象追加（分钟级时间戳）
+- 覆盖率：`docs/kn-coverage.zh-CN.md`（含技术边界清单）
+
+### 新增命令（4.0）
+
+| 命令 | 用途 |
+|---|---|
+| `schema` | 列 protobuf 类型与字段（1074 类型 / 5780 字段） |
+| `refs` | 对象索引（统一 ref 寻址） |
+| `props` / `get` / `set` | 任意字段读写（写后自检） |
+| `check` | 可解码性 + 引用完整性 |
+| `dump` / `diff` | 结构化导出与差异 |
+| `text-get` / `text-set` / `text-style` / `para` / `columns` / `list` / `tabs` / `dropcap` | 文本全属性 |
+| `shape` / `shape-props` / `path` | 形状填充/描边/阴影/倒影/透明度/几何/路径 |
+| `image` / `image-props` / `image-mask` | 图像几何/调整/遮罩 |
+| `table` / `table-props` / `table-style` | 表格结构/标题/文字样式/填充 |
+| `chart` / `chart-props` / `chart-data` | 图表类型/方向/图例/批量数据 |
+| `slide` / `slide-props` | 背景/渐变/占位符显隐/页码位置 |
+| `doc` / `doc-props` | 尺寸/页码/循环/自动播放/语言/空闲计时 |
+| `build` / `transition` | 构建动画与转场参数 |
+| `link` / `link-get` / `comment-add` / `comment-get` / `comment-set` | 链接与批注 |
+| `object` / `object-props` | 锁定/无障碍/题注/翻转 |
+| `media` / `media-props` | 影片/音频播放属性 |
+| `layouts` | 版式列举（配合 `slide master:N`） |
+| `theme-colors` | 主题色板（只读） |
+
+### 已知限制
+
+见 `docs/kn-coverage.zh-CN.md` 的「技术边界」章节：图表样式/轴/标签、表格逐格数字格式、竖排、主题色写入、新建版式、形状布尔运算。
+
+### 验证脚本
+
+`scripts/keynote-open-check.sh`：非阻塞打开验证，自动处理崩溃/损坏/恢复对话框，崩溃自动重启重试。
