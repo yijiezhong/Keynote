@@ -145,3 +145,12 @@
 - 测试：`tests/media.rs`（字段映射 + 枚举名，反射构造验证；无真实影片素材时也能回归）
 - 说明：本机样例库暂无含影片的 deck，deck 级写回待有素材时补验证
 - 提交：本轮提交
+
+## 2026-12-01 01:05 · 对象：形状（渐变填充补齐）
+
+- 完成：形状两色线性渐变（可带角度），与纯色/无填充并列
+- 实现：多级字段路径逐段导航（`super.shape_properties.fill` 不能一次 get_field_by_name）
+- 命令：`kn shape <src> <dst> <ref> fill-gradient=#起,#止[,角度]`
+- 测试：`tests/shape.rs::gradient_fill`
+- 验证：Keynote 打开 OK（14 页）
+- 提交：本轮提交

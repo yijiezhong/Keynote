@@ -38,6 +38,7 @@ fn map_key(key: &str) -> Result<&'static str, String> {
         "shadow-opacity" => "shadow.opacity",
         "shadow-type" => "shadow.type",
         "reflection" => "reflection.opacity",
+        "fill-gradient" => "fill.gradient",
         other => return Err(format!("未知形状属性：{other}")),
     })
 }
@@ -113,6 +114,11 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
         } else {
             value
         };
+        if key == "fill-gradient" {
+            set_gradient_on(&mut style_msg, &format!("{prefix}.fill"), value)?;
+            style_changed = true;
+            continue;
+        }
         let sub = map_key(key)?;
         // fill 的颜色写在 fill.color 上（TSP.Color 简写只对 message 字段生效）
         let sub = if key == "fill" && value != "none" { "fill.color" } else { sub };
@@ -179,5 +185,122 @@ fn register_in_stylesheet(docs: &mut [write::Doc], stylesheet_id: u64, new_id: u
         ss.styles.push(crate::tsp::Reference { identifier: new_id, ..Default::default() });
     }
     docs[di].segs[si].objs[oi] = ss.encode_to_vec();
+    Ok(())
+}
+
+/// 逐段取嵌套 message（只读克隆）。
+fn child_msg(msg: &DynamicMessage, path: &str) -> Result<DynamicMessage, String> {
+    let mut cur = msg.clone();
+    for part in path.split('.').filter(|p| !p.is_empty()) {
+        let f = cur.descriptor().get_field_by_name(part).ok_or_else(|| format!("父路径不存在：{part}"))?;
+        let md = match f.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err(format!("{part} 不是结构体")),
+        };
+        cur = match cur.get_field(&f).as_ref() {
+            prost_reflect::Value::Message(m) => m.clone(),
+            _ => DynamicMessage::new(md),
+        };
+    }
+    Ok(cur)
+}
+
+/// 把 message 写回多级路径的父级。
+fn set_child_msg(msg: &mut DynamicMessage, path: &str, child: DynamicMessage) -> Result<(), String> {
+    let parts: Vec<&str> = path.split('.').filter(|p| !p.is_empty()).collect();
+    if parts.is_empty() {
+        *msg = child;
+        return Ok(());
+    }
+    if parts.len() == 1 {
+        let f = msg.descriptor().get_field_by_name(parts[0]).ok_or("父路径不存在")?;
+        msg.set_field(&f, prost_reflect::Value::Message(child));
+        return Ok(());
+    }
+    let head = parts[0];
+    let rest = parts[1..].join(".");
+    let f = msg.descriptor().get_field_by_name(head).ok_or("父路径不存在")?;
+    let md = match f.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("父路径不是结构体".into()),
+    };
+    let mut inner = match msg.get_field(&f).as_ref() {
+        prost_reflect::Value::Message(m) => m.clone(),
+        _ => DynamicMessage::new(md),
+    };
+    set_child_msg(&mut inner, &rest, child)?;
+    msg.set_field(&f, prost_reflect::Value::Message(inner));
+    Ok(())
+}
+
+/// 在指定 fill 消息上构造两色线性渐变。
+fn set_gradient_on(style_msg: &mut DynamicMessage, fill_path: &str, hexes: &str) -> Result<(), String> {
+    let parts: Vec<&str> = hexes.split(',').collect();
+    if parts.len() < 2 || parts.len() > 3 {
+        return Err("fill-gradient 需要 #起,#止[,角度]".into());
+    }
+    let (c1, c2) = (crate::textcmd::rgb(parts[0])?, crate::textcmd::rgb(parts[1])?);
+    let angle: Option<f32> = if parts.len() == 3 {
+        Some(parts[2].parse().map_err(|_| "角度需要数字")?)
+    } else {
+        None
+    };
+
+    // 逐级取到 fill 的父 message
+    let (parent_path, field_name) = fill_path.rsplit_once('.').unwrap_or(("", fill_path));
+    let mut parent = child_msg(style_msg, parent_path)?;
+    let fill_field = parent.descriptor().get_field_by_name(field_name).ok_or("缺 fill 字段")?;
+    let fill_md = match fill_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("fill 不是结构体".into()),
+    };
+    let mut fill = DynamicMessage::new(fill_md);
+    let grad_field = fill.descriptor().get_field_by_name("gradient").ok_or("缺 gradient")?;
+    let grad_md = match grad_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("gradient 不是结构体".into()),
+    };
+    let mut grad = DynamicMessage::new(grad_md);
+    grad.set_field_by_name("type", prost_reflect::Value::EnumNumber(0));
+    grad.set_field_by_name("opacity", prost_reflect::Value::F32(1.0));
+    if let Some(a) = angle {
+        let af = grad.descriptor().get_field_by_name("anglegradient").ok_or("缺 anglegradient")?;
+        let amd = match af.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("anglegradient 不是结构体".into()),
+        };
+        let mut ang = DynamicMessage::new(amd);
+        ang.set_field_by_name("gradientangle", prost_reflect::Value::F32(a));
+        grad.set_field(&af, prost_reflect::Value::Message(ang));
+    }
+    let stops_field = grad.descriptor().get_field_by_name("stops").ok_or("缺 stops")?;
+    let stop_md = match stops_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("stops 不是结构体".into()),
+    };
+    let make_stop = |rgb: (f32, f32, f32), frac: f32| -> Result<DynamicMessage, String> {
+        let mut s = DynamicMessage::new(stop_md.clone());
+        let cf = s.descriptor().get_field_by_name("color").ok_or("缺 color")?;
+        let cmd = match cf.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("color 不是结构体".into()),
+        };
+        let mut c = DynamicMessage::new(cmd);
+        c.set_field_by_name("model", prost_reflect::Value::EnumNumber(1));
+        c.set_field_by_name("r", prost_reflect::Value::F32(rgb.0));
+        c.set_field_by_name("g", prost_reflect::Value::F32(rgb.1));
+        c.set_field_by_name("b", prost_reflect::Value::F32(rgb.2));
+        c.set_field_by_name("a", prost_reflect::Value::F32(1.0));
+        s.set_field(&cf, prost_reflect::Value::Message(c));
+        s.set_field_by_name("fraction", prost_reflect::Value::F32(frac));
+        Ok(s)
+    };
+    grad.set_field(&stops_field, prost_reflect::Value::List(vec![
+        prost_reflect::Value::Message(make_stop(c1, 0.0)?),
+        prost_reflect::Value::Message(make_stop(c2, 1.0)?),
+    ]));
+    fill.set_field(&grad_field, prost_reflect::Value::Message(grad));
+    parent.set_field(&fill_field, prost_reflect::Value::Message(fill));
+    set_child_msg(style_msg, parent_path, parent)?;
     Ok(())
 }
