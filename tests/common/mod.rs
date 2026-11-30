@@ -14,6 +14,18 @@ pub fn sample_deck() -> Option<PathBuf> {
     p.exists().then_some(p)
 }
 
+/// 第二份样例（含形状、图片；LiquidGlass 模板）。
+pub fn sample_deck_rich() -> Option<PathBuf> {
+    if let Ok(p) = std::env::var("KN_SAMPLE_DECK_RICH") {
+        let p = PathBuf::from(p);
+        return p.exists().then_some(p);
+    }
+    let p = PathBuf::from(
+        "/Users/yijiezhong/PARA/8.Code/AIDoc/设计规范/liquid-glass/LiquidGlass模板-4C培训设计系统.key",
+    );
+    p.exists().then_some(p)
+}
+
 /// 测试专用临时目录（进程级，测试结束不自动删，便于失败排查）。
 pub fn temp_dir(tag: &str) -> PathBuf {
     let mut p = std::env::temp_dir();

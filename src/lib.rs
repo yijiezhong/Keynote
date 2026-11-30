@@ -11,6 +11,7 @@ pub mod inspect2;
 pub mod iwa;
 pub mod legacy;
 pub mod media;
+pub mod object;
 pub mod reflect;
 pub mod schema;
 pub mod shape;

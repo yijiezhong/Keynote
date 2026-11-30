@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{apple, audit, batch, build, chart, color, inspect2, legacy, media, reflect, schema, shape, slide, style, table, textstyle, write};
+use kn::{apple, audit, batch, build, chart, color, inspect2, legacy, media, object, reflect, schema, shape, slide, style, table, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -65,6 +65,7 @@ fn usage() {
     println!("  kn append-note <src> <dst> <页> <文本>（note 是别名）");
     println!("  kn note <src> <dst> <页> <文本>");
     println!("  kn schema [包|类型] [--json]     列出 protobuf 类型与字段（可写属性参考）
+  kn refs   <deck.key> [--kind K] [--page N]  列出可寻址对象（slide:N/shape:P）
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -76,6 +77,21 @@ fn usage() {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
+        Some("refs") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            let mut kind = None;
+            let mut page = None;
+            let mut i = 2usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--kind" if i + 1 < args.len() => { kind = Some(args[i + 1].as_str()); i += 2; }
+                    "--page" if i + 1 < args.len() => { page = Some(args[i + 1].parse().map_err(|_| "--page 不是整数")?); i += 2; }
+                    other => return Err(format!("未知参数：{other}").into()),
+                }
+            }
+            object::list(p, kind, page).map_err(|e| e.to_string())?;
+            Ok(())
+        }
         Some("schema") => {
             let filter = args.get(1).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
             let json = args.iter().any(|a| a == "--json");
