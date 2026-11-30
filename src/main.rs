@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{animcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, write};
+use kn::{animcmd, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -88,6 +88,9 @@ fn usage() {
   kn doc-props <deck.key>                   查看演示设置
   kn build    <src> <dst> <ident> k=v...    构建动画效果/时长/延迟/方向
   kn transition <src> <dst> <slide:N> k=v... 转场参数
+  kn link     <src> <dst> <ref> <目标>      对象链接（URL/跳页/邮件/退出）
+  kn link-get <deck.key> <ref>              读链接
+  kn comment-get/set <…>                    批注读写
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -240,6 +243,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn transition <src> <dst> <slide:N> k=v...（effect/duration/delay/direction/automatic）"); std::process::exit(2); }
             animcmd::transition_apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（转场已更新）", args[2]);
+            Ok(())
+        }
+        Some("link") => {
+            if args.len() < 5 { eprintln!("用法: kn link <src> <dst> <ref> <目标>（https://… / slide:N / mailto:… / exit / none）"); std::process::exit(2); }
+            annotcmd::link_set(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（链接已设置）", args[2]);
+            Ok(())
+        }
+        Some("link-get") => {
+            if args.len() < 3 { eprintln!("用法: kn link-get <deck.key> <ref>"); std::process::exit(2); }
+            println!("{}", annotcmd::link_get(&args[1], &args[2]).map_err(|e| e.to_string())?);
+            Ok(())
+        }
+        Some("comment-get") => {
+            if args.len() < 3 { eprintln!("用法: kn comment-get <deck.key> <ref>"); std::process::exit(2); }
+            match annotcmd::comment_get(&args[1], &args[2]).map_err(|e| e.to_string())? {
+                Some(t) => println!("{t}"),
+                None => println!("(无批注)"),
+            }
+            Ok(())
+        }
+        Some("comment-set") => {
+            if args.len() < 5 { eprintln!("用法: kn comment-set <src> <dst> <ref> <文本>"); std::process::exit(2); }
+            annotcmd::comment_set(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（批注已更新）", args[2]);
             Ok(())
         }
         Some("check") => {

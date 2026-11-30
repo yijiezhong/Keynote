@@ -111,3 +111,12 @@
 - 测试：`tests/anim.rs`（效果+时长回读、转场、未知属性）
 - 验证：Keynote 打开 OK（123 页）
 - 提交：本轮提交
+
+## 2026-12-01 01:02 · 对象：链接与批注
+
+- 完成：对象链接（URL / slide:N 跳页 / mailto / exit 退出放映 / none 清除）读写；已有批注文字读取与修改
+- 关键：链接字段在 DrawableArchive.hyperlink_url，层级随对象类型不同（占位符 3 层、形状 2 层、图像 1 层）
+- 命令：`kn link`、`kn link-get`、`kn comment-get`、`kn comment-set`
+- 测试：`tests/annot.rs`（链接回读、非法链接、无批注）
+- 验证：Keynote 打开 OK（21 页）
+- 提交：本轮提交
