@@ -412,19 +412,19 @@ master:N                    母版/版式（kn layouts 查）
 
 | 对象 | 命令 | 覆盖属性 |
 |---|---|---|
-| 文本 | `text-get` `text-set` `text-style` `para` `columns` `list` `tabs` | 文字、字体字号颜色、粗斜下划删除线、基线字距大小写、对齐行距缩进、分栏、列表、制表位 |
+| 文本 | `text-get` `text-set` `text-style` `para` `columns` `list` `tabs` `dropcap` | 文字、字体字号颜色、粗斜下划删除线、基线字距大小写、对齐行距缩进、分栏、列表、制表位、首字下沉 |
 | 形状 | `shape` `shape-props` `path` | 填充（纯色/渐变/无）、描边、阴影、倒影、透明度、几何、路径顶点 |
 | 图像 | `image` `image-props` `image-mask` | 几何、透明度、边框、阴影、8 项调整、矩形遮罩/裁剪 |
-| 表格 | `table` `table-props` | 表头表尾、冻结、行高列宽、名称、交替行色 |
-| 图表 | `chart` `chart-props` | 27 种类型、系列方向、图例框 |
+| 表格 | `table` `table-props` `table-style` | 表头表尾、冻结、行高列宽、名称、隐藏行列、交替行色、文字样式、单元格填充 |
+| 图表 | `chart` `chart-props` `chart-data` | 27 种类型、系列方向、图例框、批量数据 |
 | 幻灯片 | `slide` `slide-props` | 背景（纯色/渐变/无）、占位符显隐 |
-| 文档 | `doc` `doc-props` | 尺寸、页码、循环、自动播放、语言 |
+| 文档 | `doc` `doc-props` | 尺寸（`--scale` 等比缩放）、页码、循环、自动播放、语言、空闲计时 |
 | 动画 | `build` | 构建效果、动画类型、时长、延迟、方向、投递 |
 | 转场 | `transition` | 效果、时长、延迟、方向、自动标志 |
-| 链接/批注 | `link` `link-get` `comment-get` `comment-set` | URL/跳页/邮件/退出、批注读写 |
+| 链接/批注 | `link` `link-get` `comment-add` `comment-get` `comment-set` | URL/跳页/邮件/退出、批注新建与读写 |
 | 对象通用 | `object` `object-props` | 锁定、纵横比、无障碍描述、题注显隐、翻转 |
 | 媒体 | `media` `media-props` | 起止时间、海报帧、音量、自动播放、跨页、循环 |
-| 母版 | `layouts` | 版式列举（配合 `slide ... master:N` 改背景） |
+| 母版/主题 | `layouts` `theme-colors` | 版式列举（配合 `slide ... master:N` 改背景）、主题色板只读 |
 
 ### 11.4 写回约定
 
