@@ -93,7 +93,7 @@ fn usage() {
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
   kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/占位符显隐
   kn slide-props <deck.key> <slide:N>       查看幻灯片样式
-  kn doc      <src> <dst> k=v...            文档尺寸/页码/循环/自动播放/语言
+  kn doc      <src> <dst> k=v... [--scale]  文档尺寸/页码/循环/自动播放/语言（--scale 等比缩放对象）
   kn doc-props <deck.key>                   查看演示设置
   kn build    <src> <dst> <ident> k=v...    构建动画效果/时长/延迟/方向
   kn transition <src> <dst> <slide:N> k=v... 转场参数
@@ -241,7 +241,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("doc") => {
             if args.len() < 4 { eprintln!("用法: kn doc <src> <dst> key=value...（width/height/slide-numbers/loop/autoplay-delay/mode/language）"); std::process::exit(2); }
-            doccmd::apply(&args[1], &args[2], &args[3..]).map_err(|e| e.to_string())?;
+            let scale = args.iter().any(|a| a == "--scale");
+            let pairs: Vec<String> = args[3..].iter().filter(|a| !a.starts_with("--")).cloned().collect();
+            doccmd::apply(&args[1], &args[2], &pairs, scale).map_err(|e| e.to_string())?;
             println!("已写出 {}（文档设置已更新）", args[2]);
             Ok(())
         }

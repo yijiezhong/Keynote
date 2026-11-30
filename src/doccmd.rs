@@ -20,15 +20,90 @@ fn show_ident(msg: &DynamicMessage) -> Result<u64, String> {
         .ok_or_else(|| "文档没有 show 引用".to_string())
 }
 
-pub fn apply(src: &str, dst: &str, pairs: &[String]) -> Result<(), String> {
+/// 把所有 drawable 的几何按比例缩放（文档改尺寸时保持布局）。
+fn scale_drawables(docs: &mut [write::Doc], sx: f32, sy: f32) -> Result<usize, String> {
+    let map = write::ident_map(docs);
+    let objs = crate::object::index(&map);
+    let mut n = 0usize;
+    for o in &objs {
+        if o.kind == "note" {
+            continue;
+        }
+        let Ok((_t, mut msg)) = reflect::decode_ident(&map, o.ident) else { continue };
+        // 探测 geometry 所在的 super 层级（占位符 3 层、形状 2 层、图像 1 层）
+        let prefix = ["super.geometry", "super.super.geometry", "super.super.super.geometry"]
+            .into_iter()
+            .find(|p| reflect::get_path(&msg, &format!("{p}.size.width")).is_ok())
+            .unwrap_or("super.geometry");
+        let mut any = false;
+        for (field, factor) in [
+            ("position.x", sx),
+            ("position.y", sy),
+            ("size.width", sx),
+            ("size.height", sy),
+        ] {
+            let path = format!("{prefix}.{field}");
+            if let Ok(v) = reflect::get_path(&msg, &path) {
+                if let Some(cur) = v.as_f64() {
+                    let _ = reflect::set_path(&mut msg, &path, &format!("{}", cur as f32 * factor));
+                    any = true;
+                }
+            }
+        }
+        if any {
+            if let Some((di, si, oi)) = write::find_object(docs, o.ident, "") {
+                docs[di].segs[si].objs[oi] = msg.encode_to_vec();
+                n += 1;
+            }
+        }
+    }
+    Ok(n)
+}
+
+/// 等比缩放所有文本样式字号。
+fn scale_fonts(docs: &mut [write::Doc], factor: f32) -> usize {
+    let mut n = 0usize;
+    for d in docs.iter_mut() {
+        for seg in d.segs.iter_mut() {
+            if seg.objs.is_empty() { continue }
+            let Some(t) = seg.meta.first().map(|(t, _)| *t) else { continue };
+            let name = schema::type_name(t).unwrap_or("");
+            if name != "TSWP.CharacterStyleArchive" && name != "TSWP.ParagraphStyleArchive" {
+                continue;
+            }
+            let Ok(mut msg) = reflect::decode_bytes(name, &seg.objs[0]) else { continue };
+            if let Ok(v) = reflect::get_path(&msg, "char_properties.font_size") {
+                if let Some(cur) = v.as_f64() {
+                    if reflect::set_path(&mut msg, "char_properties.font_size", &format!("{}", cur as f32 * factor)).is_ok() {
+                        seg.objs[0] = msg.encode_to_vec();
+                        n += 1;
+                    }
+                }
+            }
+        }
+    }
+    n
+}
+
+pub fn apply(src: &str, dst: &str, pairs: &[String], scale: bool) -> Result<(), String> {
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let doc_id = doc_ident(&map)?;
     let (_t, mut doc_msg) = reflect::decode_ident(&map, doc_id)?;
     let show_id = show_ident(&doc_msg)?;
     let (_st, mut show_msg) = reflect::decode_ident(&map, show_id)?;
-    let mut doc_changed = false;
 
+    // 记录修改前尺寸，供 --scale 使用
+    let old_w = reflect::get_path(&show_msg, "size.width")
+        .ok()
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.0) as f32;
+    let old_h = reflect::get_path(&show_msg, "size.height")
+        .ok()
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.0) as f32;
+
+    let mut doc_changed = false;
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
         match key.trim() {
@@ -65,7 +140,25 @@ pub fn apply(src: &str, dst: &str, pairs: &[String]) -> Result<(), String> {
         }
     }
 
-    // 写回 show
+    if scale {
+        let new_w = reflect::get_path(&show_msg, "size.width")
+            .ok()
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.0) as f32;
+        let new_h = reflect::get_path(&show_msg, "size.height")
+            .ok()
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.0) as f32;
+        if old_w > 0.0 && old_h > 0.0 && new_w > 0.0 && new_h > 0.0 {
+            let factor = new_w / old_w;
+            let n = scale_drawables(&mut docs, factor, new_h / old_h)?;
+            let f = scale_fonts(&mut docs, factor);
+            println!("已按比例缩放 {n} 个对象、{f} 个文本样式（{old_w:.0}×{old_h:.0} → {new_w:.0}×{new_h:.0}）");
+        } else {
+            println!("警告：无法读取原尺寸，未缩放对象");
+        }
+    }
+
     let (sdi, ssi, soi) = write::find_object(&docs, show_id, "").ok_or("找不到 show")?;
     docs[sdi].segs[ssi].objs[soi] = show_msg.encode_to_vec();
     if doc_changed {

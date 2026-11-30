@@ -55,3 +55,20 @@ fn idle_timer_settings() {
     assert_eq!(code, 0);
     assert!(props.contains("\"idle_timer_active\": true"), "{props}");
 }
+
+#[test]
+fn resize_with_scale() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("doc-scale");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "doc", k.to_str().unwrap(), dst.to_str().unwrap(), "width=960", "height=540", "--scale",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("已按比例缩放"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+    let (code, props, _e) = common::run_kn(&["doc-props", dst.to_str().unwrap()]);
+    assert_eq!(code, 0);
+    assert!(props.contains("960"), "{props}");
+}

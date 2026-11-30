@@ -193,6 +193,14 @@ fn enum_name(v: &Value) -> Option<String> {
     }
 }
 
+/// 按类型名解码原始字节。
+pub fn decode_bytes(type_name: &str, bytes: &[u8]) -> Result<DynamicMessage, String> {
+    let md = pool()
+        .get_message_by_name(type_name)
+        .ok_or_else(|| format!("descriptor 里没有 {type_name}"))?;
+    DynamicMessage::decode(md, bytes).map_err(|e| format!("{type_name} 解码失败：{e}"))
+}
+
 /// DynamicMessage → JSON。`all=false` 时只输出有 presence 的字段。
 pub fn message_to_json(m: &DynamicMessage, all: bool) -> Json {
     let mut out = JsonMap::new();
