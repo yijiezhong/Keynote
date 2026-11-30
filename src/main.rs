@@ -72,7 +72,7 @@ fn usage() {
   kn check  <deck.key> [-v] [--strict]     对象可解码性 + 引用完整性
   kn text-get <deck.key> <ref>              读任意文本对象
   kn text-set <src> <dst> <ref> <文字>      写任意文本对象
-  kn text-style <src> <dst> <ref> [选项]    字符样式（字号/字体/颜色/下划线…）
+  kn text-style <src> <dst> <ref> [选项]    字符样式（字号/字体/颜色/下划线/高亮…）
   kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
   kn shape    <src> <dst> <ref> k=v...      形状填充/描边/阴影/透明度/几何
   kn shape-props <deck.key> <ref>           查看形状样式全字段
@@ -151,6 +151,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--italic" => { o.italic = Some(true); i += 1; }
                     "--color" if i + 1 < args.len() => { o.color = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
                     "--outline-color" if i + 1 < args.len() => { o.outline_color = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
+                    "--highlight" if i + 1 < args.len() => { o.highlight = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
                     "--underline" if i + 1 < args.len() => { o.underline = Some(args[i+1].clone()); i += 2; }
                     "--strike" if i + 1 < args.len() => { o.strikethru = Some(args[i+1].clone()); i += 2; }
                     "--baseline" if i + 1 < args.len() => { o.baseline = Some(args[i+1].parse().map_err(|_| "--baseline 不是数字")?); i += 2; }

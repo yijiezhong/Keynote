@@ -344,6 +344,7 @@ pub struct CharOpts {
     pub caps: Option<String>,
     pub outline: Option<f32>,
     pub outline_color: Option<(f32, f32, f32)>,
+    pub highlight: Option<(f32, f32, f32)>,
 }
 
 fn color_of(rgb: (f32, f32, f32)) -> tsp::Color {
@@ -390,6 +391,7 @@ pub fn style_text(
     if let Some(v) = opts.italic { cp.italic = Some(v); }
     if let Some(c) = opts.color { cp.font_color = Some(color_of(c)); cp.font_color_null = Some(false); }
     if let Some(c) = opts.outline_color { cp.outline_color = Some(color_of(c)); cp.outline_color_null = Some(false); }
+    if let Some(c) = opts.highlight { cp.background_color = Some(color_of(c)); cp.background_color_null = Some(false); }
     if let Some(v) = opts.outline { cp.outline = Some(v); }
     if let Some(v) = opts.baseline { cp.baseline_shift = Some(v); }
     if let Some(v) = opts.tracking { cp.tracking = Some(v); }

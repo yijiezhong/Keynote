@@ -140,3 +140,18 @@ fn drop_cap_toggle() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn text_highlight() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("text-hl");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "text-style", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/title",
+        "--highlight", "#FFF3B0",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("字符样式"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

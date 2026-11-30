@@ -423,3 +423,10 @@
 - 测试：`tests/shape.rs::image_fill`
 - 验证：check 引用完整；Keynote 打开 OK（14 页）；导出 PNG 未见明显视觉变化（形状被文本覆盖），视觉待确认
 - 提交：本轮提交
+
+## 2026-12-01 02:16 · 对象：文本（高亮补齐）
+
+- 完成：`kn text-style --highlight #RRGGBB`，写入 char_properties.background_color
+- 验证：Keynote 打开 OK（21 页）；导出 PNG 目检标题背景变浅黄，视觉确认
+- 测试：`tests/text.rs::text_highlight`
+- 提交：本轮提交
