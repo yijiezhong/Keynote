@@ -112,3 +112,17 @@ fn apply_list_style() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn set_tab_stops() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("text-tabs");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "tabs", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/body", "1.0:left,2.5:right:dot",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("制表位"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

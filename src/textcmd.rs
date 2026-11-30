@@ -1,5 +1,6 @@
 //! 文本对象：任意形状/文本框/占位符/备注的文字读写与字符/段落样式。
 use prost::Message;
+use prost_reflect::ReflectMessage;
 
 use crate::{iwa, object, reflect, schema, tsp, tss, tswp, write};
 
@@ -645,6 +646,86 @@ pub fn set_list(src: &str, dst: &str, ref_str: &str, list_style_id: u64) -> Resu
     let (_pt, mut para_msg) = reflect::decode_ident(&map, para_id)?;
     reflect::set_path(&mut para_msg, "para_properties.list_style_null", "false")?;
     reflect::set_path(&mut para_msg, "para_properties.list_style.identifier", &list_style_id.to_string())?;
+
+    let new_id = max_ident(&docs) + 1;
+    let blob = para_msg.encode_to_vec();
+    let type_id = schema::type_id("TSWP.ParagraphStyleArchive").ok_or("registry 缺段落样式")?;
+    let (pdi, psi, _poi) = write::find_object(&docs, para_id, "").ok_or("找不到段落样式")?;
+    let tpl = docs[pdi].segs[psi].clone();
+    append_object(&mut docs, pdi, type_id, blob, new_id, Some(&tpl));
+
+    let full = st.text.join("");
+    let text_len = full.chars().count();
+    let tbl = st.table_para_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+    apply_range(tbl, 0, text_len, new_id, text_len);
+    docs[di].segs[si].objs[oi] = st.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(new_id)
+}
+
+/// 设置段落制表位。spec 形如 "1.0:left,2.5:right:dot"（位置:对齐[:前导符]）。
+pub fn set_tabs(src: &str, dst: &str, ref_str: &str, spec: &str) -> Result<u64, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let sid = storage_of(&map, ident)?;
+    let (di, si, oi, mut st) = load_storage(&docs, sid)?;
+
+    let para_id = st
+        .table_para_style
+        .as_ref()
+        .and_then(|t| t.entries.first())
+        .and_then(|e| e.object.as_ref())
+        .map(|r| r.identifier)
+        .ok_or("该文本没有段落样式记录")?;
+    let (_pt, mut para_msg) = reflect::decode_ident(&map, para_id)?;
+
+    // 构造 tabs 列表
+    let tabs_field = para_msg
+        .descriptor()
+        .get_field_by_name("para_properties")
+        .ok_or("缺 para_properties")?;
+    let pp_md = match tabs_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("para_properties 不是结构体".into()),
+    };
+    let mut pp = match para_msg.get_field(&tabs_field).as_ref() {
+        prost_reflect::Value::Message(m) => m.clone(),
+        _ => prost_reflect::DynamicMessage::new(pp_md),
+    };
+    let tabs_outer = pp.descriptor().get_field_by_name("tabs").ok_or("缺 tabs")?;
+    let tabs_md = match tabs_outer.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("tabs 不是结构体".into()),
+    };
+    let mut tabs = prost_reflect::DynamicMessage::new(tabs_md);
+    let list_field = tabs.descriptor().get_field_by_name("tabs").ok_or("缺 tabs 列表")?;
+    let tab_md = match list_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("tab 不是结构体".into()),
+    };
+    let mut items = Vec::new();
+    for part in spec.split(',').filter(|s| !s.trim().is_empty()) {
+        let segs: Vec<&str> = part.trim().split(':').collect();
+        let pos: f32 = segs[0].parse().map_err(|_| format!("制表位位置不是数字：{}", segs[0]))?;
+        let align = match segs.get(1).copied().unwrap_or("left") {
+            "left" => 0,
+            "center" => 1,
+            "right" => 2,
+            "decimal" => 3,
+            other => return Err(format!("未知对齐：{other}")),
+        };
+        let mut tab = prost_reflect::DynamicMessage::new(tab_md.clone());
+        tab.set_field_by_name("position", prost_reflect::Value::F32(pos));
+        tab.set_field_by_name("alignment", prost_reflect::Value::EnumNumber(align));
+        if let Some(leader) = segs.get(2) {
+            tab.set_field_by_name("leader", prost_reflect::Value::String(leader.to_string()));
+        }
+        items.push(prost_reflect::Value::Message(tab));
+    }
+    tabs.set_field(&list_field, prost_reflect::Value::List(items));
+    pp.set_field(&tabs_outer, prost_reflect::Value::Message(tabs));
+    para_msg.set_field(&tabs_field, prost_reflect::Value::Message(pp));
 
     let new_id = max_ident(&docs) + 1;
     let blob = para_msg.encode_to_vec();

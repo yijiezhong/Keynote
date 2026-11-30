@@ -82,6 +82,7 @@ fn usage() {
   kn path     <src> <dst> <ref> <点序号> [x=] [y=] 编辑形状路径点
   kn object   <src> <dst> <ref> k=v...      锁定/无障碍/题注显隐/翻转
   kn object-props <deck.key> <ref>          查看对象通用属性
+  kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
   kn table-props <deck.key> <ref>           查看表格模型全字段
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
@@ -363,6 +364,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("object-props") => {
             if args.len() < 3 { eprintln!("用法: kn object-props <deck.key> <ref>"); std::process::exit(2); }
             objcmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("tabs") => {
+            if args.len() < 5 { eprintln!("用法: kn tabs <src> <dst> <ref> \"1.0:left,2.5:right:dot\""); std::process::exit(2); }
+            let id = textcmd::set_tabs(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（制表位已设置，新段落样式 ident={id}）", args[2]);
             Ok(())
         }
         Some("check") => {

@@ -204,3 +204,11 @@
 - 测试：`tests/object.rs`（锁定+无障碍+翻转、未知属性）
 - 验证：Keynote 打开 OK（14 页）
 - 提交：本轮提交
+
+## 2026-12-01 01:14 · 对象：文本（制表位补齐）
+
+- 完成：段落制表位（位置 + 左/中/右/小数点对齐 + 前导符），写入 TSWP.TabsArchive
+- 命令：`kn tabs <src> <dst> <ref> "1.0:left,2.5:right:dot"`
+- 测试：`tests/text.rs::set_tab_stops`
+- 验证：Keynote 打开 OK（21 页）
+- 提交：本轮提交
