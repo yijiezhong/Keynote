@@ -102,3 +102,12 @@
 - 测试：`tests/doc.rs`（尺寸+开关、语言、未知属性）
 - 验证：Keynote 打开 OK（21 页）
 - 提交：本轮提交
+
+## 2026-12-01 00:59 · 对象：动画与转场（构建块 / 转场）
+
+- 完成：构建效果、动画类型、时长、延迟、方向、投递方式；转场效果、时长、延迟、方向、自动标志
+- 关键：两者属性都在 `animationAttributes`（驼峰字段名），不是 snake_case；反射路径必须按 proto 原名写
+- 命令：`kn build <src> <dst> <ident> k=v...`、`kn transition <src> <dst> <slide:N> k=v...`
+- 测试：`tests/anim.rs`（效果+时长回读、转场、未知属性）
+- 验证：Keynote 打开 OK（123 页）
+- 提交：本轮提交

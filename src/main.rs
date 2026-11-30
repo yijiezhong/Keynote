@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{apple, audit, batch, build, chart, chartcmd, check, color, doccmd, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, write};
+use kn::{animcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -86,6 +86,8 @@ fn usage() {
   kn slide-props <deck.key> <slide:N>       查看幻灯片样式
   kn doc      <src> <dst> k=v...            文档尺寸/页码/循环/自动播放/语言
   kn doc-props <deck.key>                   查看演示设置
+  kn build    <src> <dst> <ident> k=v...    构建动画效果/时长/延迟/方向
+  kn transition <src> <dst> <slide:N> k=v... 转场参数
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -225,6 +227,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("doc-props") => {
             let p = args.get(1).ok_or("缺少文件")?;
             doccmd::props(p).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("build") => {
+            if args.len() < 5 { eprintln!("用法: kn build <src> <dst> <build-ident> k=v...（effect/animation-type/duration/delay/direction/delivery）"); std::process::exit(2); }
+            let id: u64 = args[3].parse().map_err(|_| "build ident 不是整数")?;
+            animcmd::build_apply(&args[1], &args[2], id, &args[4..]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（构建块 {} 已更新）", args[2], id);
+            Ok(())
+        }
+        Some("transition") => {
+            if args.len() < 5 { eprintln!("用法: kn transition <src> <dst> <slide:N> k=v...（effect/duration/delay/direction/automatic）"); std::process::exit(2); }
+            animcmd::transition_apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（转场已更新）", args[2]);
             Ok(())
         }
         Some("check") => {

@@ -1,6 +1,7 @@
 //! kn 库：Keynote `.key` 的 IWA/protobuf 读写、反射内核与对象寻址。
 //!
 //! bin 只做参数分发；所有可复用逻辑在这里，便于 `tests/` 独立测试。
+pub mod animcmd;
 pub mod apple;
 pub mod audit;
 pub mod batch;
