@@ -1,5 +1,21 @@
 # 变更日志
 
+## 3.1.2（2026-12-01）
+
+### 新增与改进
+
+- 结构化输出：`refs` / `outline` / `tables` / `charts` / `links` / `images` / `transitions` / `builds` 全部支持 `--json`
+- `kn stats`：页数、总字数、平均每页字数、单页字数极值
+- `kn version`：版本与 descriptor 类型数
+- `kn types`：输出 protobuf 类型名并按数量排序
+- `kn audit`：增加内容体检（空标题/空正文/缺备注）
+- 性能：968 MB 的 deck 上 `refs` / `check` 各约 0.7 秒
+
+### 已知限制
+
+同 3.1.1（表格 Cell 格式、图表标签、3D 等）。
+
+
 ## 3.1.1（2026-12-01）
 
 ### 新增能力

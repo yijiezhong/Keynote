@@ -45,6 +45,8 @@
 
 反射基础设施：`schema` `refs` `props` `get` `set` `check` `dump` `diff`。
 
+结构化输出：`refs` / `outline` / `tables` / `charts` / `links` / `images` / `transitions` / `builds` 均支持 `--json`。
+
 ---
 
 ## 三、验证
