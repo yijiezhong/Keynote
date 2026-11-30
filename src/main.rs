@@ -84,6 +84,7 @@ fn usage() {
   kn object-props <deck.key> <ref>          查看对象通用属性
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
   kn export-png <src.key> <out-dir> [dpi]   导出每页 PNG（验证用）
+  kn doctor                                  环境自检（Keynote/pdftoppm/descriptor）
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
   kn theme-colors <deck.key>                列出主题色
@@ -483,6 +484,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let ident: u64 = args[3].parse().map_err(|_| "ident 不是整数")?;
             media::set_movie(&args[1], &args[2], ident, &args[4]).map_err(|e| e.to_string())?;
             println!("已写出 {}", args[2]);
+            Ok(())
+        }
+        Some("doctor") => {
+            println!("kn {}", env!("CARGO_PKG_VERSION"));
+            let keynotes = [
+                "/Applications/Keynote Creator Studio.app",
+                "/Applications/Keynote.app",
+            ];
+            for k in keynotes {
+                println!("  Keynote：{} {}", if std::path::Path::new(k).exists() { "✅" } else { "❌" }, k);
+            }
+            let pdftoppm = std::process::Command::new("pdftoppm").arg("-v").output();
+            println!("  pdftoppm（export-png）：{}", match pdftoppm { Ok(_) => "✅", Err(_) => "❌（brew install poppler）" });
+            println!("  descriptor：{} 类型", match reflect::pool().all_messages().count() { n if n > 0 => format!("✅ {n}"), _ => "❌".into() });
             Ok(())
         }
         Some("check") => {

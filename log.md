@@ -446,3 +446,9 @@
 - 测试：`tests/media.rs::media_set_rejects_non_movie`（无素材时验证错误路径）
 - 说明：本机样例库仍无影片素材，deck 级替换待有素材时验证
 - 提交：本轮提交
+
+## 2026-12-01 02:18 · 能力：环境自检 `kn doctor`
+
+- 输出：版本、Keynote 安装路径（Creator Studio / 经典）、pdftoppm 可用性、descriptor 类型数
+- 测试：`tests/doctor.rs`
+- 提交：本轮提交
