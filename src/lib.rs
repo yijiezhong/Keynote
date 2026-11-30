@@ -9,6 +9,7 @@ pub mod chart;
 pub mod check;
 pub mod color;
 pub mod inspect2;
+pub mod imagecmd;
 pub mod iwa;
 pub mod legacy;
 pub mod media;

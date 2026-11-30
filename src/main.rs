@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{apple, audit, batch, build, chart, check, color, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, style, table, textcmd, textstyle, write};
+use kn::{apple, audit, batch, build, chart, check, color, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, style, table, textcmd, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -76,6 +76,8 @@ fn usage() {
   kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
   kn shape    <src> <dst> <ref> k=v...      形状填充/描边/阴影/透明度/几何
   kn shape-props <deck.key> <ref>           查看形状样式全字段
+  kn image    <src> <dst> <ref> k=v...      图像几何/透明度/边框/阴影/调整
+  kn image-props <deck.key> <ref>           查看图像全字段
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -160,6 +162,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("shape-props") => {
             if args.len() < 3 { eprintln!("用法: kn shape-props <deck.key> <ref>"); std::process::exit(2); }
             shapecmd::list_props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("image") => {
+            if args.len() < 5 { eprintln!("用法: kn image <src> <dst> <ref> key=value...（x/y/w/h/angle/opacity/border/shadow-*/reflection/exposure/contrast/saturation/…）"); std::process::exit(2); }
+            let id = imagecmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（图像属性已更新{}）", args[2], if id > 0 { format!("，新样式 ident={id}") } else { String::new() });
+            Ok(())
+        }
+        Some("image-props") => {
+            if args.len() < 3 { eprintln!("用法: kn image-props <deck.key> <ref>"); std::process::exit(2); }
+            imagecmd::list_props(&args[1], &args[2]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {
