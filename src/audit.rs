@@ -74,3 +74,34 @@ pub fn check_notes(path: &str, requires: &[String]) -> Result<(), String> {
         Err(format!("{} / {} 页缺少必需备注", missing, slides.len()))
     }
 }
+
+/// 内容统计：页数、对象数、字数分布。
+pub fn stats(path: &str) -> Result<(), String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let slides = write::slides(&map);
+    let mut total_chars = 0usize;
+    let mut per_page: Vec<usize> = Vec::new();
+    for sa in &slides {
+        let mut n = write::note_text(&map, sa).map(|t| t.chars().count()).unwrap_or(0);
+        // 页面文本对象（标题/正文占位符 + 形状内文字）
+        let (t, b) = write::title_body_storage_ids(&map, sa);
+        for sid in [t, b].into_iter().flatten() {
+            if let Some((_, raw)) = map.get(&sid) {
+                if let Ok(st) = <crate::tswp::StorageArchive as prost::Message>::decode(raw.as_slice()) {
+                    n += st.text.join("").chars().count();
+                }
+            }
+        }
+        total_chars += n;
+        per_page.push(n);
+    }
+    let pages = slides.len();
+    let avg = if pages > 0 { total_chars / pages } else { 0 };
+    println!("页数：{pages}");
+    println!("字数：{total_chars}（平均每页 {avg}）");
+    if let (Some(max), Some(min)) = (per_page.iter().max(), per_page.iter().min()) {
+        println!("单页字数：最多 {max}，最少 {min}");
+    }
+    Ok(())
+}

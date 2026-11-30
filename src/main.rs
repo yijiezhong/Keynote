@@ -55,7 +55,8 @@ fn usage() {
     println!("  kn add-build <src> <dst> <页> <路径> [effect]");
     println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true]");
     println!("  kn transitions <deck.key>");
-    println!("  kn audit <deck.key>");
+    println!("  kn audit <deck.key>
+  kn stats <deck.key>                      页数/字数统计");
     println!("  kn check-notes <deck.key> [--require 文本]");
     println!("  kn insert-image-paste <src> <dst> <页码> <图片>");
     println!("  kn change-layout <src> <dst> <页码> <版式>");
@@ -546,6 +547,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let idx: u32 = args[4].parse().map_err(|_| "序号不是整数")?;
             animcmd::set_build_order(&args[1], &args[2], id, idx).map_err(|e| e.to_string())?;
             println!("已写出 {}（build {id} 顺序设为 {idx}）", args[2]);
+            Ok(())
+        }
+        Some("stats") => {
+            if args.len() < 2 { eprintln!("用法: kn stats <deck.key>"); std::process::exit(2); }
+            audit::stats(&args[1]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {
