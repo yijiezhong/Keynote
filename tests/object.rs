@@ -35,3 +35,14 @@ fn unknown_object_prop_rejected() {
     assert!(err.contains("未知对象属性"), "{err}");
     assert!(!dst.exists());
 }
+
+#[test]
+fn refs_json() {
+    let Some(deck) = common::sample_deck() else { return };
+    let (code, out, err) = common::run_kn(&["refs", deck.to_str().unwrap(), "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(&out).expect("refs --json 不是 JSON");
+    let arr = v.as_array().unwrap();
+    assert!(!arr.is_empty());
+    assert!(arr[0].get("ref").is_some());
+}

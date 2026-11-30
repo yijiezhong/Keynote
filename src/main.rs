@@ -65,7 +65,7 @@ fn usage() {
     println!("  kn append-note <src> <dst> <页> <文本>（note 是别名）");
     println!("  kn note <src> <dst> <页> <文本>");
     println!("  kn schema [包|类型] [--json]     列出 protobuf 类型与字段（可写属性参考）
-  kn refs   <deck.key> [--kind K] [--page N]  列出可寻址对象（slide:N/shape:P）
+  kn refs   <deck.key> [--kind K] [--page N] [--json]  列出可寻址对象
   kn props  <deck.key> <ref> [--all]        对象全部字段（JSON）
   kn get    <deck.key> <ref> <path>        读单个字段
   kn set    <src> <dst> <ref> <path=值>... 写字段（自动自检）
@@ -581,15 +581,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let p = args.get(1).ok_or("缺少文件")?;
             let mut kind = None;
             let mut page = None;
+            let mut json = false;
             let mut i = 2usize;
             while i < args.len() {
                 match args[i].as_str() {
                     "--kind" if i + 1 < args.len() => { kind = Some(args[i + 1].as_str()); i += 2; }
                     "--page" if i + 1 < args.len() => { page = Some(args[i + 1].parse().map_err(|_| "--page 不是整数")?); i += 2; }
+                    "--json" => { json = true; i += 1; }
                     other => return Err(format!("未知参数：{other}").into()),
                 }
             }
-            object::list(p, kind, page).map_err(|e| e.to_string())?;
+            object::list(p, kind, page, json).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("schema") => {

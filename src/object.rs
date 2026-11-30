@@ -249,10 +249,26 @@ pub fn resolve(map: &HashMap<u64, (u64, Vec<u8>)>, spec: &str) -> Result<ObjRef,
 }
 
 /// `kn refs`：列出对象索引。
-pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>) -> Result<(), String> {
+pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let objs = index(&map);
+    if json {
+        let rows: Vec<serde_json::Value> = objs
+            .iter()
+            .filter(|o| kind_filter.map(|k| o.kind == k).unwrap_or(true))
+            .filter(|o| page_filter.map(|p| o.page == p).unwrap_or(true))
+            .map(|o| serde_json::json!({
+                "ref": o.as_ref(),
+                "ident": o.ident,
+                "kind": o.kind,
+                "page": o.page,
+                "label": o.label,
+            }))
+            .collect();
+        println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
     let mut shown = 0usize;
     for o in &objs {
         if let Some(k) = kind_filter {
