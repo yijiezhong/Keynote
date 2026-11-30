@@ -140,3 +140,17 @@ fn image_fill() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn stroke_dash() {
+    let Some(deck) = rich() else { return };
+    let dir = common::temp_dir("shape-dash");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "shape", deck.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/shape/1",
+        "stroke=#FF3B30", "stroke-width=3", "stroke-dash=8,4",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

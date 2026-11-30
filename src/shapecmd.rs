@@ -39,6 +39,7 @@ fn map_key(key: &str) -> Result<&'static str, String> {
         "shadow-type" => "shadow.type",
         "reflection" => "reflection.opacity",
         "fill-gradient" => "fill.gradient",
+        "stroke-dash" => "stroke.pattern",
         other => return Err(format!("未知形状属性：{other}")),
     })
 }
@@ -125,6 +126,11 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
             reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.imagedata.identifier"), &data_id.to_string())?;
             // 清空纯色，避免优先显示颜色
             let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.color"), "#FFFFFF");
+            style_changed = true;
+            continue;
+        }
+        if key == "stroke-dash" {
+            set_dash(&mut style_msg, &format!("{prefix}.stroke"), value)?;
             style_changed = true;
             continue;
         }
@@ -363,4 +369,42 @@ pub fn set_path_point(
     let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到形状")?;
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &shape.encode_to_vec())?;
     Ok((old_x, old_y))
+}
+
+/// 设置描边虚线模式（值形如 "6,4"）。
+fn set_dash(style_msg: &mut DynamicMessage, stroke_path: &str, spec: &str) -> Result<(), String> {
+    let mut dash = Vec::new();
+    for part in spec.split(',').filter(|s| !s.trim().is_empty()) {
+        dash.push(part.trim().parse::<f32>().map_err(|_| format!("虚线长度不是数字：{part}"))?);
+    }
+    if dash.is_empty() {
+        return Err("stroke-dash 需要至少一个长度，如 6,4".into());
+    }
+    let (parent_path, field_name) = stroke_path.rsplit_once('.').unwrap_or(("", stroke_path));
+    let mut parent = child_msg(style_msg, parent_path)?;
+    let stroke_field = parent.descriptor().get_field_by_name(field_name).ok_or("缺 stroke 字段")?;
+    let stroke_md = match stroke_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("stroke 不是结构体".into()),
+    };
+    let mut stroke = match parent.get_field(&stroke_field).as_ref() {
+        prost_reflect::Value::Message(m) => m.clone(),
+        _ => DynamicMessage::new(stroke_md),
+    };
+    let pattern_field = stroke.descriptor().get_field_by_name("pattern").ok_or("缺 pattern")?;
+    let pattern_md = match pattern_field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("pattern 不是结构体".into()),
+    };
+    let mut pattern = DynamicMessage::new(pattern_md);
+    pattern.set_field_by_name("type", prost_reflect::Value::EnumNumber(0)); // TSDPattern
+    pattern.set_field_by_name("count", prost_reflect::Value::U32(dash.len() as u32));
+    pattern.set_field_by_name(
+        "pattern",
+        prost_reflect::Value::List(dash.iter().map(|v| prost_reflect::Value::F32(*v)).collect()),
+    );
+    stroke.set_field(&pattern_field, prost_reflect::Value::Message(pattern));
+    parent.set_field(&stroke_field, prost_reflect::Value::Message(stroke));
+    set_child_msg(style_msg, parent_path, parent)?;
+    Ok(())
 }

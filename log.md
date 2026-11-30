@@ -482,3 +482,10 @@
 - 验证：Keynote 打开 OK（21 页）；check 引用完整
 - 测试：`tests/text.rs::paragraph_pagination_controls`
 - 提交：本轮提交
+
+## 2026-12-01 02:21 · 对象：形状（描边虚线）
+
+- 完成：`kn shape ... stroke-dash=8,4`，构造 StrokePatternArchive（type=TSDPattern + pattern 数组 + count）
+- 验证：check 引用完整；Keynote 打开 OK（14 页）；导出门检可见红色描边
+- 测试：`tests/shape.rs::stroke_dash`
+- 提交：本轮提交
