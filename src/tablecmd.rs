@@ -213,3 +213,65 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
     write::save_docs(src, dst, &docs)?;
     Ok(())
 }
+
+/// 读 tile 某行某列的数字值（数字格）。
+fn read_cell_number(tile: &tst::Tile, row: usize, col: usize) -> Option<f64> {
+    let ri = tile.row_infos.get(row)?;
+    let offs = ri.cell_offsets.as_ref().unwrap_or(&ri.cell_offsets_pre_bnc);
+    let buf = ri.cell_storage_buffer.as_ref().unwrap_or(&ri.cell_storage_buffer_pre_bnc);
+    if col * 2 + 1 >= offs.len() { return None }
+    let s = u16::from_le_bytes([offs[col * 2], offs[col * 2 + 1]]) as usize;
+    let e = if (col + 1) * 2 + 1 < offs.len() {
+        u16::from_le_bytes([offs[(col + 1) * 2], offs[(col + 1) * 2 + 1]]) as usize
+    } else { buf.len() };
+    if e <= s || e - s < 36 || s + 16 > buf.len() { return None }
+    let v = i32::from_le_bytes([buf[s + 12], buf[s + 13], buf[s + 14], buf[s + 15]]);
+    Some(v as f64)
+}
+
+/// 按某列数字值排序表格行（同时写入 sort_order）。
+pub fn sort_rows(src: &str, dst: &str, ref_str: &str, col: u32, desc: bool) -> Result<usize, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let mut tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    let n = tm.number_of_rows as usize;
+    if col == 0 || col as usize > tm.number_of_columns as usize {
+        return Err(format!("列越界：1..{}", tm.number_of_columns));
+    }
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (di, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
+    let mut tile = <tst::Tile as Message>::decode(docs[di].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+
+    // 收集 (行号, 值)，非数字行保持原相对位置（值取 -inf 排后）
+    let mut rows: Vec<(usize, f64)> = (0..n)
+        .map(|i| (i, read_cell_number(&tile, i, (col - 1) as usize).unwrap_or(f64::NEG_INFINITY)))
+        .collect();
+    rows.sort_by(|a, b| if desc { b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal) } else { a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal) });
+    let order: Vec<usize> = rows.into_iter().map(|(i, _)| i).collect();
+
+    // 重排 row_infos
+    let mut new_rows: Vec<tst::TileRowInfo> = Vec::with_capacity(n);
+    for &i in &order {
+        if let Some(ri) = tile.row_infos.get(i) { new_rows.push(ri.clone()) }
+    }
+    tile.row_infos = new_rows;
+    for (i, ri) in tile.row_infos.iter_mut().enumerate() { ri.tile_row_index = i as u32; }
+    tile.numrows = tile.row_infos.len() as u32;
+
+    // 写入排序规则
+    let mut sort = tst::TableSortOrderArchive::default();
+    sort.r#type = 0; // entire_table
+    sort.rules.push(tst::table_sort_order_archive::SortRuleArchive {
+        index: col - 1,
+        direction: if desc { 1 } else { 0 },
+    });
+    tm.sort_order = Some(sort);
+
+    docs[di].segs[si].objs[oi] = tile.encode_to_vec();
+    let (mdi, msi, moi) = write::find_object(&docs, model_id, "").ok_or("找不到表格模型")?;
+    docs[mdi].segs[msi].objs[moi] = tm.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(n)
+}

@@ -399,3 +399,11 @@
 - 说明：排序规则可读写，但只改规则不重排数据会造成「规则与数据不一致」；实现排序需要重排 tile 数据（与行列移动同级的工程量）
 - 本轮不实现排序写入，记录为后续入口
 - 提交：本轮提交
+
+## 2026-12-01 02:13 · 对象：表格（按列排序）
+
+- 完成：`kn table-sort <src> <dst> <ref> <列> <asc|desc>`：按某列数字值重排行，并写入 `sort_order` 规则
+- 实现：读 tile 各行的数字格值 → 排序 → 重排 row_infos → 重设 tile_row_index → 写 sort_order（entire_table + rule）
+- 验证：`tests/table.rs::sort_rows_ascending` 直接解析 tile 校验升序；check 引用完整；Keynote 打开 OK（23 页）
+- 限制：非数字格按 -∞ 排后；未重排 UID 映射（Keynote 按 row_infos 顺序显示，实测可接受）
+- 提交：本轮提交

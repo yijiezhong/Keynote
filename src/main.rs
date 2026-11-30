@@ -90,6 +90,7 @@ fn usage() {
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
   kn table-props <deck.key> <ref>           查看表格模型全字段
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
+  kn table-sort <src> <dst> <ref> <列> <asc|desc> 表格按列排序
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
   kn chart-props <deck.key> <ref>           查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
@@ -459,6 +460,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let dpi: u32 = args.get(3).and_then(|v| v.parse().ok()).unwrap_or(120);
             let n = apple::export_png(&args[1], &args[2], dpi).map_err(|e| e.to_string())?;
             println!("已导出 {n} 张 PNG 到 {}", args[2]);
+            Ok(())
+        }
+        Some("table-sort") => {
+            if args.len() < 6 { eprintln!("用法: kn table-sort <src> <dst> <ref> <列号(1基)> <asc|desc>"); std::process::exit(2); }
+            let col: u32 = args[4].parse().map_err(|_| "列号不是整数")?;
+            let desc = args[5] == "desc" || args[5] == "降序";
+            let n = tablecmd::sort_rows(&args[1], &args[2], &args[3], col, desc).map_err(|e| e.to_string())?;
+            println!("已写出 {}（表格按第 {col} 列{}排序，共 {n} 行）", args[2], if desc { "降序" } else { "升序" });
             Ok(())
         }
         Some("check") => {

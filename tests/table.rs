@@ -122,3 +122,42 @@ fn hidden_rows_and_cols() {
     assert_eq!(code, 0);
     assert!(props.contains("\"number_of_hidden_rows\": 1"), "{props}");
 }
+
+#[test]
+fn sort_rows_ascending() {
+    use prost::Message;
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let dir = common::temp_dir("table-sort");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-sort", deck.to_str().unwrap(), dst.to_str().unwrap(), &t, "1", "asc",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+
+    // 直接解析 tile 校验第 1 列升序
+    let id: u64 = t.trim_start_matches("table:").parse().unwrap();
+    let docs = kn::write::load_docs(dst.to_str().unwrap()).unwrap();
+    let map = kn::write::ident_map(&docs);
+    let (_, tb) = map.get(&id).unwrap();
+    let tm = <kn::tst::TableModelArchive as Message>::decode(tb.as_slice()).unwrap();
+    let tile_id = tm.base_data_store.tiles.tiles.first().unwrap().tile.identifier;
+    let (di, si, oi) = kn::write::find_object(&docs, tile_id, "tile").unwrap();
+    let tile = <kn::tst::Tile as Message>::decode(docs[di].segs[si].objs[oi].as_slice()).unwrap();
+    let mut vals = Vec::new();
+    for ri in &tile.row_infos {
+        let offs = ri.cell_offsets.as_ref().unwrap_or(&ri.cell_offsets_pre_bnc);
+        let buf = ri.cell_storage_buffer.as_ref().unwrap_or(&ri.cell_storage_buffer_pre_bnc);
+        if offs.len() < 2 { continue }
+        let s = u16::from_le_bytes([offs[0], offs[1]]) as usize;
+        let e = if offs.len() >= 4 { u16::from_le_bytes([offs[2], offs[3]]) as usize } else { buf.len() };
+        if e > s && e - s >= 36 && s + 16 <= buf.len() {
+            vals.push(i32::from_le_bytes([buf[s+12], buf[s+13], buf[s+14], buf[s+15]]));
+        }
+    }
+    let mut sorted = vals.clone();
+    sorted.sort();
+    assert_eq!(vals, sorted, "第 1 列未升序：{vals:?}");
+}
