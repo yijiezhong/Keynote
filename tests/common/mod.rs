@@ -26,6 +26,16 @@ pub fn sample_deck_rich() -> Option<PathBuf> {
     p.exists().then_some(p)
 }
 
+/// 含图表的样例（客户文件，只读使用；不存在则跳过）。
+pub fn sample_deck_chart() -> Option<PathBuf> {
+    if let Ok(p) = std::env::var("KN_SAMPLE_DECK_CHART") {
+        let p = PathBuf::from(p);
+        return p.exists().then_some(p);
+    }
+    let p = PathBuf::from("/Users/yijiezhong/PARA/8.Code/AIDoc/长江存储/培训课件/长江存储培训-Day4-大规模敏捷.key");
+    p.exists().then_some(p)
+}
+
 /// 含表格的样例。
 pub fn sample_deck_table() -> Option<PathBuf> {
     if let Ok(p) = std::env::var("KN_SAMPLE_DECK_TABLE") {

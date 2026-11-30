@@ -6,6 +6,7 @@ pub mod audit;
 pub mod batch;
 pub mod build;
 pub mod chart;
+pub mod chartcmd;
 pub mod check;
 pub mod color;
 pub mod inspect2;

@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{apple, audit, batch, build, chart, check, color, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, style, table, tablecmd, textcmd, textstyle, write};
+use kn::{apple, audit, batch, build, chart, chartcmd, check, color, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, style, table, tablecmd, textcmd, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -80,6 +80,8 @@ fn usage() {
   kn image-props <deck.key> <ref>           查看图像全字段
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
   kn table-props <deck.key> <ref>           查看表格模型全字段
+  kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
+  kn chart-props <deck.key> <ref>           查看图表字段
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -186,6 +188,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("table-props") => {
             if args.len() < 3 { eprintln!("用法: kn table-props <deck.key> <ref>"); std::process::exit(2); }
             tablecmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("chart") => {
+            if args.len() < 5 { eprintln!("用法: kn chart <src> <dst> <ref> key=value...（type/series-direction/legend-x/y/width/height）"); std::process::exit(2); }
+            chartcmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（图表属性已更新）", args[2]);
+            Ok(())
+        }
+        Some("chart-props") => {
+            if args.len() < 3 { eprintln!("用法: kn chart-props <deck.key> <ref>"); std::process::exit(2); }
+            chartcmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {

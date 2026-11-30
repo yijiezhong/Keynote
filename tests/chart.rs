@@ -1,0 +1,53 @@
+//! 图表对象：类型、系列方向、图例。
+mod common;
+
+fn deck() -> Option<std::path::PathBuf> {
+    common::sample_deck_chart()
+}
+
+fn first_chart(p: &std::path::Path) -> Option<String> {
+    let (code, out, _e) = common::run_kn(&["refs", p.to_str().unwrap(), "--kind", "chart"]);
+    if code != 0 { return None }
+    let line = out.lines().find(|l| l.contains("slide:"))?;
+    Some(line.split_whitespace().next()?.to_string())
+}
+
+#[test]
+fn change_type_and_direction() {
+    let Some(deck) = deck() else { return };
+    let Some(r) = first_chart(&deck) else { return };
+    let dir = common::temp_dir("chart");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "chart", deck.to_str().unwrap(), dst.to_str().unwrap(), &r,
+        "type=bar", "series-direction=row",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, props, _e) = common::run_kn(&["chart-props", dst.to_str().unwrap(), &r]);
+    assert_eq!(code, 0);
+    assert!(props.contains("Some(2)"), "类型未生效：{props}");
+    assert!(props.contains("Some(1)"), "系列方向未生效");
+}
+
+#[test]
+fn unknown_type_rejected() {
+    let Some(deck) = deck() else { return };
+    let Some(r) = first_chart(&deck) else { return };
+    let dir = common::temp_dir("chart-bad");
+    let dst = dir.join("bad.key");
+    let (code, _o, err) = common::run_kn(&[
+        "chart", deck.to_str().unwrap(), dst.to_str().unwrap(), &r, "type=nonsense",
+    ]);
+    assert_ne!(code, 0);
+    assert!(err.contains("未知图表类型"), "{err}");
+    assert!(!dst.exists());
+}
+
+#[test]
+fn chart_props_readable() {
+    let Some(deck) = deck() else { return };
+    let Some(r) = first_chart(&deck) else { return };
+    let (code, out, err) = common::run_kn(&["chart-props", deck.to_str().unwrap(), &r]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("类型"), "{out}");
+}

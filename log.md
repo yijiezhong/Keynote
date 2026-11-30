@@ -76,3 +76,12 @@
 - 测试：`tests/table.rs`（结构属性、交替行色、未知属性）
 - 验证：Keynote 打开 OK（23 页）
 - 提交：本轮提交
+
+## 2026-12-01 00:54 · 对象：图表（类型 / 系列方向 / 图例）
+
+- 完成：图表类型切换（27 种：柱/条/折线/面积/饼/环/散点/气泡/雷达/3D 等）、系列方向（按行/按列）、图例位置与尺寸
+- 实现：图表数据在 `TSCH.ChartDrawableArchive` 扩展字段 10000 内嵌 ChartArchive，反射看不到，单独读写
+- 命令：`kn chart <src> <dst> <ref> k=v...`、`kn chart-props <deck> <ref>`
+- 测试：`tests/chart.rs`（类型/方向回读、未知类型、props）
+- 验证：Keynote 打开 OK（225 页）
+- 提交：本轮提交
