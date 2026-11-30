@@ -155,3 +155,17 @@ fn text_highlight() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn text_shadow() {
+    let Some(k) = deck() else { return };
+    let dir = common::temp_dir("text-shadow");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "text-style", k.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/title",
+        "--shadow", "--shadow-color", "#000000", "--shadow-offset", "4", "--shadow-radius", "6",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

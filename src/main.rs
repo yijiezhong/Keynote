@@ -152,6 +152,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--color" if i + 1 < args.len() => { o.color = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
                     "--outline-color" if i + 1 < args.len() => { o.outline_color = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
                     "--highlight" if i + 1 < args.len() => { o.highlight = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
+                    "--shadow" => { o.shadow = Some(true); i += 1; }
+                    "--no-shadow" => { o.shadow = Some(false); i += 1; }
+                    "--shadow-color" if i + 1 < args.len() => { o.shadow_color = Some(textcmd::rgb(&args[i+1]).map_err(|e| e.to_string())?); i += 2; }
+                    "--shadow-offset" if i + 1 < args.len() => { o.shadow_offset = Some(args[i+1].parse().map_err(|_| "--shadow-offset 不是数字")?); i += 2; }
+                    "--shadow-radius" if i + 1 < args.len() => { o.shadow_radius = Some(args[i+1].parse().map_err(|_| "--shadow-radius 不是整数")?); i += 2; }
+                    "--shadow-opacity" if i + 1 < args.len() => { o.shadow_opacity = Some(args[i+1].parse().map_err(|_| "--shadow-opacity 不是数字")?); i += 2; }
                     "--underline" if i + 1 < args.len() => { o.underline = Some(args[i+1].clone()); i += 2; }
                     "--strike" if i + 1 < args.len() => { o.strikethru = Some(args[i+1].clone()); i += 2; }
                     "--baseline" if i + 1 < args.len() => { o.baseline = Some(args[i+1].parse().map_err(|_| "--baseline 不是数字")?); i += 2; }

@@ -430,3 +430,11 @@
 - 验证：Keynote 打开 OK（21 页）；导出 PNG 目检标题背景变浅黄，视觉确认
 - 测试：`tests/text.rs::text_highlight`
 - 提交：本轮提交
+
+## 2026-12-01 02:17 · 对象：文本（文字阴影补齐）
+
+- 完成：`kn text-style --shadow --shadow-color/--shadow-offset/--shadow-radius/--shadow-opacity`
+- 实现：写 char_properties.shadow（TSD.ShadowArchive）
+- 验证：Keynote 打开 OK（21 页）；导出 PNG 目检标题出现阴影，视觉确认
+- 测试：`tests/text.rs::text_shadow`
+- 提交：本轮提交

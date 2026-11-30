@@ -345,6 +345,11 @@ pub struct CharOpts {
     pub outline: Option<f32>,
     pub outline_color: Option<(f32, f32, f32)>,
     pub highlight: Option<(f32, f32, f32)>,
+    pub shadow: Option<bool>,
+    pub shadow_color: Option<(f32, f32, f32)>,
+    pub shadow_offset: Option<f32>,
+    pub shadow_radius: Option<i32>,
+    pub shadow_opacity: Option<f32>,
 }
 
 fn color_of(rgb: (f32, f32, f32)) -> tsp::Color {
@@ -392,6 +397,17 @@ pub fn style_text(
     if let Some(c) = opts.color { cp.font_color = Some(color_of(c)); cp.font_color_null = Some(false); }
     if let Some(c) = opts.outline_color { cp.outline_color = Some(color_of(c)); cp.outline_color_null = Some(false); }
     if let Some(c) = opts.highlight { cp.background_color = Some(color_of(c)); cp.background_color_null = Some(false); }
+    if opts.shadow.is_some() || opts.shadow_color.is_some() || opts.shadow_offset.is_some() || opts.shadow_radius.is_some() || opts.shadow_opacity.is_some() {
+        let mut sh = cp.shadow.clone().unwrap_or_default();
+        if let Some(v) = opts.shadow { sh.is_enabled = Some(v); }
+        if let Some(c) = opts.shadow_color { sh.color = Some(color_of(c)); }
+        if let Some(v) = opts.shadow_offset { sh.offset = Some(v); }
+        if let Some(v) = opts.shadow_radius { sh.radius = Some(v); }
+        if let Some(v) = opts.shadow_opacity { sh.opacity = Some(v); }
+        if sh.is_enabled.is_none() { sh.is_enabled = Some(true); }
+        cp.shadow = Some(sh);
+        cp.shadow_null = Some(false);
+    }
     if let Some(v) = opts.outline { cp.outline = Some(v); }
     if let Some(v) = opts.baseline { cp.baseline_shift = Some(v); }
     if let Some(v) = opts.tracking { cp.tracking = Some(v); }
