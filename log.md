@@ -186,3 +186,12 @@
 - 测试：`tests/image.rs::mask_create_and_update`
 - 验证：Keynote 打开 OK（14 页）
 - 提交：本轮提交
+
+## 2026-12-01 01:11 · 对象：形状（路径点编辑补齐）
+
+- 完成：编辑形状贝塞尔路径某个顶点的坐标（x/y 可单独改），支持任意带点的元素
+- 关键修复：`get_path` 对 repeated 字段在最后一段且未给下标时应返回整个列表，而不是报错
+- 命令：`kn path <src> <dst> <ref> <点序号> [x=] [y=]`
+- 测试：`tests/shape.rs::edit_path_point`
+- 验证：Keynote 打开 OK（14 页）
+- 提交：本轮提交

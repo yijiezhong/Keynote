@@ -304,3 +304,49 @@ fn set_gradient_on(style_msg: &mut DynamicMessage, fill_path: &str, hexes: &str)
     set_child_msg(style_msg, parent_path, parent)?;
     Ok(())
 }
+
+/// 修改形状路径某一点的坐标（点序号为带 points 元素的序号，0 基）。
+pub fn set_path_point(
+    src: &str,
+    dst: &str,
+    ref_str: &str,
+    index: usize,
+    x: Option<f32>,
+    y: Option<f32>,
+) -> Result<(f32, f32), String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (_t, mut shape) = reflect::decode_ident(&map, ident)?;
+
+    // 找到第 index 个带点的元素
+    let src_path = "super.pathsource.bezier_path_source.path.elements";
+    let elems = reflect::get_path(&shape, src_path).map_err(|e| format!("该形状没有路径：{e}"))?;
+    let arr = elems.as_array().ok_or("路径元素不是数组")?;
+    let mut seen = 0usize;
+    let mut target = None;
+    for (i, e) in arr.iter().enumerate() {
+        if e.get("points").and_then(|p| p.as_array()).map(|p| !p.is_empty()).unwrap_or(false) {
+            if seen == index {
+                target = Some(i);
+                break;
+            }
+            seen += 1;
+        }
+    }
+    let idx = target.ok_or_else(|| format!("点序号越界（共 {seen} 个点）"))?;
+
+    let (mut old_x, mut old_y) = (0.0f32, 0.0f32);
+    if let Some(p) = arr[idx].get("points").and_then(|p| p.as_array()).and_then(|p| p.first()) {
+        old_x = p.get("x").and_then(|v| v.as_f64()).unwrap_or(0.0) as f32;
+        old_y = p.get("y").and_then(|v| v.as_f64()).unwrap_or(0.0) as f32;
+    }
+    let nx = x.unwrap_or(old_x);
+    let ny = y.unwrap_or(old_y);
+    reflect::set_path(&mut shape, &format!("{src_path}[{idx}].points[0].x"), &nx.to_string())?;
+    reflect::set_path(&mut shape, &format!("{src_path}[{idx}].points[0].y"), &ny.to_string())?;
+
+    let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到形状")?;
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &shape.encode_to_vec())?;
+    Ok((old_x, old_y))
+}

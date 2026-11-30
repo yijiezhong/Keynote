@@ -106,3 +106,20 @@ fn gradient_fill() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn edit_path_point() {
+    let Some(deck) = rich() else { return };
+    let dir = common::temp_dir("shape-path");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "path", deck.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/shape/1", "1", "x=300", "y=12",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("点 1"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+    let (code, v, _e) = common::run_kn(&["get", dst.to_str().unwrap(), "slide:1/shape/1", "super.pathsource.bezier_path_source.path.elements[1].points[0].x"]);
+    assert_eq!(code, 0);
+    assert_eq!(v.trim(), "300.0");
+}

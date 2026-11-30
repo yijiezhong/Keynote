@@ -293,6 +293,9 @@ pub fn get_path(m: &DynamicMessage, path: &str) -> Result<Json, String> {
         if f.is_list() {
             let v = msg.get_field(&f);
             let Value::List(l) = v.as_ref() else { return Err("字段不是列表".into()) };
+            if last && seg.index.is_none() {
+                return Ok(value_to_json(v.as_ref()));
+            }
             let idx = seg.index.ok_or_else(|| format!("{} 是列表，需要下标", seg.field))?;
             let item = l.get(idx).ok_or_else(|| format!("下标越界：{}[{idx}]", seg.field))?.clone();
             if last {

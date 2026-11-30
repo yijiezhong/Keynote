@@ -79,6 +79,7 @@ fn usage() {
   kn image    <src> <dst> <ref> k=v...      图像几何/透明度/边框/阴影/调整
   kn image-props <deck.key> <ref>           查看图像全字段
   kn image-mask <src> <dst> <ref> x y w h [r] 图像矩形遮罩/裁剪
+  kn path     <src> <dst> <ref> <点序号> [x=] [y=] 编辑形状路径点
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
   kn table-props <deck.key> <ref>           查看表格模型全字段
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
@@ -336,6 +337,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let r = if args.len() > 8 { Some(parse(8)?) } else { None };
             imagecmd::set_mask(&args[1], &args[2], &args[3], x, y, w, h, r).map_err(|e| e.to_string())?;
             println!("已写出 {}（图像遮罩已设置）", args[2]);
+            Ok(())
+        }
+        Some("path") => {
+            if args.len() < 5 { eprintln!("用法: kn path <src> <dst> <ref> <点序号> [x=..] [y=..]"); std::process::exit(2); }
+            let idx: usize = args[4].parse().map_err(|_| "点序号不是整数")?;
+            let mut x = None; let mut y = None;
+            for a in &args[5..] {
+                if let Some(v) = a.strip_prefix("x=") { x = Some(v.parse().map_err(|_| "x 不是数字")?); }
+                else if let Some(v) = a.strip_prefix("y=") { y = Some(v.parse().map_err(|_| "y 不是数字")?); }
+                else { return Err(format!("未知参数：{a}").into()); }
+            }
+            let (ox, oy) = shapecmd::set_path_point(&args[1], &args[2], &args[3], idx, x, y).map_err(|e| e.to_string())?;
+            println!("已写出 {}（点 {idx}：({ox}, {oy}) → ({}, {})）", args[2], x.unwrap_or(ox), y.unwrap_or(oy));
             Ok(())
         }
         Some("check") => {
