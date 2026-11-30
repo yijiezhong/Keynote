@@ -166,3 +166,190 @@ pub fn set_data(src: &str, dst: &str, ref_str: &str, spec: &str) -> Result<usize
     }
     Ok(n)
 }
+
+/// 从一段字节里取 series 样式项（field 2，内含名称与 20 字节颜色）。
+fn series_items(v: &[u8]) -> Option<Vec<usize>> {
+    let items = iwa::pb_parse_nodes(v).ok()?;
+    let mut out = Vec::new();
+    for (i, it) in items.iter().enumerate() {
+        if it.field != 2 { continue }
+        let iwa::NodeValue::Bytes(b) = &it.value else { continue };
+        let Ok(sub) = iwa::pb_parse_nodes(b) else { continue };
+        let mut has_name = false;
+        let mut has_color = false;
+        for f in &sub {
+            if f.field == 1 {
+                if let iwa::NodeValue::Bytes(t) = &f.value {
+                    if t.len() >= 3 && t.len() <= 40 && t.iter().all(|c| *c >= 32 && *c < 127) { has_name = true }
+                }
+            }
+            if f.field == 2 {
+                if let iwa::NodeValue::Bytes(c) = &f.value {
+                    if c.len() == 20 { has_color = true }
+                }
+            }
+        }
+        if has_name && has_color { out.push(i) }
+    }
+    if out.is_empty() { None } else { Some(out) }
+}
+
+/// 在节点列表里找 series 列表：返回 (容器路径, 容器字节, 项索引)。
+fn find_series(nodes: &[iwa::Node], prefix: &[usize]) -> Option<(Vec<usize>, Vec<u8>, Vec<usize>)> {
+    for (i, n) in nodes.iter().enumerate() {
+        let iwa::NodeValue::Bytes(v) = &n.value else { continue };
+        if let Some(items) = series_items(v) {
+            let mut path = prefix.to_vec();
+            path.push(i);
+            return Some((path, v.clone(), items));
+        }
+    }
+    // 下钻一层
+    for (i, n) in nodes.iter().enumerate() {
+        let iwa::NodeValue::Bytes(v) = &n.value else { continue };
+        if let Ok(sub) = iwa::pb_parse_nodes(v) {
+            let mut p = prefix.to_vec();
+            p.push(i);
+            if let Some(r) = find_series(&sub, &p) { return Some(r) }
+        }
+    }
+    None
+}
+
+pub fn set_series_fill(src: &str, dst: &str, ref_str: &str, series: usize, hex: &str) -> Result<usize, String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (t, b) = map.get(&ident).ok_or("图表不存在")?;
+    if schema::type_name(*t) != Some("TSCH.ChartDrawableArchive") {
+        return Err(format!("{ref_str} 不是图表对象"));
+    }
+    let chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
+    let style_id = chart.chart_style.as_ref().map(|r| r.identifier).ok_or("图表没有样式引用")?;
+    let (style_type, style_bytes) = map.get(&style_id).ok_or("找不到图表样式")?;
+    if schema::type_name(*style_type) != Some("TSCH.ChartStyleArchive") {
+        return Err("图表样式类型异常".into());
+    }
+    let mut top = iwa::pb_parse_nodes(style_bytes.as_slice()).map_err(|e| e.to_string())?;
+    let rgb = crate::textcmd::rgb(hex)?;
+
+    // 取扩展字段 10000
+    let mut ext_idx = None;
+    for (i, n) in top.iter().enumerate() {
+        if n.field == 10000 { ext_idx = Some(i) }
+    }
+    let ei = ext_idx.ok_or("图表样式没有扩展字段 10000")?;
+    let ext_bytes = match &top[ei].value {
+        iwa::NodeValue::Bytes(v) => v.clone(),
+        _ => return Err("扩展字段格式异常".into()),
+    };
+    let mut ext = iwa::pb_parse_nodes(&ext_bytes).map_err(|e| e.to_string())?;
+
+    let (path, _container, items) = find_series(&ext, &[]).ok_or("图表样式里找不到系列列表")?;
+    if series >= items.len() {
+        return Err(format!("系列序号越界：{series}（共 {} 个）", items.len()));
+    }
+    let item_idx = items[series];
+
+    // 递归到容器，改 items[item_idx] 的 f2 颜色
+    fn get_mut<'a>(nodes: &'a mut Vec<iwa::Node>, path: &[usize]) -> Option<&'a mut iwa::Node> {
+        if path.len() == 1 {
+            return nodes.get_mut(path[0]);
+        }
+        let n = nodes.get_mut(path[0])?;
+        let iwa::NodeValue::Bytes(v) = &n.value else { return None };
+        let mut sub = iwa::pb_parse_nodes(v).ok()?;
+        let r = get_mut(&mut sub, &path[1..]);
+        if r.is_none() { return None }
+        n.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&sub));
+        nodes.get_mut(path[0])
+    }
+
+    // 简化：一层层处理，找到容器后重建
+    fn apply_at(nodes: &mut Vec<iwa::Node>, path: &[usize], item_idx: usize, rgb: (f32, f32, f32)) -> Result<(), String> {
+        let mut cur = nodes;
+        let mut owned: Vec<Vec<iwa::Node>> = Vec::new();
+        // 逐层展开
+        let mut idxs = path.to_vec();
+        // 直接实现：递归
+        fn rec(nodes: &mut Vec<iwa::Node>, path: &[usize], item_idx: usize, rgb: (f32, f32, f32)) -> Result<(), String> {
+            if path.is_empty() {
+                let n = nodes.get_mut(item_idx).ok_or("项越界")?;
+                let iwa::NodeValue::Bytes(b) = &n.value else { return Err("项格式异常".into()) };
+                let mut item = iwa::pb_parse_nodes(b).map_err(|e| e.to_string())?;
+                let mut ok = false;
+                for f in item.iter_mut() {
+                    if f.field == 2 {
+                        if let iwa::NodeValue::Bytes(cb) = &f.value {
+                            if cb.len() == 20 {
+                                let mut color = iwa::pb_parse_nodes(cb).map_err(|e| e.to_string())?;
+                                for c in color.iter_mut() {
+                                    let val = match c.field { 1 => rgb.0, 2 => rgb.1, 3 => rgb.2, 4 => 1.0, _ => continue };
+                                    c.value = iwa::NodeValue::F32(val.to_le_bytes());
+                                }
+                                f.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&color));
+                                ok = true;
+                            }
+                        }
+                    }
+                }
+                if !ok { return Err("该系列没有可改的颜色字段".into()) }
+                n.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&item));
+                return Ok(())
+            }
+            let n = nodes.get_mut(path[0]).ok_or("路径越界")?;
+            let iwa::NodeValue::Bytes(v) = &n.value else { return Err("路径格式异常".into()) };
+            let mut sub = iwa::pb_parse_nodes(v).map_err(|e| e.to_string())?;
+            rec(&mut sub, &path[1..], item_idx, rgb)?;
+            n.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&sub));
+            Ok(())
+        }
+        rec(&mut cur, &idxs, item_idx, rgb)
+    }
+    let _ = (get_mut, apply_at);
+
+    // 直接调用递归实现（path 不含最后一项，因为 rec 在空路径时改 item_idx）
+    fn rec_entry(nodes: &mut Vec<iwa::Node>, path: &[usize], item_idx: usize, rgb: (f32, f32, f32)) -> Result<(), String> {
+        fn rec(nodes: &mut Vec<iwa::Node>, path: &[usize], item_idx: usize, rgb: (f32, f32, f32)) -> Result<(), String> {
+            if path.is_empty() {
+                let n = nodes.get_mut(item_idx).ok_or("项越界")?;
+                let iwa::NodeValue::Bytes(b) = &n.value else { return Err("项格式异常".into()) };
+                let mut item = iwa::pb_parse_nodes(b).map_err(|e| e.to_string())?;
+                let mut ok = false;
+                for f in item.iter_mut() {
+                    if f.field == 2 {
+                        if let iwa::NodeValue::Bytes(cb) = &f.value {
+                            if cb.len() == 20 {
+                                let mut color = iwa::pb_parse_nodes(cb).map_err(|e| e.to_string())?;
+                                for c in color.iter_mut() {
+                                    let val = match c.field { 1 => rgb.0, 2 => rgb.1, 3 => rgb.2, 4 => 1.0, _ => continue };
+                                    c.value = iwa::NodeValue::F32(val.to_le_bytes());
+                                }
+                                f.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&color));
+                                ok = true;
+                            }
+                        }
+                    }
+                }
+                if !ok { return Err("该系列没有可改的颜色字段".into()) }
+                n.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&item));
+                return Ok(())
+            }
+            let n = nodes.get_mut(path[0]).ok_or("路径越界")?;
+            let iwa::NodeValue::Bytes(v) = &n.value else { return Err("路径格式异常".into()) };
+            let mut sub = iwa::pb_parse_nodes(v).map_err(|e| e.to_string())?;
+            rec(&mut sub, &path[1..], item_idx, rgb)?;
+            n.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&sub));
+            Ok(())
+        }
+        rec(nodes, path, item_idx, rgb)
+    }
+
+    rec_entry(&mut ext, &path, item_idx, rgb)?;
+
+    top[ei].value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&ext));
+    let new_style = iwa::pb_serialize_nodes(&top);
+    let (di, si, oi) = write::find_object(&docs, style_id, "").ok_or("找不到图表样式对象")?;
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &new_style)?;
+    Ok(series)
+}

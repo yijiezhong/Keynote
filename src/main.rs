@@ -91,6 +91,7 @@ fn usage() {
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
   kn chart-props <deck.key> <ref>           查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
+  kn chart-style <src> <dst> <ref> <序号> <#RRGGBB> 图表系列填充色
   kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/占位符显隐
   kn slide-props <deck.key> <slide:N>       查看幻灯片样式
   kn doc      <src> <dst> k=v... [--scale]  文档尺寸/页码/循环/自动播放/语言（--scale 等比缩放对象）
@@ -409,6 +410,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn comment-add <src> <dst> <ref> <文本>"); std::process::exit(2); }
             annotcmd::comment_add(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
             println!("已写出 {}（批注已新建）", args[2]);
+            Ok(())
+        }
+        Some("chart-style") => {
+            if args.len() < 6 { eprintln!("用法: kn chart-style <src> <dst> <ref> <系列序号(0基)> <#RRGGBB>"); std::process::exit(2); }
+            let idx: usize = args[4].parse().map_err(|_| "系列序号不是整数")?;
+            let n = chartcmd::set_series_fill(&args[1], &args[2], &args[3], idx, &args[5]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（系列 {n} 填充色已修改）", args[2]);
             Ok(())
         }
         Some("check") => {
