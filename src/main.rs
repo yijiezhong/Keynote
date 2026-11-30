@@ -7,6 +7,7 @@ mod build;
 mod chart;
 mod color;
 mod inspect2;
+mod reflect;
 mod media;
 mod iwa;
 mod schema;
@@ -553,7 +554,8 @@ fn usage() {
     println!("  kn set-note <src> <dst> <页> <文本>");
     println!("  kn append-note <src> <dst> <页> <文本>（note 是别名）");
     println!("  kn note <src> <dst> <页> <文本>");
-    println!("  kn info   <deck.key>             verify 的别名");
+    println!("  kn schema [包|类型] [--json]     列出 protobuf 类型与字段（可写属性参考）
+  kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
     println!("写回/编辑命令与只读命令均可用；完整说明见 docs/kn-guide.zh-CN.md。");
@@ -703,6 +705,12 @@ fn outline(path: &str) -> Result<(), Box<dyn std::error::Error>> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
+        Some("schema") => {
+            let filter = args.get(1).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
+            let json = args.iter().any(|a| a == "--json");
+            reflect::schema(filter, json).map_err(|e| e.to_string())?;
+            Ok(())
+        }
         None | Some("help") | Some("--help") | Some("-h") => {
             usage();
             Ok(())
@@ -1284,5 +1292,106 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             usage();
             std::process::exit(2);
         }
+    }
+}
+
+#[cfg(test)]
+mod reflect_probe {
+    //! P0 地基 spike：证明 kn 可以用「反射」读写任意 protobuf 字段。
+    //! 这三个测试是后续 `kn schema / props / get / set` 的回归基线。
+    use prost::Message;
+    use prost_reflect::{DescriptorPool, DynamicMessage, Value};
+
+    fn pool() -> DescriptorPool {
+        DescriptorPool::decode(
+            include_bytes!(concat!(env!("OUT_DIR"), "/kn_descriptor.bin")).as_ref(),
+        )
+        .expect("descriptor pool")
+    }
+
+    #[test]
+    fn descriptor_loads_and_lists_fields() {
+        let pool = pool();
+        for name in [
+            "KN.SlideArchive",
+            "TSD.ShapeArchive",
+            "TSWP.CharacterStylePropertiesArchive",
+            "TSCH.ChartArchive",
+        ] {
+            let md = pool.get_message_by_name(name).expect(name);
+            assert!(md.fields().count() > 0, "{name} 应至少有字段");
+            println!("{name}: {} fields", md.fields().count());
+        }
+    }
+
+    #[test]
+    fn descriptor_census() {
+        let pool = pool();
+        let mut msgs = 0usize;
+        let mut fields = 0usize;
+        let mut by_pkg: std::collections::BTreeMap<String, (usize, usize)> = Default::default();
+        for m in pool.all_messages() {
+            if m.is_map_entry() { continue }
+            msgs += 1;
+            let n = m.fields().count();
+            fields += n;
+            let pkg = m.full_name().split('.').next().unwrap_or("?").to_string();
+            let e = by_pkg.entry(pkg).or_default();
+            e.0 += 1;
+            e.1 += n;
+        }
+        println!("message {msgs} 个，字段 {fields} 个");
+        for (k, (m, f)) in by_pkg { println!("  {k}: {m} messages, {f} fields"); }
+        assert!(msgs > 100 && fields > 500);
+    }
+
+    #[test]
+    fn dynamic_message_preserves_unknown_fields() {
+        let pool = pool();
+        let md = pool.get_message_by_name("TSP.Reference").unwrap();
+        // 构造含未知字段 9999 的载荷（tag = 9999<<3，wire type 0）。
+        let mut raw = Vec::new();
+        let mut v = 9999u64 << 3;
+        loop {
+            let b = (v & 0x7f) as u8;
+            v >>= 7;
+            if v == 0 { raw.push(b); break } else { raw.push(b | 0x80) }
+        }
+        raw.push(7);
+        let mut msg = DynamicMessage::decode(md.clone(), raw.as_slice()).unwrap();
+        assert_eq!(msg.unknown_fields().count(), 1, "未知字段必须被保留");
+        let out = msg.encode_to_vec();
+        assert!(!out.is_empty(), "重编码不应丢未知字段");
+        msg.set_field_by_name("identifier", Value::U64(42));
+        let back = DynamicMessage::decode(md, msg.encode_to_vec().as_slice()).unwrap();
+        assert_eq!(
+            back.get_field_by_name("identifier").and_then(|v| v.as_u64()),
+            Some(42)
+        );
+        println!("unknown-field preserved, set/get roundtrip ok");
+    }
+
+    #[test]
+    fn reflect_real_deck_objects() {
+        let path = "/Users/yijiezhong/PARA/8.Code/AIDoc/Karpathy的LLM-Wiki搭建操作指南.key";
+        if !std::path::Path::new(path).exists() {
+            eprintln!("样例不存在，跳过");
+            return;
+        }
+        let pool = pool();
+        let docs = crate::write::load_docs(path).unwrap();
+        let map = crate::write::ident_map(&docs);
+        let (mut decoded, mut slides) = (0usize, 0usize);
+        for (t, b) in map.values() {
+            let Some(name) = crate::schema::type_name(*t) else { continue };
+            if !(name.starts_with("KN.") || name.starts_with("TSD.")) { continue }
+            let Some(md) = pool.get_message_by_name(name) else { continue };
+            if DynamicMessage::decode(md.clone(), b.as_slice()).is_ok() {
+                decoded += 1;
+                if name == "KN.SlideArchive" { slides += 1 }
+            }
+        }
+        println!("反射解码对象 {decoded} 个，其中 SlideArchive {slides} 个");
+        assert!(decoded > 100 && slides > 0);
     }
 }

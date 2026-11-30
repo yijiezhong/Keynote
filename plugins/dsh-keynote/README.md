@@ -2,7 +2,7 @@
 
 把本仓库的 Rust `kn` CLI 暴露成 DeepSeek Harness 的 `keynote_kn` 工具。
 
-> **阶段 3.0（57 条命令完成）**：只读检查、写回、表格、形状、媒体、页面与批处理命令均已迁到 Rust。
+> **阶段 3.0（57 条命令完成，新增 schema 共 58 条）**：只读检查、写回、表格、形状、媒体、页面与批处理命令均已迁到 Rust；`schema` 暴露 protobuf 类型与字段，是 4.0「任意属性可写」的入口。
 
 ## 准备
 
@@ -26,6 +26,7 @@ cargo build --release
 { "args": ["verify", "deck.key"] }
 { "args": ["outline", "deck.key"] }
 { "args": ["set-text", "in.key", "out.key", "1", "title", "New title"] }
+{ "args": ["schema", "TSD.ShapeArchive"] }
 { "args": ["help"] }
 ```
 

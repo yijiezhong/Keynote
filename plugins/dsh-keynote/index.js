@@ -24,13 +24,14 @@ export const name = 'dsh-keynote'
 export const inject = ['tools']
 
 /** 只读命令：可以并行跑，不产生新文件。 */
-const READ_ONLY = new Set(['list', 'verify', 'info', 'text', 'texts', 'types', 'outline', 'tables'])
+const READ_ONLY = new Set(['list', 'verify', 'info', 'text', 'texts', 'types', 'outline', 'tables', 'schema'])
 
 
 const DESCRIPTION = [
-  '在 Apple Keynote `.key` 文件上执行 kn（Rust，56 条命令）命令。',
+  '在 Apple Keynote `.key` 文件上执行 kn（Rust，58 条命令）命令。',
   '参数 `args` 是完整命令行数组，例如 `["outline","deck.key"]`、`["set-text","in.key","out.key","1","title","标题"]`。',
-  '只读：list、verify/info、text、texts、types、outline、links、builds、transitions、images、colors、styles、charts、tables、audit、check-notes。',
+  '只读：list、verify/info、text、texts、types、outline、links、builds、transitions、images、colors、styles、charts、tables、audit、check-notes、schema。',
+  'schema 列出 protobuf 类型与字段（含枚举取值），是「任意属性可写」的参考入口；例如 ["schema","TSD.ShapeArchive"]。',
   '写回：set-text、set-note、append-note、set-text-color/style、set-link、set-image、set-cell、表格行列/边框/底色/合并、set-bg、set-shape、set-shape-geometry、del/dup-shape、group/ungroup、set-color、set-style、set-chart、set-transition、set-build、add-build、skip、del/dup-slide、add-slide、change-layout、insert-image(-paste)、new、batch、edit。',
   '取帮助用 `["help"]`。'
 ].join(' ')

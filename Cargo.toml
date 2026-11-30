@@ -7,6 +7,7 @@ description = "A Rust CLI for reading and editing Apple Keynote .key files"
 [dependencies]
 snap = "1"
 prost = "0.13"
+prost-reflect = "0.14"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [build-dependencies]
