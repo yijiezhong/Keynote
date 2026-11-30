@@ -275,3 +275,25 @@ pub fn sort_rows(src: &str, dst: &str, ref_str: &str, col: u32, desc: bool) -> R
     write::save_docs(src, dst, &docs)?;
     Ok(n)
 }
+
+/// 移动表格行（1 基，from → to）。
+pub fn move_row(src: &str, dst: &str, ref_str: &str, from: u32, to: u32) -> Result<(), String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    let n = tm.number_of_rows;
+    if from == 0 || from > n { return Err(format!("源行越界：1..{n}")) }
+    if to == 0 || to > n { return Err(format!("目标行越界：1..{n}")) }
+    if from == to { return Ok(()) }
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (di, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
+    let mut tile = <tst::Tile as Message>::decode(docs[di].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    let ri = tile.row_infos.remove((from - 1) as usize);
+    tile.row_infos.insert((to - 1) as usize, ri);
+    for (i, r) in tile.row_infos.iter_mut().enumerate() { r.tile_row_index = i as u32; }
+    docs[di].segs[si].objs[oi] = tile.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(())
+}

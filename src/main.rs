@@ -92,6 +92,7 @@ fn usage() {
   kn table-props <deck.key> <ref>           查看表格模型全字段
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn table-sort <src> <dst> <ref> <列> <asc|desc> 表格按列排序
+  kn table-move <src> <dst> <ref> <源行> <目标行> 移动表格行
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
   kn chart-props <deck.key> <ref>           查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
@@ -517,6 +518,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let pdftoppm = std::process::Command::new("pdftoppm").arg("-v").output();
             println!("  pdftoppm（export-png）：{}", match pdftoppm { Ok(_) => "✅", Err(_) => "❌（brew install poppler）" });
             println!("  descriptor：{} 类型", match reflect::pool().all_messages().count() { n if n > 0 => format!("✅ {n}"), _ => "❌".into() });
+            Ok(())
+        }
+        Some("table-move") => {
+            if args.len() < 6 { eprintln!("用法: kn table-move <src> <dst> <ref> <源行> <目标行>"); std::process::exit(2); }
+            let from: u32 = args[4].parse().map_err(|_| "源行不是整数")?;
+            let to: u32 = args[5].parse().map_err(|_| "目标行不是整数")?;
+            tablecmd::move_row(&args[1], &args[2], &args[3], from, to).map_err(|e| e.to_string())?;
+            println!("已写出 {}（第 {from} 行移到第 {to} 行）", args[2]);
             Ok(())
         }
         Some("check") => {

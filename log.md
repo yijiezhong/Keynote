@@ -504,3 +504,10 @@
 - 验证：check 引用完整；Keynote 打开 OK（14 页）
 - 测试：`tests/text.rs::unequal_columns`
 - 提交：本轮提交
+
+## 2026-12-01 02:26 · 对象：表格（行移动）
+
+- 完成：`kn table-move <src> <dst> <ref> <源行> <目标行>`，行在 row_infos 中重排并重设索引
+- 验证：check 引用完整；Keynote 打开 OK（23 页）
+- 测试：`tests/table.rs::move_row`
+- 提交：本轮提交
