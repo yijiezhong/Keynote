@@ -391,3 +391,11 @@
 - 结论：单元格数字格式在右侧「格式检查器 → 单元格」面板，不在菜单里；UI 脚本需要遍历检查器控件，成本高且脆弱
 - 表格格式对照样本仍需手动生成（在 Keynote 里改一次格式并保存）
 - 提交：本轮提交
+
+## 2026-12-01 02:12 · 发现：表格排序规则的存储结构
+
+- `TableModelArchive.sort_order`（field 44）指向 `TST.TableSortOrderArchive`
+- 结构：`type`（entire_table / row_range）+ `rules[]`（index=列，direction=ascending/descending）
+- 说明：排序规则可读写，但只改规则不重排数据会造成「规则与数据不一致」；实现排序需要重排 tile 数据（与行列移动同级的工程量）
+- 本轮不实现排序写入，记录为后续入口
+- 提交：本轮提交
