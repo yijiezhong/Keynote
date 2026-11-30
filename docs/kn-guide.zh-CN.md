@@ -416,7 +416,7 @@ master:N                    母版/版式（kn layouts 查）
 | 形状 | `shape` `shape-props` `path` | 填充（纯色/渐变/无）、描边、阴影、倒影、透明度、几何、路径顶点 |
 | 图像 | `image` `image-props` `image-mask` | 几何、透明度、边框、阴影、8 项调整、矩形遮罩/裁剪 |
 | 表格 | `table` `table-props` `table-style` | 表头表尾、冻结、行高列宽、名称、隐藏行列、交替行色、文字样式、单元格填充 |
-| 图表 | `chart` `chart-props` `chart-data` | 27 种类型、系列方向、图例框、批量数据 |
+| 图表 | `chart` `chart-props` `chart-data` `chart-style` `chart-axis` | 27 种类型、系列方向、图例框、批量数据、系列填充/描边/透明度、坐标轴颜色线宽 |
 | 幻灯片 | `slide` `slide-props` | 背景（纯色/渐变/无）、占位符显隐 |
 | 文档 | `doc` `doc-props` | 尺寸（`--scale` 等比缩放）、页码、循环、自动播放、语言、空闲计时 |
 | 动画 | `build` | 构建效果、动画类型、时长、延迟、方向、投递 |
