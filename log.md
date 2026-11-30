@@ -613,3 +613,9 @@
 - 转场清单支持 JSON（page/effect/duration）
 - 测试：`tests/transitions_json.rs`
 - 提交：本轮提交
+
+## 2026-12-01 02:40 · 改进：`kn builds --json`
+
+- 构建清单支持 JSON（page/ident/drawable/delivery/effect/duration）
+- 测试：`tests/builds_json.rs`
+- 提交：本轮提交

@@ -64,16 +64,15 @@ pub fn transitions(path: &str, json: bool) -> Result<(), String> {
     Ok(())
 }
 
-fn build_lines(path: &str) -> Result<(usize, usize), String> {
+fn collect_builds(path: &str) -> Result<(Vec<serde_json::Value>, usize), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let slides = write::slides(&map);
-    let mut total = 0usize;
+    let mut rows = Vec::new();
     let mut pages = 0usize;
     for (i, sa) in slides.iter().enumerate() {
         if sa.builds.is_empty() { continue; }
         pages += 1;
-        println!("--- 第 {} 页 ---", i + 1);
         for r in &sa.builds {
             let Some((_, b)) = map.get(&r.identifier) else { continue };
             let Ok(build) = <kn::BuildArchive as Message>::decode(b.as_slice()) else { continue };
@@ -81,15 +80,31 @@ fn build_lines(path: &str) -> Result<(usize, usize), String> {
             let anim = build.attributes.animation_attributes.as_ref();
             let effect = anim.and_then(|a| a.effect.clone()).unwrap_or_default();
             let dur = anim.and_then(|a| a.duration).unwrap_or(0.0);
-            println!("  build {}: drawable={target} delivery={} effect={} duration={dur}", r.identifier, build.delivery, effect);
-            total += 1;
+            rows.push(serde_json::json!({
+                "page": i + 1,
+                "ident": r.identifier,
+                "drawable": target,
+                "delivery": build.delivery,
+                "effect": effect,
+                "duration": dur,
+            }));
         }
     }
-    Ok((total, pages))
+    Ok((rows, pages))
 }
 
-pub fn builds(path: &str, detail: bool) -> Result<(), String> {
-    let (total, pages) = build_lines(path)?;
+pub fn builds(path: &str, detail: bool, json: bool) -> Result<(), String> {
+    let (rows, pages) = collect_builds(path)?;
+    let total = rows.len();
+    if json {
+        println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
+    if detail {
+        for row in &rows {
+            println!("{row}");
+        }
+    }
     if detail {
         println!("共 {total} 个构建动画（{pages} 页）");
     } else {
