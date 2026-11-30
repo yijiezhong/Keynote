@@ -52,3 +52,15 @@ fn text_after_edit_is_readable() {
     assert_eq!(code, 0, "{err}");
     assert_eq!(out.trim(), "可检索新标题");
 }
+
+/// 需要 Keynote 本体，默认忽略；手动跑 `cargo test --release --test e2e -- --ignored`
+#[test]
+#[ignore]
+fn export_pdf_via_keynote() {
+    let Some(deck) = rich() else { return };
+    let dir = common::temp_dir("e2e-export");
+    let dst = dir.join("out.pdf");
+    let (code, out, err) = common::run_kn(&["export-pdf", deck.to_str().unwrap(), dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(std::fs::metadata(&dst).map(|m| m.len()).unwrap_or(0) > 1000);
+}

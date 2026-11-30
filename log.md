@@ -361,3 +361,10 @@
 - 测试：`tests/chart.rs` 追加 2 个用例
 - 验证：check 引用完整；Keynote 打开 OK（225 页）
 - 提交：本轮提交
+
+## 2026-12-01 02:09 · 能力：PDF 导出（预览/验证）
+
+- 完成：`kn export-pdf <src.key> <out.pdf>`，经 Keynote 本体导出
+- 用途：预览与视觉验证（不是交付格式）；`tests/e2e.rs` 有 #[ignore] 用例，手动验证
+- 验证：Karpathy deck 导出成功（462 KB）
+- 提交：本轮提交

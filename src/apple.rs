@@ -549,3 +549,25 @@ pub fn insert_image(
     }
     Err(format!("插入图片失败：{out}"))
 }
+
+const EXPORT_PDF: &str = r#"
+on run argv
+	set inPath to item 1 of argv
+	set outPath to item 2 of argv
+	tell application "Keynote"
+		open POSIX file inPath
+		delay 2
+		set d to front document
+		export d to POSIX file outPath as PDF
+		delay 1
+		close d saving no
+	end tell
+	return "ok"
+end run
+"#;
+
+/// 用 Keynote 导出 PDF（预览/验证用途，不是交付格式）。
+pub fn export_pdf(src: &str, dst: &str) -> Result<(), String> {
+    run(EXPORT_PDF, &[src.into(), dst.into()])?;
+    Ok(())
+}
