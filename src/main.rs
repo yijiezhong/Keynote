@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{animcmd, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, write};
+use kn::{animcmd, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, legacy, media, mediacmd, object, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -94,6 +94,8 @@ fn usage() {
   kn dump     <deck.key> [--page N] [--all]  结构化导出（JSON）
   kn diff     <a.key> <b.key>               对象级差异
   kn layouts  <deck.key>                   列出版式/母版（master:名字）
+  kn media    <src> <dst> <ref> k=v...      影片/音频播放属性
+  kn media-props <deck.key> <ref>           查看媒体字段
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -296,6 +298,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("layouts") => {
             let p = args.get(1).ok_or("缺少文件")?;
             object::list_masters(p).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("media") => {
+            if args.len() < 5 { eprintln!("用法: kn media <src> <dst> <ref> k=v...（start-time/end-time/poster-time/volume/autoplay/plays-across-slides/audio-only/loop）"); std::process::exit(2); }
+            mediacmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（媒体属性已更新）", args[2]);
+            Ok(())
+        }
+        Some("media-props") => {
+            if args.len() < 3 { eprintln!("用法: kn media-props <deck.key> <ref>"); std::process::exit(2); }
+            mediacmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {

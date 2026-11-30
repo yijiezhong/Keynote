@@ -18,6 +18,7 @@ pub mod imagecmd;
 pub mod iwa;
 pub mod legacy;
 pub mod media;
+pub mod mediacmd;
 pub mod object;
 pub mod propcmd;
 pub mod reflect;

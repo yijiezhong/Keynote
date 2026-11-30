@@ -1,0 +1,75 @@
+//! 影片/音频对象：播放区间、海报帧、循环、音量、自动播放、跨页播放。
+use prost::Message;
+use prost_reflect::DynamicMessage;
+
+use crate::{object, reflect, schema, tsd, write};
+
+fn movie_msg(
+    map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
+    ident: u64,
+) -> Result<DynamicMessage, String> {
+    let (t, b) = map.get(&ident).ok_or("对象不存在")?;
+    if schema::type_name(*t) != Some("TSD.MovieArchive") {
+        return Err("不是影片/音频对象".into());
+    }
+    let _ = b;
+    reflect::decode_ident(map, ident).map(|(_, m)| m)
+}
+
+pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<(), String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let mut msg = movie_msg(&map, ident)?;
+
+    for pair in pairs {
+        let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
+        match key.trim() {
+            "start-time" => reflect::set_path(&mut msg, "startTime", value)?,
+            "end-time" => reflect::set_path(&mut msg, "endTime", value)?,
+            "poster-time" => reflect::set_path(&mut msg, "posterTime", value)?,
+            "volume" => reflect::set_path(&mut msg, "volume", value)?,
+            "autoplay" => {
+                let v = match value { "on" | "yes" => "true", "off" | "no" => "false", o => o };
+                reflect::set_path(&mut msg, "autoPlay", v)?;
+            }
+            "plays-across-slides" => {
+                let v = match value { "on" | "yes" => "true", "off" | "no" => "false", o => o };
+                reflect::set_path(&mut msg, "playsAcrossSlides", v)?;
+            }
+            "audio-only" => {
+                let v = match value { "on" | "yes" => "true", "off" | "no" => "false", o => o };
+                reflect::set_path(&mut msg, "audioOnly", v)?;
+            }
+            "loop" => {
+                let n = match value {
+                    "none" => 0,
+                    "repeat" => 1,
+                    "back-and-forth" | "backforth" => 2,
+                    other => other.parse::<i32>().map_err(|_| format!("未知循环方式：{other}"))?,
+                };
+                reflect::set_path(&mut msg, "loop_option", &n.to_string())?;
+            }
+            other => return Err(format!("未知媒体属性：{other}")),
+        }
+    }
+    let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到媒体对象")?;
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &msg.encode_to_vec())?;
+    Ok(())
+}
+
+pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (t, b) = map.get(&ident).ok_or("对象不存在")?;
+    if schema::type_name(*t) != Some("TSD.MovieArchive") {
+        return Err("不是影片/音频对象".into());
+    }
+    let m = <tsd::MovieArchive as Message>::decode(b.as_slice()).map_err(|e| e.to_string())?;
+    println!("媒体 #{ident}");
+    println!("起止：{:?} → {:?}，海报帧 {:?}", m.start_time, m.end_time, m.poster_time);
+    println!("循环：{:?}，音量：{:?}，自动播放：{:?}", m.loop_option, m.volume, m.auto_play);
+    println!("跨页播放：{:?}，纯音频：{:?}", m.plays_across_slides, m.audio_only);
+    Ok(())
+}

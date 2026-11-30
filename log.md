@@ -137,3 +137,11 @@
 - 测试：`tests/master.rs`（列举、背景修改、越界）
 - 验证：Keynote 打开 OK（14 页）
 - 提交：本轮提交
+
+## 2026-12-01 01:04 · 对象：影片 / 音频
+
+- 完成：播放起止时间、海报帧、音量、自动播放、跨页播放、纯音频标记、循环方式（none/repeat/back-and-forth）
+- 命令：`kn media <src> <dst> <ref> k=v...`、`kn media-props <deck> <ref>`
+- 测试：`tests/media.rs`（字段映射 + 枚举名，反射构造验证；无真实影片素材时也能回归）
+- 说明：本机样例库暂无含影片的 deck，deck 级写回待有素材时补验证
+- 提交：本轮提交
