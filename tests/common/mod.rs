@@ -26,6 +26,16 @@ pub fn sample_deck_rich() -> Option<PathBuf> {
     p.exists().then_some(p)
 }
 
+/// 含表格的样例。
+pub fn sample_deck_table() -> Option<PathBuf> {
+    if let Ok(p) = std::env::var("KN_SAMPLE_DECK_TABLE") {
+        let p = PathBuf::from(p);
+        return p.exists().then_some(p);
+    }
+    let p = PathBuf::from("/Users/yijiezhong/PARA/8.Code/AIDoc/自建知识库-选型与实现.key");
+    p.exists().then_some(p)
+}
+
 /// 测试专用临时目录（进程级，测试结束不自动删，便于失败排查）。
 pub fn temp_dir(tag: &str) -> PathBuf {
     let mut p = std::env::temp_dir();

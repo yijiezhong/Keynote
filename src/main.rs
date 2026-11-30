@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{apple, audit, batch, build, chart, check, color, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, style, table, textcmd, textstyle, write};
+use kn::{apple, audit, batch, build, chart, check, color, imagecmd, inspect2, legacy, media, object, propcmd, reflect, schema, shape, shapecmd, slide, style, table, tablecmd, textcmd, textstyle, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -78,6 +78,8 @@ fn usage() {
   kn shape-props <deck.key> <ref>           查看形状样式全字段
   kn image    <src> <dst> <ref> k=v...      图像几何/透明度/边框/阴影/调整
   kn image-props <deck.key> <ref>           查看图像全字段
+  kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
+  kn table-props <deck.key> <ref>           查看表格模型全字段
   kn info   <deck.key>             verify 的别名");
     println!("  kn help                          显示本帮助");
     println!();
@@ -173,6 +175,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("image-props") => {
             if args.len() < 3 { eprintln!("用法: kn image-props <deck.key> <ref>"); std::process::exit(2); }
             imagecmd::list_props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("table") => {
+            if args.len() < 5 { eprintln!("用法: kn table <src> <dst> <ref> key=value...（header-rows/header-cols/footer-rows/header-rows-frozen/row-height/col-width/name/banded-rows/banded-fill）"); std::process::exit(2); }
+            let id = tablecmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（表格模型 ident={id}）", args[2]);
+            Ok(())
+        }
+        Some("table-props") => {
+            if args.len() < 3 { eprintln!("用法: kn table-props <deck.key> <ref>"); std::process::exit(2); }
+            tablecmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {

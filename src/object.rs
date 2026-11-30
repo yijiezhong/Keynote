@@ -58,7 +58,7 @@ pub fn kind_of(type_name: &str) -> Option<&'static str> {
         "TSD.ImageArchive" => "image",
         "TSD.MovieArchive" => "movie",
         "TSD.GroupArchive" => "group",
-        "TST.TableInfoArchive" | "TST.WPTableInfoArchive" => "table",
+        "TST.TableInfoArchive" | "TST.WPTableInfoArchive" | "TST.TableModelArchive" => "table",
         "TSCH.ChartDrawableArchive" => "chart",
         "KN.PlaceholderArchive" => "placeholder",
         "KN.NoteArchive" => "note",

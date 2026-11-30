@@ -67,3 +67,12 @@
 - 测试：`tests/image.rs`（样式+调整、非图像报错、几何）
 - 验证：Keynote 打开 OK（14 页）
 - 提交：本轮提交
+
+## 2026-12-01 00:52 · 对象：表格（结构 / 表头表尾 / 行高列宽 / 交替行色）
+
+- 完成：表头行/列、表尾行、冻结表头、默认行高列宽、表格名称、交替行与交替填充色
+- 命令：`kn table <src> <dst> <ref> k=v...`、`kn table-props <deck> <ref>`
+- 实现：ref 同时接受 TableInfoArchive 与 TableModelArchive；表格样式复制后改并注册，避免污染共享样式
+- 测试：`tests/table.rs`（结构属性、交替行色、未知属性）
+- 验证：Keynote 打开 OK（23 页）
+- 提交：本轮提交

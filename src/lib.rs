@@ -22,6 +22,7 @@ pub mod shapecmd;
 pub mod slide;
 pub mod style;
 pub mod table;
+pub mod tablecmd;
 pub mod textcmd;
 pub mod textstyle;
 pub mod write;
