@@ -38,3 +38,18 @@ fn unknown_master_rejected() {
     assert_ne!(code, 0);
     assert!(!err.is_empty());
 }
+
+#[test]
+fn add_layout() {
+    let Some(deck) = common::sample_deck() else { return };
+    let dir = common::temp_dir("layout-add");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["layout-add", deck.to_str().unwrap(), dst.to_str().unwrap(), "命令行版式测试"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("已创建"), "{out}");
+    let (code, lay, _e) = common::run_kn(&["layouts", dst.to_str().unwrap()]);
+    assert_eq!(code, 0);
+    assert!(lay.contains("命令行版式测试"), "新版式未出现在列表：{lay}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

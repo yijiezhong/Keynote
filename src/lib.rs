@@ -16,6 +16,7 @@ pub mod color;
 pub mod inspect2;
 pub mod imagecmd;
 pub mod iwa;
+pub mod layoutcmd;
 pub mod legacy;
 pub mod media;
 pub mod mediacmd;

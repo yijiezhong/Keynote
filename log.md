@@ -716,3 +716,12 @@
 - 本地无 iWork proto 参考；要补定义需要外部资料或手工样本
 - 处理：图片画廊暂列「需外部资料」，不引入猜测性字段写入（风险高）
 - 提交：本轮提交
+
+## 2026-12-01 21:35 · 对象：母版（新建版式，静态复制）
+
+- 完成：`kn layout-add <src> <dst> <版式名> [--from 源版式]`
+- 实现：复制源版式的 SlideArchive（改 name）与 SlideNode，新 ident 追加，挂进 `ThemeArchive.templates`
+- 验证：`layouts` 显示 `master:命令行版式A`；check 引用完整；Keynote 打开 OK（21 页、24 个版式）
+- 测试：`tests/master.rs::add_layout`
+- 限制：复制的是现有版式（视觉相同，只是名字不同），不是空版式；深拷贝未做（共享原版式的对象）。AppleScript 的 make new slide layout 已证实静默无效
+- 提交：本轮提交

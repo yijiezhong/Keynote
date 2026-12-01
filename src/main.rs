@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{animcmd, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, legacy, media, mediacmd, object, objcmd, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, themecmd, write};
+use kn::{animcmd, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, layoutcmd, legacy, media, mediacmd, object, objcmd, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, themecmd, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -593,6 +593,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 6 { eprintln!("用法: kn shape-boolean <src> <dst> <ref1> <ref2> <union|intersect|subtract|subtract_reverse>"); std::process::exit(2); }
             let n = shapecmd::boolean(&args[1], &args[2], &args[3], &args[4], &args[5]).map_err(|e| e.to_string())?;
             println!("已写出 {}（布尔结果 {n} 个顶点，第二个对象已合并删除）", args[2]);
+            Ok(())
+        }
+        Some("layout-add") => {
+            if args.len() < 4 { eprintln!("用法: kn layout-add <src> <dst> <版式名> [--from 源版式]"); std::process::exit(2); }
+            let from = args.iter().position(|a| a == "--from").and_then(|i| args.get(i + 1)).cloned();
+            let id = layoutcmd::add_layout(&args[1], &args[2], &args[3], from.as_deref()).map_err(|e| e.to_string())?;
+            println!("已写出 {}（新版式「{}」已创建，节点 ident={id}）", args[2], args[3]);
             Ok(())
         }
         Some("check") => {
