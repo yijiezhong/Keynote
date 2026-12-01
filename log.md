@@ -670,3 +670,10 @@
 - 调整：`table-format` 仅 currency 改头部，number/percent 只写尾部；date 明确报错
 - 验证状态：货币已视觉确认（¥1234.00）；百分比/数字结构正确但本轮 Keynote 导出不稳定，未出图
 - 提交：本轮提交
+
+## 2026-12-01 21:23 · 插件同步：dsh-keynote 命令描述
+
+- 插件 DESCRIPTION 从「58 条命令」更新到「120+ 条」，补齐 4.0 反射与全部新命令（table-format/chart-style/chart-axis/align/zorder 等）
+- READ_ONLY 集合补齐：refs/props/get/check/dump/diff/audit/stats/doctor/version 及全部 *-props
+- 语法检查通过
+- 提交：本轮提交
