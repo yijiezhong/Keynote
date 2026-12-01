@@ -64,3 +64,31 @@ fn export_pdf_via_keynote() {
     assert_eq!(code, 0, "{err}\n{out}");
     assert!(std::fs::metadata(&dst).map(|m| m.len()).unwrap_or(0) > 1000);
 }
+
+#[test]
+fn new_capabilities_combine() {
+    let Some(deck) = rich() else { return };
+    let dir = common::temp_dir("e2e-new");
+    let s1 = dir.join("s1.key");
+    // 新建版式
+    let (code, out, err) = common::run_kn(&["layout-add", deck.to_str().unwrap(), s1.to_str().unwrap(), "E2E版式"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, lay, _e) = common::run_kn(&["layouts", s1.to_str().unwrap()]);
+    assert_eq!(code, 0);
+    assert!(lay.contains("E2E版式"), "{lay}");
+
+    // 布尔（若该页形状带路径）
+    let s2 = dir.join("s2.key");
+    let (code, b_out, _b_err) = common::run_kn(&[
+        "shape-boolean", s1.to_str().unwrap(), s2.to_str().unwrap(),
+        "slide:1/shape/1", "slide:1/shape/2", "union",
+    ]);
+    let final_path = if code == 0 {
+        assert!(b_out.contains("顶点"), "{b_out}");
+        s2
+    } else {
+        s1
+    };
+    let (code, _o, err) = common::run_kn(&["check", final_path.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}
