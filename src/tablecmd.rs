@@ -397,7 +397,7 @@ pub fn set_cell_format(
         "currency" => 257u32,
         "number" => 256,
         "percent" => 258,
-        "date" => return Err("日期格式暂不支持（单元格编码与其他类型不同，实验中显示为空）".into()),
+        "date" => return Err("日期格式暂不支持（写入后 Keynote 显示为空；需要一份日期格式对照样本）".into()),
         "text" => 0,
         other => return Err(format!("未知格式：{other}（currency|number|percent|date|text）")),
     };
@@ -425,8 +425,12 @@ pub fn set_cell_format(
         if exists { continue }
         let mut f = crate::tsk::FormatStructArchive::default();
         f.format_type = Some(format_type);
-        f.decimal_places = Some(dec);
-        f.currency_code = cur.clone();
+        if format_type == 261 {
+            f.date_time_format = Some("yyyy-MM-dd".to_string());
+        } else {
+            f.decimal_places = Some(dec);
+            f.currency_code = cur.clone();
+        }
         f.show_thousands_separator = Some(thousands);
         tdl.entries.push(tst::table_data_list::ListEntry { key, refcount: 1, format: Some(f), ..Default::default() });
         if tdl.next_list_id <= key { tdl.next_list_id = key + 1; }

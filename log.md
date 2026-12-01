@@ -765,3 +765,13 @@
 - `kn doctor` 增加 Pillow（render-check）与 swiftc（shape-boolean）检查
 - 尝试用 AppleScript `set selection to chart` 选图表失败（Keynote 不支持），UI 自动化路径仍不可行
 - 提交：本轮提交
+
+## 2026-12-01 21:49 · 日期格式：第二次尝试仍失败（已回滚）
+
+- 找到长江存储 deck 的日期格式条目：`date_time_format = "H:mm"` 或 `""`
+- 补上 `date_time_format = "yyyy-MM-dd"` 并重写 28 字节日期格
+- 实测：Keynote 打开正常，但该格**仍显示为空**（导出的三张图字节完全相同）
+- 对比长江存储的日期格：结构一致（值 28 字节、尾 key 指向 261），差异只在日期格式字符串与值
+- 判断：日期格的显示还依赖别的字段（可能是 CalculationEngine 的缓存值），缺对照样本无法确定
+- 处理：再次回滚 date 分支（明确报错），货币/数字/百分比不受影响
+- 提交：本轮提交
