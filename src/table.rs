@@ -479,7 +479,7 @@ fn merge_formula(table_id: &str, r1: u32, c1: u32, r2: u32, c2: u32) -> tsce::Fo
     }
 }
 
-fn split_cells(buf: &[u8], offsets: &[u8], count: u32) -> Vec<Option<Vec<u8>>> {
+pub(crate) fn split_cells(buf: &[u8], offsets: &[u8], count: u32) -> Vec<Option<Vec<u8>>> {
     let n = (offsets.len() / 2).min(count as usize);
     let offs: Vec<u16> = (0..n).map(|i| u16::from_le_bytes([offsets[i*2], offsets[i*2+1]])).collect();
     let mut cells = Vec::with_capacity(n);
@@ -494,7 +494,7 @@ fn split_cells(buf: &[u8], offsets: &[u8], count: u32) -> Vec<Option<Vec<u8>>> {
     cells
 }
 
-fn rebuild_cells(cells: &[Option<Vec<u8>>]) -> (Vec<u8>, Vec<u8>, u32) {
+pub(crate) fn rebuild_cells(cells: &[Option<Vec<u8>>]) -> (Vec<u8>, Vec<u8>, u32) {
     let mut offs = vec![0xFFFFu16; cells.len()];
     let mut buf = Vec::new();
     let mut n = 0u32;

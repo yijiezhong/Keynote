@@ -568,9 +568,14 @@ on run argv
 		if d is missing value then
 			try
 				open POSIX file inPath
-				delay 2
+				delay 3
 			end try
-			if (count documents) > 0 then set d to document 1
+			repeat with x in documents
+				if name of x is baseName then
+					set d to x
+					exit repeat
+				end if
+			end repeat
 		end if
 		if d is missing value then error "无法打开：" & baseName
 		export d to POSIX file outPath as PDF

@@ -397,7 +397,7 @@ pub fn set_cell_format(
         "currency" => 257u32,
         "number" => 256,
         "percent" => 258,
-        "date" => return Err("日期格式暂不支持（单元格编码与其他类型不同）".into()),
+        "date" => return Err("日期格式暂不支持（单元格编码与其他类型不同，实验中显示为空）".into()),
         "text" => 0,
         other => return Err(format!("未知格式：{other}（currency|number|percent|date|text）")),
     };
