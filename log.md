@@ -889,3 +889,12 @@
 - 可能位置：Cell 的 16–25 段、TableStyleArchive 的 conditional 部分，或独立的 ConditionalStyleSetArchive（样本里确实没有该类型对象）
 - 条件高亮需要更深的逆向，本轮未突破
 - 提交：本轮提交
+
+## 2026-12-01 23:09 · 图表图例字体：试错法定位到 paragraphStyle_8
+
+- 把 34pt 的样式 #2651499 字号改成 60 → 导出后**图例文字（区域 1/区域 2）明显变大**
+- 该样式标识 = `chart-0-paragraphStyle_8`（不是 legend 条目）
+- `chart-0-legend` 指向的 LegendStyleArchive 只有 style_identifier + stylesheet 引用，**不含字体**
+- 结论：图例文字用段落样式池里的 `chart-0-paragraphStyle_8`，但「_8 这个编号」在不同图表不一致，需要进一步确定通用定位规则
+- 下一步：提供按索引改图表样式池的命令（`kn chart … style-font=<N> --size`），并记录本样本的图例索引=8
+- 提交：本轮提交
