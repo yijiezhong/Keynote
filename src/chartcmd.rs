@@ -74,6 +74,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     let mut chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
     let mut chart_title: Option<bool> = None;
     let mut chart_labels: Option<bool> = None;
+    let mut style_font: Option<(usize, Option<f32>, Option<String>)> = None;
 
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
@@ -91,6 +92,20 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
             }
             "labels" | "value-labels" => {
                 chart_labels = Some(matches!(value, "on" | "yes" | "true" | "1"));
+            }
+            "style-font" => {
+                let idx: usize = value.parse().map_err(|_| "style-font 需要索引")?;
+                let cur = style_font.clone();
+                style_font = Some((idx, cur.as_ref().and_then(|c| c.1), cur.as_ref().and_then(|c| c.2.clone())));
+            }
+            "style-size" => {
+                let sz: f32 = value.parse().map_err(|_| "style-size 需要数字")?;
+                let cur = style_font.clone();
+                style_font = Some((cur.as_ref().map(|c| c.0).unwrap_or(0), Some(sz), cur.as_ref().and_then(|c| c.2.clone())));
+            }
+            "style-name" => {
+                let cur = style_font.clone();
+                style_font = Some((cur.as_ref().map(|c| c.0).unwrap_or(0), cur.as_ref().and_then(|c| c.1), Some(value.to_string())));
             }
             "legend-x" => {
                 let n: f32 = value.parse().map_err(|_| "legend-x 需要数字")?;

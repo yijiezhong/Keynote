@@ -898,3 +898,11 @@
 - 结论：图例文字用段落样式池里的 `chart-0-paragraphStyle_8`，但「_8 这个编号」在不同图表不一致，需要进一步确定通用定位规则
 - 下一步：提供按索引改图表样式池的命令（`kn chart … style-font=<N> --size`），并记录本样本的图例索引=8
 - 提交：本轮提交
+
+## 2026-12-01 23:11 · 图表样式池：按索引改字体（图例字体命令化）
+
+- 新增 `kn chart … style-font=<索引> style-size=<字号> [style-name=<字体>]`：改 `ChartArchive.paragraph_styles[N]`
+- 验证：`style-font=8 style-size=60` 后导出，图例文字「区域 1/区域 2」明显变大（与试错法结果一致）
+- 说明：索引 8 是本样本的图例款式；其他图表需先读样式池确认（暂未发现通用规则）
+- 测试：`tests/chart.rs::chart_style_font_by_index`
+- 提交：本轮提交
