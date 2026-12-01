@@ -1,5 +1,19 @@
 # 变更日志
 
+## 3.1.6（2026-12-01）
+
+### 新增
+
+- **图片画廊**：`gallery` / `gallery-add` / `gallery-remove`（画廊存在 `TSD.ImageArchive` 的 f200；删除条目已用真实样本目检）
+- **线条端点**：`kn shape … head-arrow=… tail-arrow=… --inplace`（none 与类型切换，视觉验证通过）
+- `kn shape --inplace`：原地修改样式，解决 TSWP 线条形状复制样式后被 Keynote 丢弃的问题
+
+### 未完成
+
+- 表格条件高亮：Cell 尾部试验无效，规则实体未定位
+- 图表图例字体：样式映射表已定位，文字样式对应关系缺判据
+
+
 ## 3.1.5（2026-12-01）
 
 ### 新增

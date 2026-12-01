@@ -428,7 +428,7 @@ master:N                    母版/版式（kn layouts 查）
 | 对象 | 命令 | 覆盖属性 |
 |---|---|---|
 | 文本 | `text-get` `text-set` `text-style` `para` `columns` `list` `tabs` `dropcap` | 文字、字体字号颜色、粗斜下划删除线、基线字距大小写、描边、高亮、阴影、强调标记、语言方向、对齐行距缩进、分页控制、分栏、列表、制表位、首字下沉 |
-| 形状 | `shape` `shape-props` `path` `shape-boolean` | 填充（纯色/渐变/图像/无）、描边（颜色/宽度/虚线）、阴影、倒影、透明度、几何、路径顶点、布尔（union/intersect/subtract） |
+| 形状 | `shape` `shape-props` `path` `shape-boolean` | 填充/描边/虚线/阴影/倒影/透明度/几何/路径顶点/布尔（union/intersect/subtract）/线条端点（head-arrow、tail-arrow，需 --inplace） |
 | 图像 | `image` `image-props` `image-mask` | 几何、透明度、边框、阴影、8 项调整、矩形遮罩/裁剪 |
 | 表格 | `table` `table-props` `table-style` `table-sort` `table-move` `table-move-col` `table-format` | 表头表尾、冻结、行高列宽、名称、隐藏行列、交替行色、文字样式、单元格填充/对齐/换行/内边距、排序、行列移动、数字格式（货币/数字/百分比/日期） |
 | 图表 | `chart` `chart-props` `chart-data` `chart-style` `chart-axis` | 27 种类型、系列方向、图例框、批量数据、系列填充/描边/透明度、坐标轴颜色线宽、标题显示（title）、数据标签（labels） |
@@ -441,7 +441,7 @@ master:N                    母版/版式（kn layouts 查）
 | 对象通用 | `object` `object-props` | 锁定、纵横比、无障碍描述、题注显隐、翻转 |
 | 媒体 | `media` `media-props` `media-set` | 起止时间、海报帧、音量、自动播放、跨页、循环、替换媒体数据 |
 | 母版/主题 | `layouts` `layout-add` `theme-colors` | 版式列举、新建版式（静态复制）、主题色板只读 |
-| 图画廊 | `gallery` `gallery-add` `gallery-remove` | 图片画廊列举、追加/移除条目 |
+| 图片画廊 | `gallery` `gallery-add` `gallery-remove` | 列举、追加/移除条目（存在 ImageArchive 的 f200 扩展字段） |
 
 ### 11.4 写回约定
 
