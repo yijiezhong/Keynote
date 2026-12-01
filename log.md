@@ -701,3 +701,10 @@
 - 验证：union 得 4 顶点，check 引用完整，Keynote 打开 OK（14 页）
 - 测试：`tests/shape.rs::shape_boolean_union`
 - 提交：本轮提交
+
+## 2026-12-01 21:31 · 调查：母版新建与图表数据标签
+
+- 母版新建：AppleScript `make new slide layout` 返回 ok 但版式数 17→17（静默无效），此路不通
+- 图表数据标签：`格式 → 图表` 菜单里有「显示序列数值标签」条目；但 AppleScript 的 `select chart` 不支持，UI 自动化选中图表也失败
+- 结论：数据标签需要一次「在 Keynote 里勾选显示序列数值标签并保存」的对照样本，才能定位字段
+- 提交：本轮提交
