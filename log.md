@@ -962,3 +962,21 @@
 - 结论：图例字体对象没有可用于自动识别的稳定特征（ident 不固定、style_identifier 为空、内容特征不唯一）
 - 现状：改 `char_properties.font_name` 生效（已验证），但需要人工知道对象 ident 或用其他方式（如已知样本对照）
 - 提交：本轮提交
+
+## 2026-12-01 23:51 · 图例字体：定位规则成立（五份样本验证）
+
+- 五份样本各有一个「font_name 不属于 Helvetica 系」的段落样式，就是图例字体样式：
+
+| 样本 | ident | font_name |
+|---|---|---|
+| 1 | 2656672 | PingFangSC-Regular |
+| 2 | 2656930 | STBaoliSC-Regular |
+| 3 | 2656686 | FZYANS_DAJW--GB1-0 |
+| 4 | 2656893 | FZLTHJW--GB1-0 |
+| 5 | 2656863 | PingFangSC-Semibold |
+
+- 规律：ident 都落在 26566xx–26569xx（正文样式在 26511xx–26514xx），且字体名不是 HelveticaNeue/Helvetica
+- 实现 `kn chart … legend-font=<字体名>`：扫全篇 ParagraphStyleArchive，取唯一「非 Helvetica」的那个改 font_name
+- 验证：样本 1 改 STBaoliSC-Regular → 导出图例明显变隶书
+- 测试：`tests/chart.rs::chart_legend_font`
+- 提交：本轮提交

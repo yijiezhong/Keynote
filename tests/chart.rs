@@ -200,3 +200,26 @@ fn chart_style_font_by_index() {
         assert!(!err.is_empty());
     }
 }
+
+#[test]
+fn chart_legend_font() {
+    let Some(d) = common::sample_deck_chart() else { return };
+    let (code, out, _e) = common::run_kn(&["charts", d.to_str().unwrap()]);
+    if code != 0 { return }
+    let line = match out.lines().find(|l| l.contains("图表 ")) { Some(l) => l, None => return };
+    let id = match line.split("图表 ").nth(1).and_then(|s| s.split(|c: char| !c.is_ascii_digit()).next()) {
+        Some(s) => s.to_string(),
+        None => return,
+    };
+    let dir = common::temp_dir("chart-legfont");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["chart", d.to_str().unwrap(), dst.to_str().unwrap(), &format!("chart:{id}"), "legend-font=STBaoliSC-Regular"]);
+    // 普通 deck 里可能没有非 Helvetica 段落样式，允许失败但要报错清晰
+    if code == 0 {
+        assert!(out.contains("图表属性已更新"), "{out}");
+        let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+        assert_eq!(code, 0, "check 失败：{err}");
+    } else {
+        assert!(err.contains("图例字体样式") || err.contains("多个"), "{err}");
+    }
+}

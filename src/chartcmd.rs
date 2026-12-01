@@ -75,6 +75,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     let mut chart_title: Option<bool> = None;
     let mut chart_labels: Option<bool> = None;
     let mut style_font: Option<(usize, Option<f32>, Option<String>)> = None;
+    let mut legend_font: Option<String> = None;
 
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
@@ -92,6 +93,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
             }
             "labels" | "value-labels" => {
                 chart_labels = Some(matches!(value, "on" | "yes" | "true" | "1"));
+            }
+            "legend-font" => {
+                legend_font = Some(value.to_string());
             }
             "style-font" => {
                 let idx: usize = value.parse().map_err(|_| "style-font 需要索引")?;
