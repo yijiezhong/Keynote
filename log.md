@@ -946,3 +946,11 @@
 - 之前失败的原因：改的是 `ChartArchive.paragraph_styles[14]`（那是另一个对象，font_name 形如 FZDBSJW），真正的图例字体在样式表里的独立段落样式对象
 - 通用定位（哪个对象是图例样式）仍未解决：三份样本的该对象 ident 不同，super.style_identifier 为空
 - 提交：本轮提交
+
+## 2026-12-01 23:46 · 图例字体：引用链定位（被样式表引用，无用途标识）
+
+- 图例字体对象 #2656672 的引用者只有 `TSS.StylesheetArchive #2652414`（样式表的 styles 列表）
+- 该对象的 `super.style_identifier` 为空 → **没有名字可用于识别用途**
+- 扫描三份样本的全部 31 个 ParagraphStyleArchive，font_name 完全相同（说明 #2656672 不在那 31 个之内，或在扫描键上被合并）
+- 结论：图例字体能改（已验证生效），但「哪条样式是图例」仍缺通用识别方式；下一步可试用 font_color 红色 + tsd_fill 组合特征
+- 提交：本轮提交
