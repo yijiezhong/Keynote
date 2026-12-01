@@ -131,8 +131,23 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
         }
         if key == "head-arrow" || key == "tail-arrow" {
             let field = if key == "head-arrow" { "head_line_end" } else { "tail_line_end" };
-            // 线条样式：super.shape_properties.<端点>.identifier
-            reflect::set_path(&mut style_msg, &format!("super.shape_properties.{field}.identifier"), value)?;
+            let mut props = child_msg(&style_msg, "super.shape_properties")?;
+            let f = props.descriptor().get_field_by_name(field).ok_or("缺端点字段")?;
+            if value == "none" || value.is_empty() {
+                props.clear_field(&f);
+            } else {
+                // 用另一端的几何当模板（end_point/path/is_filled），只换 identifier
+                let other = if key == "head-arrow" { "tail_line_end" } else { "head_line_end" };
+                let of = props.descriptor().get_field_by_name(other).ok_or("缺另一端字段")?;
+                let tmpl = match props.get_field(&of).as_message() {
+                    Some(m) => m.clone(),
+                    None => return Err("另一端没有箭头模板".into()),
+                };
+                let mut new_end = tmpl;
+                new_end.set_field_by_name("identifier", prost_reflect::Value::String(value.to_string()));
+                props.set_field(&f, prost_reflect::Value::Message(new_end));
+            }
+            set_child_msg(&mut style_msg, "super.shape_properties", props)?;
             style_changed = true;
             continue;
         }

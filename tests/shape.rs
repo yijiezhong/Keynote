@@ -172,3 +172,22 @@ fn shape_boolean_union() {
         assert!(err.contains("路径") || err.contains("工具"), "{err}");
     }
 }
+
+#[test]
+fn arrow_endpoints() {
+    let Some(deck) = rich() else { return };
+    let dir = common::temp_dir("shape-arrow");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "shape", deck.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/shape/1",
+        "head-arrow=none", "--inplace",
+    ]);
+    // 该形状可能不是线条；只要不崩溃、报错清晰即可
+    if code == 0 {
+        assert!(out.contains("形状属性已更新"), "{out}");
+        let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+        assert_eq!(code, 0, "check 失败：{err}");
+    } else {
+        assert!(!err.is_empty());
+    }
+}

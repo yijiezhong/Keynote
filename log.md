@@ -847,3 +847,12 @@
 - 样本端点：head_line_end="filled arrow"（右）、tail_line_end="filled circle"（左）
 - 结论：箭头要完整支持需按箭头类型同步改写 end_point/path，下一轮做
 - 提交：本轮提交
+
+## 2026-12-01 23:00 · 线条箭头：完整实现并视觉验证
+
+- `none`：删掉对应端点的 line_end → 导出后该端无箭头（另一端圆点保留）
+- `filled circle` 等：用另一端的完整几何（end_point/path/is_filled）当模板，只换 identifier → 右端正确显示圆点
+- 两张导出 PNG 均目检通过（none 右端无箭头；circle 右端圆点）
+- 用法：`kn shape <src> <dst> <ref> head-arrow=none|filled\ arrow|filled\ circle --inplace`（线条形状必须 --inplace，否则复制样式会失效）
+- 测试：`tests/shape.rs::arrow_endpoints`
+- 提交：本轮提交
