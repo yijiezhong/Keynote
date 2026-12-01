@@ -11,6 +11,7 @@ pub mod chart;
 pub mod chartcmd;
 pub mod doccmd;
 pub mod dumpcmd;
+pub mod gallery;
 pub mod check;
 pub mod color;
 pub mod inspect2;

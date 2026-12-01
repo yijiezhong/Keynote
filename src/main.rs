@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{animcmd, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, layoutcmd, legacy, media, mediacmd, object, objcmd, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, themecmd, write};
+use kn::{animcmd, gallery, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, layoutcmd, legacy, media, mediacmd, object, objcmd, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, themecmd, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
@@ -600,6 +600,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let from = args.iter().position(|a| a == "--from").and_then(|i| args.get(i + 1)).cloned();
             let id = layoutcmd::add_layout(&args[1], &args[2], &args[3], from.as_deref()).map_err(|e| e.to_string())?;
             println!("已写出 {}（新版式「{}」已创建，节点 ident={id}）", args[2], args[3]);
+            Ok(())
+        }
+        Some("gallery") => {
+            if args.len() < 2 { eprintln!("用法: kn gallery <deck.key>"); std::process::exit(2); }
+            gallery::list(&args[1]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("gallery-add") => {
+            if args.len() < 5 { eprintln!("用法: kn gallery-add <src> <dst> <画廊ident> <图片ident>"); std::process::exit(2); }
+            let gid: u64 = args[3].parse().map_err(|_| "画廊 ident 不是整数")?;
+            let iid: u64 = args[4].parse().map_err(|_| "图片 ident 不是整数")?;
+            let n = gallery::add_item(&args[1], &args[2], gid, iid).map_err(|e| e.to_string())?;
+            println!("已写出 {}（画廊现有 {n} 个条目）", args[2]);
+            Ok(())
+        }
+        Some("gallery-remove") => {
+            if args.len() < 5 { eprintln!("用法: kn gallery-remove <src> <dst> <画廊ident> <条目索引>"); std::process::exit(2); }
+            let gid: u64 = args[3].parse().map_err(|_| "画廊 ident 不是整数")?;
+            let idx: usize = args[4].parse().map_err(|_| "索引不是整数")?;
+            let n = gallery::remove_item(&args[1], &args[2], gid, idx).map_err(|e| e.to_string())?;
+            println!("已写出 {}（画廊现有 {n} 个条目）", args[2]);
             Ok(())
         }
         Some("check") => {

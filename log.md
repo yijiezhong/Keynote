@@ -749,3 +749,12 @@
 - `tests/e2e.rs::new_capabilities_combine`：新建版式 → 校验 layouts → 形状布尔 → check
 - 全部通过（3 个 e2e 用例）
 - 提交：本轮提交
+
+## 2026-12-01 21:41 · 对象：图片画廊（proto 其实存在）
+
+- 修正判断：`TSA.GalleryInfo` **本来就在 proto 里**（字段 items[]/caption_mode/caption_storage），之前查 `GalleryInfoArchive` 查错了名字
+- 新增：`kn gallery <deck>`（列出画廊与条目）、`gallery-add`（追加图片引用）、`gallery-remove`（按索引删除）
+- 验证：样例库中没有画廊对象（扫 60 份 deck 未找到），只验证了「无画廊」路径与参数校验
+- 测试：`tests/gallery.rs`
+- 限制：写入未在真实画廊上验证（缺样本）
+- 提交：本轮提交
