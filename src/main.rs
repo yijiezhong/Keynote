@@ -98,6 +98,7 @@ fn usage() {
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn table-sort <src> <dst> <ref> <列> <asc|desc> 表格按列排序
   kn table-format <src> <dst> <ref> <行> <列> <格式> 单元格数字格式
+  kn table-cond <src> <dst> <ref> <行> <列> on|off 单元格条件高亮标记
   kn table-move <src> <dst> <ref> <源行> <目标行> 移动表格行
   kn table-move-col <src> <dst> <ident> <源列> <目标列> 移动表格列
   kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
@@ -627,6 +628,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let idx: usize = args[4].parse().map_err(|_| "索引不是整数")?;
             let n = gallery::remove_item(&args[1], &args[2], gid, idx).map_err(|e| e.to_string())?;
             println!("已写出 {}（画廊现有 {n} 个条目）", args[2]);
+            Ok(())
+        }
+        Some("table-cond") => {
+            if args.len() < 7 { eprintln!("用法: kn table-cond <src> <dst> <ref> <行> <列> <on|off>"); std::process::exit(2); }
+            let row: u32 = args[4].parse().map_err(|_| "行不是整数")?;
+            let col: u32 = args[5].parse().map_err(|_| "列不是整数")?;
+            let on = matches!(args[6].as_str(), "on" | "yes" | "true" | "1");
+            tablecmd::set_cond_flag(&args[1], &args[2], &args[3], row, col, on).map_err(|e| e.to_string())?;
+            println!("已写出 {}（R{row}C{col} 条件高亮标记 = {}）", args[2], if on { "on" } else { "off" });
             Ok(())
         }
         Some("check") => {

@@ -505,3 +505,50 @@ pub fn set_cell_format(
     write::save_docs(src, dst, &docs)?;
     Ok(key)
 }
+
+/// 设置单元格条件高亮标记：on = 44 字节（有标记），off = 36 字节（无标记）。
+/// 单元格值（偏移 12–15）保持不变。
+pub fn set_cond_flag(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, on: bool) -> Result<(), String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    if row == 0 || row > tm.number_of_rows { return Err(format!("行越界：1..{}", tm.number_of_rows)) }
+    if col == 0 || col > tm.number_of_columns { return Err(format!("列越界：1..{}", tm.number_of_columns)) }
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
+    let mut tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    let row_info = tile.row_infos.get_mut((row - 1) as usize).ok_or("行不存在")?;
+    let offs = row_info.cell_offsets.clone().unwrap_or(row_info.cell_offsets_pre_bnc.clone());
+    let buf = row_info.cell_storage_buffer.clone().unwrap_or(row_info.cell_storage_buffer_pre_bnc.clone());
+    let mut cells = crate::table::split_cells(&buf, &offs, row_info.cell_count);
+    let c = (col - 1) as usize;
+    let Some(Some(cell)) = cells.get_mut(c) else { return Err("该单元格为空".into()) };
+    if cell.len() < 36 { return Err("该单元格不支持条件高亮（需要数字格）".into()) }
+    let val = [cell[12], cell[13], cell[14], cell[15]];
+    let newc: Vec<u8> = if on {
+        let mut v = vec![0x05, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x81, 0x31, 0x00, 0x00];
+        v.extend_from_slice(&val);
+        v.extend_from_slice(&[0u8; 10]);
+        v.extend_from_slice(&[0x40, 0x30, 0x02, 0x00, 0x00, 0x00, 0x0f, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00]);
+        v
+    } else {
+        let mut v = vec![0x05, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x30, 0x00, 0x00];
+        v.extend_from_slice(&val);
+        v.extend_from_slice(&[0u8; 10]);
+        v.extend_from_slice(&[0x40, 0x30, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00]);
+        v
+    };
+    if newc.len() != if on { 44 } else { 36 } { return Err("内部错误：结构长度不对".into()) }
+    *cell = newc;
+    let (nb, no, nc) = crate::table::rebuild_cells(&cells);
+    row_info.cell_storage_buffer = Some(nb);
+    row_info.cell_offsets = Some(no);
+    row_info.cell_count = nc;
+    row_info.cell_storage_buffer_pre_bnc = Vec::new();
+    row_info.cell_offsets_pre_bnc = Vec::new();
+    docs[ti].segs[si].objs[oi] = tile.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(())
+}

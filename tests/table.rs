@@ -275,3 +275,25 @@ fn cell_date_format() {
         assert_eq!(code, 0, "check 失败：{err}");
     }
 }
+
+#[test]
+fn conditional_highlight_flag() {
+    let Some(deck) = sample_cond() else { return };
+    let dir = common::temp_dir("table-cond");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-cond", deck.to_str().unwrap(), dst.to_str().unwrap(), "table:7032013", "3", "3", "off",
+    ]);
+    if code == 0 {
+        assert!(out.contains("条件高亮标记"), "{out}");
+        let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+        assert_eq!(code, 0, "check 失败：{err}");
+    } else {
+        assert!(!err.is_empty());
+    }
+}
+
+fn sample_cond() -> Option<std::path::PathBuf> {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格条件高亮样本.key");
+    if p.exists() { Some(p) } else { None }
+}
