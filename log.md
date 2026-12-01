@@ -873,3 +873,11 @@
 - 样本里没有 `TST.ConditionalStyleSetArchive` 对象，规则实体未定位（可能内联在 Cell 里，或挂在 TableModel 的 formula owner）
 - 结论：条件高亮需要继续逆向 Cell 44 字节的尾部字段，本轮记录未实现
 - 提交：本轮提交
+
+## 2026-12-01 23:04 · 图表图例字体：映射表定位（结构推进）
+
+- 样式映射表 `2652414` 的条目里有 `chart-0-legend → LegendStyleArchive #2651480`，以及 `chart-0-paragraphStyle_0..N → ParagraphStyleArchive`
+- `ChartArchive.paragraph_styles` 共 25 条，字号分布：50（多数）、34、32、30、0
+- 图例**文字**用哪条 paragraphStyle 尚未确定（legend 条目指向的是图例框样式，不是文字样式）
+- 本轮未实现图例字体命令；下一步可尝试「按用户实际改动的字号反查对应段落样式」
+- 提交：本轮提交
