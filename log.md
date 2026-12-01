@@ -708,3 +708,11 @@
 - 图表数据标签：`格式 → 图表` 菜单里有「显示序列数值标签」条目；但 AppleScript 的 `select chart` 不支持，UI 自动化选中图表也失败
 - 结论：数据标签需要一次「在 Keynote 里勾选显示序列数值标签并保存」的对照样本，才能定位字段
 - 提交：本轮提交
+
+## 2026-12-01 21:33 · 调查：图片画廊（判死，需外部资料）
+
+- `TSA.GalleryItem` 有定义（offset/scale/image_data/caption_storage…），但 `TSA.GalleryInfoArchive` 本身缺 proto
+- AppleScript 字典里没有 gallery 类，无法用脚本创建样本定位类型 id
+- 本地无 iWork proto 参考；要补定义需要外部资料或手工样本
+- 处理：图片画廊暂列「需外部资料」，不引入猜测性字段写入（风险高）
+- 提交：本轮提交
