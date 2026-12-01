@@ -856,3 +856,12 @@
 - 用法：`kn shape <src> <dst> <ref> head-arrow=none|filled\ arrow|filled\ circle --inplace`（线条形状必须 --inplace，否则复制样式会失效）
 - 测试：`tests/shape.rs::arrow_endpoints`
 - 提交：本轮提交
+
+## 2026-12-01 23:02 · 图片画廊：容器定位成功（ImageArchive 扩展字段 200）
+
+- 画廊不是独立对象：存在 `TSD.ImageArchive` 的 **f200** 里
+  `f200 { f1 repeated（每项 f1 = GalleryItem ident）, f2 = 数值 }`
+- 重写 `gallery.rs`：list / add / remove 都改 f200
+- 验证：样本识别出「图片对象 #2655892，2 个条目」；`gallery-remove 0` 后导出 PNG，画廊显示从第 1 张（花）变为第 2 张（人像）
+- 测试：`tests/gallery.rs`（真实样本）
+- 提交：本轮提交
