@@ -142,7 +142,7 @@
 | 图片画廊 | ✅ 完成 | 画廊在 `TSD.ImageArchive` 的 f200；删除条目后导出图从绣球花变人像 |
 | 线条端点/箭头 | ✅ 完成 | `head-arrow=none` 右端箭头消失；换 `filled circle` 右端变圆点；需 `--inplace` |
 | 图表图例字体 | 🟡 命令可用 | `style-font=8 style-size=60` 图例文字变大；索引需按图表确认 |
-| 表格条件高亮 | ❌ 未突破 | 清除 Cell 尾部标记导出图不变；表格样式层无 conditional 字段；样本无 ConditionalStyleSet 对象 |
+| 表格条件高亮 | ✅ 完成 | 对照样本打通：44 字节（有标记）↔ 36 字节（无标记）；`table-cond off` 后橙色背景消失、数值保留 |
 
 ### 未突破项的后续路径
 
