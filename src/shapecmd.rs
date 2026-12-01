@@ -408,3 +408,151 @@ fn set_dash(style_msg: &mut DynamicMessage, stroke_path: &str, spec: &str) -> Re
     set_child_msg(style_msg, parent_path, parent)?;
     Ok(())
 }
+
+/// 读形状路径的顶点列表（每条 element 取第一个点）。
+fn read_points(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>, ident: u64) -> Result<(String, Vec<(f64, f64)>), String> {
+    let (t, _) = map.get(&ident).ok_or("对象不存在")?;
+    let name = schema::type_name(*t).ok_or("类型未登记")?;
+    let (_t2, raw) = map.get(&ident).ok_or("对象不存在")?;
+    let msg = reflect::decode_bytes(name, raw.as_slice())?;
+    for prefix in ["super.pathsource.bezier_path_source.path", "pathsource.bezier_path_source.path"] {
+        if let Ok(v) = reflect::get_path(&msg, &format!("{prefix}.elements")) {
+            let Some(arr) = v.as_array() else { continue };
+            let mut pts = Vec::new();
+            for e in arr {
+                if let Some(p) = e.get("points").and_then(|p| p.as_array()).and_then(|p| p.first()) {
+                    let x = p.get("x").and_then(|x| x.as_f64()).unwrap_or(0.0);
+                    let y = p.get("y").and_then(|y| y.as_f64()).unwrap_or(0.0);
+                    pts.push((x, y));
+                }
+            }
+            if !pts.is_empty() {
+                return Ok((format!("{prefix}.elements"), pts));
+            }
+        }
+    }
+    Err(format!("{ident} 不是带路径的形状"))
+}
+
+/// 调 tools/bin/shape_bool 计算布尔结果。
+fn run_bool_tool(op: &str, a: &[(f64, f64)], b: &[(f64, f64)]) -> Result<Vec<(f64, f64)>, String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    // 从可执行文件位置向上找 tools/bin/shape_bool（target/release/kn → 项目根）
+    let mut tool = None;
+    let mut dir = exe.parent();
+    while let Some(d) = dir {
+        let candidate = d.join("tools/bin/shape_bool");
+        if candidate.exists() { tool = Some(candidate); break }
+        dir = d.parent();
+    }
+    let tool = tool.ok_or_else(|| "找不到 tools/bin/shape_bool（先编译：swiftc -O tools/shape_bool.swift -o tools/bin/shape_bool）".to_string())?;
+    if !tool.exists() {
+        return Err(format!("缺少 {}（先跑 swiftc -O tools/shape_bool.swift -o tools/bin/shape_bool）", tool.display()));
+    }
+    let a_json: Vec<String> = a.iter().map(|(x, y)| format!("[{x},{y}]")).collect();
+    let b_json: Vec<String> = b.iter().map(|(x, y)| format!("[{x},{y}]")).collect();
+    let input = format!(r#"{{"op":"{op}","a":[{}],"b":[{}]}}"#, a_json.join(","), b_json.join(","));
+    let mut child = std::process::Command::new(&tool)
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    use std::io::Write;
+    child.stdin.as_mut().ok_or("无法写工具输入")?.write_all(input.as_bytes()).map_err(|e| e.to_string())?;
+    let out = child.wait_with_output().map_err(|e| e.to_string())?;
+    let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    let v: serde_json::Value = serde_json::from_str(&text).map_err(|e| format!("工具输出不是 JSON：{text}（{e}）"))?;
+    if let Some(err) = v.get("error").and_then(|e| e.as_str()) {
+        return Err(err.to_string());
+    }
+    let pts = v.get("points").and_then(|p| p.as_array()).ok_or("工具没有返回 points")?;
+    let mut result = Vec::new();
+    for p in pts {
+        let arr = p.as_array().ok_or("点格式异常")?;
+        if arr.len() < 2 { continue }
+        result.push((
+            arr[0].as_f64().unwrap_or(0.0),
+            arr[1].as_f64().unwrap_or(0.0),
+        ));
+    }
+    if result.len() < 3 { return Err("布尔结果为空（两个形状没有重叠）".into()) }
+    Ok(result)
+}
+
+/// 构造一个路径元素（type：1=moveTo 2=lineTo 5=closeSubpath）。
+fn make_element(md: prost_reflect::MessageDescriptor, ty: i32, p: (f64, f64)) -> prost_reflect::Value {
+    use prost_reflect::Value;
+    let mut e = DynamicMessage::new(md);
+    e.set_field_by_name("type", Value::EnumNumber(ty));
+    if ty != 5 {
+        if let Some(pf) = e.descriptor().get_field_by_name("points") {
+            if let prost_reflect::Kind::Message(pmd) = pf.kind() {
+                let mut pt = DynamicMessage::new(pmd.clone());
+                pt.set_field_by_name("x", Value::F32(p.0 as f32));
+                pt.set_field_by_name("y", Value::F32(p.1 as f32));
+                e.set_field(&pf, Value::List(vec![Value::Message(pt)]));
+            }
+        }
+    }
+    Value::Message(e)
+}
+
+/// 形状布尔：union/intersect/subtract/subtract_reverse。
+pub fn boolean(src: &str, dst: &str, ref1: &str, ref2: &str, op: &str) -> Result<usize, String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let o1 = object::resolve(&map, ref1)?;
+    let o2 = object::resolve(&map, ref2)?;
+    if o1.ident == o2.ident { return Err("两个对象是同一个".into()) }
+    let (path1, a) = read_points(&map, o1.ident)?;
+    let (_path2, b) = read_points(&map, o2.ident)?;
+
+    let mut pts = run_bool_tool(op, &a, &b)?;
+    if pts.len() > 1 {
+        let (fx, fy) = pts[0];
+        let (lx, ly) = pts[pts.len() - 1];
+        if (fx - lx).abs() < 1e-6 && (fy - ly).abs() < 1e-6 { pts.pop(); }
+    }
+    if pts.len() < 3 { return Err("布尔结果的顶点不足 3 个".into()) }
+
+    let (t, raw) = map.get(&o1.ident).ok_or("对象不存在")?;
+    let name = schema::type_name(*t).ok_or("类型未登记")?;
+    let mut msg = reflect::decode_bytes(name, raw.as_slice())?;
+    let container_path = path1.strip_suffix(".elements").ok_or("路径格式异常")?;
+    let mut container = child_msg(&msg, container_path)?;
+    let field = container.descriptor().get_field_by_name("elements").ok_or("缺 elements")?;
+    let elem_md = match field.kind() {
+        prost_reflect::Kind::Message(md) => md.clone(),
+        _ => return Err("elements 不是结构体".into()),
+    };
+    let mut list = Vec::new();
+    list.push(make_element(elem_md.clone(), 1, pts[0]));
+    for p in &pts[1..] {
+        list.push(make_element(elem_md.clone(), 2, *p));
+    }
+    list.push(make_element(elem_md.clone(), 5, (0.0, 0.0)));
+    container.set_field(&field, prost_reflect::Value::List(list));
+    set_child_msg(&mut msg, container_path, container)?;
+
+    let (di, si, oi) = write::find_object(&docs, o1.ident, "").ok_or("找不到对象")?;
+    let mut docs = docs;
+    docs[di].segs[si].objs[oi] = msg.encode_to_vec();
+
+    // 从页面移除第二个对象
+    let page = o2.page;
+    if page > 0 {
+        let ids = write::slide_node_ids(&map);
+        if let Some((_, nb)) = ids.get(page - 1).and_then(|id| map.get(id)) {
+            let node = <crate::kn::SlideNodeArchive as prost::Message>::decode(nb.as_slice()).map_err(|e| e.to_string())?;
+            if let Some(sr) = node.slide.as_ref() {
+                let (sd, ss, so) = write::find_object(&docs, sr.identifier, "").ok_or("找不到 SlideArchive")?;
+                let mut sa = <crate::kn::SlideArchive as prost::Message>::decode(docs[sd].segs[ss].objs[so].as_slice())
+                    .map_err(|e| e.to_string())?;
+                sa.owned_drawables.retain(|r| r.identifier != o2.ident);
+                docs[sd].segs[ss].objs[so] = sa.encode_to_vec();
+            }
+        }
+    }
+    write::save_docs(src, dst, &docs)?;
+    Ok(pts.len())
+}

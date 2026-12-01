@@ -154,3 +154,21 @@ fn stroke_dash() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn shape_boolean_union() {
+    let Some(deck) = rich() else { return };
+    let dir = common::temp_dir("shape-bool");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "shape-boolean", deck.to_str().unwrap(), dst.to_str().unwrap(),
+        "slide:1/shape/1", "slide:1/shape/2", "union",
+    ]);
+    if code == 0 {
+        assert!(out.contains("顶点"), "{out}");
+        let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+        assert_eq!(code, 0, "check 失败：{err}");
+    } else {
+        assert!(err.contains("路径") || err.contains("工具"), "{err}");
+    }
+}

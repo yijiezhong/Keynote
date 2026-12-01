@@ -692,3 +692,12 @@
 - 实测：两个矩形 union 输出 8 点多边形
 - 下一步：kn 集成——读形状 `super.pathsource.bezier_path_source.path.elements` 的点，调工具，重建路径并删除第二个对象
 - 提交：本轮提交
+
+## 2026-12-01 21:29 · 对象：形状布尔（union/intersect/subtract）
+
+- 完成：`kn shape-boolean <src> <dst> <ref1> <ref2> <op>`
+- 实现：读两形状路径点 → 调 `tools/bin/shape_bool`（CGPath 布尔）→ 重建 TSP.Path（moveTo/lineTo/closeSubpath）→ 写回 A 并从页面移除 B
+- 工具查找：从可执行文件向上找 `tools/bin/shape_bool`
+- 验证：union 得 4 顶点，check 引用完整，Keynote 打开 OK（14 页）
+- 测试：`tests/shape.rs::shape_boolean_union`
+- 提交：本轮提交

@@ -83,6 +83,7 @@ fn usage() {
   kn path     <src> <dst> <ref> <点序号> [x=] [y=] 编辑形状路径点
   kn object   <src> <dst> <ref> k=v...      锁定/无障碍/题注显隐/翻转
   kn align    <src> <dst> <slide:N> <边> [--kind K] 多对象对齐（谨慎：对整页生效）
+  kn shape-boolean <src> <dst> <ref1> <ref2> <op> 形状布尔（union/intersect/subtract）
   kn zorder   <src> <dst> <ref> <front|back> 调整对象层级
   kn object-props <deck.key> <ref>          查看对象通用属性
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
@@ -586,6 +587,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             let key = tablecmd::set_cell_format(&args[1], &args[2], &args[3], row, col, &args[6], currency.as_deref(), decimals, thousands).map_err(|e| e.to_string())?;
             println!("已写出 {}（R{row}C{col} 格式已设为 {}，格式 key={key}）", args[2], args[6]);
+            Ok(())
+        }
+        Some("shape-boolean") => {
+            if args.len() < 6 { eprintln!("用法: kn shape-boolean <src> <dst> <ref1> <ref2> <union|intersect|subtract|subtract_reverse>"); std::process::exit(2); }
+            let n = shapecmd::boolean(&args[1], &args[2], &args[3], &args[4], &args[5]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（布尔结果 {n} 个顶点，第二个对象已合并删除）", args[2]);
             Ok(())
         }
         Some("check") => {
