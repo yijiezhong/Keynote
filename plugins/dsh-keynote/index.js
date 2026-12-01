@@ -28,7 +28,7 @@ const READ_ONLY = new Set([
   'list', 'verify', 'info', 'text', 'texts', 'types', 'outline', 'tables', 'schema',
   'refs', 'props', 'get', 'check', 'dump', 'diff', 'audit', 'stats', 'doctor', 'version',
   'links', 'link-get', 'comment-get', 'images', 'image-info', 'charts', 'colors', 'styles',
-  'layouts', 'builds', 'builds-list', 'transitions', 'theme-colors',
+  'layouts', 'gallery', 'builds', 'builds-list', 'transitions', 'theme-colors',
   'table-props', 'chart-props', 'slide-props', 'doc-props', 'shape-props', 'image-props',
   'media-props', 'object-props',
 ])
@@ -37,9 +37,9 @@ const READ_ONLY = new Set([
 const DESCRIPTION = [
   '在 Apple Keynote `.key` 文件上执行 kn（Rust，120+ 条命令）命令。',
   '参数 `args` 是完整命令行数组，例如 `["outline","deck.key"]`、`["text-set","in.key","out.key","slide:1/title","标题"]`。',
-  '只读：list、verify/info、text、texts、types、outline、refs、props、get、check、dump、diff、audit、stats、doctor、version、links/link-get、comment-get、images/image-info、charts、colors、styles、layouts、builds、transitions、theme-colors、各 *-props。',
+  '只读：list、verify/info、text、texts、types、outline、refs、props、get、check、dump、diff、audit、stats、doctor、version、links/link-get、comment-get、images/image-info、charts、colors、styles、layouts、gallery、builds、transitions、theme-colors、各 *-props。',
   '反射：schema 列出 protobuf 类型与字段（含枚举），props/get/set 直接读写任意字段（路径用 proto 名、camelCase、`.` 分隔、数组 `[i]`）。',
-  '写回：text-set、text-style（字号/字体/颜色/下划线/高亮/阴影/强调标记/语言方向…）、para（对齐/行距/缩进/分页控制）、columns、list、tabs、dropcap、shape（填充/描边/虚线/阴影/倒影/透明度/几何/图像填充）、image、image-mask、path、object（锁定/无障碍/题注/翻转）、align、zorder、table（表头表尾/冻结/行高列宽/隐藏行列）、table-style（文字样式/填充/对齐/换行/内边距）、table-sort、table-move、table-move-col、table-format（货币/数字/百分比）、chart、chart-data、chart-style、chart-axis、slide（背景/渐变/图片/显隐/页码位置）、doc（尺寸 --scale/循环/自动播放/语言）、build/build-order、transition、link、comment-set/comment-add、media/media-set、set-image、group/ungroup、del/dup-shape、skip、del/dup-slide、add-slide、change-layout、insert-image(-paste)、new、batch、edit、export-pdf、export-png。',
+  '写回：gallery-add/gallery-remove、shape-boolean（布尔）、layout-add（新建版式）、table-format（数字格式）、align、zorder、text-set、text-style（字号/字体/颜色/下划线/高亮/阴影/强调标记/语言方向…）、para（对齐/行距/缩进/分页控制）、columns、list、tabs、dropcap、shape（填充/描边/虚线/阴影/倒影/透明度/几何/图像填充）、image、image-mask、path、object（锁定/无障碍/题注/翻转）、align、zorder、table（表头表尾/冻结/行高列宽/隐藏行列）、table-style（文字样式/填充/对齐/换行/内边距）、table-sort、table-move、table-move-col、table-format（货币/数字/百分比）、chart、chart-data、chart-style、chart-axis、slide（背景/渐变/图片/显隐/页码位置）、doc（尺寸 --scale/循环/自动播放/语言）、build/build-order、transition、link、comment-set/comment-add、media/media-set、set-image、group/ungroup、del/dup-shape、skip、del/dup-slide、add-slide、change-layout、insert-image(-paste)、new、batch、edit、export-pdf、export-png。',
   '取帮助用 `["help"]`。'
 ].join(' ')
 

@@ -441,6 +441,7 @@ master:N                    母版/版式（kn layouts 查）
 | 对象通用 | `object` `object-props` | 锁定、纵横比、无障碍描述、题注显隐、翻转 |
 | 媒体 | `media` `media-props` `media-set` | 起止时间、海报帧、音量、自动播放、跨页、循环、替换媒体数据 |
 | 母版/主题 | `layouts` `layout-add` `theme-colors` | 版式列举、新建版式（静态复制）、主题色板只读 |
+| 图画廊 | `gallery` `gallery-add` `gallery-remove` | 图片画廊列举、追加/移除条目 |
 
 ### 11.4 写回约定
 
