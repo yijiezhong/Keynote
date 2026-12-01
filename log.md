@@ -828,3 +828,12 @@
 - `ChartArchive.paragraph_styles` 有 25 个 TSWP.ParagraphStyleArchive（图表内各类文字的样式池）
 - 图例文字用哪一条尚未确定；需要比对「改字体前后」或按 identifier 精确匹配
 - 提交：本轮提交
+
+## 2026-12-01 22:55 · 线条形状：样式表注册修复（形状仍不显示）
+
+- 发现 `kn shape` 复制样式后**未注册进 StylesheetArchive**（448 条里查不到新 ident）
+- 修复：样式表引用层级不固定，改为「找不到路径时退到文档唯一的 StylesheetArchive」
+- 验证：新样式 ident 已出现在样式表（含 7031452=true）
+- 但线条形状导出后**仍不可见**（与修复前同一张图）——问题不止注册，可能样式对象本身对 TSWP 线条形状另有要求
+- 其他形状的回归测试（tests/shape.rs）全部通过
+- 提交：本轮提交

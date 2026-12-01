@@ -163,8 +163,15 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
         let (sdi, ssi, _soi) = write::find_object(&docs, style_ident, "").ok_or("找不到样式对象")?;
         let tpl = docs[sdi].segs[ssi].clone();
         crate::textcmd::append_object(&mut docs, sdi, type_id, blob, new_style_id, Some(&tpl));
-        // 注册到样式表，否则 Keynote 打开时找不到该样式
-        if let Some(ss) = reflect::get_path(&style_msg, "super.stylesheet.identifier").ok().and_then(|v| v.as_u64()) {
+        // 注册到样式表，否则 Keynote 打开时找不到该样式（样式表的引用层级不固定，直接取文档级样式表）
+        let ss_id = reflect::get_path(&style_msg, "super.stylesheet.identifier")
+            .ok()
+            .and_then(|v| v.as_u64())
+            .or_else(|| {
+                // 退路：找文档里唯一的 StylesheetArchive
+                map.iter().find(|(_, (t, _))| schema::type_name(*t) == Some("TSS.StylesheetArchive")).map(|(id, _)| *id)
+            });
+        if let Some(ss) = ss_id {
             register_in_stylesheet(&mut docs, ss, new_style_id)?;
         }
         reflect::set_path(&mut shape_msg, style_ref_path(&shape_type), &new_style_id.to_string())?;
