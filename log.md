@@ -794,3 +794,12 @@
 - `ChartStyleArchive` series 项结构与其他 deck 相同（f1 名称/f2-f6 颜色/f5 透明度/f7-f8 varint/f9-f10 嵌套颜色）
 - 需要「同一图表关闭标签」的第二份样本做 A/B 对比，才能定位开关字段
 - 提交：本轮提交
+
+## 2026-12-01 22:02 · 对象：图表标题开关（样本副产品）
+
+- 分析图表标签样本时发现：`ChartNonStyleArchive` 扩展字段的 **f21 控制图表标题显示**（删除 f21 → 标题消失）
+- 新增 `kn chart … title=on|off`
+- 验证：title=off 导出后标题消失（与手动删 f21 一致）
+- 数据标签开关仍未定位（改 f21/删 f21/改 series f7 都不影响标签），需要「关闭标签」的对照样本
+- 测试：`tests/chart.rs::chart_title_toggle`
+- 提交：本轮提交

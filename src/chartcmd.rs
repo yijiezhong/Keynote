@@ -72,6 +72,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         return Err(format!("{ref_str} 不是图表对象"));
     }
     let mut chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
+    let mut chart_title: Option<bool> = None;
 
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
@@ -83,6 +84,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                     "column" | "col" | "by-column" => 2,
                     other => return Err(format!("未知系列方向：{other}")),
                 });
+            }
+            "title" => {
+                chart_title = Some(matches!(value, "on" | "yes" | "true" | "1"));
             }
             "legend-x" => {
                 let n: f32 = value.parse().map_err(|_| "legend-x 需要数字")?;
