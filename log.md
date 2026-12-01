@@ -954,3 +954,11 @@
 - 扫描三份样本的全部 31 个 ParagraphStyleArchive，font_name 完全相同（说明 #2656672 不在那 31 个之内，或在扫描键上被合并）
 - 结论：图例字体能改（已验证生效），但「哪条样式是图例」仍缺通用识别方式；下一步可试用 font_color 红色 + tsd_fill 组合特征
 - 提交：本轮提交
+
+## 2026-12-01 23:47 · 图例字体：内容特征定位失败（tsd_fill 太常见）
+
+- 用「有 char_properties.tsd_fill 或 font_name 是纯 ASCII」筛 `TSWP.ParagraphStyleArchive` → 命中几十个，无法唯一识别图例
+- `tsd_fill` 是普通字段，红色 font_color 也大量出现
+- 结论：图例字体对象没有可用于自动识别的稳定特征（ident 不固定、style_identifier 为空、内容特征不唯一）
+- 现状：改 `char_properties.font_name` 生效（已验证），但需要人工知道对象 ident 或用其他方式（如已知样本对照）
+- 提交：本轮提交
