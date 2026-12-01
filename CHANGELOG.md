@@ -1,5 +1,26 @@
 # 变更日志
 
+## 3.1.4（2026-12-01）
+
+### 新增
+
+- **形状布尔** `shape-boolean`：union / intersect / subtract / subtract_reverse（CGPath 实现）
+- **新建版式** `layout-add`：静态复制现有版式并命名
+- **图片画廊** `gallery` / `gallery-add` / `gallery-remove`
+- **单元格数字格式** `table-format`：货币（已验证）、数字、百分比（已验证）；日期暂不支持
+- **渲染回归** `scripts/render-check.sh` + `render-diff.py`
+
+### 修复
+
+- `export-png` / `export-pdf` 在 Keynote 后台或文档名不匹配时找不到文档
+
+### 已知限制
+
+- 表格日期格式：编码与其他类型不同，写入后显示为空，已回滚
+- 图表数据标签：需对照样本
+- 画廊：样例库无画廊对象，写入未在真实样本验证
+
+
 ## 3.1.3（2026-12-01）
 
 ### 新增
