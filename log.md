@@ -677,3 +677,10 @@
 - READ_ONLY 集合补齐：refs/props/get/check/dump/diff/audit/stats/doctor/version 及全部 *-props
 - 语法检查通过
 - 提交：本轮提交
+
+## 2026-12-01 21:25 · 表格百分比格式：视觉验证通过
+
+- `kn table-format … percent` 后 B3（5678）在 Keynote 显示为 **56%**
+- 结论：百分比格式只改单元格尾部 key（type=258, dec=253），不需要改头部标记
+- 顺带修复：`export-png`/`export-pdf` 对「已打开但文件名不匹配」的文档增加 document 1 兜底
+- 提交：本轮提交
