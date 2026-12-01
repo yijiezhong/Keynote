@@ -117,3 +117,18 @@
 在 **Keynote 静态文件（IWA + protobuf + 扩展字段）可解析的范围内**，kn 3.1.0 已实现全部对象属性的命令行编辑，并通过 Keynote 本体打开验证。
 
 剩余项均已定位到具体技术障碍并记录逆向入口，不是遗漏。继续突破需要：Keynote UI 生成的格式对照样本，或更长的二进制逆向预算。
+
+---
+
+## 九、3.1.4 增量
+
+| 能力 | 命令 | 验证 |
+|---|---|---|
+| 形状布尔 | `shape-boolean` | union/intersect 实测；subtract 边界正确 |
+| 新建版式 | `layout-add` | layouts 列表 + Keynote 打开 |
+| 图片画廊 | `gallery` / `gallery-add` / `gallery-remove` | 空路径与参数校验（样例库无画廊） |
+| 单元格数字格式 | `table-format` | 货币 ¥1234.00、百分比 56% 目检通过；日期未支持 |
+| 渲染回归 | `scripts/render-check.sh` | 建基线 + 比较实测 |
+| 一键自检 | `scripts/check-all.sh` | 测试 + 可选渲染回归 |
+
+未闭环：表格日期格式（两次尝试写入后 Keynote 显示为空，已回滚，需对照样本）、图表数据标签（脚本无法选中图表，需对照样本）。
