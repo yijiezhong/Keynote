@@ -820,3 +820,11 @@
 - **表格条件高亮**：单元格变成 **44 字节**（普通数字格 36 字节），尾部多出 `01 00 00 00 | 01 00 00 00` 两段，疑似条件高亮标记；规则与颜色实体未定位
 - **图表图例字体**：本轮未分析
 - 提交：本轮提交
+
+## 2026-12-01 22:53 · 图表图例字体：结构侦察
+
+- `LegendStyleArchive` 有扩展字段 10000（97 字节，含 f1 文本样式引用、f2/f3/f5 等数值）
+- 其 f1 内 f5.f1 = 2652414 → 是「样式映射表」（identifier_to_style_map，含 captions-0-shapestyle-Object Caption 等条目）
+- `ChartArchive.paragraph_styles` 有 25 个 TSWP.ParagraphStyleArchive（图表内各类文字的样式池）
+- 图例文字用哪一条尚未确定；需要比对「改字体前后」或按 identifier 精确匹配
+- 提交：本轮提交
