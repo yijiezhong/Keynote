@@ -1,5 +1,18 @@
 # 变更日志
 
+## 3.1.5（2026-12-01）
+
+### 新增
+
+- **图表数据标签** `kn chart … labels=on|off`（系列级 `ChartSeriesNonStyleArchive` 的 f39）
+- **图表标题开关** `kn chart … title=on|off`（`ChartNonStyleArchive` 的 f21）
+- **单元格日期格式** `kn table-format … date --decimals <2001 起秒数>`（28 字节日期格，double 秒数）
+
+### 修复 / 校正
+
+- 日期格式两次失败的原因：头部标记（`05 05`/`08 00`/`04 90`）与值编码（double 秒数而非天数）此前都判断错了
+
+
 ## 3.1.4（2026-12-01）
 
 ### 新增
