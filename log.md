@@ -812,3 +812,11 @@
 - 验证：labels=off 无标签、labels=on 显示 17/55/26…（PNG 目检）
 - 测试：`tests/chart.rs::chart_value_labels_toggle`
 - 提交：本轮提交
+
+## 2026-12-01 22:52 · 四份样本侦察（画廊/线条/条件高亮/图例字体）
+
+- **画廊**：样本里有 2 个 `TSA.GalleryItem`（17 字节），但 **没有 `TSA.GalleryInfo` 容器**；refs 只显示 3 个对象（title/body/image），容器类型未定位
+- **线条箭头**：结构确认在 `shape_properties.head_line_end`（identifier="filled arrow"、is_filled、end_point、path）；尝试写入后形状消失（样式复制路径不对），已回滚
+- **表格条件高亮**：单元格变成 **44 字节**（普通数字格 36 字节），尾部多出 `01 00 00 00 | 01 00 00 00` 两段，疑似条件高亮标记；规则与颜色实体未定位
+- **图表图例字体**：本轮未分析
+- 提交：本轮提交
