@@ -684,3 +684,11 @@
 - 结论：百分比格式只改单元格尾部 key（type=258, dec=253），不需要改头部标记
 - 顺带修复：`export-png`/`export-pdf` 对「已打开但文件名不匹配」的文档增加 document 1 兜底
 - 提交：本轮提交
+
+## 2026-12-01 21:27 · 工具：形状布尔（Swift 工具完成）
+
+- 环境验证：macOS 27.2.1 + Swift 6.4，`CGPath.union/intersection/subtracting` 可用
+- 新增 `tools/shape_bool.swift`：stdin 收 JSON（op/a/b 点列表），stdout 出结果点列表
+- 实测：两个矩形 union 输出 8 点多边形
+- 下一步：kn 集成——读形状 `super.pathsource.bezier_path_source.path.elements` 的点，调工具，重建路径并删除第二个对象
+- 提交：本轮提交
