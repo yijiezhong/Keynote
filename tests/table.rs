@@ -258,3 +258,20 @@ fn cell_number_format_rejects_text_cell() {
         assert!(err.contains("数字格") || err.contains("列") || err.contains("行"), "{err}");
     }
 }
+
+#[test]
+fn cell_date_format() {
+    let Some(deck) = deck() else { return };
+    let Some(t) = first_table(&deck) else { return };
+    let dir = common::temp_dir("table-date");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-format", deck.to_str().unwrap(), dst.to_str().unwrap(), &t, "2", "2",
+        "date", "--decimals", "797040000",
+    ]);
+    if code == 0 {
+        assert!(out.contains("格式已设为 date"), "{out}");
+        let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+        assert_eq!(code, 0, "check 失败：{err}");
+    }
+}

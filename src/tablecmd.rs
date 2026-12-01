@@ -397,7 +397,7 @@ pub fn set_cell_format(
         "currency" => 257u32,
         "number" => 256,
         "percent" => 258,
-        "date" => return Err("日期格式暂不支持（写入后 Keynote 显示为空；需要一份日期格式对照样本）".into()),
+        "date" => 261,
         "text" => 0,
         other => return Err(format!("未知格式：{other}（currency|number|percent|date|text）")),
     };
@@ -426,7 +426,7 @@ pub fn set_cell_format(
         let mut f = crate::tsk::FormatStructArchive::default();
         f.format_type = Some(format_type);
         if format_type == 261 {
-            f.date_time_format = Some("yyyy-MM-dd".to_string());
+            f.date_time_format = Some("y/M/d HH:mm".to_string());
         } else {
             f.decimal_places = Some(dec);
             f.currency_code = cur.clone();
@@ -450,6 +450,32 @@ pub fn set_cell_format(
     } else { buf.len() };
     if e <= s || e - s < 36 || s + 36 > buf.len() {
         return Err("该单元格不是数字格（只有数字格支持数字格式）".into());
+    }
+    // 日期格是 28 字节：头（05 05 / 08 00 / 04 90）+ double（2001 起秒数）+ 类型 3 + 格式 key
+    if fmt == "date" {
+        let seconds = decimals.unwrap_or(0) as f64;
+        let mut cells = crate::table::split_cells(&buf, &offs, row_info.cell_count);
+        if c >= cells.len() { return Err("列超出该行单元格数".into()) }
+        let mut cell = Vec::with_capacity(28);
+        cell.extend_from_slice(&[0x05, 0x05, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x04, 0x90, 0x00, 0x00]);
+        cell.extend_from_slice(&seconds.to_le_bytes());
+        cell.extend_from_slice(&[0x03, 0x00, 0x00, 0x00]);
+        cell.extend_from_slice(&key.to_le_bytes());
+        cells[c] = Some(cell);
+        let (nb, no, nc) = crate::table::rebuild_cells(&cells);
+        row_info.cell_storage_buffer = Some(nb);
+        row_info.cell_offsets = Some(no);
+        row_info.cell_count = nc;
+        row_info.cell_storage_buffer_pre_bnc = Vec::new();
+        row_info.cell_offsets_pre_bnc = Vec::new();
+        docs[ti].segs[si].objs[oi] = tile.encode_to_vec();
+        for (dl_id, tdl) in &fmt_tables {
+            if let Some((di, si2, oi2)) = write::find_object(&docs, *dl_id, "") {
+                docs[di].segs[si2].objs[oi2] = tdl.encode_to_vec();
+            }
+        }
+        write::save_docs(src, dst, &docs)?;
+        return Ok(key);
     }
     // 货币格式需要同时改头部标记；百分比/数字只改尾部 key（对照样本得出）
     if fmt == "currency" {
