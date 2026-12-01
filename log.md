@@ -803,3 +803,12 @@
 - 数据标签开关仍未定位（改 f21/删 f21/改 series f7 都不影响标签），需要「关闭标签」的对照样本
 - 测试：`tests/chart.rs::chart_title_toggle`
 - 提交：本轮提交
+
+## 2026-12-01 22:04 · 对象：图表数据标签开关（样本打通）
+
+- 用户图表样本里 `ChartSeriesNonStyleArchive` 的扩展字段 10000 内是 `f39 = 1`
+- 试验：f39 改 0 → 导出**标签全部消失**；改回 1 → 标签恢复
+- 实现 `kn chart … labels=on|off`（遍历 series_non_styles，改每个系列的 f39）
+- 验证：labels=off 无标签、labels=on 显示 17/55/26…（PNG 目检）
+- 测试：`tests/chart.rs::chart_value_labels_toggle`
+- 提交：本轮提交
