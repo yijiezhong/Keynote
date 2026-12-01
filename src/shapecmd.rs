@@ -82,7 +82,7 @@ fn clear_message_field(msg: &mut DynamicMessage, path: &str) -> Result<(), Strin
     }
 }
 
-pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u64, String> {
+pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: bool) -> Result<u64, String> {
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let shape_ident = object::resolve(&map, ref_str)?.ident;
@@ -129,6 +129,13 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
             style_changed = true;
             continue;
         }
+        if key == "head-arrow" || key == "tail-arrow" {
+            let field = if key == "head-arrow" { "head_line_end" } else { "tail_line_end" };
+            // 线条样式：super.shape_properties.<端点>.identifier
+            reflect::set_path(&mut style_msg, &format!("super.shape_properties.{field}.identifier"), value)?;
+            style_changed = true;
+            continue;
+        }
         if key == "stroke-dash" {
             set_dash(&mut style_msg, &format!("{prefix}.stroke"), value)?;
             style_changed = true;
@@ -156,6 +163,13 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
         style_changed = true;
     }
 
+    if style_changed && inplace {
+        // 原地改原样式（对线条形状等 Keynote 不认可复制样式的情况）
+        let (sdi, ssi, soi) = write::find_object(&docs, style_ident, "").ok_or("找不到样式对象")?;
+        docs[sdi].segs[ssi].objs[soi] = style_msg.encode_to_vec();
+        write::save_docs(src, dst, &docs)?;
+        return Ok(style_ident);
+    }
     if style_changed {
         let new_style_id = crate::textcmd::max_ident(&docs) + 1;
         let type_id = schema::type_id(&style_type).ok_or("registry 缺样式类型")?;

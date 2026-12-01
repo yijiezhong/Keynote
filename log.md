@@ -837,3 +837,13 @@
 - 但线条形状导出后**仍不可见**（与修复前同一张图）——问题不止注册，可能样式对象本身对 TSWP 线条形状另有要求
 - 其他形状的回归测试（tests/shape.rs）全部通过
 - 提交：本轮提交
+
+## 2026-12-01 22:58 · 线条形状：找到「复制样式失效」的根因并提供 --inplace
+
+- 根因：`kn shape` 复制出的新样式即使注册进样式表，Keynote 对 **TSWP 线条形状**仍不认，形状直接不画
+- 验证：**原地改原样式**（不复制）时线条与箭头正常显示（opacity=0.9 目检通过）
+- 新增 `kn shape … --inplace`：直接改原样式，不走复制
+- 箭头参数 `head-arrow`/`tail-arrow` 改 identifier 生效（`head-arrow=none` 能去掉右端箭头），但**端点几何（end_point/path）没配套**，导致箭头出现在错误的一端
+- 样本端点：head_line_end="filled arrow"（右）、tail_line_end="filled circle"（左）
+- 结论：箭头要完整支持需按箭头类型同步改写 end_point/path，下一轮做
+- 提交：本轮提交
