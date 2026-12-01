@@ -525,6 +525,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             let pdftoppm = std::process::Command::new("pdftoppm").arg("-v").output();
             println!("  pdftoppm（export-png）：{}", match pdftoppm { Ok(_) => "✅", Err(_) => "❌（brew install poppler）" });
+            let pillow = std::process::Command::new("python3").args(["-c", "import PIL"]).output();
+            println!("  Pillow（render-check）：{}", match pillow { Ok(o) if o.status.success() => "✅", _ => "❌（python3 -m pip install pillow）" });
+            let swift = std::process::Command::new("swiftc").arg("--version").output();
+            println!("  swiftc（shape-boolean）：{}", match swift { Ok(o) if o.status.success() => "✅", _ => "❌（brew install swift）" });
             println!("  descriptor：{} 类型", match reflect::pool().all_messages().count() { n if n > 0 => format!("✅ {n}"), _ => "❌".into() });
             Ok(())
         }

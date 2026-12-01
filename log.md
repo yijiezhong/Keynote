@@ -758,3 +758,10 @@
 - 测试：`tests/gallery.rs`
 - 限制：写入未在真实画廊上验证（缺样本）
 - 提交：本轮提交
+
+## 2026-12-01 21:44 · 工具链：一键自检与依赖检查
+
+- `scripts/check-all.sh`：一键跑全量测试 + 可选渲染回归
+- `kn doctor` 增加 Pillow（render-check）与 swiftc（shape-boolean）检查
+- 尝试用 AppleScript `set selection to chart` 选图表失败（Keynote 不支持），UI 自动化路径仍不可行
+- 提交：本轮提交

@@ -8,4 +8,6 @@ fn doctor_reports_environment() {
     assert!(out.contains("kn "), "{out}");
     assert!(out.contains("descriptor"), "{out}");
     assert!(out.contains("Keynote"), "{out}");
+    assert!(out.contains("Pillow"), "{out}");
+    assert!(out.contains("swiftc"), "{out}");
 }
