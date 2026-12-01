@@ -372,6 +372,21 @@ done
 
 ---
 
+## 十一、渲染回归
+
+改动 deck 后，用渲染回归确认没有意外破坏：
+
+```bash
+# 建立基线（第一次）
+scripts/render-check.sh deck.key ./baseline --update
+
+# 之后每次改完比较
+scripts/render-check.sh deck.key ./baseline
+# 输出：每张差异比例 + PASS/FAIL（默认阈值 0.5%）
+```
+
+依赖：`kn export-png`、Keynote、`pdftoppm`、`python3` + Pillow。导出用 72 dpi，比较用的是像素差比例。
+
 ## 十一、4.0 反射命令（任意对象属性）
 
 4.0 引入 protobuf 反射内核：不必为每个属性写一条命令，任意字段都能通过统一寻址读写。
