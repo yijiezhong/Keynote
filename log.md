@@ -935,3 +935,14 @@
 - 但用 `style-font=14 style-name=FZDBSJW--GB1-0` 改样本2 → 导出图例**仍为魏碑**（sha256 与未改相同）
 - 结论：改 `char_properties.font_name` 不足以切换渲染字体，可能还需要 compatibility_font_name / font_features 或字体注册信息
 - 提交：本轮提交
+
+## 2026-12-01 23:46 · 图例字体：找到真正的字体字段并验证生效
+
+- 对比两份样本的样式对象字节：差异是 **`char_properties.font_name` 字符串**
+  - 样本1：`PingFangSC-Regular`
+  - 样本2：`STBoliSC-Regular`（华文隶书）
+- 该对象是 `TSWP.ParagraphStyleArchive`（样本1 里是 #2656672，字色红色）
+- **验证**：把它的 font_name 改成 `STBoliSC-Regular` → 导出后图例文字**字体明显变化**（生效）
+- 之前失败的原因：改的是 `ChartArchive.paragraph_styles[14]`（那是另一个对象，font_name 形如 FZDBSJW），真正的图例字体在样式表里的独立段落样式对象
+- 通用定位（哪个对象是图例样式）仍未解决：三份样本的该对象 ident 不同，super.style_identifier 为空
+- 提交：本轮提交
