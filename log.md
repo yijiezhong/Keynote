@@ -924,3 +924,14 @@
 - 验证：`off` 后导出 PNG，目标格橙色背景消失（值保留），其余格不变
 - 测试：`tests/table.rs::conditional_highlight_flag`
 - 提交：本轮提交
+
+## 2026-12-01 23:42 · 图例字体：三份样本对比（索引 14 是差异位，但改 font_name 不生效）
+
+- 三份样本（柱状图/面积图/环形图）的 `paragraph_styles` 完全一致，**只有索引 14 的 font_name 不同**：
+  - 样本1：FZDBSJW--GB1-0（方正大标宋）
+  - 样本2：WeibeiSC-Bold（魏碑）
+  - 样本3：FZYANS_DAJW--GB1-0（方正雅宋）
+- 三份的图例文字渲染确实不同（魏碑/雅宋），说明索引 14 就是图例文字样式
+- 但用 `style-font=14 style-name=FZDBSJW--GB1-0` 改样本2 → 导出图例**仍为魏碑**（sha256 与未改相同）
+- 结论：改 `char_properties.font_name` 不足以切换渲染字体，可能还需要 compatibility_font_name / font_features 或字体注册信息
+- 提交：本轮提交
