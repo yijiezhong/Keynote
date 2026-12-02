@@ -988,3 +988,12 @@
 - 结论：图例字号/颜色不走 `char_properties.font_size/font_color`，可能绑在别处（如 ChartStyleArchive 的 legend 段）或渲染时被图表样式覆盖
 - 保留命令但标为实验性；下一轮可对比「脚本改字号」与「Keynote UI 改字号」的样本
 - 提交：本轮提交
+
+## 2026-12-02 12:30 · 图例字号/颜色：用新样本验证生效
+
+- 样本 6：图例样式 `font_size = 48`（用户改过字号）；样本 7：`font_color` 为蓝
+- 实测：`legend-size=24` → 图例明显变小；`legend-color=#00A000` → 图例由蓝变绿（均目检）
+- 之前对样本 1 不生效的原因：它的 `font_size = 0.0`（表示用默认值），改后可能被图表样式覆盖
+- 三个参数现已全部验证：`legend-font` / `legend-size` / `legend-color`
+- 测试：`tests/chart.rs::chart_legend_size_and_color`
+- 提交：本轮提交
