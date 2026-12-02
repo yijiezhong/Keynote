@@ -997,3 +997,12 @@
 - 三个参数现已全部验证：`legend-font` / `legend-size` / `legend-color`
 - 测试：`tests/chart.rs::chart_legend_size_and_color`
 - 提交：本轮提交
+
+## 2026-12-02 12:38 · 环境：磁盘满导致测试失败，已清理
+
+- 全量测试出现 3 个失败（annot 套件报 `No space left on device`），排查为根分区 100% 满
+- 清理 `/tmp` 测试残留（多个 923MB 的 key）、`target/release/build`、pip/Homebrew/pnpm 缓存
+- 清理后可用空间从 129MB 恢复到 15GB
+- 定向测试全部通过：chart 14、table 16、shape 11、gallery 2
+- 备注：以后不主动跑全量（按用户规则只跑定向），测试后清理临时 key
+- 提交：本轮提交
