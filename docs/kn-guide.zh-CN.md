@@ -431,7 +431,7 @@ master:N                    母版/版式（kn layouts 查）
 | 形状 | `shape` `shape-props` `path` `shape-boolean` | 填充/描边/虚线/阴影/倒影/透明度/几何/路径顶点/布尔（union/intersect/subtract）/线条端点（head-arrow、tail-arrow，需 --inplace） |
 | 图像 | `image` `image-props` `image-mask` | 几何、透明度、边框、阴影、8 项调整、矩形遮罩/裁剪 |
 | 表格 | `table` `table-props` `table-style` `table-sort` `table-move` `table-move-col` `table-format` | 表头表尾、冻结、行高列宽、名称、隐藏行列、交替行色、文字样式、单元格填充/对齐/换行/内边距、排序、行列移动、数字格式（货币/数字/百分比/日期）、条件高亮标记（table-cond） |
-| 图表 | `chart` `chart-props` `chart-data` `chart-style` `chart-axis` | 27 种类型、系列方向、图例框、批量数据、系列填充/描边/透明度、坐标轴颜色线宽、标题显示（title）、数据标签（labels）、样式池字体（style-font/style-size）、图例字体/字号/颜色（legend-font/legend-size/legend-color） |
+| 图表 | `chart` `chart-props` `chart-data` `chart-style` `chart-axis` | 27 种类型、系列方向、图例框、批量数据、系列填充/描边/透明度、坐标轴颜色线宽、标题显示（title）、数据标签（labels）、样式池字体（style-font/style-size）、图例字体/字号/颜色/位置（legend-*）、样式池字体（chart-styles 查索引 + style-font/size/name/color） |
 | 幻灯片 | `slide` `slide-props` | 背景（纯色/渐变/图片/无）、占位符显隐、页码位置 |
 | 文档 | `doc` `doc-props` | 尺寸（`--scale` 等比缩放）、页码、循环、自动播放、语言、空闲计时 |
 | 工具 | `doctor` `export-pdf` `export-png` `types` `audit` `refs --json` | 环境自检、PDF/PNG 导出、类型统计、交付体检、机器可读索引 |
@@ -486,3 +486,14 @@ master:N                    母版/版式（kn layouts 查）
 ## 许可证
 
 MIT。详见仓库根目录 [MIT 许可证](../LICENSE)。
+
+## 字体能力矩阵
+
+| 对象 | 命令 | 可改属性 |
+|---|---|---|
+| 文本框 / 占位符 / 形状文字 | `text-style` | 字号、字体、颜色、粗体、斜体、下划线、删除线、基线、字距、大小写、描边、描边色 |
+| 表格单元格（正文 / 表头行 / 表头列 / 表尾） | `table-style` | 字号、颜色、粗体、字体 |
+| 图表图例 | `chart … legend-font/legend-size/legend-color` | 字体、字号、颜色 |
+| 图表其他文字 | `chart … style-font=<索引> style-size/style-name/style-color` | 字体、字号、颜色（索引先用 `chart-styles` 查） |
+
+图例定位规则：图表样式池里「font_name 不属于 Helvetica 系」的那个段落样式。
