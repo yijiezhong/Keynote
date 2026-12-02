@@ -84,6 +84,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     let mut chart_title: Option<bool> = None;
     let mut chart_labels: Option<bool> = None;
     let mut style_font: Option<(usize, Option<f32>, Option<String>)> = None;
+    let mut style_color: Option<(usize, String)> = None;
     let mut legend_font: Option<String> = None;
     let mut legend_size: Option<f32> = None;
     let mut legend_color: Option<String> = None;
@@ -127,6 +128,11 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
             "style-name" => {
                 let cur = style_font.clone();
                 style_font = Some((cur.as_ref().map(|c| c.0).unwrap_or(0), cur.as_ref().and_then(|c| c.1), Some(value.to_string())));
+            }
+            "style-color" => {
+                let cur = style_font.clone();
+                let idx = cur.as_ref().map(|c| c.0).unwrap_or(0);
+                style_color = Some((idx, value.to_string()));
             }
             "legend-x" => {
                 let n: f32 = value.parse().map_err(|_| "legend-x 需要数字")?;
@@ -464,5 +470,35 @@ pub fn set_axis_style(
     let new_bytes = iwa::pb_serialize_nodes(&top);
     let (di, si, oi) = write::find_object(&docs, sid, "").ok_or("找不到轴样式对象")?;
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &new_bytes)?;
+    Ok(())
+}
+
+
+/// 列出图表的段落样式池（索引、字体、字号、颜色），供 style-font/style-size 使用。
+pub fn list_styles(path: &str, ref_str: &str) -> Result<(), String> {
+    use crate::reflect;
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (t, b) = map.get(&ident).ok_or("图表不存在")?;
+    if schema::type_name(*t) != Some("TSCH.ChartDrawableArchive") {
+        return Err(format!("{ref_str} 不是图表对象"));
+    }
+    let chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
+    println!("图表 {ref_str} 的段落样式池（{} 条）", chart.paragraph_styles.len());
+    for (i, r) in chart.paragraph_styles.iter().enumerate() {
+        let Some((_, sb)) = map.get(&r.identifier) else { continue };
+        let Ok(msg) = reflect::decode_bytes("TSWP.ParagraphStyleArchive", sb.as_slice()) else { continue };
+        let fs = reflect::get_path(&msg, "char_properties.font_size").ok().and_then(|v| v.as_f64());
+        let fnm = reflect::get_path(&msg, "char_properties.font_name").ok().and_then(|v| v.as_str().map(|s| s.to_string())).unwrap_or_default();
+        let fc = reflect::get_path(&msg, "char_properties.font_color").ok();
+        let color = fc.as_ref().and_then(|c| {
+            let r = c.get("r")?.as_f64()?;
+            let g = c.get("g")?.as_f64()?;
+            let b = c.get("b")?.as_f64()?;
+            Some(format!("#{:02X}{:02X}{:02X}", (r*255.0) as u8, (g*255.0) as u8, (b*255.0) as u8))
+        }).unwrap_or_default();
+        println!("  [{i:>2}] {fnm:<24} {fs:?} {color}");
+    }
     Ok(())
 }

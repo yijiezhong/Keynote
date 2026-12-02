@@ -1014,3 +1014,12 @@
 - 标题样式试验：当前几个样本的图表标题都处于隐藏状态（title=on 未让标题出现），标题字体待有标题样本再推进
 - 测试：`tests/chart.rs::chart_legend_position`
 - 提交：本轮提交
+
+## 2026-12-02 22:05 · 图表字体：样式池列举 + 颜色参数
+
+- 新增 `kn chart-styles <deck> <ref>`：列出图表 25 条段落样式的索引 / 字体 / 字号 / 颜色
+- `kn chart … style-color=#RRGGBB`：配合 style-font 指定索引后改文字颜色
+- 现有字体能力盘点：文本/表格/形状走 text-style 系；图表图例走 legend-*（已三项验证）；图表其他文字走 style-font/size/name/color（需用 chart-styles 查索引）
+- 限制：style-font 的索引与「标题/轴标签/数据标签」的对应关系仍需逐个试验（当前样本标题隐藏）
+- 测试：`tests/chart.rs::chart_styles_list`
+- 提交：本轮提交

@@ -639,6 +639,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("已写出 {}（R{row}C{col} 条件高亮标记 = {}）", args[2], if on { "on" } else { "off" });
             Ok(())
         }
+        Some("chart-styles") => {
+            if args.len() < 3 { eprintln!("用法: kn chart-styles <deck> <图表引用>"); std::process::exit(2); }
+            chartcmd::list_styles(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
         Some("check") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let verbose = args.iter().any(|a| a == "-v" || a == "--verbose");

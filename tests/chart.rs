@@ -267,3 +267,19 @@ fn chart_legend_position() {
         assert!(!err.is_empty());
     }
 }
+
+#[test]
+fn chart_styles_list() {
+    let Some(d) = common::sample_deck_chart() else { return };
+    let (code, out, _e) = common::run_kn(&["charts", d.to_str().unwrap()]);
+    if code != 0 { return }
+    let line = match out.lines().find(|l| l.contains("图表 ")) { Some(l) => l, None => return };
+    let id = match line.split("图表 ").nth(1).and_then(|s| s.split(|c: char| !c.is_ascii_digit()).next()) {
+        Some(s) => s.to_string(),
+        None => return,
+    };
+    let (code, out, err) = common::run_kn(&["chart-styles", d.to_str().unwrap(), &format!("chart:{id}")]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("段落样式池"), "{out}");
+    assert!(out.contains("HelveticaNeue"), "{out}");
+}
