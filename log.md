@@ -980,3 +980,11 @@
 - 验证：样本 1 改 STBaoliSC-Regular → 导出图例明显变隶书
 - 测试：`tests/chart.rs::chart_legend_font`
 - 提交：本轮提交
+
+## 2026-12-02 12:24 · 图例字号/颜色：实现但未验证生效
+
+- 新增 `legend-size=<字号>`、`legend-color=#RRGGBB`（改同一图例样式对象的 font_size / font_color）
+- 实测：`legend-size=40 legend-color=#1565C0` 导出后图例**仍是原字号与红色**（与只改字体的导出 md5 相同）
+- 结论：图例字号/颜色不走 `char_properties.font_size/font_color`，可能绑在别处（如 ChartStyleArchive 的 legend 段）或渲染时被图表样式覆盖
+- 保留命令但标为实验性；下一轮可对比「脚本改字号」与「Keynote UI 改字号」的样本
+- 提交：本轮提交

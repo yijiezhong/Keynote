@@ -7,6 +7,15 @@ use prost::Message;
 use crate::iwa::{self, NodeValue};
 use crate::{object, schema, tsch, write};
 
+fn parse_hex_color(s: &str) -> Result<(f32, f32, f32), String> {
+    let t = s.trim().trim_start_matches('#');
+    if t.len() != 6 { return Err("颜色应为 #RRGGBB".into()) }
+    let r = u8::from_str_radix(&t[0..2], 16).map_err(|_| "颜色解析失败")? as f32 / 255.0;
+    let g = u8::from_str_radix(&t[2..4], 16).map_err(|_| "颜色解析失败")? as f32 / 255.0;
+    let b = u8::from_str_radix(&t[4..6], 16).map_err(|_| "颜色解析失败")? as f32 / 255.0;
+    Ok((r, g, b))
+}
+
 fn chart_of(b: &[u8]) -> Option<tsch::ChartArchive> {
     let nodes = iwa::pb_parse_nodes(b).ok()?;
     for n in &nodes {
@@ -76,6 +85,8 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     let mut chart_labels: Option<bool> = None;
     let mut style_font: Option<(usize, Option<f32>, Option<String>)> = None;
     let mut legend_font: Option<String> = None;
+    let mut legend_size: Option<f32> = None;
+    let mut legend_color: Option<String> = None;
 
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
@@ -96,6 +107,12 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
             }
             "legend-font" => {
                 legend_font = Some(value.to_string());
+            }
+            "legend-size" => {
+                legend_size = Some(value.parse().map_err(|_| "legend-size 需要数字")?);
+            }
+            "legend-color" => {
+                legend_color = Some(value.to_string());
             }
             "style-font" => {
                 let idx: usize = value.parse().map_err(|_| "style-font 需要索引")?;
