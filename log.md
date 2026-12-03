@@ -700,3 +700,10 @@ message ASTNodeArchive {
 - `kn image 画廊样本.key … image:2655892 opacity=0.3` 报 `找不到样式表`
 - 画廊样本的图片是画廊条目（GalleryItem），不是普通图片对象，可能没有独立样式表
 - `write-capabilities.zh-CN.md` 标「无法验证」，需要一份「普通图片 + 有样式表」的样本
+
+## 2026-12-03 20:55 · 图片透明度验证生效 + 新增图片样本
+
+- 用 `kn new` + `insert-image` 造了「图片验证样本.key」（标题+正文+蓝色方块）
+- `kn image … image:1221800 opacity=0.3` → 导出后蓝色方块变半透明（与背景混合），确认生效
+- `write-capabilities.zh-CN.md`：图片透明度升级为 ✅ 实测
+- 样本已存入 `tests/图片验证样本.key`（471KB）
