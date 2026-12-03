@@ -52,7 +52,7 @@
 | 命令 | 情况 |
 |---|---|
 | `slide` 的渐变背景 | ⚠️ 文件安全（不再卡死），但渐变不渲染 |
-| `table-style` 的表头列文字样式 | ⚠️ no-op（与表头行结果相同）；文件安全 |
+| `table-style` 的表头列文字样式 | ⚠️ 逻辑正确，但样本里与表头行共享样式，无法验证差异 |
 | `builds` / `transitions` 的写入 | 只做过读取 |
 | `image` 的即时 Alpha | 无样本 |
 | 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取 |
@@ -62,7 +62,7 @@
 1. **公式不计算**：`table-formula` 写进去但单元格显示原值
 2. **条件高亮不重算**：`table-cond-rule` 改了规则但背景不变
 3. **图表标题/轴标签字体改不动**：改 `paragraph_styles` 无效，改预设也无效
-5. **表头列样式未生效（no-op）**：`table-style … header-col-text-size=60` 生成的文件与改表头行完全相同（md5 一致），说明它实际改的是表头行样式。文件本身安全，只是改不到表头列
+5. **表头行/列共享样式时改不出区别**：样本 1 的 `header_row_text_style` 与 `header_column_text_style` 指向同一对象（#1611107），所以改哪个结果都一样。命令本身正确，要验证表头列需要一个真有独立表头列的表格
 4. **`slide bg-gradient` 不渲染**：已修复「写坏文件」（补了 `inflection` / `advancedGradient`），Keynote 能正常打开，但渐变**不显示**（背景仍白）——fill 可能被主题覆盖。暂用纯色背景 `bg=#RRGGBB`
 
 ## 怎么自己验证一条命令
