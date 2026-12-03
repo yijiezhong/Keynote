@@ -409,3 +409,11 @@ message ASTNodeArchive {
 - `docs/kn-guide.zh-CN.md` 的命令索引重新生成为 133 条（与 `kn help` 一致）
 - 字体能力矩阵补上实测边界：文本/表格/形状/图例已验证生效；图表标题/轴标签/数据标签改 `paragraph_styles` 不动画面
 - 确认 `kn schema --json` 仍正常（单类型 / 全包统计两种用法都可用）
+
+## 2026-12-03 18:53 · 发现 bg-gradient 会写坏文件（Keynote 打不开）
+
+- 试 `kn slide … bg-gradient="#FF6B6B,#4ECDC4"`：命令成功、`check` 引用完整
+- 但 Keynote 打开该文件时**卡住**（AppleEvent 超时 -1712），重试两次、重启 Keynote 后仍如此
+- 说明渐变背景的写入缺关键字段（`TSP.Color.model` 或 gradient 的其它必填项）
+- 已把这一条写进 `docs/verification-status.zh-CN.md` 的「重要限制」，并在指南里标注「渐变背景暂不可靠，用纯色背景」
+- 未修：需要一份「Keynote 自己设的渐变背景」样本做对照
