@@ -352,3 +352,29 @@ TSDGetShapeStylePresetOverviewAgentTool
 | TSCalculationEngine | 68 KB | 2 |
 
 **TSCalculationEngine 只有 2 个符号**——说明真正的计算引擎逻辑在 TSTables 里（TSCE* 类）。
+
+## 十五、形状类型的真实机制
+
+**关键**：`TSD.ShapeArchive` **没有** `shape_type` 字段！
+
+```proto
+message ShapeArchive {
+  required .TSD.DrawableArchive super = 1;
+  optional .TSP.Reference style = 2;
+  optional .TSD.PathSourceArchive pathsource = 3;   ← 形状的路径在这里
+  ...
+}
+```
+
+**结论**：形状类型（矩形/椭圆/三角）**不是枚举字段**，而是用 `pathsource`（贝塞尔路径）描述的。
+
+- 矩形 = 4 个点的闭合路径
+- 椭圆 = 4 个控制点的贝塞尔曲线
+- 三角 = 3 个点
+
+**改进路径**（如果以后要做）：
+1. 用 `kn insert-shape` 插入矩形
+2. 改它的 `pathsource` 为椭圆/三角的路径点
+
+**成本**：需要知道每种形状的精确路径参数（比例、控制点）。
+**务实**：暂不做——API 层用 AppleScript 不方便，proto 层改路径成本高。
