@@ -920,3 +920,16 @@ message ASTNodeArchive {
 - 改 #1220770 的 `char_properties.font_size=140`：读回确认 140，**导出画面标题字号不变**
 - 说明字号还有更深层来源（`SlideArchive.bodyParagraphStyles` / `titlePlaceholder` 字段）
 - `docs/text-style-path.zh-CN.md` 已更新
+
+## 2026-12-03 21:23 · 对比法揭示标题字号的真实改法
+
+方法：Keynote 手动改字号 → 保存 → `kn diff` 对比
+
+| 项 | 改前 | 改后 |
+|---|---|---|
+| storage #1221885 的 para_style 引用 | #1220771 | **#1223471（新建）** |
+| font_size | 60 | 140 |
+
+**结论：Keynote 改字号是「新建样式对象 + 改引用」，不是改原样式**
+- 这解释了为什么直接改 #1220771 无效（原样式被共享，静态改动被忽略）
+- 正确的做法：新建 ParagraphStyleArchive → 改 storage 的 para_style 引用 → 注册进样式表
