@@ -61,28 +61,26 @@ pub fn sample_deck_table() -> Option<PathBuf> {
     p.exists().then_some(p)
 }
 
-/// 测试专用临时目录（进程级，测试结束不自动删，便于失败排查）。
+/// 测试专用临时目录（进程级）。
+///
+/// **清理策略（2026-12-04 修订）**：每次调用时删除**所有其他进程**留下的
+/// `kn-test-*` 目录（旧逻辑只删超过 1 小时的，测试跑得快，新目录不被清，
+/// 会迅速累积到几十 GB）。当前进程有独立前缀，并行测试互不影响。
 pub fn temp_dir(tag: &str) -> PathBuf {
-    // 顺手清理超过 1 小时的旧测试目录（避免大样本复制累积占满磁盘）
+    let my_prefix = format!("kn-test-{}-{}", tag, std::process::id());
+    // 全清其他进程（以及本进程其它 tag）遗留的 kn-test-* 目录
     if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
         for e in rd.flatten() {
             let name = e.file_name();
             let n = name.to_string_lossy();
-            if n.starts_with("kn-test-") {
-                if let Ok(md) = e.metadata() {
-                    if let Ok(el) = md.modified() {
-                        if el.elapsed().map(|d| d.as_secs() > 3600).unwrap_or(false) {
-                            let _ = std::fs::remove_dir_all(e.path());
-                        }
-                    }
-                }
+            if n.starts_with("kn-test-") && n != my_prefix {
+                // 本进程的其它 tag 也删——它们不会再被本次 run 使用
+                let _ = std::fs::remove_dir_all(e.path());
             }
         }
     }
     let mut p = std::env::temp_dir();
-    p.push(format!("kn-test-{tag}-{}", std::process::id()));
-    // 先清理同名旧目录（同一进程重复调用时），避免临时文件累积
-    let _ = std::fs::remove_dir_all(&p);
+    p.push(&my_prefix);
     let _ = std::fs::create_dir_all(&p);
     p
 }
