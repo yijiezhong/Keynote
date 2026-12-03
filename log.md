@@ -646,3 +646,10 @@ message ASTNodeArchive {
 - 导出 `add-row` 后的文件：6 行正常显示，但**表格变高后超出页面边界**（最后一行贴到页脚）
 - 说明增行不会自动缩放行高，需配合 `set-table-size --row-height` 手动调整
 - `write-capabilities.zh-CN.md` 已更新（✅ 实测 + 注意事项）
+
+## 2026-12-03 20:48 · 文字基线/字距无法验证（样本标题为空）
+
+- `text-style --baseline 30` 写入成功（新样式 ident=7034529）、check 通过
+- 但 `表格条件高亮样本.key` 的 `slide:1/title` 是空占位符，改基线看不出效果
+- 参数格式注意：是 `--baseline 30`（双横线 + 空格），不是 `baseline=30`
+- 结论：需要一份「标题/正文有实际文字」的小样本才能验证
