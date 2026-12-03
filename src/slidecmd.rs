@@ -158,7 +158,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
     let _ = reflect::set_path(&mut style_msg, "super.is_variation", "true");
     let new_id = crate::textcmd::max_ident(&docs) + 1;
     let type_id = schema::type_id(&style_type).ok_or("registry 缺幻灯片样式")?;
-    let blob = style_msg.encode_to_vec();
+    let blob0 = style_msg.encode_to_vec();
+    // 在 TSP.Color 末尾补 Keynote 私有字段 13（float 1.0），递归重建保证长度前缀正确
+    let blob = crate::iwa::append_bytes_at_path(&blob0, &[11, 1, 2, 2, 1], &[0x6d, 0x00, 0x00, 0x80, 0x3f]);
     let (sdi, ssi, _soi) = write::find_object(&docs, style_ident, "").ok_or("找不到幻灯片样式")?;
     let tpl = docs[sdi].segs[ssi].clone();
     crate::textcmd::append_object(&mut docs, sdi, type_id, blob, new_id, Some(&tpl));

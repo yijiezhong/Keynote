@@ -475,6 +475,50 @@ pub fn replace_payload(payload: &[u8], old: &[u8], new: &[u8]) -> Result<(Vec<u8
 }
 
 
+/// 递归重建 protobuf 字节树，在指定路径的内层消息末尾追加 5 字节，
+/// 由重建过程自动修正所有外层长度前缀。
+/// 路径示例：[11, 1, 2, 2, 1] = SlideStyle.f11(slide_properties).f1(fill).f2(gradient).f2(stops).f1(color)
+pub fn append_bytes_at_path(blob: &[u8], path: &[u64], extra: &[u8]) -> Vec<u8> {
+    fn walk(buf: &[u8], path: &[u64], depth: usize, extra: &[u8]) -> Vec<u8> {
+        let Ok(nodes) = pb_parse_nodes(buf) else { return buf.to_vec() };
+        let mut out = Vec::with_capacity(buf.len() + 16);
+        for n in nodes.iter() {
+            let on_path = path.get(depth) == Some(&n.field);
+            match &n.value {
+                NodeValue::Bytes(v) => {
+                    let inner = if on_path && depth + 1 == path.len() {
+                        let mut b = v.clone();
+                        b.extend_from_slice(extra);
+                        b
+                    } else if on_path {
+                        walk(v, path, depth + 1, extra)
+                    } else {
+                        v.clone()
+                    };
+                    uvarint_encode(&mut out, (n.field << 3) | 2);
+                    uvarint_encode(&mut out, inner.len() as u64);
+                    out.extend_from_slice(&inner);
+                }
+                NodeValue::Varint(v) => {
+                    uvarint_encode(&mut out, (n.field << 3) | 0);
+                    uvarint_encode(&mut out, *v);
+                }
+                NodeValue::F32(b) => {
+                    uvarint_encode(&mut out, (n.field << 3) | 5);
+                    out.extend_from_slice(b);
+                }
+                NodeValue::F64(b) => {
+                    uvarint_encode(&mut out, (n.field << 3) | 1);
+                    out.extend_from_slice(b);
+                }
+            }
+        }
+        out
+    }
+    walk(blob, path, 0, extra)
+}
+
+
 #[cfg(test)]
 mod tests {
     #[test]
