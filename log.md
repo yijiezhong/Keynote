@@ -1419,3 +1419,5 @@ message ASTNodeArchive {
 - `kn diff <a> <b> --page N`：只显示第 N 页的对象差异（页码 1 基；文档级对象 page=0，不受过滤影响）
 - 实现：用 `object::index` 建 ident→page 映射，两侧任一侧能定位到页即可
 - 测试：`tests/diff.rs` 新增 2 条（page 1 有输出 / page 9 排除第 1 页对象）
+
+- 补充：页过滤只对「能定位到具体页」的对象生效；文档级对象（page=0）始终显示，这是当前实现的已知边界
