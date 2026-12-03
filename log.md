@@ -1757,3 +1757,26 @@ ChartStyle.f10000:
 2. 或 `ChartArchive.f7`（grid，399 字节）——数据网格里每格可能有显示选项
 
 **下一步**：试 `ChartArchive.f7`（grid）——它只有 399 字节，比 3169 好处理。
+
+## 2026-12-04 00:40 · grid（ChartArchive.f7，399 字节）是数据网格，无 labels 开关
+
+```
+grid:
+  f1 ×2 = 8 字节（行列数）
+  f2 ×4 = 6 字节（列名引用）
+  f3 ×2 = 44 字节（行名引用）
+  f4    = 252 字节（数据/格式）
+```
+
+**判断**：纯数据网格结构，没有「标签显示」开关。
+
+**已排除的位置（累计）**：
+1. `ChartNonStyle.f10000.f21` → title ✅（已修复）
+2. `ChartNonStyle.f10000.f22-f28` → 无效果
+3. `ChartSeriesNonStyle.f10001-3` → 无效果
+4. `ChartStyleArchive.f10000` → 样式表
+5. `ChartArchive.f7`（grid）→ 数据网格
+
+**剩下唯一嫌疑**：`ChartSeriesStyleArchive.f10000`（3169 字节，每系列一份）。
+
+**结论**：labels 在下一层，需要解析 3169 字节的嵌套结构。
