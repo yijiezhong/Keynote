@@ -1003,3 +1003,10 @@ message ASTNodeArchive {
 - 之前用 30 看不出（偏移量相对行高太小）
 - `write-capabilities.zh-CN.md`：基线从 ⚠️ 升级为 ✅ 实测（附注意事项）
 - 同批次的「大小写」仍无法验证（中文无大小写，需要英文样本）
+
+## 2026-12-03 21:34 · 大小写验证生效（最后一个文字属性）
+
+- 造了英文样本 `tests/samples/英文验证样本.key`（标题 English Sample + 正文）
+- `text-style … "slide:1/title" --caps all` → 导出后标题变成 **ENGLISH SAMPLE**（全大写）
+- `write-capabilities.zh-CN.md`：大小写从 ⚠️ 升级为 ✅ 实测
+- **文字样式的 10 个属性全部验证完毕**（8 个生效 + 1 个不渲染 + 1 个已确认）
