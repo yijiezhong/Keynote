@@ -148,3 +148,72 @@
 | `kn schema` | proto 类型 |
 | `kn edit` | IWA 字节替换 |
 | `kn batch` | 批量处理 |
+
+## 三、其他命令（矩阵补充）
+
+### 对象操作
+
+| 命令 | 作用 |
+|---|---|
+| `kn align` | 多对象对齐（左/右/上/下/居中） |
+| `kn object` / `object-props` | 对象通用属性/锁定/题注 |
+| `kn path` | 形状路径编辑 |
+| `kn media` / `media-props` / `media-set` | 媒体对象 |
+| `kn image-mask` | 图片遮罩 |
+| `kn image-props` | 图片属性 |
+
+### 文字进阶
+
+| 命令 | 作用 |
+|---|---|
+| `kn columns` | 分栏 |
+| `kn dropcap` | 首字下沉 |
+| `kn tabs` | 制表位 |
+| `kn list` | 列表（项目符号） |
+| `kn comment-*` | 批注（get/set/add） |
+
+### 图表进阶
+
+| 命令 | 作用 |
+|---|---|
+| `kn chart-data` | 图表数据 |
+| `kn chart-axis` | 坐标轴 |
+| `kn chart-style` | 图表样式 |
+
+### 幻灯片/母版
+
+| 命令 | 作用 |
+|---|---|
+| `kn layouts` | 列出所有版式 |
+| `kn layout-add` | 新建版式 |
+| `kn change-layout` | 换版式 |
+| `kn master` | 母版 |
+| `kn change-layout` | 改版式 |
+
+### 构建/动画
+
+| 命令 | 作用 |
+|---|---|
+| `kn build` | 构建动画 |
+| `kn builds-list` | 列出构建（`builds` 别名） |
+
+### 链接/备注
+
+| 命令 | 作用 |
+|---|---|
+| `kn link` / `link-get` / `links` | 链接 |
+| `kn note` / `append-note` | 备注（`set-note` 别名） |
+
+### 调试/底层
+
+| 命令 | 作用 |
+|---|---|
+| `kn dump` | 导出对象字节 |
+| `kn refs` | 引用关系 |
+| `kn registry` | 类型注册表 |
+| `kn get` | 按路径读字段 |
+| `kn audit` | 审计 |
+| `kn doc-props` | 文档属性 |
+| `kn colors` | 颜色列表 |
+| `kn info` | `verify` 别名 |
+| `kn insert-image-paste` | 粘贴图片 |
