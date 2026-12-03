@@ -2201,3 +2201,21 @@ chart.preset → ChartStylePreset.f2 (legend_style)
 | legend-x/y/w/h / type / series-direction | ✅ 原有 |
 | style-color | ⚠️ 实现但需正确索引 |
 | labels / legend | ❌ |
+
+## 2026-12-04 03:55 · legend=on/off 仍未找到（ChartArchive f18-f24 无效）
+
+**已试**：
+- `ChartNonStyle.f10000.f20`（proto 名 `tschchartinfodefaultshowlegend`）→ 无效
+- `ChartArchive.f18-f24` 全设 1 → 无效
+
+**nm 线索**：`GSSPChartGenericPropertyMap.mShowLegend` / `mDefinedShowLegend`
+——说明「通用属性映射」里有一个 ShowLegend，但不知道对应哪个 proto 字段。
+
+**可能**：`ChartArchive` 的某个 ext（不是 f10000），或 `GSSPChartGenericPropertyMap` 对应的对象还没找到。
+
+**决定**：legend 显示开关暂停（已投入 3 轮）。`legend-x/y/width/height`（位置尺寸）已经能用。
+
+**图表参数最终**：
+- ✅ 可用 10 个
+- ⚠️ 部分 1 个（style-color 需索引）
+- ❌ 不可用 2 个（labels / legend）
