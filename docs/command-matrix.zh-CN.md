@@ -217,3 +217,23 @@
 | `kn colors` | 颜色列表 |
 | `kn info` | `verify` 别名 |
 | `kn insert-image-paste` | 粘贴图片 |
+
+## 四、依赖 Keynote 的命令（需要打开文件）
+
+这些命令用 **AppleScript** 实现，需要 Keynote 打开源文件才能工作：
+
+| 命令 | 原因 |
+|---|---|
+| `kn new` | 新建文档（Keynote 生成模板） |
+| `kn add-slide` | 新页（Keynote 版式系统） |
+| `kn change-layout` | 换版式（Keynote 版式系统） |
+| `kn insert-image-paste` | 粘贴图片（剪贴板） |
+| `kn insert-shape` | 插形状（AppleScript） |
+| `kn export-pdf` / `export-png` | 导出（Keynote 渲染） |
+| `kn dup-slide` | 复制页（AppleScript） |
+
+**正确用法**：先 `open -a Keynote <文件>`，再跑命令。
+
+**其余命令都是纯 IWA 操作**（不需要 Keynote 打开），例如：
+- 读：`texts` / `shapes` / `tables` / `charts` / `slides` / `verify` / `check`
+- 写：`set-text` / `chart` / `del-*` / `replace-text` / `shape` / `table-*`
