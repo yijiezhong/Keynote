@@ -619,6 +619,26 @@ MIT。详见仓库根目录 [MIT 许可证](../LICENSE)。
 
 
 
+
+### 图表标题与数据标签颜色（2026-12 新增）
+
+```bash
+# 显示/隐藏标题
+kn chart 文件.key 输出.key chart:ident title=on
+kn chart 文件.key 输出.key chart:ident title=off
+
+# 数据标签颜色
+kn chart 文件.key 输出.key chart:ident label-color=black
+kn chart 文件.key 输出.key chart:ident label-color=white
+```
+
+**原理**：
+- `title` → 改 `ChartNonStyleArchive.f10000.f21`（0=隐藏 1=显示）
+- `label-color` → 改每个 `ChartSeriesStyleArchive.f10000.f19`（0=黑 1=白）
+
+**注意**：改这两个参数时内部会改**多个 IWA 对象**，所以用 `save_docs` 全量写
+（不是 `save_rewrite`）——这是实现细节，用户不用管。
+
 ### 渐变背景（目前唯一可行的方法）
 
 `kn slide … bg-gradient=` 写出来的渐变**Keynote 不渲染**（已排除 10 个方向，原因未明）。

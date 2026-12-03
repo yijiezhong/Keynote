@@ -82,8 +82,9 @@
 | 图例位置/尺寸 | `chart … legend-x/y/width/height` | ✅ 实测（直接改 ChartArchive 字段） |
 | 图例字号 | `chart … legend-size=N` | ❌ **空操作**（clippy 确认变量未使用） |
 | 图例颜色 | `chart … legend-color=#RRGGBB` | ❌ **空操作**（同上） |
-| 数据标签显示 | `chart … labels=on/off` | ❌ **空操作**（clippy 确认 `chart_labels` 变量未使用） |
-| 标题显示 | `chart … title=on/off` | ❌ **参数是空操作**（源码里 `chart_title` 变量解析后从未使用）。标题数据在 `ChartNonStyleArchive` 的 ext 字段 **f10000** 里（含中文字符串），修复需解析该嵌套结构 |
+| 数据标签显示 | `chart … labels=on/off` | ❌ **空操作**（6 个位置已排除，未找到字段） |
+| 数据标签颜色 | `chart … label-color=black\|white` | ✅ **实测生效**（改 `ChartSeriesStyleArchive.f10000.f19`） |
+| 标题显示 | `chart … title=on/off` | ✅ **实测生效**（改 `ChartNonStyleArchive.f10000.f21`） |
 | 预设样式字号 | `chart … style-font=<idx> style-size=` | ✅ 实测（idx 0-4 影响数据标签） |
 | 预设样式颜色 | `chart … style-color=<idx> #RRGGBB` | ❌ **空操作**（clippy 确认 `style_color` 变量未使用） |
 
