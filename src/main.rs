@@ -662,6 +662,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("已写出 {}（R{row}C{col} = SUM({r1},{c1}:{r2},{c2})，公式 key={key}）", args[2]);
             Ok(())
         }
+        Some("registry") => {
+            // 列出 IWA 类型注册表（可选按模块前缀过滤，如 TSCE / TST / KN）
+            let filter = args.get(1).cloned().unwrap_or_default();
+            let json: serde_json::Value = serde_json::from_str(include_str!("../proto/registry.json"))
+                .map_err(|e| format!("registry.json 解析失败：{e}"))?;
+            let mut rows: Vec<(u32, String)> = Vec::new();
+            if let Some(obj) = json.as_object() {
+                for (k, v) in obj {
+                    let Ok(id) = k.parse::<u32>() else { continue };
+                    let Some(name) = v.as_str() else { continue };
+                    if filter.is_empty() || name.starts_with(&format!("{filter}.")) {
+                        rows.push((id, name.to_string()));
+                    }
+                }
+            }
+            rows.sort();
+            for (id, name) in &rows {
+                println!("{id:>6}  {name}");
+            }
+            println!("共 {} 条{}", rows.len(), if filter.is_empty() { String::new() } else { format!("（模块 {filter}）") });
+            Ok(())
+        }
         Some("check") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let verbose = args.iter().any(|a| a == "-v" || a == "--verbose");

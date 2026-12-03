@@ -1277,3 +1277,11 @@ message ASTNodeArchive {
 
 - 转做其他能力（不再在公式上盲试）
 - 候选：`TSCE.CellRecordTileArchive` 的读、`TST.HiddenStateFormulaOwnerArchive` 的结构、或者 kn 现有命令的空白点
+
+## 2026-12-03 18:29 · 新增 kt registry 命令 + IWA 类型覆盖报告
+
+- `kn registry [模块前缀]`：列出 IWA 类型注册表（如 `kn registry TSCE` 列出 11 条）
+- 新增 `docs/registry-coverage.zh-CN.md`：记录 proto 1349 消息 vs registry 632 映射的差异
+- **重要发现**：TSCE 有 101 个 proto 消息，但只有 11 个有 type-id——其余 90 个是内联消息（作为父消息字段存在，不独立存储）
+- 这解释了公式命令的方向是对的（FormulaArchive 内联在 ListEntry 里），缺的只是 Cell 引用方式
+- 测试：`tests/registry.rs`
