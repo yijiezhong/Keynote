@@ -1688,3 +1688,20 @@ ChartArchive.f17 (×6) → ChartSeriesStyleArchive
 - ❌ 空操作：`labels` / `style-color` / `legend-font` / `legend-size` / `legend-color`（5 个）
 
 `docs/write-capabilities.zh-CN.md` 已更正。
+
+## 2026-12-04 00:20 · ChartNonStyle f22-f28 全部无效果
+
+**尝试**：在 `ChartNonStyleArchive.f10000` 里同时设 `f22`~`f28` = 1 → 导出：
+**画面完全没变**（标题仍隐藏，数据标签仍显示）。
+
+**结论**：`ChartNonStyleArchive.f10000` 里只有 `f21`（标题可见性）是有用的，
+其他 f2x 字段不是 labels / legend 开关。
+
+**已排除**：
+- ChartNonStyle.f10000.f21 → title ✅（已修复）
+- ChartNonStyle.f10000.f22-f28 → 无效果
+- ChartSeriesNonStyle.f10001-3 → 无效果
+- ChartSeriesStyleArchive.f10000（3169 字节）→ 未挖
+
+**下一步**：labels / legend 相关可能在 `ChartSeriesStyleArchive.f10000`（3169 字节）
+或 `ChartStyleArchive.f10000`（3567 字节）里，需要递归解析。
