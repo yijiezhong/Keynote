@@ -564,7 +564,7 @@ pub fn list_formulas(path: &str, ref_str: &str, json_out: bool) -> Result<usize,
     for (_id, (t, b)) in &map {
         if schema::type_name(*t) != Some("TST.TableDataList") { continue }
         let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
-        if tdl.list_type != 2 { continue }
+        if tdl.list_type != 3 { continue }  // FORMULA=3
         for e in &tdl.entries {
             let Some(f) = &e.formula else { continue };
             if json_out {
@@ -613,7 +613,7 @@ pub fn set_sum_formula(
     for (id, (t, b)) in &map {
         if schema::type_name(*t) != Some("TST.TableDataList") { continue }
         let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
-        if tdl.list_type != 2 || tdl.entries.is_empty() { continue }
+        if tdl.list_type != 3 { continue }  // FORMULA=3
         fmt_tables.push((*id, tdl));
     }
     if fmt_tables.is_empty() { return Err("找不到表格数据表（list_type=2）".into()) }
@@ -651,6 +651,10 @@ pub fn set_sum_formula(
     let c = (col - 1) as usize;
     let Some(Some(cell)) = cells.get_mut(c) else { return Err("该单元格为空".into()) };
     if cell.len() < 36 { return Err("该单元格不支持公式（需数字格）".into()) }
+    // 公式格 = 原格 + 4 字节 key（36 → 40）
+    if cell.len() == 36 {
+        cell.extend_from_slice(&[0, 0, 0, 0]);
+    }
     let n = cell.len();
     cell[n - 4..].copy_from_slice(&key.to_le_bytes());
     let (nb, no, nc) = crate::table::rebuild_cells(&cells);

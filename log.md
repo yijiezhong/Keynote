@@ -1184,3 +1184,23 @@ message ASTNodeArchive {
 - 唯一可行的是**在最终写盘前操作原始字节**（不经过 prost 解码）
 - 这条需要改 `save_docs` 或写一个「字节补丁」工具，成本较高
 - 本轮到此，下次再试
+
+## 2026-12-03 22:20 · 重大发现：公式存储是 list_type=3，不是 2
+
+**根因**：`table-formulas` 和 `table-formula` 都查 `list_type=2`（FORMAT），
+但公式实际存在 **`list_type=3`（FORMULA）** 的 TableDataList 里！
+
+修复后：
+- `table-formulas 表格公式样本.key table:7031029` → **读出 2 条公式**（key=1/2，各 2 个 AST 节点）
+- AST 结构：`NODE0 type=67`（COLON_TRACT 范围）+ `NODE1 type=16`（FUNCTION，fn=168 = SUM）
+- 与 kn 的 `sum_formula` 构造的完全一致
+
+**`table-formula` 也已修复**：
+- 找 list_type=3 的 DataList
+- Cell 从 36 字节扩到 40 字节（尾部 4 字节 = 公式 key）
+- 写入后 `table-formulas` 能读出（host_row=4, host_column=2 正确）
+
+**但 R5C3 仍显示原值 6（不计算）**——还差「计算引擎登记」这一步。
+
+下一步：对比公式样本的 `CalculationEngineArchive` / `FormulaOwnerDependenciesArchive`，
+看引擎需要什么记录才会重算。
