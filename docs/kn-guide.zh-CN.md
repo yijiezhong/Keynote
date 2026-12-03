@@ -288,7 +288,7 @@ cargo build --release
 
 | 命令 | 情况 |
 |---|---|
-| `table-style … v-align=` | 写入成功，画面不变 |
+
 | `text-style … --outline` | 同上 |
 | `table-formula` | 公式写入成功，不参与计算 |
 | `table-cond-rule` | 规则写入成功，不触发重算 |
