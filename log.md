@@ -3199,3 +3199,19 @@ fill / header-fill（填充）
 - `--opacity` ❌
 
 **已确认**：需要对照样本才能修。
+
+## 2026-12-04 17:10（新 goal 第 6 轮）· style-color 用绿色重测也无效
+
+**测试**：`chart … "style-font=0" "style-color=#00FF00"`（绿色，明显不同于蓝）→ 导出**无变化**（图例还是蓝色）。
+
+**结论**：`style-color` **确实无效**（和之前判断一致）。
+
+**已排除「原值相同」的干扰**（绿色 vs 蓝色差异明显）。
+
+**累计确认无效的图表参数**：
+- `labels`（12 处排除）
+- `legend=on/off`
+- `style-color`（绿色也无效）
+- `chart-style --fill/--opacity`（洋红也无效）
+
+**全部需要对照样本**。
