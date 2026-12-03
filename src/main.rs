@@ -657,8 +657,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("table-formulas") => {
-            if args.len() < 3 { eprintln!("用法: kn table-formulas <deck> <表格引用>"); std::process::exit(2); }
-            tablecmd::list_formulas(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
+            if pos.len() < 2 { eprintln!("用法: kn table-formulas <deck> <表格引用> [--json]"); std::process::exit(2); }
+            tablecmd::list_formulas(pos[0], pos[1], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("table-formula") => {
@@ -701,15 +702,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("table-deps") => {
-            if args.len() < 2 { eprintln!("用法: kn table-deps <deck>"); std::process::exit(2); }
-            let ref_str = args.get(2).cloned().unwrap_or_default();
-            tablecmd::list_dependencies(&args[1], &ref_str).map_err(|e| e.to_string())?;
+            let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
+            if pos.is_empty() { eprintln!("用法: kn table-deps <deck> [--json]"); std::process::exit(2); }
+            let ref_str = pos.get(1).map(|s| s.to_string()).unwrap_or_default();
+            tablecmd::list_dependencies(pos[0], &ref_str, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("table-cond-rules") => {
-            if args.len() < 2 { eprintln!("用法: kn table-cond-rules <deck>"); std::process::exit(2); }
-            let ref_str = args.get(2).cloned().unwrap_or_default();
-            tablecmd::list_cond_rules(&args[1], &ref_str).map_err(|e| e.to_string())?;
+            let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
+            if pos.is_empty() { eprintln!("用法: kn table-cond-rules <deck> [--json]"); std::process::exit(2); }
+            let ref_str = pos.get(1).map(|s| s.to_string()).unwrap_or_default();
+            tablecmd::list_cond_rules(pos[0], &ref_str, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("table-cond-rule") => {

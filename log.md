@@ -397,3 +397,9 @@ message ASTNodeArchive {
 - 原因：`usage()` 是手写清单，加命令时只改了 match 分支
 - 已全部补上；新增测试 `tests/help.rs` 校验帮助里必须包含这些命令
 - 日志整理：主文件 1423 → 386 行，早期 126 条归档到 `log-archive.md`
+
+## 2026-12-03 18:45 · 表格新命令支持 --json
+
+- `table-formulas` / `table-deps` / `table-cond-rules` 都支持 `--json`（逐行 JSON 对象，便于脚本处理）
+- 顺带修了参数解析：带 `--json` 时之前的逻辑把它当成位置参数
+- 测试：`tests/jsonout.rs`（JSON 行可解析）

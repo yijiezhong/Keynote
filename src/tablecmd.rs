@@ -554,7 +554,7 @@ pub fn set_cond_flag(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, on
 }
 
 /// 列出表格里的公式（TableDataList 条目中带 formula 的）。
-pub fn list_formulas(path: &str, ref_str: &str) -> Result<usize, String> {
+pub fn list_formulas(path: &str, ref_str: &str, json_out: bool) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let model_id = resolve_model(&map, ref_str)?;
@@ -567,6 +567,12 @@ pub fn list_formulas(path: &str, ref_str: &str) -> Result<usize, String> {
         if tdl.list_type != 2 { continue }
         for e in &tdl.entries {
             let Some(f) = &e.formula else { continue };
+            if json_out {
+                println!("{{\"key\":{},\"nodes\":{},\"host_row\":{:?},\"host_column\":{:?}}}",
+                    e.key, f.ast_node_array.ast_node.len(), f.host_row, f.host_column);
+                n += 1;
+                continue;
+            }
             println!(
                 "公式 key={} 节点数={} host=({:?},{:?})",
                 e.key,
@@ -659,7 +665,7 @@ pub fn set_sum_formula(
 }
 
 /// 列出表格里公式的依赖记录（CellRecordTileArchive：哪些格参与了计算）。
-pub fn list_dependencies(path: &str, _ref_str: &str) -> Result<usize, String> {
+pub fn list_dependencies(path: &str, _ref_str: &str, json_out: bool) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut n = 0usize;
@@ -667,6 +673,14 @@ pub fn list_dependencies(path: &str, _ref_str: &str) -> Result<usize, String> {
         if schema::type_name(*t) != Some("TSCE.CellRecordTileArchive") { continue }
         let Ok(tile) = <crate::tsce::CellRecordTileArchive as Message>::decode(b.as_slice()) else { continue };
         if tile.cell_records.is_empty() { continue }
+        if json_out {
+            for r in &tile.cell_records {
+                println!("{{\"tile\":{},\"row\":{},\"column\":{},\"cycle\":{},\"has_precedents\":{}}}",
+                    id, r.row, r.column, r.is_in_a_cycle.unwrap_or(false), r.has_calculated_precedents.unwrap_or(false));
+            }
+            n += 1;
+            continue;
+        }
         println!(
             "依赖块 #{id}：row_begin={} col_begin={} 记录 {} 条",
             tile.tile_row_begin, tile.tile_column_begin, tile.cell_records.len()
@@ -687,7 +701,7 @@ pub fn list_dependencies(path: &str, _ref_str: &str) -> Result<usize, String> {
 }
 
 /// 列出条件高亮规则（TST.ConditionalStyleSetArchive）。
-pub fn list_cond_rules(path: &str, _ref_str: &str) -> Result<usize, String> {
+pub fn list_cond_rules(path: &str, _ref_str: &str, json_out: bool) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut total = 0usize;
@@ -695,6 +709,17 @@ pub fn list_cond_rules(path: &str, _ref_str: &str) -> Result<usize, String> {
         if schema::type_name(*t) != Some("TST.ConditionalStyleSetArchive") { continue }
         let Ok(set) = <crate::tst::ConditionalStyleSetArchive as Message>::decode(b.as_slice()) else { continue };
         let rules = set.rules.as_ref().map(|r| r.rule.len()).unwrap_or(0);
+        if json_out {
+            if let Some(rs) = &set.rules {
+                for (i, r) in rs.rule.iter().enumerate() {
+                    let style = r.cell_style.identifier;
+                    let nodes = r.predicate.as_ref().map(|p| p.formula.as_ref().map(|f| f.ast_node_array.ast_node.len()).unwrap_or(0)).unwrap_or(0);
+                    println!("{{\"set\":{},\"index\":{},\"style\":{},\"predicate_nodes\":{}}}", id, i, style, nodes);
+                }
+            }
+            total += 1;
+            continue;
+        }
         println!("条件高亮 #{id}：ruleCount={} rules={}", set.rule_count, rules);
         if let Some(rs) = &set.rules {
             for (i, r) in rs.rule.iter().enumerate() {
