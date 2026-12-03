@@ -1127,3 +1127,26 @@
 - 三份样本（表格样本1 / 样例 / 条件高亮样本）都只有 `FormulaOwnerDependenciesArchive`，没有 FormulaArchive 对象
 - 推断：Keynote 不把公式存成独立 IWA 对象（而是内联在表格的某个未在 proto 里定义的字段），因此 kn 无法定位
 - 结论：表格公式暂停，需要 iWork 格式的额外公开资料或逆向 Keynote 本体才能继续
+
+## 2026-12-03 18:07 · 逆向 Keynote 本体：第一轮（Ghidra 超时，策略调整）
+
+### 已确认事实
+
+- Keynote 主二进制仅 585KB（启动器），实际代码在 301MB 的 Frameworks 里
+- 核心框架：TSCharts 97M / Keynote 29M / TSTables 23M / TSDrawables 19M / TSApplication 18M / TSPersistence
+- `TSCE::FormulaArchive` 的 protobuf 方法确实在 TSTables 里（_InternalParse / default_instance / _InternalSerialize）
+- TSPersistence 里有 `TSP::ArchiveInfo`（IWA 包装头，含 type 字段）
+- **没有任何 `archiveType()` / `archiveTypeId` 符号**——类型 id 不在被符号化的 C++ 方法里
+- `proto/registry.json` 里 TSCE 只有 4000-4011 共 10 个，FormulaArchive 无 id；TST 在 6000-6384
+
+### 障碍
+
+- Hopper：需要 Apple Events 授权（DSH 里被系统拒绝）
+- Ghidra：26MB arm64 切片导入+分析超过 330 秒默认超时；已把 `ghidra.startup_timeout_ms` 调到 1800000（30 分钟）
+- 网络：github.com / npm 可达，raw.githubusercontent 超时；拿不到 cupertino-files 的公开 type-registry.json
+
+### 下一轮策略
+
+1. 用 Frida 动态插桩（REA instrument_with_frida）：hook IWA 写入路径，记录 (type_id, 类名) 对
+2. 或先逆向 `TSP::ArchiveInfo` 的 setter 调用方，找静态类型表
+3. 拿到 FormulaArchive 的 id 后：补 registry + 补 proto + 实现 table-formulas / table-formula
