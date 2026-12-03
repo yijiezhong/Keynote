@@ -2374,3 +2374,18 @@ shape.1.1.2 = size
 
 **效果**：所有命令的文件不存在错误都带路径了。
 顺带给「不是有效 .key」的情况也加了提示。
+
+## 2026-12-04 06:30 · save 函数错误加路径（部分生效）
+
+**改进**：`save_docs` / `save_rewrite` 的 `File::open` / `ZipArchive::new` 错误加了路径。
+
+**未完全生效**：`set-text` 写入 `/nonexistent-dir/out.key` 时仍报
+`Error: "No such file or directory (os error 2)"`——说明错误发生在**更早**（`File::create` 之前），
+或 `set-text` 用了别的 save 函数。
+
+**已改进的**：
+- `load_docs` 错误带路径
+- `ident_map` / `types_impl` / `verify_impl` 错误带路径
+- `save_docs` / `save_rewrite` 的读取错误带路径
+
+**剩余**：`File::create` 的错误（目标目录不存在/磁盘满）仍不带路径。
