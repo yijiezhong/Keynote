@@ -319,3 +319,36 @@ Keynote 的公式 AST 有 **24 种节点类**：
 
 **现在的做法**：五种计算都用 SUM 的 AST（fn=168），结果由 kn 自己算。
 画面显示正确，但在 Keynote 里点开单元格看公式会显示成 SUM。
+
+## 十三、形状预设（TSDrawables，nm/strings 提取）
+
+**形状类型字符串**（内核支持）：
+```
+ellipse / triangle / arrow / diamond / star
+```
+
+**预设系统**：
+```
+shape_style_presets
+ShapeApplyPresetCommandArchive
+TSDGetShapeStylePresetOverviewAgentTool
+```
+
+**关键发现**：
+- 形状类型**在内核支持**（TSDrawables 有这些字符串）
+- 但 **AppleScript 不暴露**（sdef 里 shape 类没有 shape type 属性）
+- 所以 `insert-shape` 只能用默认矩形
+
+**改进方向**：用 kn 的 proto 层直接改 `TSD.ShapeArchive.shape_type`（不通过 AppleScript）。
+需要先创建一个形状（AppleScript 插入矩形），再改它的 shape_type 字段。
+
+## 十四、各 framework 规模（lipo thin 后）
+
+| Framework | 大小 | 符号数 |
+|---|---|---|
+| TSCharts | 15.3 MB | 10380 |
+| TSTables | 26.1 MB | 18990 |
+| TSDrawables | 12.5 MB | 9060 |
+| TSCalculationEngine | 68 KB | 2 |
+
+**TSCalculationEngine 只有 2 个符号**——说明真正的计算引擎逻辑在 TSTables 里（TSCE* 类）。
