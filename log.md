@@ -1298,3 +1298,32 @@ message ASTNodeArchive {
 - 样本 1 读出的依赖块：3 个（R5C2 单条、R2C1/R2C2、R1C1/R1C2…）
 - 用途：查看公式的依赖关系图，也为将来打通公式计算提供观测手段
 - 测试：`tests/tabledeps.rs`
+
+## 2026-12-03 18:32 · 找到 CellType 枚举（formula=4），但改 Cell 头仍不计算
+
+### 发现
+
+`TST.CellType` 枚举（proto/TSTArchives.proto:14）：
+
+| 值 | 类型 |
+|---|---|
+| 2 | numberCellType（普通数字格，与观察到的 `05 02` 吻合） |
+| 3 | textCellType |
+| **4** | **formulaCellType** |
+| 5 | dateCellType |
+| 6 | boolCellType |
+| 8 | formulaErrorCellType |
+
+### 试验
+
+- 把 R5C3 的 Cell 头从 `05 02` 改成 `05 04`（formula 类型）→ 导出仍显示原值 6，没有计算
+- 说明「Cell 头第二字节 = CellType」这个假设也不成立，或者公式格还需要更多配套
+
+### 其他确认
+
+- `TST.FormulaStoreArchive`（next_formula_index + formulas 列表）在 proto 里有定义，但 registry 无 id、样本里也没有该对象 → 同样是内联
+- `TST.HiddenStateFormulaOwnerArchive` 是「隐藏行列/过滤」的所有者，与公式计算无关（22 个样本里字段只有 owner_id + flag）
+
+### 下一步
+
+公式这条路已经试了 7 种组合（尾部 key、head 类型 3/4、host、另存对比、FormulaStore、HiddenStateOwner）。除非有真实样本，否则不再盲试。
