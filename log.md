@@ -2359,3 +2359,18 @@ shape.1.1.2 = size
 
 **注意**：`standard验证样本` 只有 12 个形状（不含母版），而 `样例.key` 有 863 个（含母版）。
 过滤失效导致大批量输出。
+
+## 2026-12-04 06:20 · 统一文件错误消息
+
+**之前**：`Error: "No such file or directory (os error 2)"`（不带路径，难定位）
+
+**现在**：`Error: "读取 /tmp/x.key 失败：No such file or directory (os error 2)"`
+
+**改了三处**：
+- `write::load_docs`
+- `legacy::ident_map`
+- `legacy::types_impl`
+- `legacy::verify_impl`（上一轮已改）
+
+**效果**：所有命令的文件不存在错误都带路径了。
+顺带给「不是有效 .key」的情况也加了提示。
