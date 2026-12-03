@@ -83,7 +83,7 @@ fn usage() {
   kn props  <deck.key> <ref> [--all]        对象全部字段（JSON）
   kn get    <deck.key> <ref> <path>        读单个字段
   kn set    <src> <dst> <ref> <path=值>... 写字段（自动自检）
-  kn check  <deck.key> [-v] [--strict]     对象可解码性 + 引用完整性
+  kn check  <deck.key> [-v] [--strict] [--json]  对象可解码性 + 引用完整性
   kn text-get <deck.key> <ref>              读任意文本对象
   kn text-set <src> <dst> <ref> <文字>      写任意文本对象
   kn text-style <src> <dst> <ref> [选项]    字符样式（字号/字体/颜色/下划线/高亮…）
@@ -858,7 +858,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let p = args.get(1).ok_or("缺少文件")?;
             let verbose = args.iter().any(|a| a == "-v" || a == "--verbose");
             let strict = args.iter().any(|a| a == "--strict");
-            check::check(p, verbose, strict).map_err(|e| e.to_string())?;
+            let json = args.iter().any(|a| a == "--json");
+            if json { check::check_json(p, verbose, strict).map_err(|e| e.to_string())?; } else { check::check(p, verbose, strict).map_err(|e| e.to_string())?; }
             Ok(())
         }
         Some("props") => {

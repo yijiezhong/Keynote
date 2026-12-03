@@ -4,6 +4,14 @@ use std::collections::BTreeMap;
 use crate::{reflect, schema, write};
 
 pub fn check(path: &str, verbose: bool, strict: bool) -> Result<(), String> {
+    check_impl(path, verbose, strict, false)
+}
+
+pub fn check_json(path: &str, verbose: bool, strict: bool) -> Result<(), String> {
+    check_impl(path, verbose, strict, true)
+}
+
+fn check_impl(path: &str, verbose: bool, strict: bool, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut decode_fail: Vec<String> = Vec::new();
@@ -31,6 +39,17 @@ pub fn check(path: &str, verbose: bool, strict: bool) -> Result<(), String> {
         }
     }
 
+    if json {
+        let out = serde_json::json!({
+            "objects": map.len(),
+            "decoded": checked,
+            "decode_failures": decode_fail,
+            "dangling_refs": dangling.iter().map(|(s, p, id)| serde_json::json!({"source": s, "path": p, "target": id})).collect::<Vec<_>>(),
+            "ok": decode_fail.is_empty() && (dangling.is_empty() || !strict),
+        });
+        println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
+        return if decode_fail.is_empty() && (dangling.is_empty() || !strict) { Ok(()) } else { Err("自检未通过".into()) };
+    }
     println!("对象 {} 个，可解码 {checked} 个", map.len());
     if !decode_fail.is_empty() {
         println!("解码失败 {} 个：", decode_fail.len());
