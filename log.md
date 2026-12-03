@@ -1122,3 +1122,17 @@ message ASTNodeArchive {
 - TCC 数据库被 SIP 保护，无法读取/写入
 - **结论：Hopper 这条路走不通，改用 Ghidra（超时已调 30 分钟）+ 静态分析（nm/otool/strings）**
 - 已更新 `docs/HOWTO-用户操作指导.zh-CN.md` 说明此结论
+
+## 2026-12-03 21:57 · 用户截图确认 Hopper 不在自动化列表 + 公式格结构分析
+
+### Hopper
+- 用户截图：系统设置 → 隐私与安全性 → 自动化 → DeepSeek Harness.app 下
+  只有 Keynote/Pages/预览/Safari/终端/访达/System Events/Chrome/iTerm/Markable/Word/Edge
+  **没有 Hopper**
+- 原因：DSH 从未成功发起对 Hopper 的请求（REA 缺 entitlement），根本没进入「等待授权」状态
+- 结论确定：Hopper 不可用；但 Keynote/System Events/终端 都已授权，kn 的 AppleScript 功能正常
+
+### 公式格字节对比
+- 40 字节格尾部：`40 30 | 02 | 01 00 00 00 | 01 00 00 00`
+- 36 字节格尾部：`40 30 | 01 | 02 00 00 00`
+- 40 字节多一个 `01 00 00 00`，很可能是公式引用或额外标记
