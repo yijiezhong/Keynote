@@ -1083,3 +1083,13 @@ message ASTNodeArchive {
 - 之前「labels=off 无标签」的验证是误判（可能画面上有别的因素在变）
 - 修复需要构造 ext 字段（如 `ChartSeriesNonStyleArchive` 的 f39），涉及嵌套 protobuf 编解码
 - 剩余轮次不足，先记录，不修
+
+## 2026-12-03 21:42 · 第二轮阶段总结
+
+- 新增 `docs/stage-summary-20261203b.zh-CN.md`：59 轮工作的完整汇总
+- 核心内容：
+  - 新增 3 个命令（table-cell / notes / insert-shape / insert-table / insert-chart 共 5 个）
+  - 3 个关键发现（新建样式法、母版占位符、clippy 找出空操作）
+  - 55 项能力验证结果（51 通过 / 8 不生效）
+  - 验证方法论三条教训（极端值、确认 ident、不只看画面）
+- `write-capabilities.zh-CN.md` 头部补了统计行
