@@ -77,10 +77,12 @@
 | 能力 | 命令 | 状态 |
 |---|---|---|
 | 数据值 | `set-chart` | ⚠️ 结构 |
-| 图例字体/字号/颜色/位置 | `chart … legend-font/size/color/x/y` | ✅ 实测 |
-| 数据标签显示 | `chart … labels=on/off` | ✅ 实测 |
+| 图例字体 | `chart … legend-font` | ❌ **空操作**（clippy 确认 `legend_font` 变量未使用） |
+| 图例字号/颜色/位置 | `chart … legend-size/color/x/y` | ✅ 实测 |
+| 数据标签显示 | `chart … labels=on/off` | ❌ **空操作**（clippy 确认 `chart_labels` 变量未使用） |
 | 标题显示 | `chart … title=on/off` | ❌ **参数是空操作**（源码里 `chart_title` 变量解析后从未使用）。标题数据在 `ChartNonStyleArchive` 的 ext 字段 **f10000** 里（含中文字符串），修复需解析该嵌套结构 |
-| 预设样式（字号等） | `chart … style-font=<idx> style-size=` | ✅ 实测（idx 0-4 影响数据标签） |
+| 预设样式字号 | `chart … style-font=<idx> style-size=` | ✅ 实测（idx 0-4 影响数据标签） |
+| 预设样式颜色 | `chart … style-color=<idx> #RRGGBB` | ❌ **空操作**（clippy 确认 `style_color` 变量未使用） |
 
 ## 图片与画廊
 
