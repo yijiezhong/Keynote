@@ -84,6 +84,7 @@ fn usage() {
   kn text-set <src> <dst> <ref> <文字>      写任意文本对象
   kn text-style <src> <dst> <ref> [选项]    字符样式（字号/字体/颜色/下划线/高亮…）
   kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
+  kn shapes   <deck.key> [--json]    列出所有形状
   kn shape    <src> <dst> <ref> k=v...      形状填充/描边/阴影/透明度/几何
   kn shape-props <deck.key> <ref>           查看形状样式全字段
   kn image    <src> <dst> <ref> k=v...      图像几何/透明度/边框/阴影/调整
@@ -1314,6 +1315,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(2);
             }
             batch::run(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("shapes") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            let json = args.iter().any(|a| a == "--json");
+            shapecmd::list(p, json).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("images") => {

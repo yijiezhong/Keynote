@@ -592,3 +592,90 @@ pub fn boolean(src: &str, dst: &str, ref1: &str, ref2: &str, op: &str) -> Result
     write::save_docs(src, dst, &docs)?;
     Ok(pts.len())
 }
+
+/// 列出文档里所有形状（TSWP.ShapeInfoArchive 带文字的形状 + TSD.ShapeArchive 纯形状）。
+pub fn list(path: &str, json_out: bool) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let mut rows: Vec<(u64, String, Option<(f32, f32)>, Option<(f32, f32)>)> = Vec::new();
+    for (id, (t, b)) in &map {
+        let name = schema::type_name(*t).unwrap_or("");
+        if name != "TSWP.ShapeInfoArchive" && name != "TSD.ShapeArchive" { continue }
+        // 位置/尺寸：在 super.super（DrawableArchive）里
+        let mut pos = None;
+        let mut size = None;
+        if let Ok(nodes) = crate::iwa::pb_parse_nodes(b.as_slice()) {
+            // 找 geometry 相关字段（可能嵌套）
+            fn find_geom(buf: &[u8], depth: usize) -> (Option<(f32, f32)>, Option<(f32, f32)>) {
+                if depth > 3 { return (None, None) }
+                let Ok(nodes) = crate::iwa::pb_parse_nodes(buf) else { return (None, None) };
+                let mut p = None; let mut s = None;
+                for n in nodes.iter() {
+                    if let crate::iwa::NodeValue::Bytes(v) = &n.value {
+                        // 6 = geometry（DrawableArchive 的常见位置）
+                        if n.field == 6 {
+                            if let Ok(g) = crate::iwa::pb_parse_nodes(v.as_slice()) {
+                                for x in g.iter() {
+                                    if x.field == 1 {
+                                        if let crate::iwa::NodeValue::Bytes(pv) = &x.value {
+                                            if let Ok(pn) = crate::iwa::pb_parse_nodes(pv.as_slice()) {
+                                                let mut px = 0.0; let mut py = 0.0;
+                                                for y in pn.iter() {
+                                                    match (&y.value, y.field) {
+                                                        (crate::iwa::NodeValue::F32(z), 1) => px = f32::from_le_bytes(*z),
+                                                        (crate::iwa::NodeValue::F32(z), 2) => py = f32::from_le_bytes(*z),
+                                                        _ => {}
+                                                    }
+                                                }
+                                                p = Some((px, py));
+                                            }
+                                        }
+                                    } else if x.field == 2 {
+                                        if let crate::iwa::NodeValue::Bytes(sv) = &x.value {
+                                            if let Ok(sn) = crate::iwa::pb_parse_nodes(sv.as_slice()) {
+                                                let mut sw = 0.0; let mut sh = 0.0;
+                                                for y in sn.iter() {
+                                                    match (&y.value, y.field) {
+                                                        (crate::iwa::NodeValue::F32(z), 1) => sw = f32::from_le_bytes(*z),
+                                                        (crate::iwa::NodeValue::F32(z), 2) => sh = f32::from_le_bytes(*z),
+                                                        _ => {}
+                                                    }
+                                                }
+                                                s = Some((sw, sh));
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        let (p2, s2) = find_geom(v, depth + 1);
+                        if p.is_none() { p = p2; }
+                        if s.is_none() { s = s2; }
+                    }
+                }
+                (p, s)
+            }
+            let _ = nodes;
+            let (p, s) = find_geom(b, 0);
+            pos = p; size = s;
+        }
+        rows.push((*id, name.to_string(), pos, size));
+    }
+    if rows.is_empty() { return Err("文档中没有形状".into()) }
+    if json_out {
+        let arr: Vec<serde_json::Value> = rows.iter().map(|(id, t, p, s)| serde_json::json!({
+            "ident": id, "type": t,
+            "x": p.map(|x| x.0), "y": p.map(|x| x.1),
+            "w": s.map(|x| x.0), "h": s.map(|x| x.1),
+        })).collect();
+        println!("{}", serde_json::to_string_pretty(&arr).map_err(|e| e.to_string())?);
+        return Ok(rows.len());
+    }
+    println!("共 {} 个形状：", rows.len());
+    for (id, t, p, s) in &rows {
+        let pos = p.map(|(x, y)| format!("({x:.0},{y:.0})")).unwrap_or_default();
+        let sz = s.map(|(w, h)| format!("{w:.0}x{h:.0}")).unwrap_or_default();
+        println!("  {id:<10} {t:<28} pos={pos} {sz}");
+    }
+    Ok(rows.len())
+}
