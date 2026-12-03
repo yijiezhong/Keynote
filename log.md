@@ -1043,3 +1043,11 @@ message ASTNodeArchive {
 - 这不是「渲染不明显」，而是**代码漏了应用逻辑**
 - 尝试用 Keynote AppleScript 显示标题来反推字段，但 chart 对象没有 title 属性（properties 只有 position/height/width）
 - `write-capabilities.zh-CN.md` 标注为 ❌ 空操作
+
+## 2026-12-03 21:39 · 图表标题数据定位到 ext f10000
+
+- dump `样例.key` 的 `ChartNonStyleArchive`：发现字段 **f10000** 是个大 blob
+- 里面能看到 UTF-8 中文字符串（标题文字）和各种开关字段
+- 尝试解析内部结构，字符串提取失败（中文字节与二进制混在一起）
+- **结论：chart title 的数据位置已定位，但修复需要解析 f10000 的嵌套 protobuf 结构**
+- 成本较高，暂不修；`write-capabilities.zh-CN.md` 记录位置供以后参考
