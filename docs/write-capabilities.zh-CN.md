@@ -29,7 +29,8 @@
 | 替换文字 | `set-text` | ✅ 实测 |
 | 字号/字体/颜色 | `text-style` / `set-text-color` | ✅ 实测 |
 | 高亮/阴影/下划线/删除线 | `text-style` 对应字段 | ✅ 实测 |
-| 基线/字距/大小写/描边 | `text-style --baseline/--tracking/--caps/--outline` | ⚠️ 无法验证（现有样本的标题为空） |
+| 字距 | `text-style … --tracking 50` | ✅ 实测（标题变成竖排，字距过大） |
+| 基线/大小写/描边 | `text-style … --baseline/--caps/--outline` | ⚠️ 无法单独确认（中文无大小写，基线偏移被行高吸收） |
 | 演讲者备注 | `set-note` / `append-note` | ⚠️ 结构 |
 
 ## 形状
