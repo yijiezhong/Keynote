@@ -2931,3 +2931,25 @@ Ghidra 需要脚本在 `ghidra_scripts` 目录**并编译**，或用 Jython `.py
 **下轮**：
 1. 用 Ghidra 内置脚本（`-postScript` 不带参数，或找内置的导出脚本）
 2. 或用 `.py` 脚本（Ghidra 12.2 可能还要装 Jython）
+
+## 2026-12-04 13:40 · Ghidra 自带脚本需要交互（headless 不支持）
+
+**尝试**：用 Ghidra 自带 `CountAndSaveStrings.java` 导出字符串。
+
+**失败**：
+```
+ERROR REPORT SCRIPT ERROR: java.lang.IllegalArgumentException:
+Error processing variable 'Choose File Location Save' in headless mode
+-- it was not found in script arguments or a .properties file.
+```
+
+**原因**：`CountAndSaveStrings` 需要**交互式选文件位置**，headless 模式不支持。
+
+**Ghidra 12.2 没有 Python 支持**（`Features/Python` 目录不存在，已移除 Jython）。
+
+**可行路径**：
+1. **写自定义 Java 脚本**（需要编译 + 放对目录）——之前 `ClassNotFoundException`
+2. **用自带的无交互脚本**（如 `ExportProgramScript` 之类）
+3. **接受 `strings` 命令**（已够用，nm + strings 已经拿到足够信息）
+
+**当前**：Ghidra 命令行**能用**（导入成功），但脚本需要调。
