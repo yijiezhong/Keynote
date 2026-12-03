@@ -633,3 +633,16 @@ message ASTNodeArchive {
 - `table-sort … 1 desc`：`table-cells` 读回第 1 列变成 56/56/7/4/2（原 2/4/7/56/56）
 - 导出 PNG 确认画面完全变化（降序排列）
 - `write-capabilities.zh-CN.md` 里这条从 ⚠️ 结构 升级为 ✅ 实测
+
+## 2026-12-03 20:47 · 验证增删行列（生效，但有超边界问题）
+
+| 操作 | 行列数变化 | check |
+|---|---|---|
+| `add-row --at 2` | 5 行 → 6 行 | OK |
+| `del-row 3` | 6 行 → 5 行 | OK |
+| `add-col --at 2` | 4 列 → 5 列 | OK |
+| `del-col 2` | 5 列 → 4 列 | OK |
+
+- 导出 `add-row` 后的文件：6 行正常显示，但**表格变高后超出页面边界**（最后一行贴到页脚）
+- 说明增行不会自动缩放行高，需配合 `set-table-size --row-height` 手动调整
+- `write-capabilities.zh-CN.md` 已更新（✅ 实测 + 注意事项）
