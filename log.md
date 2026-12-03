@@ -781,3 +781,13 @@ message ASTNodeArchive {
 5. `kn export-png` → 2 张 PNG，check 引用完整
 
 **发现示例 bug**：脚本把图表和表格都插在第 1 页（覆盖了标题页），且位置重叠。已修正为「插在第 2 页、上下错开」
+
+## 2026-12-03 21:06 · insert-shape 支持位置别名（--pos center 等）
+
+- 之前只能用绝对坐标（x/y 从左上角算），需要手算
+- 新增 `--pos` 参数，支持 9 个别名：
+  `center` `top` `bottom` `left` `right` `top-left` `top-right` `bottom-left` `bottom-right`
+- 换算基准：标准幻灯片 1024×768，边距 60pt
+- 实测：`insert-shape … 1 --pos center 400 200` → 黑色矩形出现在页面正中
+- 测试：`tests/posalias.rs`（三个数字断言）
+- 指南补了别名说明与示例
