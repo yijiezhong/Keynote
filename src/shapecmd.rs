@@ -615,6 +615,7 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>) -> Result<usiz
     for (id, (t, b)) in &map {
         let name = schema::type_name(*t).unwrap_or("");
         if name != "TSWP.ShapeInfoArchive" && name != "TSD.ShapeArchive" { continue }
+        if let Some(f) = &page_filter { if !f.contains(id) { continue } }
         // 位置/尺寸：在 super.super（DrawableArchive）里
         let mut pos = None;
         let mut size = None;
