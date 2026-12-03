@@ -38,7 +38,7 @@ fn usage() {
     println!("  kn merge-cells <src> <dst> <ident> <r1> <c1> <r2> <c2>");
     println!("  kn set-table-fill <src> <dst> <ident> [--body C] [--header C] [--band C]");
     println!("  kn set-shape <src> <dst> <页> <路径> <#RRGGBB>");
-    println!("  kn dup-shape <src> <dst> <页> <路径> [--offset dx,dy]");
+    println!("  kn dup-shape <src> <dst> <页> <路径> [--offset dx,dy]   复制形状（也支持图片，别名 dup-image/dup-chart）");
     println!("  kn group <src> <dst> <页> <路径1,路径2>");
     println!("  kn ungroup <src> <dst> <页> <组路径>");
     println!("  kn del-shape <src> <dst> <页> <路径>");
@@ -1213,7 +1213,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             shape::set_fill(&args[1], &args[2], page, &args[4], &args[5]).map_err(|e| e.to_string())?;
             Ok(())
         }
-        Some("dup-shape") => {
+        Some("dup-image") | Some("dup-chart") | Some("dup-shape") => {
+            // 三个名字共用 dup-shape 的实现（它支持 ImageArchive / ShapeInfoArchive）
             if args.len() < 5 {
                 eprintln!("用法: kn dup-shape <src> <dst> <页> <路径> [--offset dx,dy]");
                 std::process::exit(2);
