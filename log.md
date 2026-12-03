@@ -2839,3 +2839,16 @@ super.super.super.hyperlink_url
 **修复方案**：加「`url_ref` 非空 或 字段数 > 0」的检查，否则走 drawable 分支。
 
 **已改代码保留**（drawable 分支的逻辑是对的，只是入口判断有 bug）。
+
+## 2026-12-04 12:40 · link 对形状生效（占位符路径待查）
+
+**测试**：
+- `kn link … object:1222502 "https://example.com"` → ✅ 「已写出」（1222502 是 ShapeInfoArchive）
+- `kn link-get /tmp/lk4.key object:1222502` → 读回 `https://example.com`
+
+**说明**：`link` 对**形状**正常。
+
+**之前失败的原因**：用 `object:1221862`（PlaceholderArchive），
+`link_path` 对占位符用 `super.super.super.hyperlink_url`（3 层），但可能实际层数不对。
+
+**待查**：PlaceholderArchive 的正确层级。
