@@ -853,3 +853,11 @@ message ASTNodeArchive {
   - **瑕疵**：emphasis 渲染成字母
 - 附「使用前三条建议」：改图片先 kn images、破坏性操作在副本做、改完 check + 导 PNG 目检
 - 放在指南靠前位置（「从零创建」之前）
+
+## 2026-12-03 21:13 · 更正：table padding 其实生效
+
+- 之前用 `padding=20` 测，画面无变化 → 判「不生效」
+- 这轮用 `padding=150`（极端值）：行高明显变大、文字被挤出边界 → **生效**
+- 结论：padding 生效，只是值小（20 相对行高 100+）时看不出差异
+- `write-capabilities.zh-CN.md`：padding ❌ → ✅ 实测（附注意事项）
+- `kn-guide.zh-CN.md` 黑名单里移除 padding（保留 v-align）
