@@ -3086,3 +3086,18 @@ f9 = bytes[22]
 **修复方案**：放宽条件——只要有 `f2 = 20 字节颜色`就算系列项（不要 `has_name`）。
 
 **已定位到 `series_items` 第 696-716 行**。
+
+## 2026-12-04 15:20 · chart-style --fill 仍无效（放宽条件后）
+
+**改动**：`series_items` 去掉 `has_name` 条件（只要有 20 字节颜色就算系列项）。
+
+**结果**：`--fill "#FF0000"` 写入成功，但导出**画面无变化**（md5 同之前）。
+
+**说明**：即使找对了列表，`f2`（20 字节）的修改也**不生效**——
+可能填充不在系列样式里，而在**别的对象**（如 `ChartSeriesStyleArchive` 的 `TSD.FillArchive`）。
+
+**累计已试**：
+1. 改 `ChartStyleArchive.f10000.f2` 内系列项的 f2 → 无效
+2. 放宽 `series_items` 条件 → 仍无效
+
+**决定**：`chart-style --fill` 暂缓（投入已 4 轮）。
