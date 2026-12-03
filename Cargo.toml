@@ -1,6 +1,6 @@
 [package]
 name = "kn"
-version = "3.2.1"
+version = "3.3.0"
 edition = "2021"
 description = "A Rust CLI for reading and editing Apple Keynote .key files"
 
