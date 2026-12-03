@@ -284,7 +284,10 @@ pub fn save_rewrite_data(
         return Err(format!("找不到数据文件 {data_name}"));
     }
     zw.finish().map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, dst).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, dst).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("无法重命名 {tmp} → {dst}：{e}")
+    })?;
     Ok(())
 }
 
@@ -314,7 +317,10 @@ pub fn save_docs(src: &str, dst: &str, docs: &[Doc]) -> Result<(), String> {
         }
     }
     zw.finish().map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, dst).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, dst).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("无法重命名 {tmp} → {dst}：{e}")
+    })?;
     Ok(())
 }
 
@@ -358,7 +364,10 @@ pub fn save_rewrite(
         }
     }
     zw.finish().map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, dst).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, dst).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("无法重命名 {tmp} → {dst}：{e}")
+    })?;
     Ok(())
 }
 
