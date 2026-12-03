@@ -403,3 +403,18 @@ message ShapeArchive {
 1. 从 `LegendStyleArchive.f2` 拿到段落样式索引
 2. 在 `ChartStyleArchive` 的 stylesheet 里按索引找到 `TSWP.ParagraphStyleArchive`
 3. 改它的字号/颜色（用 `text-style` 同类逻辑）
+
+## 十七、TSDrawables 的职责
+
+从 nm 提取 TSDrawables（12.5MB / 9060 符号）的类：
+
+**主要是「命令/对齐/绘图逻辑」**，不是「形状类型定义」：
+- `TSDCommandArchive`（命令归档）
+- `TSDEncodeAlignmentGuideToArchive` / `TSDCreateAlignmentGuideFromArchive`（对齐参考线）
+- `TSDGetShapeStylePresetOverviewAgentTool`（形状样式预设工具）
+
+**形状类型字符串**（`ellipse` / `triangle` / `arrow` / `diamond` / `star`）在 strings 里，
+但**没有对应的 Archive 类**——说明形状类型是**运行时计算**的（从 pathsource 推导），
+不是持久化的枚举字段。
+
+**这解释了为什么 `ShapeArchive` 没有 `shape_type` 字段**（详见第十五节）。
