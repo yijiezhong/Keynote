@@ -4,7 +4,16 @@
 
 ---
 
-## 一、Hopper 自动化权限（结论：这条路走不通，已放弃）
+## 一、Hopper 自动化权限（结论：系统里根本没有这个选项，已放弃）
+
+> **2026-12-03 用户截图确认**：系统设置 → 隐私与安全性 → 自动化 →
+> DeepSeek Harness.app 下只有 Keynote / Pages / 预览 / Safari / 终端 / 访达 /
+> System Events / Chrome / iTerm / Markable / Word / Edge，**没有 Hopper**。
+>
+> 原因是 DSH 从未成功发起过对 Hopper 的自动化请求（REA 缺 entitlement，请求在系统层面就被拒了，
+> 根本没进入「等待授权」状态），所以列表里不会出现。
+>
+> **好消息**：截图里 Keynote 讲演、System Events、终端都是开的——kn 的 AppleScript 功能正常可用。
 
 > **2026-12-03 更新**：实际测试后确认，**Hopper 权限无法通过系统设置授予**。
 >
