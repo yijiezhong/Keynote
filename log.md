@@ -2582,3 +2582,17 @@ f13 = 1
 **当前状态**：`style-color` 仍 ❌（和之前的 ⚠️ 一样，实际不可用）。
 
 **决定**：和 `labels` / `legend` 一起列入「需要对照样本才能继续」的清单。
+
+## 2026-12-04 09:20 · 第 60 轮：push 到 NAS 成功
+
+**推送**：`3cf687a..74dd300  main -> main`
+
+**本轮累计推送内容**（第 41-60 轮）：
+- `chart-axis` 修复（f3/f4/f5 是 RGB，29 字节结构）
+- `chart-axis` 三参数验证（color/width/opacity 都写入成功）
+- 新增 `docs/command-matrix.zh-CN.md`（219 行，105/146 覆盖）
+- `kn types` / `stats` 加 `--json`
+- `WAITING.md` 更新（图表对照样本 4 个）
+- 交接记录更新到 56 轮
+
+**下次 push**：第 80 轮。
