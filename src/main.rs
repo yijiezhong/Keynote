@@ -9,7 +9,7 @@ fn usage() {
     println!("  kn verify <deck.key>             IWA / 段 / 对象 / slides 统计");
     println!("  kn text   <deck.key> [关键字]    按对象提取可见字符串");
     println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字");
-    println!("  kn types  <deck.key> [条数]        对象类型计数（默认全量）
+    println!("  kn types  <deck.key> [条数] [--json]  对象类型计数（默认全量）
   kn registry [模块|关键字]         列出 IWA 类型注册表");
     println!("  kn slides  <deck.key> [--json] [--page N]  列出幻灯片（加 --page 看单页详情）
   kn outline <deck.key> [--json]  按页导出标题/正文");
@@ -936,7 +936,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("types") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            legacy::types(p, None)
+            let lim: Option<usize> = args.iter().filter(|a| !a.starts_with("--")).nth(2).and_then(|a| a.parse().ok());
+            let json = args.iter().any(|a| a == "--json");
+            if json { legacy::types_json(p, lim).map_err(|e| e.to_string())?; } else { legacy::types(p, lim).map_err(|e| e.to_string())?; }
+            Ok(())
         }
         Some("slides") => {
             let p = args.get(1).ok_or("缺少文件")?;

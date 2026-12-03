@@ -417,7 +417,15 @@ pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error
     Ok(())
 }
 
+pub fn types_json(path: &str, limit: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
+    types_impl(path, limit, true)
+}
+
 pub fn types(path: &str, limit: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
+    types_impl(path, limit, false)
+}
+
+fn types_impl(path: &str, limit: Option<usize>, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
     let mut counts = std::collections::BTreeMap::new();
@@ -442,10 +450,19 @@ pub fn types(path: &str, limit: Option<usize>) -> Result<(), Box<dyn std::error:
             total += 1;
         }
     }
-    println!("对象总数 {total}");
     let mut rows: Vec<(&u64, &usize)> = counts.iter().collect();
     rows.sort_by(|a, b| b.1.cmp(a.1));
     let n = limit.unwrap_or(rows.len());
+    if json {
+        let arr: Vec<serde_json::Value> = rows.iter().take(n).map(|(t, c)| {
+            let name = crate::schema::type_name(**t).unwrap_or("(未登记类型)");
+            serde_json::json!({"type_id": **t, "name": name, "count": **c})
+        }).collect();
+        let out = serde_json::json!({"total": total, "types": arr});
+        println!("{}", serde_json::to_string_pretty(&out)?);
+        return Ok(());
+    }
+    println!("对象总数 {total}");
     for (t, c) in rows.iter().take(n) {
         let name = crate::schema::type_name(**t).unwrap_or("(未登记类型)");
         println!("  {c:5}  {name}");
