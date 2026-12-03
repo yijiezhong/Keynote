@@ -3247,3 +3247,20 @@ fill / header-fill（填充）
 | `set-table-fill` | TableModel | ✅ 表头/正文/交替行填充 |
 | `set-table-border` | TableModel | ✅ 边框颜色/宽度 |
 | `del-table` | TableInfo（7031026，自动转） | ✅ 删除 |
+
+## 2026-12-04 17:40（新 goal 第 10 轮）· set-table-size 生效（行高变高）
+
+**测试**：`kn set-table-size 表格样本1.key out.key 7031029 --row-height 100`
+→ 「已写出」，导出**行高明显变高** ✓
+
+**说明**：`set-table-size` 完全可用（`--row-height` / `--col-width`）。
+
+**表格命令全部验证通过**：
+| 命令 | 状态 |
+|---|---|
+| `table-style` | ✅ |
+| `set-table-fill` | ✅ |
+| `set-table-border` | ✅ |
+| `set-table-size` | ✅（本轮） |
+| `del-table` | ✅ |
+| `table-cell` / `table-cells` | ✅（之前验证） |
