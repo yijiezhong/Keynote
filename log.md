@@ -1607,3 +1607,16 @@ ChartDrawableArchive
 
 **下一步**：labels 可能在 ChartNonStyle 的别的 f2x 字段，或在 ChartArchive 的更深层。
 需要在**有 labels 和没有 labels 的两个文件**之间做完整 diff（需要新样本）。
+
+## 2026-12-03 23:40 · labels 线索：ChartArchive 的 f17（重复多次）
+
+两处对比：
+- 两份样本的 `ChartNonStyleArchive` **都是空的**（`super: {}`）——说明 ext f10000 不是 prost 字段
+- `ChartArchive` 结构：`f1=1, f2=2, f3=series ref, f4/f9-16=样式引用, f7=grid(399字节), f17=多次重复(5字节x6)`
+
+**推测**：`f17` 重复 6 次（每系列一次？）可能对应「系列显示选项」，labels 可能在它的 ext 里。
+
+**另外**：`f7`（grid）也可能有每个单元格的显示选项。
+
+**决定**：这个方向单轮成本太高（每轮只能试一两个字段）。
+**建议**：需要你提供「有标签 / 无标签」的对照样本，diff 一次就能定位。
