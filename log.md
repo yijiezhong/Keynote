@@ -1291,3 +1291,10 @@ message ASTNodeArchive {
 - 已实现 `kn registry`（列出/过滤 IWA 类型映射）
 - 新增 `docs/registry-coverage.zh-CN.md`
 - 发现：`TSCE` 101 个 proto 消息中只有 11 个独立存储，其余是内联——这解释了为什么公式难做
+
+## 2026-12-03 18:30 · 新增 kn table-deps（公式依赖读取）
+
+- `kn table-deps <deck>`：列出 `TSCE.CellRecordTileArchive` 里的依赖记录（哪些格参与计算、是否循环、脏计数）
+- 样本 1 读出的依赖块：3 个（R5C2 单条、R2C1/R2C2、R1C1/R1C2…）
+- 用途：查看公式的依赖关系图，也为将来打通公式计算提供观测手段
+- 测试：`tests/tabledeps.rs`

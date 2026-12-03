@@ -684,6 +684,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("共 {} 条{}", rows.len(), if filter.is_empty() { String::new() } else { format!("（模块 {filter}）") });
             Ok(())
         }
+        Some("table-deps") => {
+            if args.len() < 2 { eprintln!("用法: kn table-deps <deck>"); std::process::exit(2); }
+            let ref_str = args.get(2).cloned().unwrap_or_default();
+            tablecmd::list_dependencies(&args[1], &ref_str).map_err(|e| e.to_string())?;
+            Ok(())
+        }
         Some("check") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let verbose = args.iter().any(|a| a == "-v" || a == "--verbose");

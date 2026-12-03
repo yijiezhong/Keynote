@@ -657,3 +657,31 @@ pub fn set_sum_formula(
     write::save_docs(src, dst, &docs)?;
     Ok(key)
 }
+
+/// 列出表格里公式的依赖记录（CellRecordTileArchive：哪些格参与了计算）。
+pub fn list_dependencies(path: &str, _ref_str: &str) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let mut n = 0usize;
+    for (id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TSCE.CellRecordTileArchive") { continue }
+        let Ok(tile) = <crate::tsce::CellRecordTileArchive as Message>::decode(b.as_slice()) else { continue };
+        if tile.cell_records.is_empty() { continue }
+        println!(
+            "依赖块 #{id}：row_begin={} col_begin={} 记录 {} 条",
+            tile.tile_row_begin, tile.tile_column_begin, tile.cell_records.len()
+        );
+        for r in tile.cell_records.iter().take(12) {
+            let cyc = r.is_in_a_cycle.unwrap_or(false);
+            let npre = r.has_calculated_precedents.unwrap_or(false);
+            println!(
+                "  R{}C{}  脏计数={:?} 循环={} 有前驱={}",
+                r.row + 1, r.column + 1, r.dirty_self_plus_precedents_count, cyc, npre
+            );
+        }
+        if tile.cell_records.len() > 12 { println!("  …（其余 {} 条省略）", tile.cell_records.len() - 12); }
+        n += 1;
+    }
+    if n == 0 { println!("文档里没有公式依赖记录"); } else { println!("共 {n} 个依赖块"); }
+    Ok(n)
+}
