@@ -922,10 +922,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
             if json {
-                legacy::verify_json(p).map_err(|e| format!("读取 {p} 失败：{e}"))?;
+                legacy::verify_json(p).map_err(|e| e.to_string())?;
                 Ok(())
             } else {
-                legacy::verify(p).map_err(|e| format!("读取 {p} 失败：{e}").into())
+                legacy::verify(p).map_err(|e| e.to_string()).map_err(|e| e.into())
             }
         }
         Some("list") => {
