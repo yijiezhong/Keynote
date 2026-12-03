@@ -2760,3 +2760,15 @@ TSD.DrawableArchive.geometry  = TSD.GeometryArchive（f1）
 实际名字是 **「标题与项目符号」**（多了「与」字），不是 V9 的「标题项目符号」。
 
 **教训**：版式名**不能照 V9 记**，必须先用 `kn layouts` 查。
+
+## 2026-12-04 11:30 · change-layout 依赖 Keynote（AppleScript 实现）
+
+**测试**：`kn change-layout 标准验证样本.key out.key 1 "master:标题与照片"`
+→ `Error: "Keynote 未打开源文件：tests/samples/标准验证样本.key"`
+
+**说明**：`change-layout` 用 **AppleScript** 实现（需要 Keynote 打开文件），
+不是纯 IWA 操作。
+
+**和 `add-slide` / `insert-image-paste` / `new` 一样**——属于「kn 内部调用 Keynote」的命令。
+
+**正确用法**：先 `open -a Keynote` 打开源文件，再跑命令。
