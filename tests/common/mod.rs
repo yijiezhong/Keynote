@@ -58,8 +58,26 @@ pub fn sample_deck_table() -> Option<PathBuf> {
 
 /// 测试专用临时目录（进程级，测试结束不自动删，便于失败排查）。
 pub fn temp_dir(tag: &str) -> PathBuf {
+    // 顺手清理超过 1 小时的旧测试目录（避免大样本复制累积占满磁盘）
+    if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
+        for e in rd.flatten() {
+            let name = e.file_name();
+            let n = name.to_string_lossy();
+            if n.starts_with("kn-test-") {
+                if let Ok(md) = e.metadata() {
+                    if let Ok(el) = md.modified() {
+                        if el.elapsed().map(|d| d.as_secs() > 3600).unwrap_or(false) {
+                            let _ = std::fs::remove_dir_all(e.path());
+                        }
+                    }
+                }
+            }
+        }
+    }
     let mut p = std::env::temp_dir();
     p.push(format!("kn-test-{tag}-{}", std::process::id()));
+    // 先清理同名旧目录（同一进程重复调用时），避免临时文件累积
+    let _ = std::fs::remove_dir_all(&p);
     let _ = std::fs::create_dir_all(&p);
     p
 }

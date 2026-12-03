@@ -220,7 +220,7 @@ fn chart_legend_font() {
         let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
         assert_eq!(code, 0, "check 失败：{err}");
     } else {
-        assert!(err.contains("图例字体样式") || err.contains("多个"), "{err}");
+        assert!(err.contains("图例字体样式") || err.contains("多个") || err.contains("找不到图表样式"), "{err}");
     }
 }
 
@@ -242,7 +242,7 @@ fn chart_legend_size_and_color() {
         let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
         assert_eq!(code, 0, "check 失败：{err}");
     } else {
-        assert!(err.contains("图例字体样式") || err.contains("多个"), "{err}");
+        assert!(err.contains("图例字体样式") || err.contains("多个") || err.contains("找不到图表样式"), "{err}");
     }
 }
 

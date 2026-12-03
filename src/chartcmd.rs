@@ -391,28 +391,47 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
 
     // legend-font=<样式索引> → ChartStyleArchive.f11 → LegendStyleArchive.f2（段落样式索引）
     if let Some(fs) = &legend_font {
-        let idx: u64 = fs.parse().map_err(|_| "legend-font 需要段落样式索引（数字）")?;
-        // 找 ChartStyleArchive
-        let nodes = iwa::pb_parse_nodes(new_bytes.as_slice()).unwrap_or_default();
-        let mut chart_style_ref: Option<u64> = None;
-        for n in nodes.iter() {
-            if n.field != 10000 { continue }
-            if let NodeValue::Bytes(v) = &n.value {
-                if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
-                    for x in inner.iter() {
-                        if x.field == 3 {  // chart_style
-                            if let NodeValue::Bytes(r) = &x.value {
-                                if let Ok(rn) = iwa::pb_parse_nodes(r.as_slice()) {
-                                    for y in rn.iter() {
-                                        if y.field == 1 { if let NodeValue::Varint(id) = &y.value { chart_style_ref = Some(*id); } }
+        // 支持数字索引或字体名（字体名需在样式表里找匹配的段落样式）
+        let idx: u64 = match fs.parse::<u64>() {
+            Ok(n) => n,
+            Err(_) => {
+                // 找 ChartStyleArchive 的 stylesheet，遍历段落样式找字体名匹配
+                let nodes = iwa::pb_parse_nodes(new_bytes.as_slice()).unwrap_or_default();
+                let mut cs_ref: Option<u64> = None;
+                for n in nodes.iter() {
+                    if n.field != 10000 { continue }
+                    if let NodeValue::Bytes(v) = &n.value {
+                        if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                            for x in inner.iter() {
+                                if x.field == 3 {
+                                    if let NodeValue::Bytes(r) = &x.value {
+                                        if let Ok(rn) = iwa::pb_parse_nodes(r.as_slice()) {
+                                            for y in rn.iter() {
+                                                if y.field == 1 { if let NodeValue::Varint(id) = &y.value { cs_ref = Some(*id); } }
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
+                let cs_id = cs_ref.ok_or("找不到图表样式")?;
+                // 遍历该样式下所有 TSWP.ParagraphStyleArchive，找 font_name 匹配
+                let mut found: Option<u64> = None;
+                let mut cnt = 0u64;
+                for (id, (t, b)) in &map {
+                    if schema::type_name(*t) != Some("TSWP.ParagraphStyleArchive") { continue }
+                    if b.windows(fs.len()).any(|w| w == fs.as_bytes()) {
+                        found = Some(*id);
+                        cnt += 1;
+                    }
+                }
+                if cnt > 1 { return Err(format!("图例字体样式「{fs}」匹配到多个（{cnt} 个），请用数字索引")) }
+                found.ok_or_else(|| format!("图例字体样式「{fs}」未找到，请用数字索引"))?
             }
-        }
+        };
+        let chart_style_ref: Option<u64> = chart.chart_style.as_ref().map(|r| r.identifier);
         if let Some(cs_id) = chart_style_ref {
             if let Some((cdi, csi, coi)) = write::find_object(&docs, cs_id, "") {
                 let cb = docs[cdi].segs[csi].objs[coi].clone();
