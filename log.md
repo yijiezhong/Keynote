@@ -3318,3 +3318,16 @@ fill / header-fill（填充）
 **要用这个命令**：需要先用 Keynote 建一个带条件高亮的表格（生成 ConditionalStyleSetArchive）。
 
 **已记录到 WAITING.md**（作为可选样本需求）。
+
+## 2026-12-04 18:30（新 goal 第 16 轮）· skip 命令生效
+
+**测试**：`kn skip 标准验证样本.key out.key 1` → 「共处理 1 页：[1]」
+
+**说明**：`skip` 标记指定页为「放映时跳过」。
+
+**支持**：
+- 单页：`kn skip src dst 1`
+- 多页/表达式：`kn skip src dst "1-3"` 或 `1,3,5`
+- 取消跳过：`kn skip src dst 1 --off`
+
+**`skipped` 状态**记录在 `SlideArchive` 的某个字段（`kn slides` 不显示，需要在 Keynote 里看）。
