@@ -425,3 +425,10 @@ message ASTNodeArchive {
 - 但渐变**没有渲染**（背景仍是白的）——fill 可能被主题/母版覆盖
 - 状态：从「写坏文件」进步到「文件安全、但视觉不生效」
 - 测试：`tests/gradient.rs`（至少保证文件有效、check 通过）
+
+## 2026-12-03 19:00 · 母版渐变测试：同样卡死
+
+- 试 `kn slide … "master:标题 - 居中" bg-gradient=...`：命令成功、check 通过
+- 但 Keynote 打开又卡死（-1712）——母版对象（SlideNodeArchive）的渐变写入也有问题
+- 对比：幻灯片级（SlideArchive）补字段后能打开但不渲染；母版级直接卡死
+- 结论：渐变这条路需要真实样本，暂不再试
