@@ -1,6 +1,6 @@
 # 交接记录
 
-> 最后更新：2026-12-04 07:10
+> 最后更新：2026-12-04 09:10
 > 更新频率：每 20 轮
 > 当前 goal：goal-5247a9d3（用户睡觉期间的持续工作）
 
@@ -12,7 +12,7 @@
 | 命令 | 148 条 |
 | 测试块 | 61 个全过，0 失败 |
 | 工作区 | 干净 |
-| 本轮 goal 进度 | 38/120 轮 |
+| 本轮 goal 进度 | 56/120 轮 |
 
 ## 二、这 19 轮的成果
 
@@ -27,6 +27,7 @@
 | `legend-font=N` | ✅ | `LegendStyleArchive.f10000.f2` |
 | `legend-size=N` | ✅ | `ChartStylePreset.f2 → LegendStyleArchive.f2 → paragraph_styles[idx]` |
 | `legend-color=#RRGGBB` | ✅ | 同上 |
+| `chart-axis --color/--width/--opacity` | ✅ 修复 | `ChartAxisStyleArchive.f10000.f17/f23` |
 | `legend-x/y/width/height` | ✅ 原有 | `ChartArchive` |
 | `type` / `series-direction` | ✅ 原有 | `ChartArchive` |
 | `style-color=#RRGGBB` | ⚠️ | 需配合 `style-font=<idx>` |
@@ -68,6 +69,8 @@
    - 读：`读取 X 失败：...` / `X 不是有效的 .key（zip）文件：...`
    - 写：`无法写入 X.tmp（目录不存在/磁盘满/无权限？）：...`
 4. **`.tmp` 清理**：`rename` 失败时删除临时文件
+5. **命令能力矩阵**：新增 `docs/command-matrix.zh-CN.md`（219 行，105/146 覆盖）
+6. **`batch` 验证**：批量处理 2 个文件成功
 
 ## 三、待办事项
 
