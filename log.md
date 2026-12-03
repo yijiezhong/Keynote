@@ -1527,3 +1527,14 @@ kn set-text 我的演示.key out.key 1 title "新标题"
 
 **限制**：日期格式无法通过 `table-format` 修改（需先扩展 Cell 布局支持）。
 **决定**：这个限制不阻塞，先记着。
+
+## 2026-12-03 23:40 · 探查 chart labels 字段（未定位）
+
+**ChartSeriesNonStyleArchive** 只有 21 字节：`f1(f2 empty) f10000(bytes[3]) f10001=1 f10002=1 f10003=1`
+——没有明显的「标签可见性」布尔字段。
+
+**推断**：labels 存在 `ChartNonStyleArchive` 的 ext f10000（大 blob，之前见过含中文），
+需要在那个嵌套结构里找，成本较高。
+
+**本轮结论**：chart 的 4 个空操作（title/labels/legend-font/style-color）修复需要深入
+`ChartNonStyleArchive` 的 ext f10000，暂时搁置。
