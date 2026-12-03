@@ -1,110 +1,44 @@
-# 交接记录
+# 交接文档
 
-> 最后更新：2026-12-04 18:45（新 goal）
-> 更新频率：每 20 轮
-> 当前 goal：goal-5247a9d3（用户睡觉期间的持续工作）
+> 最后更新：2026-12-04 07:05
+> 当前 goal：goal-477a528b（按 DeepSeek 计费时段调度）
+> 当前时段：闲时（周五 07:05，距 9:00 高峰还有约 2 小时）
 
 ## 一、当前状态
 
 | 项 | 值 |
 |---|---|
 | 版本 | 3.3.0 |
-| 命令 | 148 条 |
-| 测试块 | 65 个块 / 67 个用例全过，0 失败 |
+| 命令 | 146 条 |
+| 测试 | 65 个块 / 67 个用例全过，0 失败 |
 | 工作区 | 干净 |
-| 新 goal 进度 | 18/200 轮 |
+| 最新提交 | `440360d` |
+| NAS | 已同步（第 20 轮 push） |
 
-## 二、这 19 轮的成果
+## 二、本次会话做了什么（按时间）
 
-### 2.1 图表参数（最大成果）
+### 2.1 第一阶段（goal-5247a9d3，120 轮）
 
-从「2/9 可用」提升到「10/13 可用」：
+**图表参数**从 **2/9（22%）** 提升到 **13/16（81%）**：
 
 | 参数 | 状态 | 实现 |
 |---|---|---|
 | `title=on/off` | ✅ | `ChartNonStyleArchive.f10000.f21` |
-| `label-color=black/white` | ✅ | `ChartSeriesStyleArchive.f10000.f19` |
+| `label-color` | ✅ | `ChartSeriesStyleArchive.f10000.f19` |
 | `legend-font=N` | ✅ | `LegendStyleArchive.f10000.f2` |
-| `legend-size=N` | ✅ | `ChartStylePreset.f2 → LegendStyleArchive.f2 → paragraph_styles[idx]` |
-| `legend-color=#RRGGBB` | ✅ | 同上 |
-| `chart-axis --color/--width/--opacity` | ✅ 修复 | `ChartAxisStyleArchive.f10000.f17/f23` |
-| `legend-x/y/width/height` | ✅ 原有 | `ChartArchive` |
-| `type` / `series-direction` | ✅ 原有 | `ChartArchive` |
-| `style-color=#RRGGBB` | ⚠️ | 需配合 `style-font=<idx>` |
-| `labels=on/off` | ❌ | 排除 8 个位置未找到 |
-| `legend=on/off` | ❌ | f20 无效 |
+| `legend-size` / `legend-color` | ✅ | `ChartStylePreset.f2 → paragraph_styles[N]` |
+| `chart-axis --color` | ✅ | `.f1` 内部 f3/f4/f5（29 字节） |
+| `chart-axis --width` / `--opacity` | ✅ | `.f5` / `.f2` |
+| `chart-data` | ✅ | `行:列=值`（0 基） |
+| `labels` / `legend` / `style-color` / `chart-style --fill` | ❌ | 需对照样本 |
 
-### 2.2 新增命令（9 个）
+**新增命令（7 个）**：`shapes` / `slides` / `del-image` / `del-chart` / `del-table` / `replace-text`（含 `--regex`）/ `dup-image` / `dup-chart`
 
-| 命令 | 作用 |
-|---|---|
-| `kn shapes` | 列出所有形状（含位置/尺寸，支持 `--page`） |
-| `kn slides` | 列出所有幻灯片（支持 `--page` 单页详情） |
-| `kn del-image` | 删除页上的图片 |
-| `kn del-chart` | 删除页上的图表 |
-| `kn del-table` | 删除页上的表格（自动从 model 找 info） |
-| `kn dup-image` / `dup-chart` | 复制图片/图表（`dup-shape` 的别名） |
-| `kn replace-text` | 全局文字替换 |
-| `images --page N` / `shapes --page N` | 只列指定页的对象 |
+**逆向文档**：`docs/keynote-architecture.zh-CN.md`（465 行）
 
-### 2.3 逆向分析文档
+### 2.2 第二阶段（goal-477a528b，30 轮）
 
-`docs/keynote-architecture.zh-CN.md`（**350+ 行**），记录：
-
-1. 应用结构（686 MB，42 个 framework）
-2. framework 对照表（TSCharts 15MB / TSTables 26MB / TSDrawables 12.5MB）
-3. 字段语义（charts / tables / text / shapes）
-4. 公式节点类型（24 种 TSCE*FormulaNode）
-5. ObjC 类结构（GSSP 属性系统，10380 符号）
-6. 形状机制（py pathsource，不是枚举）
-7. **工具实测**：strings + nm 够用，Ghidra 深反编译不实用（MCP 超时）
-
-### 2.4 第 41-69 轮新增
-
-| 成果 | 说明 |
-|---|---|
-| `chart-axis` 修复 | f3/f4/f5 是 RGB（29 字节结构），三参数都生效 |
-| `export-png --pages` | 页范围过滤（`pdftoppm -f/-l`） |
-| `replace-text --regex` | 正则替换（加了 `regex` crate） |
-| `texts --page` | 明确报错（指向 `outline`） |
-| `image-info` | 加用法提示 |
-| `types` / `stats` / `check` / `diff` / `verify` | 加 `--json` |
-| **命令矩阵** | `docs/command-matrix.zh-CN.md`（219 行，105/146 覆盖） |
-
-### 2.5 第 70-79 轮新增
-
-| 成果 | 说明 |
-|---|---|
-| `comment-add` bug 定位 | 报「字段不存在：super」（set_path 不自动创建中间层），暂缓 |
-| `layouts` 正常 | 版式名与 V9 不同（`标题与项目符号` vs `标题项目符号`） |
-| `change-layout` 依赖 Keynote | AppleScript 实现，需先打开文件 |
-| `group` 正常 | 把 2 个对象打成组 |
-| **命令矩阵补依赖小节** | 7 个命令需要 Keynote 打开文件 |
-
-### 2.6 第 80-97 轮新增
-
-| 成果 | 说明 |
-|---|---|
-| `comment-add` / `link` | **完全可用**（之前「bug」是 ident 选错） |
-| `chart-data` | 完全可用（`行:列=值` 语法） |
-| `ident 类型速查表` | 命令矩阵新增（避免选错） |
-| **Ghidra 12.2 装好** | `brew install ghidra` + openjdk@25（绕开 MCP 超时） |
-| 测试 | 从 64 增到 67 |
-
-### 2.7 第 98-109 轮新增
-
-| 成果 | 说明 |
-|---|---|
-| `chart-style --fill` 定位 | 试了 `ChartStyleArchive.f10000.f2` 和 `ChartSeriesStyleArchive.f10000.f4`，都无效 |
-| `chart-data` 完全可用 | 99/88 覆盖验证 |
-| `write-capabilities` 补最终状态 | 图表参数 13/16 可用 |
-| **Ghidra 12.2** | brew 装好（openjdk@25），导入可用，脚本待调 |
-
-### 2.8 新 goal（按计费时段调度）
-
-**时段**：周一至周五 9:00-12:00、14:00-18:00 高峰（暂停）；其余闲时（继续）。
-
-**本轮验证通过的命令**（18 轮）：
+**验证通过的 15 个命令**：
 
 | 命令 | 效果 |
 |---|---|
@@ -117,64 +51,70 @@
 | `table-cond … on` | ✅ 条件高亮标记 |
 | `skip … 1` | ✅ 页跳过 |
 | `set-transition … dissolve` | ✅ 转场 |
+| `builds` / `links` | ✅（样本空） |
+| `image-mask` | ✅ 遮罩+圆角 |
+| `object lock=true` | ✅ 对象锁定 |
+| `media volume=0.5` | ✅ 媒体属性 |
+| `gallery` | ✅（样本空） |
+| `image-props` | ✅ 读图片属性 |
 
-**关键发现**：
+**3 个关键发现**：
 1. **ident 格式不一致**：样式类用裸 ident，读写类用 `object:` 前缀
 2. **表格要 TableModel**（7031029），删除要 TableInfo（7031026，自动转）
-3. **验证样式类命令要用明显不同的值**（48 vs 24）
+3. **验证样式类命令要用明显不同的值**（48 vs 24）——否则原值相同看不出变化
 
-### 2.9 工程改善
+### 2.3 工程修复
 
-1. **磁盘满事件**：测试的 `temp_dir` 从不清理，累积 250GB。已修：
-   - 先删同名旧目录
-   - 顺手清理超过 1 小时的旧测试目录
-2. **`--json` 全覆盖**：`check` / `diff` / `types` / `verify` 都加了 `--json`
-3. **错误处理统一**：
-   - 读：`读取 X 失败：...` / `X 不是有效的 .key（zip）文件：...`
-   - 写：`无法写入 X.tmp（目录不存在/磁盘满/无权限？）：...`
-4. **`.tmp` 清理**：`rename` 失败时删除临时文件
-5. **命令能力矩阵**：新增 `docs/command-matrix.zh-CN.md`（219 行，105/146 覆盖）
-6. **`batch` 验证**：批量处理 2 个文件成功
+| 修复 | 说明 |
+|---|---|
+| **测试临时目录清理** | 旧逻辑只清 1 小时前的，测试跑得快会累积到 **250 GB**；新逻辑「每次调用全清其他进程的」 |
+| 错误处理统一 | 读/写两方向都带路径 |
+| `.tmp` 失败清理 | `rename` 失败删除临时文件 |
+| `--json` 全覆盖 | 11 个主要读命令 |
+| `find_object` 类型判断 | 加「字段数 > 0」检查 |
 
-## 三、待办事项
+## 三、磁盘空间问题（已解决）
 
-### 需要用户配合（`WAITING.md`）
+**你问的「剩余空间突然增加」**：
 
-1. **图表对照样本**（修 labels / legend 显示）：
-   - `图表有标签.key` / `图表无标签.key`
-   - `图表图例隶书.key` / `图表图例黑体.key`
+**主因**：我清理了 **250 GB** 测试临时目录（`/tmp/kn-test-*`，累积了数百个）。
 
-### 不需要用户
+**复核**：
+- `df` 显示 142 GB 可用
+- APFS 容器可用 152.6 GB
+- APFS 快照 3 个（Time Machine 每小时，会自动清）
 
-1. `style-color` 的索引问题
-2. `dup-table`（需复制整个子图，成本高）
-3. 形状类型（AppleScript 不支持，proto 层改 pathsource 成本高）
+**隐患已修**：`temp_dir` 改成「每次调用全清其他进程的」（提交 `440360d`）。
 
-## 四、下次接手建议
-
-1. **先读** `docs/keynote-architecture.zh-CN.md`（全部逆向成果）
-2. **再读** `docs/write-capabilities.zh-CN.md`（能力清单）
-3. **看** `log.md` 最后 100 行
-4. **继续方向**：
-   - 有对照样本 → 修 labels / legend
-   - 没有 → 继续找缺口或补 `dup-table`
-
-## 五、重要文件索引
+## 四、文档索引（24 份）
 
 | 文件 | 内容 |
 |---|---|
-| `docs/keynote-architecture.zh-CN.md` | **逆向成果总索引**（350+ 行） |
-| `docs/write-capabilities.zh-CN.md` | 写能力清单（55 项） |
-| `docs/read-capabilities.zh-CN.md` | 读能力清单 |
-| `docs/kn-guide.zh-CN.md` | 使用指南（286+ 命令示例） |
-| `docs/verification-protocol.zh-CN.md` | 验证规程 |
-| `tests/samples/` | 20 个测试样本 |
-| `WAITING.md` | 需要用户配合的事项 |
-| `log.md` | 全部进展日志（2500+ 行） |
-| `docs/final-summary-20261204.zh-CN.md` | **120 轮最终总结**（116 行） |
+| **`docs/keynote-architecture.zh-CN.md`** | **465 行逆向成果总索引** |
+| `docs/command-matrix.zh-CN.md` | 270+ 行命令矩阵（含 ident 规则、参数格式） |
+| `docs/write-capabilities.zh-CN.md` | 149 行写能力清单 |
+| `docs/final-summary-20261204.zh-CN.md` | 116 行 120 轮总结 |
+| `docs/kn-guide.zh-CN.md` | 使用指南 |
+| `WAITING.md` | 需要你配合的 3 项 |
+| `log.md` | 全部进展日志（2600+ 行） |
 
-## 六、NAS 推送状态
+## 五、需要你配合的（WAITING.md）
 
-- remote `nas`: `ssh://gitcommiter@nas/volume2/gitrepos/Keynote.git`
-- 上次探测：**可达**（`git ls-remote` 成功）
-- 计划：每 20 轮 push 一次
+| # | 样本 | 用途 |
+|---|---|---|
+| 1 | 图表对照样本（4 个） | 修 `labels` / `legend` |
+| 2 | 图表系列填充样本 | 修 `chart-style --fill` |
+| 3 | 条件高亮样本 | 修 `table-cond-rule` |
+
+## 六、下一步建议
+
+1. **有样本时**：先修 4 个待样本的图表参数
+2. **继续验证**：还有几十个命令没测（`link` / `comment` / `chart-*` 系列）
+3. **DeepSeek 高峰时段**（9:00-12:00 / 14:00-18:00）暂停
+
+## 七、重要教训
+
+1. **ident 类型必须确认**：`comment-add` / `link` 的「bug」都是 ident 选错
+2. **prost decode 不严格**：任意合法字节都能"解码"成空消息
+3. **验证样式类命令要用明显值**（48 vs 24）
+4. **MCP 客户端超时无法绕过**：REA 调到 24.8 天也没用，只能绕开（Ghidra 命令行）
