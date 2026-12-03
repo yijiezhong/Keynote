@@ -2613,3 +2613,18 @@ f13 = 1
 或 `-l` 的值被解析错。
 
 **待查**：单独测 `pdftoppm -f 1 -l 2` 的行为。
+
+## 2026-12-04 09:40 · export-pdf 只导出 1 页（bug）
+
+**测试**：`kn export-pdf 样例.key /tmp/test3.pdf`（164 页的 deck）
+→ 导出的 PDF **只有 1 页**（`pdfinfo` 确认 Pages: 1）
+
+**问题**：`export_pdf` 的 AppleScript 可能只导「当前页」，或导出参数不对。
+
+**影响**：
+- `export-png` 依赖 `export_pdf` → 也只能导出 1 页
+- 这解释了为什么 `--pages 1-2` 只出 1 张（PDF 本来就只有 1 页）
+
+**下次修**：看 `export_pdf` 的 AppleScript，改成「导出所有幻灯片」。
+
+**注意**：这是**重要 bug**（导出功能基本不可用）。
