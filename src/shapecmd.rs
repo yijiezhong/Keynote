@@ -617,25 +617,31 @@ pub fn list(path: &str, json_out: bool) -> Result<usize, String> {
             }
             (x, y)
         }
-        if let Ok(nodes) = crate::iwa::pb_parse_nodes(b.as_slice()) {
-            for n in nodes.iter() {
-                if n.field != 1 { continue }
-                let crate::iwa::NodeValue::Bytes(v1) = &n.value else { continue };
-                let Ok(n1) = crate::iwa::pb_parse_nodes(v1.as_slice()) else { continue };
-                for m in n1.iter() {
-                    if m.field != 1 { continue }
-                    let crate::iwa::NodeValue::Bytes(v2) = &m.value else { continue };
-                    let Ok(n2) = crate::iwa::pb_parse_nodes(v2.as_slice()) else { continue };
-                    for g in n2.iter() {
-                        if g.field == 1 {
-                            if let crate::iwa::NodeValue::Bytes(pv) = &g.value { pos = Some(read_pt(pv.as_slice())); }
-                        } else if g.field == 2 {
-                            if let crate::iwa::NodeValue::Bytes(sv) = &g.value { size = Some(read_pt(sv.as_slice())); }
+        // 递归找「10 字节且 f1/f2 都是 f32」的消息：前两个当 position/size
+        fn scan(buf: &[u8], depth: usize, out: &mut Vec<(f32, f32)>) {
+            if depth > 5 || out.len() >= 2 { return }
+            let Ok(ns) = crate::iwa::pb_parse_nodes(buf) else { return };
+            for n in ns.iter() {
+                if let crate::iwa::NodeValue::Bytes(v) = &n.value {
+                    if v.len() == 10 {
+                        let Ok(inner) = crate::iwa::pb_parse_nodes(v.as_slice()) else { continue };
+                        let mut a = None; let mut b = None;
+                        for x in inner.iter() {
+                            if let crate::iwa::NodeValue::F32(z) = &x.value {
+                                if x.field == 1 { a = Some(f32::from_le_bytes(*z)); }
+                                if x.field == 2 { b = Some(f32::from_le_bytes(*z)); }
+                            }
                         }
+                        if let (Some(a), Some(b)) = (a, b) { out.push((a, b)); }
+                    } else if v.len() > 10 {
+                        scan(v, depth + 1, out);
                     }
                 }
             }
         }
+        let mut pts: Vec<(f32, f32)> = Vec::new();
+        scan(b, 0, &mut pts);
+        if pts.len() >= 2 { pos = Some(pts[0]); size = Some(pts[1]); }
         rows.push((*id, name.to_string(), pos, size));
     }
     if rows.is_empty() { return Err("文档中没有形状".into()) }
