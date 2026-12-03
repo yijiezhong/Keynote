@@ -2036,3 +2036,27 @@ ChartSeriesStyleArchive.f10000:
 - 调大 REA 超时到 2 小时（但 MCP 客户端仍超时，深反编译不实用）
 - 用 nm 提取 ObjC 类结构（GSSP 属性系统、10380 个符号）
 - 文档补到 250+ 行（记录 framework 对照、字段语义、方法、限制）
+
+## 2026-12-04 02:50 · legend-font 实现成功（改 LegendStyleArchive.f2）
+
+**从 nm 找到线索**：
+`GSSPChartLegendStyleProperties.mDefaultLabelParagraphStyleIndex`
+
+**对应 proto**：
+```
+TSCH.LegendStyleArchive.tschlegendmodeldefaultlabelparagraphstyleindex = 2
+```
+
+**引用链**：
+```
+ChartArchive.f3 → ChartStyleArchive
+  f11 → LegendStyleArchive
+    f10000.f2 = 段落样式索引
+```
+
+**实现**：`chart … legend-font=<数字>` 改这个字段。
+
+**实测**：`legend-font=1` → 导出 PNG md5 从原始值变成 `9bb4ea1e`（画面变了）。
+图例的字体样式确实改变了。
+
+**这是第三个修复成功的图表参数**（前两个是 title、label-color）。
