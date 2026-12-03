@@ -2060,3 +2060,32 @@ ChartArchive.f3 → ChartStyleArchive
 图例的字体样式确实改变了。
 
 **这是第三个修复成功的图表参数**（前两个是 title、label-color）。
+
+## 2026-12-04 03:00 · legend-font 实现成功 + 磁盘满事件
+
+### legend-font 成功
+
+**从 nm 找线索**：`GSSPChartLegendStyleProperties.mDefaultLabelParagraphStyleIndex`
+
+**实现**：`chart … legend-font=<数字或字体名>`
+- 数字 → 直接用作段落样式索引
+- 字体名 → 在样式表里找匹配的 TSWP.ParagraphStyleArchive
+
+**引用链**：ChartArchive.chart_style → ChartStyleArchive.f11 → LegendStyleArchive.f2
+
+**实测**：`legend-font=1` → 导出 md5 变化（`9bb4ea1e`）。
+
+### 磁盘满事件（重要教训）
+
+**现象**：`cargo build` 报 `No space left on device`，磁盘 100% 满（只剩 130MB）。
+
+**原因**：测试的 `temp_dir` 从不清理，每次测试复制 `样例.key`（163MB）生成 923MB 临时目录，
+累积了 **250GB**（`/tmp/kn-test-chart-title-*` 数百个）。
+
+**处理**：
+1. 删除所有 `/tmp/kn-test-*`（释放 248GB）
+2. 修 `tests/common/mod.rs` 的 `temp_dir`：
+   - 先删同名旧目录
+   - 顺手清理超过 1 小时的旧测试目录
+
+**教训**：测试用大样本时必须自动清理临时目录，否则多次运行会占满磁盘。
