@@ -1119,3 +1119,11 @@
 - 154 页，长江存储敏捷培训 D1；11 个表格
 - 有 123 个 `FormulaOwnerDependenciesArchive`、36 个 `CellRecordTileArchive`，但**没有 `TSCE.FormulaArchive`**
 - 说明这份样例里也没有「公式本体」对象，表格公式仍需一份真正设了公式的样本
+
+## 2026-12-03 17:50 · 表格公式：止步（类型 id 未分配）
+
+- `proto/TSCEArchives.proto:854` 有 `message FormulaArchive`（AST_node_array / host_row / host_column）
+- 但 `proto/registry.json` 里 TSCE 只有 10 个类型，**没有 FormulaArchive 的 type-id 映射**
+- 三份样本（表格样本1 / 样例 / 条件高亮样本）都只有 `FormulaOwnerDependenciesArchive`，没有 FormulaArchive 对象
+- 推断：Keynote 不把公式存成独立 IWA 对象（而是内联在表格的某个未在 proto 里定义的字段），因此 kn 无法定位
+- 结论：表格公式暂停，需要 iWork 格式的额外公开资料或逆向 Keynote 本体才能继续
