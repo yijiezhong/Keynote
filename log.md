@@ -1113,3 +1113,12 @@ message ASTNodeArchive {
 - **关键发现：40 字节单元格**（R3C2/R5C2），比普通数字格多 4 字节，很可能是公式格
 - 写 `docs/HOWTO-用户操作指导.zh-CN.md`：Hopper 权限 + 渐变样本的详细步骤
 - `table-formulas` 读不到公式——说明公式可能内联在 Cell 里，不在 TableDataList
+
+## 2026-12-03 21:56 · Hopper 权限触发尝试（结论：无法授权）
+
+- 用户说「你触发一下」，我调用 `open_binary provider_id=hopper`
+- 返回：`Not authorized to send Apple events to Hopper Disassembler`
+- 错误详情：REA 是 hardened runtime 应用，缺 `com.apple.security.automation.apple-events` entitlement，macOS 不会弹窗
+- TCC 数据库被 SIP 保护，无法读取/写入
+- **结论：Hopper 这条路走不通，改用 Ghidra（超时已调 30 分钟）+ 静态分析（nm/otool/strings）**
+- 已更新 `docs/HOWTO-用户操作指导.zh-CN.md` 说明此结论
