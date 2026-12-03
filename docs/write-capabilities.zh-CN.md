@@ -34,7 +34,8 @@
 | 字距 | `text-style … --tracking 50` | ✅ 实测（标题变成竖排，字距过大） |
 | 强调点 | `text-style … --emphasis dot/circle` | ✅ 生效但**渲染成字母**（显示「d d d…」/「c c c…」而非点/圈） |
 | 描边 | `text-style … --outline 15 --outline-color #FF0000` | ❌ 确认不生效（字号 100 变大但无红边；已排除「共享样式」原因） |
-| 基线/大小写 | `text-style … --baseline/--caps` | ⚠️ 无法单独确认（中文无大小写，基线偏移被行高吸收） |
+| 基线 | `text-style … --baseline 80` | ✅ 实测（正文整体下移，与图表重叠）**注意：值小（30）时看不出** |
+| 大小写 | `text-style … --caps` | ⚠️ 中文无大小写，需英文样本 |
 | 演讲者备注 | `set-note` / `append-note` | ⚠️ 结构 |
 
 ## 形状
