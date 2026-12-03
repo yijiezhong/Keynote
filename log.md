@@ -627,3 +627,9 @@ message ASTNodeArchive {
 - 但样本里的文字都是短单行，本来就不换行，所以看不出 off 的效果
 - 结论：无法用现有样本验证，需要一份「长文字需要换行」的表格样本
 - 已更新 `write-capabilities.zh-CN.md` 标注
+
+## 2026-12-03 20:46 · 验证表格排序（生效）
+
+- `table-sort … 1 desc`：`table-cells` 读回第 1 列变成 56/56/7/4/2（原 2/4/7/56/56）
+- 导出 PNG 确认画面完全变化（降序排列）
+- `write-capabilities.zh-CN.md` 里这条从 ⚠️ 结构 升级为 ✅ 实测
