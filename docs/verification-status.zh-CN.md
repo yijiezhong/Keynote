@@ -1,0 +1,77 @@
+# kn 命令实机验证状态
+
+> 依据：`log.md` 与 `log-archive.md` 里的视觉验证记录（导出 PNG 目检）。
+> 最后更新：2026-12-03
+
+## 分三档
+
+| 档位 | 含义 |
+|---|---|
+| **A 视觉验证** | 改完导出 PNG，肉眼确认画面按预期变化 |
+| **B 仅结构验证** | `check` 引用完整、命令成功、能读回，但没在 Keynote 里看过渲染 |
+| **C 未验证** | 只有单元测试或根本没跑过 |
+
+## A 档：视觉验证过（可放心用）
+
+| 命令 / 能力 | 验证内容 |
+|---|---|
+| `text-style`（字号/字体/颜色/高亮/阴影/下划线） | 浅黄底高亮、文字阴影、红下划线、强调点 |
+| `table-format currency` | 单元格显示 `¥1234.00` |
+| `table-format percent` | 显示 `56%` |
+| `table-format date` | 显示 `2026/4/5 00:00`（与用户样本渲染一致） |
+| `table-cond on/off` | 橙色背景消失 / 恢复（44↔36 字节） |
+| `shape-boolean`（union / intersect） | 顶点数正确、形状合并后形状可见 |
+| `shape … head-arrow/tail-arrow --inplace` | none 去箭头、换 `filled circle` 右端变圆点 |
+| `chart … labels=on/off` | off 无标签、on 显示数值 |
+| `chart … title=on/off` | off 后标题消失 |
+| `chart … legend-font` | 图例变隶书 |
+| `chart … legend-size` | 图例 48→24 明显变小 |
+| `chart … legend-color` | 图例蓝→绿 |
+| `chart … legend-x/y` | 图例从顶部移到右侧 |
+| `gallery-remove` | 画廊显示从第 1 张变第 2 张 |
+| `layout-add` | 新版式出现在 layouts 列表、Keynote 打开正常 |
+| `export-png` / `export-pdf` | 154 页大文件成功导出 154 张 PNG |
+
+## B 档：结构验证（能用但没看过渲染）
+
+| 命令 | 验证到什么程度 |
+|---|---|
+| `table-formulas` | 能读回自己写的公式 |
+| `table-formula`（SUM） | 写入成功、文件能打开、`check` 通过；**但不计算** |
+| `table-deps` | 能读出依赖记录 |
+| `table-cond-rules` | 能读出规则（ruleCount=1、样式引用、谓词节点数） |
+| `table-cond-rule` | 结构生效（ruleCount 1→2），**但渲染不重算** |
+| `registry` | 能按模块/片段过滤列出映射 |
+| `gallery-add` | 结构写入了，但样本里没有可加的 GalleryItem |
+| `chart-styles` | 能列出预设的 25 条段落样式 |
+| `chart … style-*` | 改了但画面不变（预设路线也验证失败） |
+| `diff --type/--page` | 输出正确，但没有多页样本可对照 |
+
+## C 档：未验证
+
+| 命令 | 情况 |
+|---|---|
+| `slide` 的渐变背景 | 只验证过纯色背景 |
+| `table-style` 的表头列/表尾文字样式 | 只验证过正文与表头行 |
+| `builds` / `transitions` 的写入 | 只做过读取 |
+| `image` 的即时 Alpha | 无样本 |
+| 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取 |
+
+## 重要限制（别踩）
+
+1. **公式不计算**：`table-formula` 写进去但单元格显示原值
+2. **条件高亮不重算**：`table-cond-rule` 改了规则但背景不变
+3. **图表标题/轴标签字体改不动**：改 `paragraph_styles` 无效，改预设也无效
+
+## 怎么自己验证一条命令
+
+```bash
+# 1. 准备样本（改前）
+cp sample.key /tmp/before.key
+# 2. 执行命令
+kn <cmd> /tmp/before.key /tmp/after.key ...
+# 3. 导出对比
+kn export-png /tmp/before.key /tmp/before-png 50
+kn export-png /tmp/after.key /tmp/after-png 50
+# 4. 目检两张 PNG（或在 Keynote 里打开 after.key）
+```
