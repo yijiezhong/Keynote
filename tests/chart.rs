@@ -280,6 +280,6 @@ fn chart_styles_list() {
     };
     let (code, out, err) = common::run_kn(&["chart-styles", d.to_str().unwrap(), &format!("chart:{id}")]);
     assert_eq!(code, 0, "{err}");
-    assert!(out.contains("段落样式池"), "{out}");
+    assert!(out.contains("样式预设") || out.contains("段落样式"), "{out}");
     assert!(out.contains("HelveticaNeue"), "{out}");
 }

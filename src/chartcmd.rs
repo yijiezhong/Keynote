@@ -485,8 +485,11 @@ pub fn list_styles(path: &str, ref_str: &str) -> Result<(), String> {
         return Err(format!("{ref_str} 不是图表对象"));
     }
     let chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
-    println!("图表 {ref_str} 的段落样式池（{} 条）", chart.paragraph_styles.len());
-    for (i, r) in chart.paragraph_styles.iter().enumerate() {
+    let preset_id = chart.preset.as_ref().map(|r| r.identifier).ok_or("图表没有关联样式预设")?;
+    let (_, pb) = map.get(&preset_id).ok_or("找不到样式预设对象")?;
+    let preset = <tsch::ChartStylePreset as prost::Message>::decode(pb.as_slice()).map_err(|e| e.to_string())?;
+    println!("图表 {ref_str} 的样式预设 #{preset_id}：{} 条段落样式", preset.paragraph_styles.len());
+    for (i, r) in preset.paragraph_styles.iter().enumerate() {
         let Some((_, sb)) = map.get(&r.identifier) else { continue };
         let Ok(msg) = reflect::decode_bytes("TSWP.ParagraphStyleArchive", sb.as_slice()) else { continue };
         let fs = reflect::get_path(&msg, "char_properties.font_size").ok().and_then(|v| v.as_f64());
