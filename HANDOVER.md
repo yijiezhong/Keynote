@@ -7,11 +7,21 @@
 - 分支：`main`
 - 当前提交：以 `git log -1 --oneline` 为准
 - v3.0.0 release 基线：`d2c8d44`
-- 当前发布版本：`v3.1.3`（118 条帮助条目，反射内核 + 全对象命令）
+- 当前发布版本：`v3.2.1`（122 条命令，反射内核 + 全对象命令）
 - universal release job：`5e8363e`
-- 当前状态：4.0 可达范围完成；34 个测试文件全绿；验收记录见 `docs/kn-4.0-acceptance.zh-CN.md`
+- 当前状态：4.0 可达范围完成；36 个测试套件全绿；验收记录见 `docs/kn-4.0-acceptance.zh-CN.md`
 - 覆盖率终审：`docs/kn-coverage.zh-CN.md`（207 个检查器面板映射 + 技术边界）
 - GitHub：`https://github.com/yijiezhong/Keynote`（public）
+
+## 3.2.x 增量（2026-12-02/03）
+
+- 图片画廊：`gallery` / `gallery-add` / `gallery-remove`（画廊存在 `TSD.ImageArchive` 的 f200）
+- 线条端点：`shape … head-arrow=/tail-arrow= --inplace`（none 与类型切换）
+- 表格条件高亮：`table-cond … on|off`（44 字节 ↔ 36 字节单元格）
+- 表格日期格式：`table-format … date --decimals <2001 起秒数>`
+- 图表图例：`legend-font` / `legend-size` / `legend-color`（定位规则：唯一非 Helvetica 段落样式）
+- 图表样式池：`chart-styles` + `style-font/size/name/color`，数据源是 `ChartArchive.preset` → `ChartStylePreset.paragraph_styles`
+- 文档：`docs/kn-guide.zh-CN.md` 增加「全量命令索引」与「字体能力矩阵」
 
 ## 快速验收
 
