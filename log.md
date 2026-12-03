@@ -1964,3 +1964,17 @@ ChartSeriesStyleArchive.f10000:
 - `gallery-remove`
 
 已补。现在 help 有 144 条，与实现完全对齐。
+
+## 2026-12-04 02:00 · insert-shape 形状类型：AppleScript 语法受阻，已回滚
+
+**尝试**：给 `insert-shape` 加形状类型参数（oval/triangle/arrow 等）。
+
+**失败**：
+1. `{shape type:shapeKind}`（变量）→ 语法错误
+2. `{|shape type|:shapeKind}` → 「不能转换为 properties of shape」
+3. `{shape type:oval}`（字面量）→ 语法错误（`:` 位置不对）
+
+**结论**：Keynote 的 AppleScript `shape type` 属性写法与文档不一致，需要更多实验。
+**已回滚**，保持原样（只插矩形）。
+
+**留给以后**：查 Keynote AppleScript 字典（`sdef`）确认正确语法。
