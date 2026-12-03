@@ -975,3 +975,18 @@ message ASTNodeArchive {
 - `kn text-style … "object:1221432" --size 140` → 导出后标题变大
 - 原理：`storage_of` 支持 `KN.PlaceholderArchive`（取 super.owned_storage），所以能走通
 - `docs/text-style-path.zh-CN.md` 已更新
+
+## 2026-12-03 21:32 · master 命令列出占位符 ident
+
+- `kn master deck.key "master:标题"` 现在会额外输出：
+
+  ```
+  占位符（改样式时用 object:<ident>）：
+    object:1221432  标题
+    object:1221437  正文
+  ```
+
+- 用户不用再自己去翻 `owned_drawables` 找哪个是标题占位符
+- 配合上一轮发现的「用占位符 ident 改母版样式」，形成完整工作流：
+  1. `kn master deck.key "master:名"` → 看占位符 ident
+  2. `kn text-style deck.key out.key "object:1221432" --size 140`
