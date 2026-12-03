@@ -1199,3 +1199,36 @@
 结论：Keynote 的这些 ObjC 方法可能被 Swift 层替换/封装，或者实际走的是不经过这些 selector 的路径。动态法在当前工具链（Frida 17.25 + hardened runtime）下无法拿到 type-id ↔ 类名 的对应。
 
 下一步：转纯静态。用 Ghidra（已把超时调到 30 分钟）分析 TSTables 的 arm64 切片，重点看 `TSE`/`TSP` 里与 Archive 类型注册有关的数据段。
+
+## 2026-12-03 18:17 · 公式 AST 结构确认；静态逆向无符号可用，转「猜测 + 试验」
+
+### AST 结构（proto/TSCEArchives.proto:795）
+
+```proto
+message ASTNodeArchive {
+  required ASTNodeType AST_node_type = 1;
+  optional uint32 AST_function_node_index = 2;
+  optional uint32 AST_function_node_numArgs = 3;
+  optional double AST_number_node_number = 4;
+  optional bool AST_boolean_node_boolean = 5;
+  optional string AST_string_node_string = 6;
+  optional double AST_date_node_dateNum = 7;
+  optional uint32 AST_array_node_numCol = 11;
+  ...
+}
+```
+
+- `FormulaArchive.ast_node_array.ast_node` 是节点数组（后序/前序待验证）
+- 构造简单公式（常量、单元格引用、四则运算）是可行的，但需要先知道 FormulaArchive 的 type-id
+
+### 静态逆向结论
+
+- TSPersistence / Keynote.framework 都**没有 Swift 符号**（nm 显示 0 个 $s 符号）
+- 也没有 `archiveType` / `typeRegistry` 之类的字符串
+- TSCE 的 type-id 段是 4000–4011，**空缺 4002 和 4006**，FormulaArchive 大概率是其中之一
+
+### 下轮计划
+
+1. 在 `proto/registry.json` 里把 4002 映射到 `TSCE.FormulaArchive`，重新生成 registry
+2. 构造一个只有 `=1+2` 常量公式的最小 .key，用 Keynote 打开看它认不认
+3. 认了 → 继续补函数/引用节点；不认 → 换 4006 再试
