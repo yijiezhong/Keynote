@@ -1705,3 +1705,20 @@ ChartArchive.f17 (×6) → ChartSeriesStyleArchive
 
 **下一步**：labels / legend 相关可能在 `ChartSeriesStyleArchive.f10000`（3169 字节）
 或 `ChartStyleArchive.f10000`（3567 字节）里，需要递归解析。
+
+## 2026-12-04 00:25 · 全局扫描：只有 chartcmd 的 5 个空操作
+
+`cargo clippy --release` 全项目扫描：
+
+```
+5 个 "assigned to, but never used"，全部在 src/chartcmd.rs（85/87/88/89/90）
+```
+
+对应：`labels` / `style-color` / `legend-font` / `legend-size` / `legend-color`。
+
+**结论**：除了这 5 个图表参数，**没有其他「解析了没应用」的参数**。
+其他所有命令（table/slide/text/image/shape/build/transition…）的参数都有实际使用。
+
+**目标 ③ 完成**：扫其他空操作 = 只发现已知的 5 个。
+
+已更新 `WAITING.md`，请求图表对照样本（有/无标签、隶书/黑体图例）。
