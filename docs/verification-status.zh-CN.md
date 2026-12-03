@@ -51,8 +51,9 @@
 
 | 命令 | 情况 |
 |---|---|
-| `slide` 的渐变背景 | ⚠️ 文件安全（不再卡死），但渐变不渲染 |
-| `table-style` 的表头列文字样式 | ⚠️ 逻辑正确，但样本里与表头行共享样式，无法验证差异 |
+| `slide` 的渐变背景（含母版） | ✅ 母版渐变正常渲染（补 `inflection`/`advancedGradient` 后） |
+| `table … header-cols=N` | ✅ 表头列正常生效（第 1 列变深蓝） |
+| `table-style` 的表头列文字样式 | ⚠️ 逻辑正确，样本里与表头行共享样式，看不出差异 |
 | `builds` / `transitions` 的写入 | 只做过读取 |
 | `image` 的即时 Alpha | 无样本 |
 | 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取 |
