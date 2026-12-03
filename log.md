@@ -3215,3 +3215,19 @@ fill / header-fill（填充）
 - `chart-style --fill/--opacity`（洋红也无效）
 
 **全部需要对照样本**。
+
+## 2026-12-04 17:20（新 goal 第 7 轮）· set-table-fill 生效（表头变红）
+
+**测试**：`kn set-table-fill 表格样本1.key out.key 7031029 --header "#FF0000"`
+→ 已写出，导出**表头变红** ✓
+
+**关键**：`set-table-fill` 要传 **TableModelArchive** 的 ident（7031029），
+不是 TableInfoArchive（7031026）。
+
+- `set-table-fill … 7031026` → `Error: "在页面上找不到表格 7031026"`（TableInfo 不行）
+- `set-table-fill … 7031029` → ✅ 成功
+
+**说明**：`set-table-fill` / `set-table-border` / `table-style` 用的是 **TableModelArchive**，
+和 `del-table` 不同（del-table 要 TableInfoArchive，会自动转换）。
+
+**验证**：导出 PNG 表头从蓝色变红色。
