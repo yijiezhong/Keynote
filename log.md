@@ -2017,3 +2017,22 @@ ChartSeriesStyleArchive.f10000:
 
 **结论**：深反汇编（Ghidra 全量分析）在 MCP 架构下不实用。
 **继续用**：strings + proto + 二分法（这三样已经解决了 title 和 label-color）。
+
+## 2026-12-04 02:25 · f53+f100 组合也无效（labels 仍未找到）
+
+**尝试**：同时改 `ChartSeriesStyleArchive.f10000` 的 f53=0（ShowValueLabels）
+和 f100=1（DefinedShowValueLabels，对应 ObjC 的 mDefinedShowValueLabels）。
+
+**结果**：导出 PNG 无变化。
+
+**结论**：labels 显示/隐藏不在这些字段，或需要更复杂的组合。
+
+**累计排除**：f19（颜色✅）/ f21（title✅）/ f20/f30/f53/f100/f22-f28/f1/f2/f6-f17。
+
+**决定**：labels 暂停。`docs/keynote-architecture.zh-CN.md` 已记录所有线索，
+以后有对照样本时再继续。
+
+**本轮成果**：
+- 调大 REA 超时到 2 小时（但 MCP 客户端仍超时，深反编译不实用）
+- 用 nm 提取 ObjC 类结构（GSSP 属性系统、10380 个符号）
+- 文档补到 250+ 行（记录 framework 对照、字段语义、方法、限制）
