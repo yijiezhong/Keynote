@@ -40,7 +40,21 @@ text                 ← 纯文本内容
 
 对**标题占位符**（`slide:1/title`）无效——原因可能是标题用的是 `table_para_style`，而 `text-style` 改的是别的路径。
 
-## 待办
+## 进一步发现（本轮）
 
-- 搞清 `text-style` 内部实际改的是哪个字段
-- 或者实现一个新的「改段落样式」的命令，直接操作 `table_para_style`
+查 `text-style` 源码，它改的是 `st.table_char_style`（字符样式表）；标题的真实样式在 `st.table_para_style`：
+`entries[0].object.identifier = 1220771`（TSWP.ParagraphStyleArchive）。
+
+**直接改 #1220771 的 `char_properties.font_size = 120`**：
+- `kn props` 读回确认 `font_size: 120.0`
+- 但导出 PNG **标题字号仍然不变**
+
+**结论：标题字号由母版控制**，改幻灯片本地样式（无论 char 还是 para 层）都会被母版覆盖。
+
+## 所以
+
+| 想改什么 | 可行吗 |
+|---|---|
+| 正文样式（`slide:1/body`） | ✅ 用 `text-style` |
+| 标题样式（`slide:1/title`） | ❌ 本地改动无效，需改母版 |
+| 改母版的标题样式 | 未验证（`master:名字` 的样式路径更深） |
