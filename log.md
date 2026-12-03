@@ -996,3 +996,10 @@ message ASTNodeArchive {
 - 新增小节：母版样式不能用 `master:名` 改，要先 `kn master` 查占位符 ident
 - 附三步示例 + 原理解释（新建 ParagraphStyleArchive + 改引用）
 - 附「幻灯片标题 vs 母版标题」对照表
+
+## 2026-12-03 21:33 · 基线验证生效
+
+- `text-style … "slide:1/body" --baseline 80` → 导出正文整体**下移**（与图表区域重叠）
+- 之前用 30 看不出（偏移量相对行高太小）
+- `write-capabilities.zh-CN.md`：基线从 ⚠️ 升级为 ✅ 实测（附注意事项）
+- 同批次的「大小写」仍无法验证（中文无大小写，需要英文样本）
