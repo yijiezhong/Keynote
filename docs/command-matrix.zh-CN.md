@@ -38,6 +38,23 @@
 
 ### 表格
 
+### 表格类命令的 ident 规则（实测）
+
+| 命令 | 需要的 ident | 说明 |
+|---|---|---|
+| `table-style` | **TableModelArchive**（7031029） | 文字样式/填充 |
+| `set-table-fill` | **TableModelArchive** | 表头/正文/交替行填充 |
+| `set-table-border` | **TableModelArchive** | 边框颜色/宽度 |
+| `del-table` | TableInfoArchive（7031026） | **会自动转换** |
+| `table-cell` / `table-cells` | TableModelArchive | 读单元格 |
+
+**规律**：**样式类用 TableModel，删除类用 TableInfo（自动转）**。
+
+**验证**：
+- `set-table-fill … 7031026` → `Error: "在页面上找不到表格 7031026"`
+- `set-table-fill … 7031029` → ✅ 成功（表头变红）
+
+
 | 操作 | 命令 |
 |---|---|
 | 列表 | `kn tables <deck> [--json]` |
