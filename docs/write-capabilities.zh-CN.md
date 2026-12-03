@@ -62,7 +62,7 @@
 | 边框 | `set-table-border color=#RRGGBB width=N` | ✅ 实测（红色 8pt 外框正常显示） |
 | 合并单元格 | `merge-cells` | ✅ 实测 |
 | 增删行列 | `add-row` / `del-row` / `add-col` / `del-col` | ⚠️ 结构（`del-col` 实验性） |
-| 排序 | `table-sort` | ⚠️ 结构 |
+| 排序 | `table-sort <src> <dst> <ref> <列> asc/desc` | ✅ 实测（降序后 56/56/7/4/2） |
 | **SUM 公式** | `table-formula` | ❌ 不生效（不计算） |
 | **条件高亮规则** | `table-cond-rule` | ❌ 不生效（不重算） |
 
