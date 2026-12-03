@@ -79,7 +79,7 @@
 | 数据值 | `set-chart` | ⚠️ 结构 |
 | 图例字体/字号/颜色/位置 | `chart … legend-font/size/color/x/y` | ✅ 实测 |
 | 数据标签显示 | `chart … labels=on/off` | ✅ 实测 |
-| 标题显示 | `chart … title=on/off` | ⚠️ 部分（`on` 不明显） |
+| 标题显示 | `chart … title=on/off` | ❌ **参数是空操作**（源码里 `chart_title` 变量解析后从未使用） |
 | 预设样式（字号等） | `chart … style-font=<idx> style-size=` | ✅ 实测（idx 0-4 影响数据标签） |
 
 ## 图片与画廊
