@@ -285,3 +285,17 @@ kn tables deck.key                     # 表格 ident
 | `table-*` | `TableInfoArchive` 或 `TableModelArchive` |
 | `shape` / `shape-props` | `ShapeInfoArchive` |
 | `text-get` / `text-style` | 文本存储 / 形状 |
+
+### 表格命令的参数格式（实测汇总）
+
+| 格式 | 命令 |
+|---|---|
+| **裸 ident**（7031029） | `table-style` / `set-table-fill` / `set-table-border` / `set-table-size` |
+| **ref 字符串**（object:7031029） | `table-sort` / `table-cell` / `table-cells` / `table-formula` / `table-formulas` |
+| **自动转换** | `del-table`（TableModel → TableInfo） |
+
+**实测验证**：
+- `table-sort … 7031029` → `Error: "无法解析 ref"`
+- `table-sort … object:7031029` → ✅ 成功
+- `table-formula … object:7031029 5 2 sum 1 1 4 1` → ✅ R5C2 = 69
+
