@@ -33,4 +33,12 @@
 
 ## 已解决
 
-（暂无）
+### ✅ registry 已补 4002（2026-12-03）
+
+已把 `4002` 映射到 `TSCE.FormulaArchive`，`kn schema TSCE.FormulaArchive` 可读，写出的文件 Keynote 能正常打开。
+
+### 仍未解决：公式不计算
+
+`table-formula` 写入后，目标单元格仍显示原值（没有算出 SUM 结果）。说明只改 Cell 尾部的「格式 key」不够，还需要改值类型 / 计算引擎记录。
+
+**这份样本就是解决它的关键**。
