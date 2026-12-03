@@ -765,6 +765,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let o = object::resolve(&map, &args[2]).map_err(|e| e.to_string())?;
             let (tn, msg) = reflect::decode_ident(&map, o.ident).map_err(|e| e.to_string())?;
             println!("{tn}  ident={}", o.ident);
+            // 列出母版里的占位符（方便用 text-style 改样式）
+            if tn == "KN.SlideArchive" {
+                let j0 = reflect::message_to_json(&msg, false);
+                if let Some(arr) = j0.get("owned_drawables").and_then(|x| x.as_array()) {
+                    println!("占位符（改样式时用 object:<ident>）：");
+                    for it in arr {
+                        let Some(id) = it.get("identifier").and_then(|x| x.as_u64()) else { continue };
+                        let Some((t2, _b2)) = map.get(&id) else { continue };
+                        if schema::type_name(*t2) != Some("KN.PlaceholderArchive") { continue }
+                        let kind = reflect::decode_ident(&map, id).ok()
+                            .and_then(|(_, m)| reflect::message_to_json(&m, false).get("kind").and_then(|x| x.as_str().map(|s| s.to_string())));
+                        let label = match kind.as_deref() {
+                            Some("kKindTitlePlaceholder") => "标题",
+                            Some("kKindBodyPlaceholder") => "正文",
+                            Some("kKindSlideNumberPlaceholder") => "页码",
+                            Some("kKindObjectPlaceholder") => "对象",
+                            _ => "其它",
+                        };
+                        println!("  object:{id}  {label}");
+                    }
+                }
+            }
             let j = reflect::message_to_json(&msg, false);
             println!("{}", serde_json::to_string_pretty(&j).unwrap_or_default());
             Ok(())
