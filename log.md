@@ -2953,3 +2953,25 @@ Error processing variable 'Choose File Location Save' in headless mode
 3. **接受 `strings` 命令**（已够用，nm + strings 已经拿到足够信息）
 
 **当前**：Ghidra 命令行**能用**（导入成功），但脚本需要调。
+
+## 2026-12-04 13:50 · Ghidra 脚本调不通（路径解析问题）
+
+**尝试**：
+1. 脚本放 `/tmp/ghidra_scripts/` → `ClassNotFoundException`
+2. 脚本放 Ghidra 自带目录 → 同样
+3. `-scriptPath` 指向自带目录 → 仍找 `/private/tmp/DumpStrings.java`
+
+**原因**：Ghidra 的 `-postScript` 用**相对路径**时，相对**当前目录（cwd）**，不是 `scriptPath`。
+
+**且**：Java 脚本需要**预编译成 class**（headless 模式不自动编译源码）。
+
+**结论**：Ghidra 命令行**能用**（导入成功），但**自定义脚本门槛高**：
+- 需要 `javac` 编译成 `.class`
+- 或放到 Ghidra 的 `ghidra_scripts` 目录**并确保 class 文件存在**
+
+**务实**：Ghidra 的额外价值（看函数伪代码）**暂不可得**，但：
+- `nm` + `strings` 已够用
+- REA 的 `open_binary` 成功（只是 `list_strings` 超时）
+- 所有需要的字段信息都拿到了
+
+**决定**：Ghidra 深分析**暂缓**（投入产出比低）。
