@@ -3101,3 +3101,28 @@ f9 = bytes[22]
 2. 放宽 `series_items` 条件 → 仍无效
 
 **决定**：`chart-style --fill` 暂缓（投入已 4 轮）。
+
+## 2026-12-04 15:30 · 找到系列填充的 ObjC 属性（mBarFill）
+
+**nm 提取**（`GSSPChartSeriesStyleProperties`）：
+```
+mBarFill        ← 柱状图填充
+mBarStroke      ← 柱状图描边
+mBarShadow      ← 柱状图阴影
+mAreaFill       ← 面积图填充
+mAreaStroke
+mDefault*       ← 默认值
+```
+
+**说明**：柱状图的填充是 **`mBarFill`**，不是 `mDefaultFill`。
+
+**对应的 proto 字段**：在 `ChartSeriesStyleArchive.f10000` 里（可能是 f1/f4/某个 20 字节颜色）。
+
+**下一步**：用 `kn props` 看 `ChartSeriesStyleArchive` 的实际字段，找 20 字节颜色的字段。
+
+**注意**：`chart-style` 之前改的是 `ChartStyleArchive.f10000.f2`（**图表样式**），
+但系列填充应该在 **`ChartSeriesStyleArchive`**（每个系列一个对象）里！
+
+**这是个关键区别**：
+- `ChartStyleArchive` = 整个图表的样式（含系列列表）
+- `ChartSeriesStyleArchive` = **单个系列**的样式
