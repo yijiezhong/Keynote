@@ -2400,3 +2400,12 @@ Error: "无法写入 /nonexistent-dir/out.key.tmp（目录不存在/磁盘满/�
 ```
 
 **现在读写两个方向的错误都带路径了**。
+
+## 2026-12-04 06:50 · save 函数的 tmp 清理
+
+**问题**：`save_docs` / `save_rewrite_data` / `save_rewrite` 的 `rename` 失败时，
+`.tmp` 文件会残留（占空间，且下次重名可能冲突）。
+
+**改**：`rename` 的 `map_err` 里先 `remove_file(&tmp)`，再返回带路径的错误。
+
+**3 处都改了**。
