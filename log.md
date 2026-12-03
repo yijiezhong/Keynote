@@ -1181,3 +1181,21 @@
 - 推测：Keynote 的保存走快照/复制路径，不经过逐对象归档；或方法被子类 override（hook 父类无效）
 - 已把「提供公式样本」写入 WAITING.md，这是当前最省时的解法
 - 已把「给 DSH 开 Hopper 自动化权限」也写入 WAITING.md（可选，能大幅加速静态逆向）
+
+## 2026-12-03 18:17 · 逆向第四轮：读取路径 hook 也不触发，动态法暂不可行
+
+已尝试的 hook 点（全部挂上但调用时无输出）：
+
+| 类 | 方法 | 结果 |
+|---|---|---|
+| TSPComponentWriter | writeArchiver:forObjectIdentifier: | 无调用 |
+| TSPArchiver | updateMessageInfo:withArchiver: | 无调用 |
+| TSPArchiver | beginWrite | 无调用 |
+| TSPPackageWriteCoordinator | archiveComponent / writeComponent / writeRootObject | 无调用 |
+| TSPComponentReader | componentParser:didReadArchiveInfo:stream:error: | 无调用 |
+
+触发方式覆盖了：另存为、修改后保存、关闭保存、打开文件。
+
+结论：Keynote 的这些 ObjC 方法可能被 Swift 层替换/封装，或者实际走的是不经过这些 selector 的路径。动态法在当前工具链（Frida 17.25 + hardened runtime）下无法拿到 type-id ↔ 类名 的对应。
+
+下一步：转纯静态。用 Ghidra（已把超时调到 30 分钟）分析 TSTables 的 arm64 切片，重点看 `TSE`/`TSP` 里与 Archive 类型注册有关的数据段。
