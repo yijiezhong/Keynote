@@ -389,6 +389,104 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
 
+    // legend-font=<样式索引> → ChartStyleArchive.f11 → LegendStyleArchive.f2（段落样式索引）
+    if let Some(fs) = &legend_font {
+        let idx: u64 = fs.parse().map_err(|_| "legend-font 需要段落样式索引（数字）")?;
+        // 找 ChartStyleArchive
+        let nodes = iwa::pb_parse_nodes(new_bytes.as_slice()).unwrap_or_default();
+        let mut chart_style_ref: Option<u64> = None;
+        for n in nodes.iter() {
+            if n.field != 10000 { continue }
+            if let NodeValue::Bytes(v) = &n.value {
+                if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                    for x in inner.iter() {
+                        if x.field == 3 {  // chart_style
+                            if let NodeValue::Bytes(r) = &x.value {
+                                if let Ok(rn) = iwa::pb_parse_nodes(r.as_slice()) {
+                                    for y in rn.iter() {
+                                        if y.field == 1 { if let NodeValue::Varint(id) = &y.value { chart_style_ref = Some(*id); } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(cs_id) = chart_style_ref {
+            if let Some((cdi, csi, coi)) = write::find_object(&docs, cs_id, "") {
+                let cb = docs[cdi].segs[csi].objs[coi].clone();
+                let cbn = iwa::pb_parse_nodes(cb.as_slice()).unwrap_or_default();
+                let mut legend_ref: Option<u64> = None;
+                for n in cbn.iter() {
+                    if n.field == 10000 {
+                        if let NodeValue::Bytes(v) = &n.value {
+                            if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                                for x in inner.iter() {
+                                    if x.field == 11 {
+                                        if let NodeValue::Bytes(r) = &x.value {
+                                            if let Ok(rn) = iwa::pb_parse_nodes(r.as_slice()) {
+                                                for y in rn.iter() {
+                                                    if y.field == 1 { if let NodeValue::Varint(id) = &y.value { legend_ref = Some(*id); } }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if let Some(lg_id) = legend_ref {
+                    if let Some((ldi, lsi, loi)) = write::find_object(&docs, lg_id, "") {
+                        let lb = docs[ldi].segs[lsi].objs[loi].clone();
+                        let lbn = iwa::pb_parse_nodes(lb.as_slice()).unwrap_or_default();
+                        let mut out = Vec::with_capacity(lb.len());
+                        for n in lbn.iter() {
+                            if n.field == 10000 {
+                                if let NodeValue::Bytes(v) = &n.value {
+                                    if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                                        let mut rebuilt = Vec::with_capacity(v.len());
+                                        let mut found = false;
+                                        for x in inner.iter() {
+                                            if x.field == 2 {
+                                                iwa::uvarint_encode(&mut rebuilt, (2 << 3) | 0);
+                                                iwa::uvarint_encode(&mut rebuilt, idx);
+                                                found = true;
+                                            } else {
+                                                match &x.value {
+                                                    NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 0); iwa::uvarint_encode(&mut rebuilt, *z); }
+                                                    NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 2); iwa::uvarint_encode(&mut rebuilt, z.len() as u64); rebuilt.extend_from_slice(z); }
+                                                    _ => {}
+                                                }
+                                            }
+                                        }
+                                        if !found {
+                                            iwa::uvarint_encode(&mut rebuilt, (2 << 3) | 0);
+                                            iwa::uvarint_encode(&mut rebuilt, idx);
+                                        }
+                                        iwa::uvarint_encode(&mut out, (10000 << 3) | 2);
+                                        iwa::uvarint_encode(&mut out, rebuilt.len() as u64);
+                                        out.extend_from_slice(&rebuilt);
+                                        continue;
+                                    }
+                                }
+                            }
+                            match &n.value {
+                                NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 0); iwa::uvarint_encode(&mut out, *z); }
+                                NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 2); iwa::uvarint_encode(&mut out, z.len() as u64); out.extend_from_slice(z); }
+                                NodeValue::F32(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 5); out.extend_from_slice(z); }
+                                NodeValue::F64(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 1); out.extend_from_slice(z); }
+                            }
+                        }
+                        docs[ldi].segs[lsi].objs[loi] = out;
+                        label_changed = true;
+                    }
+                }
+            }
+        }
+    }
+
     // 同时改了 ChartDrawableArchive 与 ChartNonStyleArchive 两个对象，必须全量写
     if chart_title.is_some() || label_changed || chart_labels.is_some() {
         docs[di].segs[si].objs[oi] = new_bytes;
