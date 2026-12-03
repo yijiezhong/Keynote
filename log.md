@@ -567,3 +567,10 @@ message ASTNodeArchive {
 - `CHANGELOG.md` 新增 3.3.0 段落：13 个新命令、7 项修复、逆向成果、三条已知限制、6 份新文档
 - `Cargo.toml` 版本 3.2.1 → 3.3.0；`kn version` 输出 `kn 3.3.0（descriptor 1074 类型）`
 - `HANDOVER.md` 同步版本号
+
+## 2026-12-03 20:36 · 新增 kn table-cell（读单个单元格）
+
+- 之前只有 `table-cells`（列全部格），想精确查一格得自己筛
+- 新增 `kn table-cell <deck> <ref> <行> <列> [--json]`，行列从 1 开始
+- 越界会明确报错（`行越界：1..5`）
+- 测试：`tests/tablecells.rs` 新增 1 条

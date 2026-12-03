@@ -866,3 +866,44 @@ pub fn list_texts(path: &str, json_out: bool) -> Result<usize, String> {
     if n == 0 { println!("文档里没有表格文字"); } else { println!("共 {n} 条表格文字"); }
     Ok(n)
 }
+
+/// 读取单个单元格的值（行/列从 1 开始）。
+pub fn get_cell(path: &str, ref_str: &str, row: u32, col: u32, json_out: bool) -> Result<(), String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    if row == 0 || row > tm.number_of_rows { return Err(format!("行越界：1..{}", tm.number_of_rows)) }
+    if col == 0 || col > tm.number_of_columns { return Err(format!("列越界：1..{}", tm.number_of_columns)) }
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
+    let tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    let row_info = tile.row_infos.get((row - 1) as usize).ok_or("行不存在")?;
+    let offs = row_info.cell_offsets.as_ref().unwrap_or(&row_info.cell_offsets_pre_bnc);
+    let buf = row_info.cell_storage_buffer.as_ref().unwrap_or(&row_info.cell_storage_buffer_pre_bnc);
+    let c = (col - 1) as usize;
+    if c * 2 + 1 >= offs.len() { return Err("该格不存在".into()) }
+    let s = u16::from_le_bytes([offs[c * 2], offs[c * 2 + 1]]) as usize;
+    if s == 0xFFFF { return Err("该格为空".into()) }
+    let e = if (c + 1) * 2 + 1 < offs.len() {
+        u16::from_le_bytes([offs[(c + 1) * 2], offs[(c + 1) * 2 + 1]]) as usize
+    } else { buf.len() };
+    if s >= e { return Err("该格为空".into()) }
+    let cell = &buf[s..e.min(buf.len()).min(s + 512)];
+    if cell.len() < 16 { return Err("单元格太短".into()) }
+    let val = i32::from_le_bytes([cell[12], cell[13], cell[14], cell[15]]);
+    let is_text = cell[1] == 0x03 || matches!(cell.len(), 20 | 24 | 28) && cell[0] == 0x05;
+    if json_out {
+        if is_text {
+            println!("{{\"row\":{row},\"column\":{col},\"text_key\":{val},\"bytes\":{}}}", cell.len());
+        } else {
+            println!("{{\"row\":{row},\"column\":{col},\"int\":{val},\"bytes\":{}}}", cell.len());
+        }
+    } else if is_text {
+        println!("R{row}C{col} = <文本 key={val}>（{} 字节）", cell.len());
+    } else {
+        println!("R{row}C{col} = {val}（{} 字节）", cell.len());
+    }
+    Ok(())
+}

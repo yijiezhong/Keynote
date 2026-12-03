@@ -101,6 +101,7 @@ fn usage() {
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn table-sort <src> <dst> <ref> <列> <asc|desc> 表格按列排序
   kn table-format <src> <dst> <ref> <行> <列> <格式> 单元格数字格式
+  kn table-cell <deck> <ref> <行> <列>     读取单个单元格
   kn table-cells <deck> <ref> [--json]     读取单元格数值
   kn table-text <deck> [--json]            列出表格文字
   kn table-formulas <deck> <ref>           列出表格里的公式
@@ -735,6 +736,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
             if pos.is_empty() { eprintln!("用法: kn table-text <deck> [--json]"); std::process::exit(2); }
             tablecmd::list_texts(pos[0], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("table-cell") => {
+            let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
+            if pos.len() < 4 { eprintln!("用法: kn table-cell <deck> <ref> <行> <列> [--json]"); std::process::exit(2); }
+            let row: u32 = pos[2].parse().map_err(|_| "行不是整数")?;
+            let col: u32 = pos[3].parse().map_err(|_| "列不是整数")?;
+            tablecmd::get_cell(pos[0], pos[1], row, col, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {
