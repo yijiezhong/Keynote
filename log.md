@@ -875,3 +875,11 @@ message ASTNodeArchive {
 - 结论：v-align 生效，行高小时（默认 ~100）看不出
 - `write-capabilities.zh-CN.md`：v-align ❌ → ✅ 实测
 - **黑名单里已全部移出 v-align 和 padding**——之前两条都是「值不够极端」的误判
+
+## 2026-12-03 21:15 · outline 重验：标题样式路径复杂，仍无法确认
+
+- 用极端参数 `--size 120 --outline 20 --outline-color #FF0000` 改 `slide:1/title`
+- 写入成功（新样式 ident=1223288），但导出 PNG 里标题**字号没变**（还是原来的小字）
+- 查 `kn props slide:1/title`：返回的是 `PlaceholderArchive`（kind + super），没有直接的 char_properties
+- 说明标题的真实样式在 `super.style` 里，`text-style` 改的位置可能对它无效
+- 结论：outline 仍无法确认；需要先搞清占位符标题的样式路径
