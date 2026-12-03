@@ -1,5 +1,62 @@
 # 变更日志
 
+## 3.3.0（2026-12-03）
+
+### 新增命令（+13，共 135）
+
+**表格读取**
+
+- `table-cells <deck> <ref> [--json]`：读取单元格值（数字准确；文本格按长度兜底识别）
+- `table-text <deck> [--json]`：列出表格里所有文字
+- `table-formulas <deck> <ref>`：列出公式条目
+- `table-deps <deck>`：列出公式依赖记录
+- `table-cond-rules <deck>`：列出条件高亮规则
+
+**表格写入（结构层）**
+
+- `table-formula <src> <dst> <ref> <行> <列> sum <r1> <c1> <r2> <c2>`：设置 SUM 公式
+- `table-cond-rule <src> <dst> <阈值> [运算符]`：添加条件高亮规则（`= > >= < <= !=`）
+
+**类型注册表**
+
+- `registry [模块|关键字]`：列出 IWA 类型映射（支持 `TSCE` 或 `Formula` 片段搜索）
+
+### 修复
+
+- `types` 去掉写死的 30 条截断，默认全量输出（可选限制条数）
+- `check --verbose` 显示全部悬空引用与解码失败明细（原来只显示前 50/20 条）
+- `help` 补齐 9 个缺失的新命令（之前代码能用但帮助里查不到）
+- `diff` 改为按 ident 匹配 + 对象字节比较（原实现按「类型#页」匹配，两份文件 ident 不同时报 0 差异）
+- `diff` 支持 `--type` 类型过滤与 `--page` 页过滤
+- `slide … bg-gradient` 补 `inflection` / `advancedGradient` 字段，不再写坏文件
+
+### 逆向成果
+
+- `proto/registry.json` 补 `4002 → TSCE.FormulaArchive`
+- 确认 `TSCE` 有 101 个 proto 消息但只有 11 个独立 type-id（其余是内联消息）
+- 摸清 `TST.CellType` 枚举（公式=4/数字=2/文本=3/日期=5）
+- 摸清 `TSCE.ASTNodeType` 比较节点（7-12）与条件高亮规则的完整结构
+- 单元格编码：数字 36 字节 / 文本 20-28 / 日期 28 / 条件高亮 44
+
+### 已知限制（实测确认）
+
+- 公式写入后**不计算**（单元格显示原值）
+- 条件高亮规则写入后**不重算**（背景不变）
+- 文本格的 key→string 映射不精确（同列可能显示相同文字）
+
+### 文档
+
+- 新增 `docs/read-capabilities.zh-CN.md`（读取能力清单）
+- 新增 `docs/write-capabilities.zh-CN.md`（写入能力清单，标实测/结构/不生效）
+- 新增 `docs/verification-status.zh-CN.md`（实机验证状态 A/B/C 三档）
+- 新增 `docs/verification-protocol.zh-CN.md`（渲染验证规程，三轮误判的教训）
+- 新增 `docs/registry-coverage.zh-CN.md`（IWA 类型注册表覆盖报告）
+- 指南命令索引更新到 135 条；字体矩阵标注实测边界
+
+### 测试
+
+- 测试套件从 36 个增至 41 个；`cargo test --release` 全绿
+
 ## 3.2.1（2026-12-02）
 
 ### 新增
