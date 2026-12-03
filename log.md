@@ -2114,3 +2114,22 @@ ChartArchive.f3 → ChartStyleArchive
 **下次实现**。
 
 **同时发现**：`chart-styles` 已经能列出样式池——这个命令很有用。
+
+## 2026-12-04 03:20 · legend-size/color 实现（目前改的是数据标签样式）
+
+**实现**：`chart … legend-size=80 legend-color=#FF0000` → 改 `ChartStylePreset.paragraph_styles[idx]` 的字号/颜色。
+
+**实测**：`legend-size=80` 后**数据标签明显变大**（96/70/58 变大）。
+
+**说明**：索引 1 是「数据标签」的样式，不是图例文字。
+
+**`idx_from_legend` 的路径没走通**（可能 LegendStyleArchive 的引用链不对），fallback 到 1。
+
+**当前状态**：
+- `legend-size` / `legend-color` = **能改样式池里第 N 条的样式**（默认 1 = 数据标签）
+- 要改图例文字，需要正确的索引（未找到）
+
+**价值**：虽然不是「图例」字号，但**数据标签的字号/颜色可以控制了**——
+这本身是实用的（之前完全没有）。
+
+**文档标注**：`write-capabilities` 需要更新。
