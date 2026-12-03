@@ -21,9 +21,11 @@
 - ✅ `label-color=black|white` 新增（`ChartSeriesStyleArchive.f10000.f19`）
 - ✅ `chart-props` 现在输出标题/标签/图例状态
 - ✅ **`legend-font` 实现成功**（改 `LegendStyleArchive.f2` 段落样式索引，支持数字或字体名）
+- ⚠️ `legend-size` / `legend-color`：实现为「改样式池第 N 条」（默认 1 = 数据标签的样式）
+- ✅ `legend-font=N`：选样式池第 N 条（改 LegendStyleArchive.f2）
 - ❌ `labels`（显示/隐藏）：排除 8 个位置，仍未找到
 - ❌ `legend=on/off`：加了参数但实测无效（保留待查）
-- ❌ `legend-size` / `legend-color` / `style-color`：仍是空操作
+- ❌ `style-color`：仍是空操作
 
 ### Keynote 逆向（用户要求的重点）
 

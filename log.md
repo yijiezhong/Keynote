@@ -2133,3 +2133,24 @@ ChartArchive.f3 → ChartStyleArchive
 这本身是实用的（之前完全没有）。
 
 **文档标注**：`write-capabilities` 需要更新。
+
+## 2026-12-04 03:25 · 本轮收尾：图表参数从 2 可用到 5 可用
+
+**图表参数最终状态**：
+
+| 参数 | 状态 | 字段 |
+|---|---|---|
+| `type` / `series-direction` | ✅ 原有 | ChartArchive |
+| `legend-x/y/width/height` | ✅ 原有 | ChartArchive |
+| `title=on/off` | ✅ 修复 | ChartNonStyle.f21 |
+| `label-color=black/white` | ✅ 新增 | ChartSeriesStyle.f19 |
+| `legend-font=N` | ✅ 新增 | LegendStyleArchive.f2 |
+| `legend-size=N` / `legend-color=` | ⚠️ 部分 | ChartStylePreset.paragraph_styles[N]（默认改数据标签） |
+| `labels=on/off` | ❌ 未找到 | — |
+| `legend=on/off` | ❌ 未生效 | — |
+| `style-color` | ❌ 空操作 | — |
+
+**可用率：5/9（55%）**，比之前的 2/9 提升明显。
+
+**关键突破**：都是通过 nm 找 GSSP 属性名 → 对应 proto 字段 → 实现。
+**这是逆向分析带来的直接收益**。
