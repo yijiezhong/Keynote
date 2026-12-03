@@ -46,7 +46,7 @@ pub fn dump(path: &str, page: Option<usize>, all: bool) -> Result<(), String> {
     Ok(())
 }
 
-pub fn diff(a: &str, b: &str, type_filter: Option<&str>) -> Result<(), String> {
+pub fn diff(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<usize>) -> Result<(), String> {
     let da = write::load_docs(a)?;
     let db = write::load_docs(b)?;
     let ma = write::ident_map(&da);
@@ -61,9 +61,28 @@ pub fn diff(a: &str, b: &str, type_filter: Option<&str>) -> Result<(), String> {
         None => true,
         Some(f) => name.to_lowercase().contains(&f.to_lowercase()),
     };
+    // 对象 → 页码（1 基；0 表示文档级，不受 --page 影响）
+    let page_of = |maps: &std::collections::HashMap<u64, (u64, Vec<u8>)>| -> std::collections::HashMap<u64, usize> {
+        let mut m = std::collections::HashMap::new();
+        for o in object::index(maps) {
+            m.insert(o.ident, o.page);
+        }
+        m
+    };
+    let pa = page_of(&ma);
+    let pb2 = page_of(&mb);
+    let page_ok = |id: u64| -> bool {
+        match page_filter {
+            None => true,
+            Some(want) => {
+                let p = pa.get(&id).or_else(|| pb2.get(&id)).copied().unwrap_or(0);
+                p == 0 || p == want
+            }
+        }
+    };
     for (id, (t1, b1)) in &ma {
         let n1 = schema::type_name(*t1).unwrap_or("?");
-        if !keep(n1) { continue }
+        if !keep(n1) || !page_ok(*id) { continue }
         match mb.get(id) {
             None => {
                 println!("- #{id} {}（仅左侧存在）", schema::type_name(*t1).unwrap_or("?"));
@@ -84,7 +103,7 @@ pub fn diff(a: &str, b: &str, type_filter: Option<&str>) -> Result<(), String> {
     }
     for (id, (t2, _)) in &mb {
         let n2 = schema::type_name(*t2).unwrap_or("?");
-        if !keep(n2) { continue }
+        if !keep(n2) || !page_ok(*id) { continue }
         if !ma.contains_key(id) {
             println!("+ #{id} {n2}（仅右侧存在）");
             added += 1;

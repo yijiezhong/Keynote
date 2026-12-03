@@ -1413,3 +1413,9 @@ message ASTNodeArchive {
 - `kn diff <a> <b> --type Table` 只显示类型名含 `Table` 的对象差异
 - 实测两份条件高亮样本：过滤后只剩 `TST.TableDataList（字节 4 → 17）`
 - 测试：`tests/diff.rs::diff_type_filter`
+
+## 2026-12-03 18:42 · diff 支持 --page 页过滤
+
+- `kn diff <a> <b> --page N`：只显示第 N 页的对象差异（页码 1 基；文档级对象 page=0，不受过滤影响）
+- 实现：用 `object::index` 建 ident→page 映射，两侧任一侧能定位到页即可
+- 测试：`tests/diff.rs` 新增 2 条（page 1 有输出 / page 9 排除第 1 页对象）
