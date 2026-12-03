@@ -218,3 +218,65 @@ rightAxisLabelsVisible               右轴标签
 | `lipo -thin` | ✅ 能把 universal 拆成 thin slice |
 | Ghidra（REA） | ❌ 15MB 二进制分析超时（>5 分钟） |
 | Hopper（REA） | ❌ 无法授权（缺 entitlement） |
+
+## 十、ObjC 类结构（nm 提取，10380 个符号）
+
+### GSSP 前缀的类（图表属性系统）
+
+`GSSP` = **Generated Spreadsheet/Chart Style Properties**？——Keynote 自动生成的图表属性映射类。
+
+**每个图表组件都有一套**：
+```
+GSSPChartAxisGenericPropertyMap / NonStyleProperties / StyleProperties / ...
+GSSPChartSeriesGenericPropertyMap / NonStyleProperties / StyleProperties / ...
+```
+
+### 关键属性名（ChartSeries）
+
+| ObjC 属性 | proto 对应 | 语义 |
+|---|---|---|
+| `mShowValueLabels` / `mDefinedShowValueLabels` | f53 | 显示值标签 |
+| `mShowSeriesLabels` / `mDefinedShowSeriesLabels` | f50 | 显示系列标签 |
+| `mShowLabelsInFront` / `mDefinedShowLabelsInFront` | f47 | 标签在前面 |
+| `mLabelParagraphStyleIndex` | f41 | 标签段落样式 |
+| `mValueLabelPosition` | — | 标签位置 |
+| `mValueLabelSpacing` | — | 标签间距 |
+| `mValueLabelsAxis` | — | 标签轴 |
+| `mOutsideLabelParagraphStyleIndex` | — | 外部标签样式 |
+| `mLabelExplosion` | — | 饼图爆炸 |
+
+### 关键属性名（ChartAxis）
+
+| ObjC 属性 | proto 对应 |
+|---|---|
+| `mCategoryShowLabels` | f9 |
+| `mDefaultShowLabels` | f10 |
+| `mValueShowLabels` | f11 |
+| `mDefinedCategoryShowLabels` | —（defined 标记） |
+
+**关键洞察**：`mDefined*` 是「是否显式设置」的标记，
+真正生效的值是 `m*`（不带 Defined）。这解释了为什么改某些字段无效——
+可能需要**同时**改 `m*` 和 `mDefined*`。
+
+### nm 能拿到的信息
+
+```bash
+nm -U /tmp/TSCharts-arm64 | grep -iE "GSSPChartSeries.*Label"
+```
+
+**10380 个符号**（含所有 ObjC 类、方法、属性）。
+
+**这是最快的「反编译」替代**——不用 Ghidra 全量分析，直接看符号表。
+
+## 十一、深度反编译的限制（实测）
+
+| 工具 | 结果 |
+|---|---|
+| REA + Ghidra（15MB 二进制） | ❌ 超时（即使把 startup_timeout 调到 2 小时，MCP 客户端仍超时） |
+| REA + Hopper | ❌ 无法授权（缺 entitlement） |
+| **nm + strings** | ✅ **秒级，够用** |
+| `lipo -thin` | ✅ 能拆 universal |
+
+**结论**：深度反编译（看函数伪代码）在 MCP 架构下不实用。
+**但**：nm/strings 已经能拿到「有哪些类、哪些属性、哪些方法」——
+对理解数据模型足够，不需要看具体实现。
