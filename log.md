@@ -3060,3 +3060,29 @@ f10000:
 **`set_series_fill` 的问题**：它用 `find_series(&ext, &[])` 找列表，但可能找错了层级。
 
 **下一步**：直接改 `f10000.f2` 内第 N 个 `.f2` 的填充字段。
+
+## 2026-12-04 15:10 · chart-style 的 find_series 找错列表
+
+**调试发现**：`ChartStyleArchive.f10000.f2` 里的系列项（如系列 1，134 字节）：
+```
+f1 = bytes[11]  （不是名字，是元数据）
+f2 = bytes[20]  ← 填充颜色
+f3 = bytes[20]  ← 描边
+f4 = bytes[20]
+f5 = f32 0.4
+f6 = bytes[20]
+f7 = 1
+f8 = 1
+f9 = bytes[22]
+```
+
+**`series_items` 的判断条件**：
+- `f1` 是 3-40 字节 ASCII → `has_name = true`
+- `f2` 是 20 字节 → `has_color = true`
+
+**问题**：系列项的 `f1` 是 11 字节**元数据**（可能不是 ASCII 名字），
+导致 `has_name = false`，`series_items` 返回 None，`find_series` 继续下钻到**别的列表**。
+
+**修复方案**：放宽条件——只要有 `f2 = 20 字节颜色`就算系列项（不要 `has_name`）。
+
+**已定位到 `series_items` 第 696-716 行**。
