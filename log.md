@@ -1956,3 +1956,11 @@ ChartSeriesStyleArchive.f10000:
 **成功率 2/8**。其余字段的语义可能与 proto 名字不完全对应，或需要多字段组合。
 
 **决定**：保留 `legend` 参数（无害），文档标注 ❌。
+
+## 2026-12-04 01:50 · 补 help：gallery-add / gallery-remove 缺帮助行
+
+扫 `Some("xxx")` 与 `kn help` 的差集，发现两个命令有实现但没帮助：
+- `gallery-add`
+- `gallery-remove`
+
+已补。现在 help 有 144 条，与实现完全对齐。
