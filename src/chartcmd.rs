@@ -506,8 +506,76 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
 
+    // legend-size / legend-color → 改样式预设里的段落样式（第 N 条，N 由 legend-font 或 --style-index 指定）
+    if legend_size.is_some() || legend_color.is_some() {
+        let preset_id = chart.preset.as_ref().map(|r| r.identifier).ok_or("图表没有关联样式预设")?;
+        if let Some((_, pb)) = map.get(&preset_id) {
+            if let Ok(preset) = <tsch::ChartStylePreset as prost::Message>::decode(pb.as_slice()) {
+                // 目标索引：legend-font 指定的，否则从 LegendStyleArchive.f2 读图例当前用的
+                let idx_from_legend: Option<usize> = chart.chart_style.as_ref().and_then(|cs| {
+                    let (_, cb) = map.get(&cs.identifier)?;
+                    let cbn = iwa::pb_parse_nodes(cb.as_slice()).ok()?;
+                    for n in cbn.iter() {
+                        if n.field == 10000 {
+                            if let NodeValue::Bytes(v) = &n.value {
+                                let inner = iwa::pb_parse_nodes(v.as_slice()).ok()?;
+                                for x in inner.iter() {
+                                    if x.field == 11 {
+                                        if let NodeValue::Bytes(r) = &x.value {
+                                            let rn = iwa::pb_parse_nodes(r.as_slice()).ok()?;
+                                            for y in rn.iter() {
+                                                if y.field == 1 {
+                                                    if let NodeValue::Varint(id) = &y.value {
+                                                        let (_, lb) = map.get(id)?;
+                                                        let lbn = iwa::pb_parse_nodes(lb.as_slice()).ok()?;
+                                                        for z in lbn.iter() {
+                                                            if z.field == 10000 {
+                                                                if let NodeValue::Bytes(lv) = &z.value {
+                                                                    let lin = iwa::pb_parse_nodes(lv.as_slice()).ok()?;
+                                                                    for w in lin.iter() {
+                                                                        if w.field == 2 {
+                                                                            if let NodeValue::Varint(n2) = &w.value { return Some(*n2 as usize); }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    None
+                });
+                let idx: usize = legend_font.as_ref().and_then(|s| s.parse().ok()).or(idx_from_legend).unwrap_or(1);
+                if let Some(pref) = preset.paragraph_styles.get(idx) {
+                    if let Some((sdi, ssi, ssoi)) = write::find_object(&docs, pref.identifier, "") {
+                        let sb = docs[sdi].segs[ssi].objs[ssoi].clone();
+                        if let Ok(mut msg) = crate::reflect::decode_bytes("TSWP.ParagraphStyleArchive", sb.as_slice()) {
+                            if let Some(sz) = legend_size {
+                                let _ = crate::reflect::set_path(&mut msg, "char_properties.font_size", &sz.to_string());
+                            }
+                            if let Some(c) = &legend_color {
+                                let rgb = crate::textcmd::rgb(c)?;
+                                let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.r", &rgb.0.to_string());
+                                let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.g", &rgb.1.to_string());
+                                let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.b", &rgb.2.to_string());
+                            }
+                            docs[sdi].segs[ssi].objs[ssoi] = prost::Message::encode_to_vec(&msg);
+                            label_changed = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // 同时改了 ChartDrawableArchive 与 ChartNonStyleArchive 两个对象，必须全量写
-    if chart_title.is_some() || label_changed || chart_labels.is_some() {
+    if chart_title.is_some() || label_changed || chart_labels.is_some() || legend_size.is_some() || legend_color.is_some() {
         docs[di].segs[si].objs[oi] = new_bytes;
         write::save_docs(src, dst, &docs)?;
     } else {
