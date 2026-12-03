@@ -2419,3 +2419,17 @@ Error: "无法写入 /nonexistent-dir/out.key.tmp（目录不存在/磁盘满/�
 **说明**：需要「不覆盖」保护时，用户可以用 `[ -e "$dst" ]` 自己检查。
 
 **不需要改**。
+
+## 2026-12-04 07:20 · 第 40 轮：push 到 NAS 成功
+
+**推送**：`b84607e..06e8997  main -> main`
+
+**本轮累计推送内容**（第 21-40 轮）：
+- 修 shapes/slides 的 `--page` 过滤
+- 新增 replace-text（全局文字替换）
+- 11 个命令加 `--json`（check/diff/types/verify/stats 等）
+- 错误处理统一（读/写两方向带路径）
+- `.tmp` 失败清理
+- 测试从 57 增到 62 个
+
+**下次 push**：第 60 轮。
