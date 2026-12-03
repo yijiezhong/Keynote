@@ -1025,3 +1025,11 @@ message ASTNodeArchive {
 - 读回：`effect: apple:appear → fade`、`duration: 0.5 → 3.0`（其余字段不变）
 - 与转场一样，构建动画只在播放时可见，只能做结构验证
 - `write-capabilities.zh-CN.md`：构建从 ⚠️ 升级为 ✅ 结构验证
+
+## 2026-12-03 21:38 · wrap 确认不生效
+
+- 造了 `长文字表格样本.key`（2×2 表格，A1 填一段长文字）
+- `table-style … wrap=off` 后导出 PNG 与原来 **md5 完全相同**（7ec4818d）
+- 说明 wrap 在 Keynote 里也会自动换行（表格布局强制），off 不起作用
+- `write-capabilities.zh-CN.md`：wrap 从 ⚠️ 改为 ❌ 不生效
+- 样本已存入 `tests/samples/长文字表格样本.key`
