@@ -2628,3 +2628,15 @@ f13 = 1
 **下次修**：看 `export_pdf` 的 AppleScript，改成「导出所有幻灯片」。
 
 **注意**：这是**重要 bug**（导出功能基本不可用）。
+
+## 2026-12-04 09:50 · export-pdf 修复尝试失败（超时）
+
+**尝试**：在 `export document 1 … as PDF` 前加 `set current slide to slide 1` + `PDF image quality:Good`。
+
+**结果**：AppleEvent 超时（-1712），Keynote 卡死。
+
+**已回滚**：`src/apple.rs` 恢复到修改前。
+
+**推测**：`样例.key`（164 页）打开 + 导出太慢（> 200 秒）。
+
+**下一步**：用**小样本**（如 2-3 页）测，确认 `export document 1 as PDF` 本身是否导所有页。
