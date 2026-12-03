@@ -494,9 +494,12 @@ MIT。详见仓库根目录 [MIT 许可证](../LICENSE)。
 | 文本框 / 占位符 / 形状文字 | `text-style` | 字号、字体、颜色、粗体、斜体、下划线、删除线、基线、字距、大小写、描边、描边色 |
 | 表格单元格（正文 / 表头行 / 表头列 / 表尾） | `table-style` | 字号、颜色、粗体、字体 |
 | 图表图例 | `chart … legend-font/legend-size/legend-color` | 字体、字号、颜色 |
-| 图表其他文字 | `chart … style-font=<索引> style-size/style-name/style-color` | 字体、字号、颜色（索引先用 `chart-styles` 查） |
+| 图表其他文字 | `chart … style-font=<索引> style-size/style-name/style-color` | 字体、字号、颜色（索引先用 `chart-styles` 查）。**实测：改 `ChartArchive.paragraph_styles` 不生效，改预设（`chart.preset`）才对；但预设里的索引与元素对应关系未建表** |
 
 图例定位规则：图表样式池里「font_name 不属于 Helvetica 系」的那个段落样式。
+
+**已验证生效的**：文本/表格/形状的字体属性、图例的字体/字号/颜色/位置。
+**未验证/无效的**：图表标题/轴标签/数据标签的字体（改 `paragraph_styles` 不动画面）。
 
 
 ## 命令索引（全量）
