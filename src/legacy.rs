@@ -575,6 +575,7 @@ pub fn slides(path: &str, json: bool, only_page: Option<usize>) -> Result<(), Bo
                 "title": title,
                 "objects": sa.owned_drawables.len(),
                 "has_notes": write::note_text(&map, sa).map(|n| !n.trim().is_empty()).unwrap_or(false),
+                "notes": write::note_text(&map, sa).unwrap_or_default(),
             })
         }).collect();
         println!("{}", serde_json::to_string_pretty(&rows)?);
