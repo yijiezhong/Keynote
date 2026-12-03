@@ -3000,3 +3000,16 @@ pie3d / donut / radar / bubble / multi-* ...
 **说明**：`chart-data` 完全可用，语法是 **`行:列=值`**（0 基）。
 
 **图表参数再补一个**：`chart-data` 从 ⚠️ 变 ✅。
+
+## 2026-12-04 14:30 · chart-style --fill 无效
+
+**测试**：`kn chart-style 图表标签样本.key out.key chart:2655295 0 --fill "#FF0000"`
+→ 「系列 0 样式已修改」，但导出**柱子还是蓝色/绿色**。
+
+**可能**：
+1. `chart-style` 改的字段不是系列填充（可能是描边/别的）
+2. 或需要改 `ChartSeriesStyleArchive` 的特定嵌套结构（如 `TSD.FillArchive` 的内部）
+
+**当前**：`chart-style` 的 `--fill` **不可用**（写入成功但画面不变）。
+
+**和 `style-color` 一样**——样式类参数大多无效。
