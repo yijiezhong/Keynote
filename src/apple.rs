@@ -266,6 +266,16 @@ on run argv
 			set s to slide pageNum of d
 			set n1 to count of images of s
 			if n1 > n0 then
+				-- 第三个参数是可选位置（x,y）；空字符串表示不动
+				set posArg to ""
+				if (count of argv) >= 3 then set posArg to item 3 of argv
+				if posArg is not "" then
+					set AppleScript's text item delimiters to ","
+					set px to (text item 1 of posArg) as integer
+					set py to (text item 2 of posArg) as integer
+					set AppleScript's text item delimiters to ""
+					set position of image n1 of s to {px, py}
+				end if
 				save d
 				close d saving no
 				return "ok:" & n1

@@ -1025,16 +1025,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("insert-image") => {
-            if args.len() < 5 {
-                eprintln!("用法: kn insert-image <src> <dst> <页> <图片> [x] [y] [width]");
-                std::process::exit(2);
-            }
-            let page: usize = args[3].parse().map_err(|_| "页码不是整数")?;
-            let x = args.get(5).and_then(|s| s.parse().ok());
-            let y = args.get(6).and_then(|s| s.parse().ok());
-            let w = args.get(7).and_then(|s| s.parse().ok());
+            if args.len() < 5 { eprintln!("用法: kn insert-image <src> <dst> <页> <图片> [x y [宽]] 或 [--pos 别名 [宽]]"); std::process::exit(2); }
+            let page: usize = args[3].parse().map_err(|_| "页不是整数")?;
+            let (x, y, w) = if args.get(5).map(|a| a == "--pos").unwrap_or(false) {
+                let width: Option<f64> = args.get(7).and_then(|v| v.parse().ok());
+                let (px, py) = apple::resolve_position(&args[6], width.unwrap_or(400.0) as i32, 300);
+                (Some(px as f64), Some(py as f64), width)
+            } else {
+                (args.get(5).and_then(|v| v.parse().ok()),
+                 args.get(6).and_then(|v| v.parse().ok()),
+                 args.get(7).and_then(|v| v.parse().ok()))
+            };
             let n = apple::insert_image(&args[1], &args[2], page, &args[4], x, y, w).map_err(|e| e.to_string())?;
-            println!("已写出 {}（本页图片 {n} 张）", args[2]);
+            println!("已写出 {}（第 {page} 页现有 {n} 张图片）", args[2]);
             Ok(())
         }
         Some("set-image") => {
