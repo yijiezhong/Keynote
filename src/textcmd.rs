@@ -480,6 +480,44 @@ pub fn style_text(
     };
     let tbl = st.table_char_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
     apply_range(tbl, start, end, new_id, text_len);
+
+    // 标题等占位符的文字样式实际在 table_para_style 里；Keynote 的做法是「新建段落样式 + 改引用」
+    // 这里同步做一次：复制现有段落样式、改字号、改 storage 的引用
+    if let Some(para_ref) = st
+        .table_para_style
+        .as_ref()
+        .and_then(|t| t.entries.first())
+        .and_then(|e| e.object.as_ref())
+        .map(|r| r.identifier)
+    {
+        if let Ok((ptype, base_msg)) = reflect::decode_ident(&map, para_ref) {
+            if ptype == "TSWP.ParagraphStyleArchive" {
+                let new_para_id = max_ident(&docs) + 2;
+                let mut new_para = base_msg.clone();
+                for (k, v) in [("char_properties.font_size", opts.size.map(|x| x.to_string())),
+                               ("char_properties.font_name", opts.font.clone()),
+                               ("char_properties.bold", opts.bold.map(|x| x.to_string())),
+                               ("char_properties.outline", opts.outline.map(|x| x.to_string()))] {
+                    if let Some(val) = v {
+                        let _ = reflect::set_path(&mut new_para, k, &val);
+                    }
+                }
+                let para_type_id = schema::type_id("TSWP.ParagraphStyleArchive").unwrap_or(0);
+                if para_type_id != 0 {
+                    let para_blob = new_para.encode_to_vec();
+                    let tpl2 = write::find_object(&docs, para_ref, "").map(|(d2, s2, _)| (d2, s2));
+                    let tpl_obj = tpl2.and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
+                    append_object(&mut docs, di, para_type_id, para_blob, new_para_id, tpl_obj.as_ref());
+                    // 改 storage 的 para_style 引用
+                    if let Some(tbl2) = st.table_para_style.as_mut() {
+                        if let Some(first) = tbl2.entries.first_mut() {
+                            first.object = Some(tsp::Reference { identifier: new_para_id, ..Default::default() });
+                        }
+                    }
+                }
+            }
+        }
+    }
     docs[di].segs[si].objs[oi] = st.encode_to_vec();
 
     let type_id = schema::type_id("TSWP.CharacterStyleArchive").ok_or("registry 缺 CharacterStyleArchive")?;
