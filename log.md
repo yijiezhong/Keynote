@@ -667,3 +667,9 @@ message ASTNodeArchive {
 - `--caps all`：中文没有大小写，看不出对应效果（标题变大变粗是样式重算的副作用）
 - 经验：中文样本验证 `tracking` 有效，验证 `caps` 无意义（需要英文样本）
 - `write-capabilities.zh-CN.md`：tracking 升级为 ✅ 实测
+
+## 2026-12-03 20:51 · 验证文字描边（不生效）
+
+- `text-style … --outline 6 --outline-color \"#FF0000\"`：写入成功、check 通过
+- 导出 PNG：标题仍是黑色填充（放大但无红边），画面与改 `--caps` 时完全相同（sha256 一致）
+- 结论：描边字段写了但渲染不认，`write-capabilities.zh-CN.md` 标 ❌ 不生效
