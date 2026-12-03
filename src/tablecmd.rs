@@ -595,7 +595,7 @@ pub fn list_formulas(path: &str, ref_str: &str, json_out: bool) -> Result<usize,
 /// 给单元格设置 SUM 公式：=SUM(范围)。
 pub fn set_sum_formula(
     src: &str, dst: &str, ref_str: &str,
-    row: u32, col: u32,
+    row: u32, col: u32, calc: &str,
     r1: u32, c1: u32, r2: u32, c2: u32,
 ) -> Result<u32, String> {
     let mut docs = write::load_docs(src)?;
@@ -660,7 +660,7 @@ pub fn set_sum_formula(
     let mut tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
     // Keynote 打开静态文件时**不跑计算引擎**（实测：改 B1 为 999，公式结果仍是旧缓存值），
     // 所以 kn 必须自己算好结果写进目标格的值。
-    let mut sum: i64 = 0;
+    let mut nums: Vec<i64> = Vec::new();
     for rr in r1..=r2 {
         for cc in c1..=c2 {
             let Some(ri2) = tile.row_infos.get((rr - 1) as usize) else { continue };
@@ -671,9 +671,17 @@ pub fn set_sum_formula(
             let st = u16::from_le_bytes([offs2[ci * 2], offs2[ci * 2 + 1]]) as usize;
             if st == 0xFFFF || st + 16 > buf2.len() { continue }
             if buf2[st + 1] != 0x02 { continue }
-            sum += i32::from_le_bytes([buf2[st + 12], buf2[st + 13], buf2[st + 14], buf2[st + 15]]) as i64;
+            nums.push(i32::from_le_bytes([buf2[st + 12], buf2[st + 13], buf2[st + 14], buf2[st + 15]]) as i64);
         }
     }
+    let sum: i64 = match calc {
+        "sum" => nums.iter().sum(),
+        "avg" => if nums.is_empty() { 0 } else { (nums.iter().sum::<i64>() as f64 / nums.len() as f64).round() as i64 },
+        "max" => nums.iter().copied().max().unwrap_or(0),
+        "min" => nums.iter().copied().min().unwrap_or(0),
+        "count" => nums.len() as i64,
+        other => return Err(format!("不支持的算法：{other}")),
+    };
 
 
     let row_info = tile.row_infos.get_mut((row - 1) as usize).ok_or("行不存在")?;

@@ -109,7 +109,7 @@ fn usage() {
   kn table-cells <deck> <ref> [--json]     读取单元格数值
   kn table-text <deck> [--json]            列出表格文字
   kn table-formulas <deck> <ref>           列出表格里的公式
-  kn table-formula <src> <dst> <ref> <行> <列> sum <r1> <c1> <r2> <c2>  设置 SUM 公式
+  kn table-formula <src> <dst> <ref> <行> <列> <sum|avg|max|min|count> <r1> <c1> <r2> <c2>  设置公式（kn 自算结果）
   kn table-deps <deck>                     列出公式依赖记录
   kn table-cond <src> <dst> <ref> <行> <列> on|off   单元格条件高亮标记
   kn table-cond-rules <deck>               列出条件高亮规则
@@ -674,13 +674,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 10 { eprintln!("用法: kn table-formula <src> <dst> <ref> <行> <列> sum <r1> <c1> <r2> <c2>"); std::process::exit(2); }
             let row: u32 = args[4].parse().map_err(|_| "行不是整数")?;
             let col: u32 = args[5].parse().map_err(|_| "列不是整数")?;
-            if args[6] != "sum" { return Err("目前只支持 sum".into()) }
+            let calc = args[6].as_str();
+            if !matches!(calc, "sum" | "avg" | "max" | "min" | "count") {
+                eprintln!("不支持的算法：{calc}（可用 sum/avg/max/min/count）");
+                std::process::exit(2)
+            }
             let r1: u32 = args[7].parse().map_err(|_| "r1 不是整数")?;
             let c1: u32 = args[8].parse().map_err(|_| "c1 不是整数")?;
             let r2: u32 = args[9].parse().map_err(|_| "r2 不是整数")?;
             let c2: u32 = args[10].parse().map_err(|_| "c2 不是整数")?;
-            let key = tablecmd::set_sum_formula(&args[1], &args[2], &args[3], row, col, r1, c1, r2, c2).map_err(|e| e.to_string())?;
-            println!("已写出 {}（R{row}C{col} = SUM({r1},{c1}:{r2},{c2})，公式 key={key}）", args[2]);
+            let key = tablecmd::set_sum_formula(&args[1], &args[2], &args[3], row, col, calc, r1, c1, r2, c2).map_err(|e| e.to_string())?;
+            println!("已写出 {}（R{row}C{col} = {}({r1},{c1}:{r2},{c2})，公式 key={key}）", args[2], calc.to_uppercase());
             Ok(())
         }
         Some("registry") => {
