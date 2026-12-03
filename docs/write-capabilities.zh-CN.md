@@ -87,9 +87,9 @@
 |---|---|---|
 | 替换图片 | `set-image` | ✅ 实测 |
 | 图片透明度 | `image … image:<ident> opacity=0.3` | ✅ 实测（蓝色方块变半透明，颜色与背景混合） |
-| 图片边框 | `image … border=#RRGGBB border-width=N` | ❌ 不生效（画面与未改时完全相同） |
-| 图片阴影 | `image … shadow=true shadow-color=#000000` | ❌ 不生效 |
-| 图片几何（x/y/w/h/angle） | `image … x=/y=/w=/h=/angle=` | ❌ 不生效（x=50 y=50 w=600 h=200 后画面完全不变） |
+| 图片边框 | `image … border=#RRGGBB border-width=N` | ⚠️ 待重验（之前的测量对象搞错了，可能是误判） |
+| 图片阴影 | `image … shadow=true shadow-color=#000000` | ⚠️ 待重验（同上） |
+| 图片几何（x/y/w/h/angle） | `image … x=/y=/w=/h=/angle=` | ✅ 实测（1222514 移到 300,200 后画面移动）**注意：必须用 \`kn images\` 查到的那张图的 ident** |
 | 插入图片 | `insert-image` / `insert-image-paste` | ✅ 实测 |
 | 画廊增删条目 | `gallery-add` / `gallery-remove` | ✅ 实测（删除会切换显示图） |
 
