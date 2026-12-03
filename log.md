@@ -3433,3 +3433,17 @@ plays-across-slides / audio-only / loop
 - `kn gallery <deck>` — 列出画廊
 - `kn gallery-add <src> <dst> <画廊ident> <图片>` — 加图
 - `kn gallery-remove <src> <dst> <画廊ident> <索引>` — 删图
+
+## 2026-12-04 20:00（新 goal 第 26 轮）· image-props 正常
+
+**测试**：`kn image-props 图片验证样本.key object:1222514`
+→ 输出「object:1222514（TSD.ImageArchive）」+ `data.identifier = 4600`
+
+**说明**：`image-props` 完全可用（读图片属性）。
+
+**配套**：
+- `kn images <deck> [--page N]` — 列图片
+- `kn image-props <deck> <ref>` — 读单个图片属性
+- `kn image <src> <dst> <ref> k=v...` — 改图片属性
+- `kn image-mask` — 遮罩
+- `kn image-info` — 图片信息
