@@ -3632,3 +3632,72 @@ else { /* 只写 ChartDrawableArchive */ }
 |---|---|---|
 | `图表图例字体8.key` | 标签显示 + **图例显示** + 标题「标题」 | `f20=1`、`f21=1` |
 | `图表标签样本.key` | 标签黑块 + **无图例** + 标题隐藏 | `f21=0`，无 f20 |
+
+## 2026-12-04 08:15 · chart 对象图全景 + media 寻址补齐
+
+**chart 对象图（`kn raw` 的第一次实战）**：从 `chart:2655295` 一路展开，拿到完整引用图：
+
+| 字段 | 类型 | 举例 ident |
+|---|---|---|
+| f4 | `TSCH.ChartStylePreset` | 2651517 |
+| f9 | `TSCH.ChartStyleArchive` | 2651479（3600 字节 / f10000 22 子节点） |
+| f10 | `TSCH.ChartNonStyleArchive` | 2655372（9 字节，只有 f21=0） |
+| f11 | `TSCH.LegendStyleArchive` | 2651480（126 字节） |
+| f12 | `TSCH.LegendNonStyleArchive` | 2655300（空） |
+| f13 | `TSCH.ChartAxisStyleArchive` ×3 | 2651481/82/83 |
+| f17 | `TSCH.ChartSeriesStyleArchive` ×6 | 2651484…89（各 3209 字节） |
+| f20 | `TSWP.ParagraphStyleArchive` ×25 | 2651491…515（各 331 字节） |
+
+**同 ident 逐对象对比**（两个样本都派生自「标准验证样本」，ident 相同，可直接 diff）：
+
+| 对象 | 结论 |
+|---|---|
+| `ChartStylePreset` 2651517 | **77 行完全相同** |
+| `ChartStyleArchive` 2651479 | **808 行完全相同** |
+| `LegendStyleArchive` 2651480 | 相同 |
+| `LegendNonStyleArchive` | 两者都空 |
+| `ChartNonStyleArchive` | 图例8 `f20=1 f21=1`；标签样本只有 `f21=0` |
+
+**推论**：图例「显示与否」不是由 chart 对象图里的任何字段差异造成的——
+图例8 的差异只在 `f20`，而写 0 / 删字段都不改变渲染。所以 `f20` 大概率是
+「图例是否被手动调整过」的标记，真正的显示开关在**导出时的默认样式**或
+`ChartStylePreset` 的 f10000 深层（22 个子节点，尚未逐一试）。
+
+**标签样本的黑块**：不是「数据标签关闭」，而是数据标签/图例样式被改坏的产物
+（柱子上的数字没有，顶部只剩黑底），两个样本的「标签显示」其实不是一对干净对照。
+
+**结论**：再猜字段的性价比已很低。等用户给「Keynote 里亲手开关标签/图例」的样本，
+或改用 GUI 造样本（`agent-desktop` 当前 `list-apps` 报 inventory 不稳定，不可用）。
+
+## 2026-12-04 08:20 · media 补齐寻址：refs 兜底 + 写入验证
+
+**问题**：`refs --kind movie` 对含 2 个 `TSD.MovieArchive` 的样本返回「没有匹配的对象」，
+`kn media` 因此没有任何可用的 ref。
+
+**原因**：对象索引只走 `SlideArchive.owned_drawables`，影片/音频不在其中（母版或对象池）。
+
+**修法**（`src/object.rs::list`）：指定 `--kind` 时，若索引里没有该类型，
+按类型名扫全量对象，补出 `object:<ident>` 形式的 ref；JSON 输出同步。
+
+**验证**（`tests/samples/图片验证样本.key`）：
+
+```
+$ kn refs 图片验证样本.key --kind movie
+object:1221608  ident=1221608  movie
+object:1221639  ident=1221639  movie
+共 2 个对象
+
+$ kn media 图片验证样本.key out.key object:1221608 volume=0.5 loop=repeat
+已写出 out.key（媒体属性已更新）
+$ kn media-props out.key object:1221608
+循环：Some(1)，音量：Some(0.5)
+$ kn check out.key
+引用完整性：OK
+```
+
+**副作用**：`--kind shape` / `image` 也会多列出母版里的对象（如 shape 11 个、
+image 8 个），这些 ref 统一显示为 `object:<ident>`，与页上对象可区分。
+表格样本里还能同时看到 `slide:1/table/1`（TableInfo 7031026）和
+`object:7031029`（TableModel），正好印证「读模型用 7031029、删除用 7031026」的旧结论。
+
+**测试**：`tests/media_refs.rs` 2 个用例（refs 兜底 + media 写入读回）。

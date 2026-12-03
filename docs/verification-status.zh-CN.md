@@ -52,6 +52,8 @@
 | `chart … labels=on/off` | ⚠️ 写入 `ChartNonStyleArchive.f10000.f30` 且 `chart-props` 读回「显示/隐藏」，但渲染不变；**两个样本（标签样本、图例字体8）的 f30 都不存在**，说明 f30 不是标签开关，位置仍未确定 |
 | `chart … legend=on/off` | ⚠️ 2026-12-04 修了一个真 bug：保存条件漏了 `chart_legend`，导致改动只进内存不落盘（`chart-props` 读回「显示」不变）。修后读回正确，但**渲染仍不变**；进一步实测「写 0」与「删字段」都不改变渲染 → `f20` 只是覆盖位，不是开关 |
 | `kn raw <deck> <ref>` | ✅ 新增（2026-12-04）：打印对象原始 protobuf 字段树，能直接看 `f10000` 等 descriptor 未覆盖的扩展字段；`tests/raw.rs` 2 个用例 |
+| `refs --kind movie`（兜底寻址） | ✅ 2026-12-04：影片/音频不在 slide 的可寻址图里，`refs` 现在按类型扫全量对象、补 `object:<ident>` ref；`图片验证样本.key` 列出 2 个 |
+| `media` / `media-props`（音量/循环） | ✅ 写入 `volume=0.5 loop=repeat` 后读回 `Some(0.5)` / `Some(1)`，`check` 引用完整性 OK；`tests/media_refs.rs` 2 个用例 |
 
 ## C 档：未验证
 
@@ -62,7 +64,7 @@
 | `table-style` 的表头列文字样式 | ⚠️ 逻辑正确，样本里与表头行共享样式，看不出差异 |
 | `builds` / `transitions` 的写入 | ✅ 2026-12-04 已补：`build` / `build-order` / `transition` 结构验证见 B 档 |
 | `image` 的即时 Alpha | 无样本 |
-| 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取；`media` 缺媒体样本，`refs --kind movie` 也定位不到 `TSD.MovieArchive` |
+| 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取；`media` 的寻址已在 2026-12-04 补上（见 B 档） |
 
 ## 重要限制（别踩）
 

@@ -252,14 +252,46 @@ pub fn resolve(map: &HashMap<u64, (u64, Vec<u8>)>, spec: &str) -> Result<ObjRef,
 pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
-    let objs = index(&map);
+    let mut objs = index(&map);
+
+    // 兜底：影片/音频（TSD.MovieArchive）等对象不一定挂在 slide 的 owned_drawables 上，
+    // 索引里看不到。按类型名扫全量对象，补出 `object:<ident>` 形式的 ref，
+    // 否则 `kn media` 永远没有可用对象（2026-12-04）。
+    if let Some(k) = kind_filter {
+        let listed: std::collections::HashSet<u64> = objs.iter().map(|o| o.ident).collect();
+        let mut extra: Vec<ObjRef> = Vec::new();
+        for (id, (t, _)) in &map {
+            if listed.contains(id) {
+                continue;
+            }
+            if let Some(name) = schema::type_name(*t) {
+                if let Some(kk) = kind_of(name) {
+                    if kk == k {
+                        extra.push(ObjRef { ident: *id, kind: kk, page: 0, path: vec![], label: String::new() });
+                    }
+                }
+            }
+        }
+        extra.sort_by_key(|o| o.ident);
+        objs.extend(extra);
+    }
+
+    // page=0 的是兜底对象，ref 用 `object:<ident>`（resolve 支持这个形式）
+    let ref_of = |o: &ObjRef| {
+        if o.page == 0 {
+            format!("object:{}", o.ident)
+        } else {
+            o.as_ref()
+        }
+    };
+
     if json {
         let rows: Vec<serde_json::Value> = objs
             .iter()
             .filter(|o| kind_filter.map(|k| o.kind == k).unwrap_or(true))
             .filter(|o| page_filter.map(|p| o.page == p).unwrap_or(true))
             .map(|o| serde_json::json!({
-                "ref": o.as_ref(),
+                "ref": ref_of(o),
                 "ident": o.ident,
                 "kind": o.kind,
                 "page": o.page,
@@ -278,7 +310,7 @@ pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>, j
             if o.page != p { continue }
         }
         let label = if o.label.is_empty() { String::new() } else { format!("  {}", o.label) };
-        println!("{:<24} ident={:<10} {:<10}{label}", o.as_ref(), o.ident, o.kind);
+        println!("{:<24} ident={:<10} {:<10}{label}", ref_of(o), o.ident, o.kind);
         shown += 1;
     }
     if shown == 0 {
