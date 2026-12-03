@@ -62,7 +62,7 @@
 | 正文文字样式 | `table-style … text-size=` | ✅ 实测 |
 | 单元格底色 | `table-style … fill=#RRGGBB` | ✅ 实测（正文行变黄，隔行灰保留） |
 | 垂直对齐 | `table-style … v-align=top/middle/bottom` | ❌ 不生效（改了画面不变） |
-| 内边距 | `table-style … padding=N` | ❌ 不生效 |
+| 内边距 | `table-style … padding=N` | ✅ 实测（150 时行高变大、文字被挤出）**注意：值小时（20）看不出来** |
 | 换行 | `table-style … wrap=on/off` | ⚠️ 无法验证（样本文字都是单行，看不出差别） |
 | 边框 | `set-table-border color=#RRGGBB width=N` | ✅ 实测（红色 8pt 外框正常显示） |
 | 合并单元格 | `merge-cells` | ✅ 实测 |
