@@ -1978,3 +1978,22 @@ ChartSeriesStyleArchive.f10000:
 **已回滚**，保持原样（只插矩形）。
 
 **留给以后**：查 Keynote AppleScript 字典（`sdef`）确认正确语法。
+
+## 2026-12-04 02:05 · sdef 确认：Keynote AppleScript 不支持形状类型
+
+查 `sdef "/Applications/Keynote Creator Studio.app"`：
+
+`shape` 类的属性只有：
+- `background fill type`
+- `object text`
+- （继承 iWork item 的 position/width/height 等）
+
+**没有 `shape type` 属性**。
+
+**结论**：`insert-shape` 无法通过 AppleScript 设置形状类型——只能用默认矩形。
+**回滚是正确的**。
+
+**替代方案**（如果以后需要）：
+1. 用 `kn insert-image` + 预制的形状 PNG
+2. 或者用 kn 的 XML/proto 层直接改形状的 path（复杂）
+3. 或者在 Keynote UI 里手动改
