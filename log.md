@@ -2743,3 +2743,20 @@ TSD.DrawableArchive.geometry  = TSD.GeometryArchive（f1）
 **当前状态**：`comment-add` 仍不可用，调试成本已超预期。
 
 **决定**：暂缓（批注功能不是核心），继续做别的。
+
+## 2026-12-04 11:20 · layouts 命令正常（版式名与 V9 不同）
+
+**`kn layouts 标准验证样本.key`** 列出 8 个版式：
+```
+1   master:标题                           ident=1221427
+2   master:标题与照片                        ident=1221453
+3   master:标题与照片（备选）                  ident=1221485
+4   master:标题与项目符号                     ident=1221512
+5   master:项目符号                          ident=1221535
+...
+```
+
+**说明**：之前 `kn master deck "master:标题项目符号"` 报「找不到版式」——
+实际名字是 **「标题与项目符号」**（多了「与」字），不是 V9 的「标题项目符号」。
+
+**教训**：版式名**不能照 V9 记**，必须先用 `kn layouts` 查。
