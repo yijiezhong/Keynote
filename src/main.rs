@@ -782,7 +782,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("types") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            legacy::types(p)
+            legacy::types(p, None)
         }
         Some("outline") => {
             let p = args.get(1).ok_or("缺少文件")?;

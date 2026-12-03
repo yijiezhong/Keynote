@@ -1371,3 +1371,10 @@ message ASTNodeArchive {
 | `table-cond-rules` 读取规则 | ✅ |
 | `table-cond-rule` 添加规则 | ✅ 结构生效（ruleCount 1→2），渲染未变 |
 | `table-cond` 开关高亮标记 | ✅ 视觉验证过（44↔36 字节） |
+
+## 2026-12-03 18:38 · 修复 kn types 的截断问题
+
+- 根因：`types` 里写死了 `take(30)`，排后面的类型（如 `TST.ConditionalStyleSetArchive`）看不到
+- 上一轮就是这样漏看了条件高亮规则对象
+- 改为：默认输出**全部**类型（78 条），可选第二个参数限制条数（`kn types <deck> 5`）
+- 测试：`tests/types.rs`（全量含 Conditional / 限制条数两条）

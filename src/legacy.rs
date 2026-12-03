@@ -417,7 +417,7 @@ pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error
     Ok(())
 }
 
-pub fn types(path: &str) -> Result<(), Box<dyn std::error::Error>> {
+pub fn types(path: &str, limit: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
     let mut counts = std::collections::BTreeMap::new();
@@ -445,7 +445,8 @@ pub fn types(path: &str) -> Result<(), Box<dyn std::error::Error>> {
     println!("对象总数 {total}");
     let mut rows: Vec<(&u64, &usize)> = counts.iter().collect();
     rows.sort_by(|a, b| b.1.cmp(a.1));
-    for (t, c) in rows.iter().take(30) {
+    let n = limit.unwrap_or(rows.len());
+    for (t, c) in rows.iter().take(n) {
         let name = crate::schema::type_name(**t).unwrap_or("(未登记类型)");
         println!("  {c:5}  {name}");
     }
