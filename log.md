@@ -1333,3 +1333,11 @@ message ASTNodeArchive {
 - `docs/kn-4.0-report.zh-CN.md` 新增「十一、Keynote 本体逆向」：目标、已确认事实表、注册表覆盖、补的 4002、Frida 尝试清单、公式当前状态、未完成路径
 - 顺带确认：`KN.SlideStylePropertiesArchive` 只有 fill/transition/占位符可见性，**没有页面边框字段**（页面边框不是幻灯片级属性）
 - `kn slide` 已覆盖 bg/bg-gradient/占位符显隐
+
+## 2026-12-03 18:34 · 增强 kn diff（对象级字节差异）
+
+- 原实现按 (类型#页) 匹配，两份文件 ident 不同时匹配失败 → 报「0 差异」
+- 改为**按 ident 匹配 + 对象字节比较**，输出：`- 仅左 / + 仅右 / ~ 字节差异（含共同前缀长度）`
+- 实测两份条件高亮样本：新增 11、仅左 7、修改 8（含 Tile 6172→6332 字节）
+- **附带发现**：条件高亮样本里有一个 `TST.ConditionalStyleSetArchive`（之前扫 types 时没注意到）——这才是条件高亮的规则对象
+- 测试：`tests/diff.rs`

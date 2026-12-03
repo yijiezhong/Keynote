@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 
-use crate::{object, reflect, write};
+use crate::{schema, object, reflect, write};
 
 fn obj_json(
     map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
@@ -51,61 +51,39 @@ pub fn diff(a: &str, b: &str) -> Result<(), String> {
     let db = write::load_docs(b)?;
     let ma = write::ident_map(&da);
     let mb = write::ident_map(&db);
-    let oa = object::index(&ma);
-    let ob = object::index(&mb);
-
-    let key = |o: &object::ObjRef| format!("{}#{}", o.as_ref(), o.page);
-    let mut left: BTreeMap<String, &object::ObjRef> = BTreeMap::new();
-    let mut right: BTreeMap<String, &object::ObjRef> = BTreeMap::new();
-    for o in &oa {
-        left.insert(key(o), o);
-    }
-    for o in &ob {
-        right.insert(key(o), o);
-    }
 
     let mut added = 0usize;
     let mut removed = 0usize;
     let mut changed = 0usize;
-    for (k, o) in &right {
-        if !left.contains_key(k) {
-            println!("+ {k}（新增 {}）", o.kind);
+
+    // 按 ident 匹配（同一次编辑保存的文件 ident 稳定）
+    for (id, (t1, b1)) in &ma {
+        match mb.get(id) {
+            None => {
+                println!("- #{id} {}（仅左侧存在）", schema::type_name(*t1).unwrap_or("?"));
+                removed += 1;
+            }
+            Some((t2, b2)) => {
+                let n1 = schema::type_name(*t1).unwrap_or("?");
+                let n2 = schema::type_name(*t2).unwrap_or("?");
+                if t1 != t2 {
+                    println!("~ #{id}（类型 {n1} → {n2}）");
+                    changed += 1;
+                } else if b1 != b2 {
+                    let common = b1.iter().zip(b2.iter()).take_while(|(x, y)| x == y).count();
+                    println!("~ #{id} {n1}（字节 {} → {}，共同前缀 {}）", b1.len(), b2.len(), common);
+                    changed += 1;
+                }
+            }
+        }
+    }
+    for (id, (t2, _)) in &mb {
+        if !ma.contains_key(id) {
+            println!("+ #{id} {}（仅右侧存在）", schema::type_name(*t2).unwrap_or("?"));
             added += 1;
         }
     }
-    for (k, o) in &left {
-        if !right.contains_key(k) {
-            println!("- {k}（删除 {}）", o.kind);
-            removed += 1;
-            continue;
-        }
-        let (t1, m1) = match reflect::decode_ident(&ma, o.ident) { Ok(x) => x, Err(_) => continue };
-        let (t2, m2) = match reflect::decode_ident(&mb, right[k].ident) { Ok(x) => x, Err(_) => continue };
-        if t1 != t2 {
-            println!("~ {k}（类型 {t1} → {t2}）");
-            changed += 1;
-            continue;
-        }
-        let j1 = reflect::message_to_json(&m1, false);
-        let j2 = reflect::message_to_json(&m2, false);
-        if j1 != j2 {
-            println!("~ {k}");
-            if let (Some(o1), Some(o2)) = (j1.as_object(), j2.as_object()) {
-                for (f, v) in o1 {
-                    if o2.get(f) != Some(v) {
-                        println!("    {f}: {} → {}", short(v), short(o2.get(f).unwrap_or(&Value::Null)));
-                    }
-                }
-                for f in o2.keys() {
-                    if !o1.contains_key(f) {
-                        println!("    {f}: (无) → {}", short(&o2[f]));
-                    }
-                }
-            }
-            changed += 1;
-        }
-    }
-    println!("差异：新增 {added}，删除 {removed}，修改 {changed}");
+    println!("差异：新增 {added}，仅左侧 {removed}，修改 {changed}");
     Ok(())
 }
 
@@ -115,5 +93,39 @@ fn short(v: &Value) -> String {
         format!("{}…", s.chars().take(80).collect::<String>())
     } else {
         s
+    }
+}
+
+
+/// 递归比较两个 JSON 值，打印变化路径（最多 3 层，避免刷屏）。
+fn diff_json(path: &str, a: &Value, b: &Value, depth: usize) {
+    if a == b || depth > 3 { return }
+    match (a, b) {
+        (Value::Object(o1), Value::Object(o2)) => {
+            for (k, v1) in o1 {
+                let p = if path.is_empty() { k.clone() } else { format!("{path}.{k}") };
+                match o2.get(k) {
+                    Some(v2) => diff_json(&p, v1, v2, depth + 1),
+                    None => println!("    {p}: {} → (无)", short(v1)),
+                }
+            }
+            for (k, v2) in o2 {
+                if !o1.contains_key(k) {
+                    let p = if path.is_empty() { k.clone() } else { format!("{path}.{k}") };
+                    println!("    {p}: (无) → {}", short(v2));
+                }
+            }
+        }
+        (Value::Array(a1), Value::Array(a2)) => {
+            if a1.len() != a2.len() {
+                println!("    {path}: 长度 {} → {}", a1.len(), a2.len());
+                return;
+            }
+            for (i, (v1, v2)) in a1.iter().zip(a2.iter()).enumerate() {
+                let p = format!("{path}[{i}]");
+                diff_json(&p, v1, v2, depth + 1);
+            }
+        }
+        _ => println!("    {path}: {} → {}", short(a), short(b)),
     }
 }
