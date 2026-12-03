@@ -764,3 +764,9 @@ message ASTNodeArchive {
 - 导出 PNG 确认柱状图出现（自带示例数据 17/26/53/96 等）
 - **至此从零创建能力覆盖：文字 / 图片 / 形状 / 表格 / 图表**（只差动画和转场）
 - 测试：`tests/insertchart.rs`
+
+## 2026-12-03 21:04 · 指南新增「从零创建」章节
+
+- 内容：六种基础对象的创建命令（new / add-slide / insert-image / insert-shape / insert-table / insert-chart）
+- 附注意事项表：插入类需要 Keynote、坐标单位、对象重叠、写盘延迟、默认内容
+- 附一条龙 bash 脚本示例（季度汇报：新建 → 加页 → 插图表 → 插表格 → 导出）
