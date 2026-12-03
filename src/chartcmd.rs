@@ -700,21 +700,15 @@ fn series_items(v: &[u8]) -> Option<Vec<usize>> {
         if it.field != 2 { continue }
         let iwa::NodeValue::Bytes(b) = &it.value else { continue };
         let Ok(sub) = iwa::pb_parse_nodes(b) else { continue };
-        let mut has_name = false;
         let mut has_color = false;
         for f in &sub {
-            if f.field == 1 {
-                if let iwa::NodeValue::Bytes(t) = &f.value {
-                    if t.len() >= 3 && t.len() <= 40 && t.iter().all(|c| *c >= 32 && *c < 127) { has_name = true }
-                }
-            }
             if f.field == 2 {
                 if let iwa::NodeValue::Bytes(c) = &f.value {
                     if c.len() == 20 { has_color = true }
                 }
             }
         }
-        if has_name && has_color { out.push(i) }
+        if has_color { out.push(i) }
     }
     if out.is_empty() { None } else { Some(out) }
 }
