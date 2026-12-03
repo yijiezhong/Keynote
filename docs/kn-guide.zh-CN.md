@@ -620,6 +620,32 @@ MIT。详见仓库根目录 [MIT 许可证](../LICENSE)。
 
 
 
+
+### 列出与删除对象（2026-12 新增）
+
+```bash
+# 列出所有对象
+kn slides 文件.key              # 页号 / 对象数 / 备注 / 标题
+kn shapes 文件.key              # 形状（含位置/尺寸）
+kn images 文件.key --page 1     # 第 1 页的图片（不加 --page 列全部）
+kn tables 文件.key              # 表格
+kn charts 文件.key              # 图表
+
+# 删除页上的对象（对象本身保留在文件里，只是从页上移除）
+kn del-table 文件.key 输出.key 1 7031029    # 删表格（ident 可从 tables 拿）
+kn del-chart 文件.key 输出.key 1 2655295    # 删图表
+kn del-image 文件.key 输出.key 1 1222514    # 删图片
+kn del-shape 文件.key 输出.key 1 3          # 删形状（路径是索引，如 3）
+
+# 复制对象
+kn dup-slide 文件.key 输出.key 2            # 复制第 2 页
+kn dup-shape 文件.key 输出.key 1 3          # 复制形状/图片（路径索引）
+kn dup-image 文件.key 输出.key 1 3          # 同上（别名）
+```
+
+**注意**：删除命令只从 `SlideArchive.owned_drawables` 移除，
+对象本身仍留在文件里（孤儿，不影响渲染，也不释放空间）。
+
 ### 图表标题与数据标签颜色（2026-12 新增）
 
 ```bash
