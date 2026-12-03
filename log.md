@@ -1828,3 +1828,26 @@ f18 = 4, f19 = 1, f20 = 2, f21 = 0, f22 = 15, f23 = 2, f25 = 4, f26 = 6, f27 = 7
 - 引用完整性 OK
 
 **这是第一个新增的图表标签控制参数**（不是修复空操作，是新能力）。
+
+## 2026-12-04 01:10 · ChartArchive f21-f30 无效果（labels 未找到）
+
+把 `ChartArchive` 顶层的 f21-f30 全改 0 → 导出：**画面没变**。
+
+**已排除的 labels 位置（累计 6 个）**：
+1. ChartNonStyle.f10000.f21 → title ✅
+2. ChartNonStyle.f10000.f22-f28 → 无效果
+3. ChartSeriesNonStyle.f10001-3 → 无效果
+4. ChartStyleArchive.f10000 → 样式表
+5. ChartArchive.f7（grid）→ 数据网格
+6. ChartArchive.f21-f30 → 无效果
+
+**已确定的位置**：
+- ChartSeriesStyle.f10000.f19 = **标签颜色** ✅（已实现 `label-color`）
+
+**labels（显示/隐藏）的可能位置**：
+- 可能在 `ChartSeriesStyle.f10000` 的其他字段（f18/f20/f21 试过无效，f22-f29 是别的）
+- 或者是 `ChartSeriesStyleArchive.f10000` 里某个 31 字节的 blob（f6-f17）
+
+**决定**：labels 显示/隐藏已经投入 6 轮未果，**边际收益低**。
+`label-color` 已经提供了实用的控制能力。
+先转做别的事，labels 留着（需要对照样本才能快速定位）。
