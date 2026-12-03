@@ -1737,3 +1737,23 @@ ChartArchive.f17 (×6) → ChartSeriesStyleArchive
 **教训（已记在代码注释里）**：
 「如果一个命令改了**多个** IWA 对象，必须用 `save_docs`（全量写）；
 只改一个对象才能用 `save_rewrite`（单对象写）——否则其他对象的改动会丢失。」
+
+## 2026-12-04 00:35 · ChartStyleArchive.f10000 结构（3567 字节）
+
+```
+ChartStyle.f10000:
+  f2-f7   = 6 个 blob（558-596 字节 each）← 可能是每个系列的样式
+  f10/f15/f16/f17/f32/f122 = 复杂消息
+  f11/f14 = 空
+  f12     = 86 字节
+  f13/f18 = 0
+  f20 = 13, f21 = 3, f30 = 13
+```
+
+**判断**：这是「样式表」结构（每系列一份），不是 labels 开关。
+
+**labels 的可能位置重新评估**：
+1. `ChartSeriesStyleArchive.f10000`（3169 字节）——每系列一份，最可能
+2. 或 `ChartArchive.f7`（grid，399 字节）——数据网格里每格可能有显示选项
+
+**下一步**：试 `ChartArchive.f7`（grid）——它只有 399 字节，比 3169 好处理。
