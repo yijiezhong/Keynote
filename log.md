@@ -2887,3 +2887,19 @@ TSD.DrawableArchive.hyperlink_url = f4
 **结论**：`link` 对**形状** + **占位符**都正常！之前全是 ident 选错。
 
 **教训**：用 `kn props` 或 `kn shapes` 先确认对象类型，不要猜 ident。
+
+## 2026-12-04 13:10 · comment-add 完全可用（之前 ident 全选错）
+
+**测试**：
+- `kn comment-add … object:1222502 "测试批注"` → ✅ 「批注已新建」（形状）
+- `kn comment-add … object:1221895 "测试批注"` → ✅ 「批注已新建」（占位符）
+- `kn comment-get /tmp/cm3.key object:1222502` → 读回「测试批注」
+- `kn check` → 引用完整性 OK
+
+**结论**：`comment-add` / `comment-get` **完全可用**！
+
+**之前失败的原因**：用 `object:1221862`（**SlideArchive**），不是形状/占位符。
+
+**和 link 一样的教训**：ident 要先确认类型。
+
+**加测试**：`tests/comment.rs`（1 个用例）。
