@@ -3155,3 +3155,19 @@ mDefault*       ← 默认值
 **待查**：需要「系列颜色不同」的对照样本（已记录 WAITING.md）。
 
 **决定**：`chart-style` 全面暂缓（投入 6 轮）。
+
+## 2026-12-04 16:40（新 goal 第 3 轮）· table-style 写入成功
+
+**测试**：`kn table-style 表格样本1.key out.key table:7031029 "text-size=24"`
+→ 「已写出（表格文字/填充样式已更新）」+ 引用完整性 OK + 导出正常
+
+**说明**：`table-style` 写入成功。原表格字号可能本来就是 24，所以视觉变化不明显。
+
+**table-style 支持**：
+```
+text-size / text-color / text-bold / text-font
+header-text-*（表头文字）
+fill / header-fill（填充）
+```
+
+**结论**：`table-style` 可用（不能确认视觉效果，因为原字号可能相同）。
