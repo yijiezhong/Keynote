@@ -2321,3 +2321,28 @@ shape.1.1.2 = size
 - 测试临时目录清理修复
 
 **下次 push**：第 40 轮。
+
+## 2026-12-04 05:40 · labels 组合 f30+f53 也无效
+
+**尝试**：同时把 `ChartNonStyle.f30=0`（summarylabelshowlabels）
+和所有 `ChartSeriesStyle.f53=0`（showvaluelabels）。
+
+**结果**：导出无变化（数据标签仍在）。
+
+**结论**：labels 的显示逻辑不在这些字段，或需要更复杂的条件。
+
+**累计已试（12 个位置）**：
+1. ChartNonStyle.f21 → title（已确认）
+2. ChartNonStyle.f22-f28 → 无效果
+3. ChartNonStyle.f30 → 无效果
+4. ChartSeriesNonStyle.f10001-3 → 无效果
+5. ChartSeriesStyle.f53 → 无效果
+6. ChartSeriesStyle.f100 → 无效果
+7. ChartSeriesStyle.f1/f2 → 无效果
+8. ChartSeriesStyle.f6-f17 → 柱子样式（已确认）
+9. ChartArchive.f18-f24 → 无效果
+10. ChartArchive.f21-f30 → 无效果
+11. ChartStyleArchive.f10000 → 样式表
+12. ChartArchive.f7（grid）→ 数据网格
+
+**决定**：labels 彻底暂停，等对照样本。
