@@ -1,7 +1,7 @@
 # kn 命令实机验证状态
 
 > 依据：`log.md` 与 `log-archive.md` 里的视觉验证记录（导出 PNG 目检）。
-> 最后更新：2026-12-03
+> 最后更新：2026-12-04（补 `build` / `build-order` / `transition`；推翻 labels/legend 的 A 档记录）
 
 ## 分三档
 
@@ -22,7 +22,7 @@
 | `table-cond on/off` | 橙色背景消失 / 恢复（44↔36 字节） |
 | `shape-boolean`（union / intersect） | 顶点数正确、形状合并后形状可见 |
 | `shape … head-arrow/tail-arrow --inplace` | none 去箭头、换 `filled circle` 右端变圆点 |
-| `chart … labels=on/off` | off 无标签、on 显示数值 |
+| ~~`chart … labels=on/off`~~ | ⚠️ **2026-12-04 复验推翻**：原样 / `labels=on` / `labels=off` 三份 PNG md5 全同，像素零差异 → 写入生效、渲染不生效，降回 B 档 |
 | `chart … title=on/off` | off 后标题消失 |
 | `chart … legend-font` | 图例变隶书 |
 | `chart … legend-size` | 图例 48→24 明显变小 |
@@ -46,6 +46,11 @@
 | `chart-styles` | 能列出预设的 25 条段落样式 |
 | `chart … style-*` | ✅ 改预设 idx 0-4 后数据标签变大（干净环境重验） |
 | `diff --type/--page` | 输出正确，但没有多页样本可对照 |
+| `build`（effect / duration） | 改后 `builds --json` 读回一致（`apple:dissolve` + 2.5）；`check` 与原始文件同（2 处悬空引用为原始文件固有，非本次引入）；Keynote 打开正常（123 页） |
+| `build-order` | `diff` 只列出 1 个 `KN.BuildChunkArchive`（79→81 字节）；`kn get … index` 读回 2（原始 0）；Keynote 打开正常 |
+| `transition`（k=v：effect/duration/direction/automatic） | `kn get` 逐字段读回一致（`apple:wipe` / 2.0 / 4）；`transitions --json` 只显示 effect+duration，不含 direction |
+| `chart … labels=on/off` | ⚠️ 五份 PNG（原样/on/off/legend on/legend off）md5 全同 → 写入生效、渲染不生效，需干净对照样本 |
+| `chart … legend=on/off` | ⚠️ 同上，无视觉效果 |
 
 ## C 档：未验证
 
@@ -54,9 +59,9 @@
 | `slide` 的渐变背景（含母版） | ✅ 母版渐变正常渲染（补 `inflection`/`advancedGradient` 后） |
 | `table … header-cols=N` | ✅ 表头列正常生效（第 1 列变深蓝） |
 | `table-style` 的表头列文字样式 | ⚠️ 逻辑正确，样本里与表头行共享样式，看不出差异 |
-| `builds` / `transitions` 的写入 | 只做过读取 |
+| `builds` / `transitions` 的写入 | ✅ 2026-12-04 已补：`build` / `build-order` / `transition` 结构验证见 B 档 |
 | `image` 的即时 Alpha | 无样本 |
-| 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取 |
+| 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取；`media` 缺媒体样本，`refs --kind movie` 也定位不到 `TSD.MovieArchive` |
 
 ## 重要限制（别踩）
 

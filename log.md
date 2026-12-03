@@ -3546,3 +3546,56 @@ fatal: Could not read from remote repository.
 **已提交本地**（`35ae53b`），NAS 可达时再推。
 
 **修复完成**：`temp_dir` 改为「每次调用全清其他进程的」（提交 `440360d`），测试验证 0 个残留。
+
+## 2026-12-04 07:40 · 交接后首轮：发现并修复 temp_dir 并发误删回归
+
+**接手**：读 `HANDOVER.md`，核对状态（工作区干净、`539fdea`、3.3.0、146 命令）。
+
+**跑基线测试发现回归**（`cargo test --release`）：
+```
+chart: 11 passed; 5 failed — 无法写入 …/kn-test-chart-1634/out.key.tmp（No such file or directory）
+```
+
+**根因**：上一轮把 `temp_dir` 改成「全清其他进程（以及本进程其它 tag）的 `kn-test-*`」，
+但 cargo test **同一二进制内多线程并行**，线程 A 建好目录后线程 B 调用 `temp_dir`
+把 A 的目录删了 → A 写 `out.key.tmp` 失败。**上一轮的修复引入了新 bug。**
+
+**修法**（`tests/common/mod.rs`）：
+- 目录名 `kn-test-<tag>-<pid>`，从末尾解析 PID；
+- 只删 **PID 已不存活** 或 **修改时间 > 6 小时** 的目录；
+- 不再删同进程其它 tag、也不再删活着的其它进程的目录。
+
+**验证**：
+- `cargo test --release --test chart` → **16 passed, 0 failed**（54.6 s）
+- 全量 `cargo test --release` → **65 个测试组 / 183 用例全过，0 失败，EXIT=0**
+
+## 2026-12-04 07:50 · 补验证 build / build-order / transition（C 档 → B 档）
+
+样本：`AIDoc/实战项目管理/实战项目管理V4.key`（123 页、12 个构建动画）。
+
+| 命令 | 做法 | 结果 |
+|---|---|---|
+| `build … effect=apple:dissolve duration=2.5` | 改 ident 6944029 | `builds --json` 读回 `{effect: apple:dissolve, duration: 2.5}`；`check` 与原始文件同（2 处悬空引用 7000370 是原文件固有）；Keynote 打开 OK（123 页） |
+| `build-order … 6944029 2` | 改顺序 | `diff` 只列出 1 个 `KN.BuildChunkArchive`（79→81 字节）；`kn get … index` 读回 **2**（原 0）；Keynote 打开 OK |
+| `transition slide:3 effect=apple:wipe duration=2.0 direction=4` | k=v 写入 | `kn get` 三字段逐一致：`apple:wipe` / `2.0` / `4`；`transitions --json` 只显示 effect+duration（不含 direction） |
+
+**说明**：构建动画的「播放效果」无法用静态 PNG 验证，这三条属于 **B 档（结构验证）**，
+但已经把「只做过读取」推进到「写回可读、Keynote 可开、引用闭合」。
+
+## 2026-12-04 08:00 · chart labels / legend 复验：A 档记录被推翻
+
+**起因**：HANDOVER 把 `labels` / `legend` 标 ❌，但 `verification-status` A 档写着「已过」，两者矛盾。
+
+**做法**：用 `图表标签样本.key`（chart:2655295）生成五份文件，各导出 100 dpi PNG：
+原样 / `labels=on` / `labels=off` / `legend=on` / `legend=off`。
+
+**结果**：**五份 PNG 的 md5 全部相同**（`7ed7733c42bc699111877d2c67ab6221`），像素零差异。
+
+**结论**：
+1. `labels` / `legend` 写入生效（命令返回成功），但**渲染不生效**；
+2. 原 A 档「off 无标签、on 显示数值」的记录**不可信**，已改为 ⚠️ 并降回 B 档；
+3. 该样本本身是实验残骸（图上有黑色标签底块、标题仍是「标准验证样本」），
+   仍需要用户给**成对的干净对照样本**（`WAITING.md` 第 1 项）。
+
+**顺带**：`media` 命令定位不到对象——`refs --kind movie` 对含 2 个 `TSD.MovieArchive`
+的样本返回「没有匹配的对象」，说明媒体对象不在可寻址图里，需要单独支持或用户提供真实影片样本。

@@ -61,20 +61,43 @@ pub fn sample_deck_table() -> Option<PathBuf> {
     p.exists().then_some(p)
 }
 
+/// PID 是否还活着（`kill -0` 只做存在性探测，不发信号）。
+fn pid_alive(pid: u32) -> bool {
+    Command::new("kill")
+        .args(["-0", &pid.to_string()])
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
 /// 测试专用临时目录（进程级）。
 ///
-/// **清理策略（2026-12-04 修订）**：每次调用时删除**所有其他进程**留下的
-/// `kn-test-*` 目录（旧逻辑只删超过 1 小时的，测试跑得快，新目录不被清，
-/// 会迅速累积到几十 GB）。当前进程有独立前缀，并行测试互不影响。
+/// **清理策略（2026-12-04 二次修订）**：只删**确定已废弃**的 `kn-test-*` 目录——
+/// ① 目录名末尾 PID 已不存活；② 或目录修改时间超过 6 小时。
+/// 不再「全清其他进程」：cargo test 默认并行跑多个测试二进制、同一二进制内
+/// 也多线程并发，上一版把兄弟进程/线程正在使用的目录删掉，导致 chart 等测试
+/// 写 `out.key.tmp` 报 `No such file or directory`（11 过 5 挂）。
+/// 累积问题仍在控制内：每个测试进程结束即留下可回收目录，下一次跑测试就会清掉。
 pub fn temp_dir(tag: &str) -> PathBuf {
     let my_prefix = format!("kn-test-{}-{}", tag, std::process::id());
-    // 全清其他进程（以及本进程其它 tag）遗留的 kn-test-* 目录
     if let Ok(rd) = std::fs::read_dir(std::env::temp_dir()) {
         for e in rd.flatten() {
             let name = e.file_name();
             let n = name.to_string_lossy();
-            if n.starts_with("kn-test-") && n != my_prefix {
-                // 本进程的其它 tag 也删——它们不会再被本次 run 使用
+            if !n.starts_with("kn-test-") {
+                continue;
+            }
+            // 目录名格式：kn-test-<tag>-<pid>，从末尾解析 PID
+            let pid = n.rsplit('-').next().and_then(|s| s.parse::<u32>().ok());
+            let too_old = e
+                .metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.elapsed().ok())
+                .map(|d| d.as_secs() > 6 * 3600)
+                .unwrap_or(false);
+            let owner_dead = pid.map(|p| !pid_alive(p)).unwrap_or(true);
+            if too_old || owner_dead {
                 let _ = std::fs::remove_dir_all(e.path());
             }
         }
