@@ -2270,3 +2270,16 @@ shape.1.1.2 = size
 ```
 
 **遗留**：包含母版形状（101 个太多），应该只列当前页。
+
+## 2026-12-04 04:40 · 新增 del-image 命令（实测生效）
+
+**发现**：`del-shape` 只支持形状路径（`shape:0`），不支持 `image:0`。
+
+**新增**：`kn del-image <src> <dst> <页> <ident>`
+
+**实测**：删除 1222514 后，导出 PNG 里蓝色方块**消失了**。
+
+**遗留**：`kn images` 仍列出 1222514（因为它遍历所有 IWA 对象，不是页上的 owned_drawables）。
+**说明**：`del-image` 从 `SlideArchive.owned_drawables` 移除后，对象本身还在文件里（孤儿）。
+
+**下次改进**：`images` 应该只列页上的图片，或标注哪些是页上的。
