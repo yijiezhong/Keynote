@@ -78,10 +78,10 @@
 | 能力 | 命令 | 状态 |
 |---|---|---|
 | 数据值 | `set-chart` | ⚠️ 结构 |
-| 图例字体 | `chart … legend-font` | ❌ **空操作**（clippy 确认 `legend_font` 变量未使用） |
+| 图例字体 | `chart … legend-font=N` | ✅ **实测生效**（选样式池第 N 条，改 `LegendStyleArchive.f2`） |
 | 图例位置/尺寸 | `chart … legend-x/y/width/height` | ✅ 实测（直接改 ChartArchive 字段） |
-| 图例字号 | `chart … legend-size=N` | ❌ **空操作**（clippy 确认变量未使用） |
-| 图例颜色 | `chart … legend-color=#RRGGBB` | ❌ **空操作**（同上） |
+| 图例字号 | `chart … legend-size=N` | ⚠️ **部分生效**（改的是样式池第 N 条，默认 1 = 数据标签的字号，不是图例文字） |
+| 图例颜色 | `chart … legend-color=#RRGGBB` | ⚠️ 同 legend-size（改数据标签颜色） |
 | 数据标签显示 | `chart … labels=on/off` | ❌ **空操作**（6 个位置已排除，未找到字段） |
 | 数据标签颜色 | `chart … label-color=black\|white` | ✅ **实测生效**（改 `ChartSeriesStyleArchive.f10000.f19`） |
 | 标题显示 | `chart … title=on/off` | ✅ **实测生效**（改 `ChartNonStyleArchive.f10000.f21`） |
