@@ -673,3 +673,13 @@ message ASTNodeArchive {
 - `text-style … --outline 6 --outline-color \"#FF0000\"`：写入成功、check 通过
 - 导出 PNG：标题仍是黑色填充（放大但无红边），画面与改 `--caps` 时完全相同（sha256 一致）
 - 结论：描边字段写了但渲染不认，`write-capabilities.zh-CN.md` 标 ❌ 不生效
+
+## 2026-12-03 20:52 · 验证下划线与删除线（都生效）
+
+| 属性 | 结果 |
+|---|---|
+| `--underline single --underline-color \"#FF0000\"` | ✅ 正文出现红色下划线 |
+| `--strike single --strike-color \"#00AA00\"` | ✅ 正文出现绿色删除线 |
+
+- 两者都作用于 `slide:1/body` 的整段文字
+- `write-capabilities.zh-CN.md` 已拆成两行，均标 ✅ 实测
