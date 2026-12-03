@@ -79,3 +79,15 @@
 | 图表文字元素与样式索引的对应 | 需自己试（idx 0-4 实测影响数据标签） |
 | **已有 deck 里插入形状** | ❌ **没有 `insert-shape` 命令**（只能插入图片）。需要构造完整的 `TSD.ShapeArchive` + 注册样式表，工程量大 |
 | 图片的位置/尺寸 | ⚠️ `image … x=/y=/w=/h=` 写入成功但渲染不认（见 write-capabilities） |
+
+### 列出各类对象
+
+| 想查什么 | 命令 |
+|---|---|
+| 所有幻灯片 | `kn slides 文件.key [--json]` |
+| 所有形状（含位置尺寸） | `kn shapes 文件.key [--json]` |
+| 第 N 页的图片 | `kn images 文件.key --page N` |
+| 所有图片（含母版/孤儿） | `kn images 文件.key` |
+| 所有表格 | `kn tables 文件.key` |
+| 所有图表 | `kn charts 文件.key` |
+
