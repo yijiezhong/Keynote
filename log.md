@@ -798,3 +798,10 @@ message ASTNodeArchive {
 - `insert-chart … 1 --pos top 500 200` → 第 1 页图表（顶部居中）
 - 三个 insert 命令（shape/table/chart）现在参数风格一致
 - 指南注意事项表更新：说明三者都支持 --pos
+
+## 2026-12-03 21:08 · insert-image 也支持 --pos（四个 insert 统一）
+
+- 发现 `INSERT_IMAGE_NEW` 本来就支持 x/y/width（原生 `make new image`），只是 main 没暴露
+- 补上 `--pos` 分支：`insert-image … 1 pic.png --pos bottom-left 300`
+- 实测：蓝色方块出现在左下角
+- 至此 **四个 insert 命令参数风格完全一致**（image/shape/table/chart 都支持 --pos）
