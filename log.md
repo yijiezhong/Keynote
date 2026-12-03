@@ -3126,3 +3126,18 @@ mDefault*       ← 默认值
 **这是个关键区别**：
 - `ChartStyleArchive` = 整个图表的样式（含系列列表）
 - `ChartSeriesStyleArchive` = **单个系列**的样式
+
+## 2026-12-04 15:40 · ChartSeriesStyleArchive.f4 也不是填充
+
+**测试**：改 `ChartSeriesStyleArchive.f10000.f4`（86 字节）内部的 f1（29 字节颜色）
+的 f3/f4/f5（红/绿/蓝）→ 导出**无变化**。
+
+**说明**：`f4` 不是填充。
+
+**已试的字段**：
+- `ChartSeriesStyleArchive.f10000.f4`（86 字节，疑似填充/描边）→ 无效
+- `ChartStyleArchive.f10000.f2` 内的系列项 f2 → 无效
+
+**建议**：`chart-style --fill` 需要对照样本（不同颜色的系列）才能确定。
+
+**已加入 `WAITING.md`**。
