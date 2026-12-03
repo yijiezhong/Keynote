@@ -3331,3 +3331,16 @@ fill / header-fill（填充）
 - 取消跳过：`kn skip src dst 1 --off`
 
 **`skipped` 状态**记录在 `SlideArchive` 的某个字段（`kn slides` 不显示，需要在 Keynote 里看）。
+
+## 2026-12-04 18:40（新 goal 第 17 轮）· set-transition 生效
+
+**测试**：`kn set-transition 标准验证样本.key out.key 1 "dissolve"`
+→ 「第 1 页转场 → effect=dissolve duration=(不变)」
+
+**说明**：`set-transition` 完全可用（改页转场效果）。
+
+**`transitions`（列表）** → `Error: "缺少文件"`（需要传文件参数）
+
+**转场命令**：
+- `kn transitions <deck>` — 列出所有页的转场
+- `kn set-transition <src> <dst> <页> <effect> [duration]` — 设置转场
