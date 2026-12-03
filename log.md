@@ -3391,3 +3391,18 @@ fill / header-fill（填充）
 **说明**：`image-mask` 完全可用（设置图片裁剪区域 + 圆角）。
 
 **参数**：`<x> <y> <w> <h> [圆角]`
+
+## 2026-12-04 19:30（新 goal 第 23 轮）· object 命令生效（lock=true）
+
+**测试**：
+- `kn object … "locked=true"` → `Error: "未知对象属性：locked"`（属性名是 `lock`，不是 `locked`）
+- `kn object … "lock=true"` → ✅ 「对象通用属性已更新」→ `object-props` 确认 `locked = true`
+
+**说明**：`object` 命令可用，属性名是 **`lock`**（不是 `locked`）。
+
+**`object` 支持的属性**：
+```
+lock / aspect-locked / accessibility / title-hidden / caption-hidden / flip-h / flip-v
+```
+
+**注意**：命令参数名（`lock`）和 proto 字段名（`locked`）不同。
