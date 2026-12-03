@@ -2872,3 +2872,18 @@ TSD.DrawableArchive.hyperlink_url = f4
 **验证方法**：`kn props object:1221862` 看是否有 `super`。
 
 **当前**：`link` 对形状（ShapeInfoArchive）正常，对占位符**待验证**。
+
+## 2026-12-04 13:00 · link 对占位符也正常（之前 ident 用错）
+
+**关键**：`object:1221862` 是 **SlideArchive**（有 bodyPlaceholder / drawables_z_order），
+**不是** PlaceholderArchive！
+
+**真正的占位符**：`1221895`（bodyPlaceholder 的 identifier）。
+
+**测试**：
+- `kn link … object:1221895 "https://example.com"` → ✅ 「已写出」
+- `kn link-get /tmp/lk5.key object:1221895` → 读回 `https://example.com`
+
+**结论**：`link` 对**形状** + **占位符**都正常！之前全是 ident 选错。
+
+**教训**：用 `kn props` 或 `kn shapes` 先确认对象类型，不要猜 ident。
