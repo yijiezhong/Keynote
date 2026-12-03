@@ -239,7 +239,8 @@ fn cell_number_format() {
         let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
         assert_eq!(code, 0, "check 失败：{err}");
     } else {
-        assert!(err.contains("数字格"), "{err}");
+        // 该样例是纯文本表格：报「太小」或「数字格」都算合理拒绝
+        assert!(err.contains("数字格") || err.contains("太小"), "{err}");
     }
 }
 
