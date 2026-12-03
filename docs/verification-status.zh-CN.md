@@ -51,7 +51,7 @@
 
 | 命令 | 情况 |
 |---|---|
-| `slide` 的渐变背景 | ❌ 写入后 Keynote 卡死（-1712），暂不可用 |
+| `slide` 的渐变背景 | ⚠️ 文件安全（不再卡死），但渐变不渲染 |
 | `table-style` 的表头列/表尾文字样式 | 只验证过正文与表头行 |
 | `builds` / `transitions` 的写入 | 只做过读取 |
 | `image` 的即时 Alpha | 无样本 |
@@ -62,7 +62,7 @@
 1. **公式不计算**：`table-formula` 写进去但单元格显示原值
 2. **条件高亮不重算**：`table-cond-rule` 改了规则但背景不变
 3. **图表标题/轴标签字体改不动**：改 `paragraph_styles` 无效，改预设也无效
-4. **`slide bg-gradient` 会写坏文件**：命令成功、check 通过，但 Keynote 打开时卡死（-1712）。暂用纯色背景 `bg=#RRGGBB`
+4. **`slide bg-gradient` 不渲染**：已修复「写坏文件」（补了 `inflection` / `advancedGradient`），Keynote 能正常打开，但渐变**不显示**（背景仍白）——fill 可能被主题覆盖。暂用纯色背景 `bg=#RRGGBB`
 
 ## 怎么自己验证一条命令
 
