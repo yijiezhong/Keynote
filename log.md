@@ -3025,3 +3025,17 @@ pie3d / donut / radar / bubble / multi-* ...
 **下一步**：用 `kn props chart:X` 看系列样式的**实际字段结构**，确定填充在哪。
 
 **当前**：`chart-style --fill` 写入成功但画面不变——字段号可能猜错。
+
+## 2026-12-04 14:50 · 第 100 轮：push 到 NAS 成功
+
+**推送**：`34b3fd6..26e968a  main -> main`
+
+**本轮累计推送内容**（第 81-100 轮）：
+- `comment-add` / `link` 澄清（「bug」其实是 ident 选错）
+- `chart-data` 完全可用（99/88 覆盖验证）
+- `ident 类型速查表`（命令矩阵）
+- **Ghidra 12.2 装好**（`brew install ghidra` + openjdk@25，绕开 MCP 超时）
+- `chart-style --fill` 字段号待查
+- 测试从 67 增到 67（稳定）
+
+**下次 push**：第 120 轮（goal 结束）。
