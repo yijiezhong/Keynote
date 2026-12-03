@@ -446,8 +446,8 @@ pub fn types(path: &str, limit: Option<usize>) -> Result<(), Box<dyn std::error:
 }
 
 fn types_impl(path: &str, limit: Option<usize>, json: bool) -> Result<(), Box<dyn std::error::Error>> {
-    let f = File::open(path)?;
-    let mut zip = zip::ZipArchive::new(f)?;
+    let f = File::open(path).map_err(|e| format!("读取 {path} 失败：{e}"))?;
+    let mut zip = zip::ZipArchive::new(f).map_err(|e| format!("{path} 不是有效的 .key（zip）文件：{e}"))?;
     let mut counts = std::collections::BTreeMap::new();
     let mut total = 0usize;
     for i in 0..zip.len() {
@@ -493,8 +493,8 @@ fn types_impl(path: &str, limit: Option<usize>, json: bool) -> Result<(), Box<dy
 
 pub fn ident_map(path: &str) -> Result<std::collections::HashMap<u64, (u64, Vec<u8>)>, Box<dyn std::error::Error>> {
     let mut map = std::collections::HashMap::new();
-    let f = File::open(path)?;
-    let mut zip = zip::ZipArchive::new(f)?;
+    let f = File::open(path).map_err(|e| format!("读取 {path} 失败：{e}"))?;
+    let mut zip = zip::ZipArchive::new(f).map_err(|e| format!("{path} 不是有效的 .key（zip）文件：{e}"))?;
     for i in 0..zip.len() {
         let name = zip.by_index(i)?.name()?.to_string();
         if !name.ends_with(".iwa") {

@@ -14,8 +14,8 @@ pub struct Doc {
 }
 
 pub fn load_docs(path: &str) -> Result<Vec<Doc>, String> {
-    let f = File::open(path).map_err(|e| e.to_string())?;
-    let mut zip = zip::ZipArchive::new(f).map_err(|e| e.to_string())?;
+    let f = File::open(path).map_err(|e| format!("读取 {path} 失败：{e}"))?;
+    let mut zip = zip::ZipArchive::new(f).map_err(|e| format!("{path} 不是有效的 .key（zip）文件：{e}"))?;
     let mut docs = Vec::new();
     for i in 0..zip.len() {
         let name = zip.by_index(i).map_err(|e| e.to_string())?.name().map_err(|e| e.to_string())?.to_string();
