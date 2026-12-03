@@ -17,8 +17,8 @@
 | 能力 | 命令 | 状态 |
 |---|---|---|
 | 纯色背景 | `slide … bg=#RRGGBB` | ✅ 实测 |
-| 渐变背景（幻灯片级） | `slide … bg-gradient=#A,#B` | ✅ 实测（需补 `inflection`/`advancedGradient`） |
-| 渐变背景（母版级） | `slide … "master:名" bg-gradient=…` | ✅ 实测 |
+| 渐变背景（幻灯片级） | `slide … bg-gradient=#A,#B` | ❌ **不渲染**（10 个方向已排除）。**可行方案：复制 `tests/samples/渐变背景样本.key` 后改内容** |
+| 渐变背景（母版级） | `slide … "master:名" bg-gradient=…` | ❌ 同幻灯片级（不渲染） |
 | 占位符显隐 | `slide … title-visible=false` | ✅ 实测 |
 | 新建版式 | `layout-add <src> <dst> <名字>` | ✅ 实测 |
 | 增删/复制页 | `add-slide` / `del-slide` / `dup-slide` | ✅ 实测（内部调 Keynote） |
@@ -70,7 +70,7 @@
 | 合并单元格 | `merge-cells` | ✅ 实测 |
 | 增删行列 | `add-row` / `del-row` / `add-col` / `del-col` | ✅ 实测（5→6→5 行、4→5→4 列）**注意**：增行后表格可能超出页面边界，需配合 `set-table-size` 调行高 |
 | 排序 | `table-sort <src> <dst> <ref> <列> asc/desc` | ✅ 实测（降序后 56/56/7/4/2） |
-| **SUM 公式** | `table-formula` | ❌ 不生效（不计算） |
+| **公式** | `table-formula … <sum/avg/max/min/count>` | ✅ **实测生效**（kn 自算结果写入；五种计算全对） |
 | **条件高亮规则** | `table-cond-rule` | ❌ 不生效（不重算） |
 
 ## 图表
@@ -106,7 +106,7 @@
 
 ## 三条硬限制（实测确认）
 
-1. **公式不计算**：`table-formula` 写入后单元格显示原值
+1. ~~**公式不计算**~~ → **已解决**：kn 自算结果并写入单元格（2026-12-03）
 2. **条件高亮不重算**：`table-cond-rule` 改规则后背景不变
 3. **图表标题 `on` 不明显**：`title=on` 不总能让隐藏的标题出现
 

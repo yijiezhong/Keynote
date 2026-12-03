@@ -103,3 +103,49 @@ kn text-style … "object:1221432" --size 140
 ## 八、一句话总结
 
 **命令从「能跑」到「可信」**——55 项能力全部验证过，文档写清了哪些能用、哪些不能用、为什么不能用。
+
+---
+
+## 九、后续补充（2026-12-03 深夜，第 60 轮后新 goal）
+
+用户提供了两个样本后，又推进了 20 轮：
+
+### 公式：从「不生效」到「✅ 实测生效」
+
+**根因**：公式存在 **`list_type=3`（FORMULA）** 的 `TableDataList` 里，不是 2（FORMAT）。
+之前 `table-formulas` 查错了 list_type，所以永远读不到。
+
+**第二个根因**：Keynote 打开静态文件时**不跑计算引擎**（实测：改 B1 为 999，公式结果不变）。
+
+**解法**：kn 自己算，写进单元格值。
+
+```bash
+kn table-formula deck.key out.key table:7031029 5 3 sum 1 2 4 2
+# R5C3 从 6 变成 83（SUM(B1:B4)）
+```
+
+支持五种：**sum / avg / max / min / count**，全部实测正确。
+
+### 渐变：从「不生效」到「找到可行工作流」
+
+**10 个方向全部排除**：anglegradient / rgbspace / is_variation / parent / 母版 fill /
+template_slide / 字段 13（字节补丁）/ 复制完整样式 / 引用样本样式 / ThemeArchive 对比。
+
+**关键发现**：kn 的写操作**不会破坏**已有的渐变。
+
+**可行方案**：
+```bash
+cp tests/samples/渐变背景样本.key 我的演示.key
+kn set-text 我的演示.key out.key 1 title "新标题"
+```
+
+**限制**：无法给已有文件「新增」渐变——只能从样本开始。
+
+### 两个新工具（`src/iwa.rs`）
+
+| 函数 | 用途 |
+|---|---|
+| `append_bytes_at_path(blob, path, extra)` | 在指定路径的消息末尾追加字节（自动修正长度前缀） |
+| `replace_bytes_at_path(blob, path, new_bytes)` | 整体替换指定路径的消息 |
+
+用于处理 prost 会丢弃的未知字段。
