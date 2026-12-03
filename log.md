@@ -3141,3 +3141,17 @@ mDefault*       ← 默认值
 **建议**：`chart-style --fill` 需要对照样本（不同颜色的系列）才能确定。
 
 **已加入 `WAITING.md`**。
+
+## 2026-12-04 16:30（新 goal 第 1 轮）· chart-style 三个参数都无效
+
+**测试**：
+- `chart-style … 0 --fill "#FF0000"` → 画面无变化
+- `chart-style … 0 --opacity 0.3` → 画面无变化（md5 同 `7542226e`）
+
+**结论**：`chart-style` 的 `--fill` / `--stroke` / `--opacity` **三个参数都无效**。
+
+**原因**：系列样式不在 `ChartStyleArchive.f10000.f2` 里，也不在 `ChartSeriesStyleArchive.f10000.f4` 里。
+
+**待查**：需要「系列颜色不同」的对照样本（已记录 WAITING.md）。
+
+**决定**：`chart-style` 全面暂缓（投入 6 轮）。
