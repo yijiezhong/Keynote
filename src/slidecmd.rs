@@ -154,6 +154,8 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
         }
     }
 
+    // Keynote 的幻灯片覆盖样式标记为 variation；缺了它渐变不渲染
+    let _ = reflect::set_path(&mut style_msg, "super.is_variation", "true");
     let new_id = crate::textcmd::max_ident(&docs) + 1;
     let type_id = schema::type_id(&style_type).ok_or("registry 缺幻灯片样式")?;
     let blob = style_msg.encode_to_vec();

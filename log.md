@@ -1145,3 +1145,18 @@ message ASTNodeArchive {
 - 补完后导出 PNG 仍为白底（sha256 不变）
 - 进一步排除：两个 SlideStyle 的 parent 差异（原始样本本来就没 parent）
 - 结论：还有别的差异，需要继续对比 stops 结构或改用「整段复制样本样式」的方案
+
+## 2026-12-03 22:10 · 渐变样本分析：本身能渲染，复制到别处不生效
+
+**关键发现**：
+- 渐变样本（`tests/samples/渐变背景样本.key`）导出正常——**黄→白渐变**，证明数据正确
+- 把它的完整 SlideStyle 复制到 `标准验证样本.key` → 导出仍白底
+
+已排除的原因：
+1. `anglegradient` / `rgbspace` 缺失 → 补了仍不渲染
+2. `is_variation` 缺失 → 补了仍不渲染
+3. `super.parent` 差异 → 原始样本本来就没 parent
+4. 母版 fill → 渐变样本的母版**没有**渐变
+5. slide 的 template_slide / transition → 结构一致
+
+**结论**：还有别的关联对象或引用没找到。这轮已排除 5 个方向。
