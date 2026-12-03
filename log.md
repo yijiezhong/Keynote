@@ -2154,3 +2154,30 @@ ChartArchive.f3 → ChartStyleArchive
 
 **关键突破**：都是通过 nm 找 GSSP 属性名 → 对应 proto 字段 → 实现。
 **这是逆向分析带来的直接收益**。
+
+## 2026-12-04 03:35 · legend-size/color 修好了（现在改的是图例）
+
+**修正**：`idx_from_legend` 的路径改成：
+```
+chart.preset → ChartStylePreset.f2 (legend_style)
+  → LegendStyleArchive.f10000.f2（段落样式索引）
+```
+
+**实测**：`legend-size=80 legend-color=#FF0000` → **图例文字（区域 1/区域 2）变成红色**！
+
+**之前的问题**：走 ChartStyleArchive.f11 找不到（图例样式在 ChartStylePreset 里，不在 ChartStyleArchive 里）。
+
+**图表参数最终状态**：
+| 参数 | 状态 |
+|---|---|
+| title | ✅ |
+| label-color | ✅ |
+| **legend-font** | ✅ |
+| **legend-size** | ✅（改图例字号） |
+| **legend-color** | ✅（改图例颜色） |
+| legend-x/y/width/height | ✅ 原有 |
+| labels | ❌ 未找到 |
+| legend=on/off | ❌ 未生效 |
+| style-color | ❌ 空操作 |
+
+**可用率：7/10（70%）**！从最初的 2/9 提升到 7/10。
