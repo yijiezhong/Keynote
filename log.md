@@ -3477,3 +3477,21 @@ plays-across-slides / audio-only / loop
 **用途**：查主题色、查某对象用了什么颜色。
 
 **注意**：4124 个颜色实例很多（因为 `样例.key` 有 164 页），一般配合 `grep` 用。
+
+## 2026-12-04 20:30（新 goal 第 29-30 轮）· registry 正常（633 个类型）
+
+**测试**：`kn registry` → 633 个类型注册
+
+**输出**：
+```
+     1  KN.DocumentArchive
+     2  KN.ShowArchive
+     3  KN.UIStateArchive
+     4  KN.SlideNodeArchive
+     5  KN.SlideArchive
+    ...
+```
+
+**说明**：`registry` 列出**全部 633 个 proto 类型**（id + 名称）。
+
+**用途**：查类型名、给 `kn props` / `kn schema` 提供类型 id。
