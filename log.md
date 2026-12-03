@@ -756,3 +756,11 @@ message ASTNodeArchive {
 - 实测：`insert-table 标准验证样本.key /tmp/tb2.key 1 3 3 80 380 400 120` → 第 1 页现有 2 个表格
 - 导出 PNG 确认 3×3 网格出现（部分被之前插入的黑色形状遮住）
 - 测试：`tests/inserttable.rs`
+
+## 2026-12-03 21:04 · 实现 insert-chart（从零创建能力补齐）
+
+- AppleScript：`make new chart` + 设 position/width/height
+- 实测：`insert-chart 标准验证样本.key /tmp/ch.key 1 80 380 400 200` → 第 1 页现有 2 个图表
+- 导出 PNG 确认柱状图出现（自带示例数据 17/26/53/96 等）
+- **至此从零创建能力覆盖：文字 / 图片 / 形状 / 表格 / 图表**（只差动画和转场）
+- 测试：`tests/insertchart.rs`
