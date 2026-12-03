@@ -2236,3 +2236,23 @@ chart.preset → ChartStylePreset.f2 (legend_style)
 **下次修**：
 1. 找正确的 geometry 路径（可能不是 f6）
 2. 只列当前页的形状（slide → owned_drawables）
+
+## 2026-12-04 04:15 · shapes 命令：geometry 路径对了但值仍为 0
+
+**调试发现**：形状的 geometry 在 `shape.f1(DrawableArchive).f1(geometry)`：
+```
+shape.1.1.1 = position
+  .1 = f32 x
+  .2 = f32 y
+shape.1.1.2 = size
+  .1 = f32 w
+  .2 = f32 h
+```
+
+**已改路径**：从 f6 改成 f1→f1。
+
+**但读出 0**——可能 `read_pt` 的字段判断有问题（或 F32 的 `from_le_bytes` 用法）。
+
+**当前状态**：`kn shapes` 能列出所有形状（ident + type），位置显示 (0,0)。
+
+**下次**：检查 read_pt 的实现，或直接用 `shape-props` 的路径。
