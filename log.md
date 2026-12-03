@@ -770,3 +770,14 @@ message ASTNodeArchive {
 - 内容：六种基础对象的创建命令（new / add-slide / insert-image / insert-shape / insert-table / insert-chart）
 - 附注意事项表：插入类需要 Keynote、坐标单位、对象重叠、写盘延迟、默认内容
 - 附一条龙 bash 脚本示例（季度汇报：新建 → 加页 → 插图表 → 插表格 → 导出）
+
+## 2026-12-03 21:05 · 验证指南里的一条龙脚本（跑通，发现示例有误已修）
+
+实测步骤：
+1. `kn new /tmp/one.key --title \"季度汇报\"` → 1 页
+2. `kn add-slide ... --title \"数据概览\"` → 2 页
+3. `kn insert-chart ... 1 80 350 500 250` → 第 1 页 1 个图表
+4. `kn insert-table ... 1 3 3 80 620 400 120` → 第 1 页 1 个表格
+5. `kn export-png` → 2 张 PNG，check 引用完整
+
+**发现示例 bug**：脚本把图表和表格都插在第 1 页（覆盖了标题页），且位置重叠。已修正为「插在第 2 页、上下错开」
