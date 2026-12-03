@@ -46,7 +46,8 @@ fn usage() {
     println!("  kn styles <deck.key> [关键字]");
     println!("  kn set-style <src> <dst> <样式ident> <属性=值>");
     println!("  kn chart-styles <deck> <图表引用>    列出图表段落样式池");
-    println!("  kn charts <deck.key> [--json]");
+    println!("  kn del-chart <src> <dst> <页> <ident>   删除页上的图表
+  kn charts <deck.key> [--json]");
     println!("  kn set-chart <src> <dst> <图表ident> <行> <列> <新值>");
     println!("  kn colors <deck.key>");
     println!("  kn set-color <src> <dst> <序号> <#RRGGBB> [--alpha a]");
@@ -1282,6 +1283,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             let ident: u64 = args[3].parse().map_err(|_| "ident 不是整数")?;
             style::set_style(&args[1], &args[2], ident, &args[4]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("del-chart") => {
+            if args.len() < 5 { eprintln!("用法: kn del-chart <src> <dst> <页> <ident>"); std::process::exit(2); }
+            let page: usize = args[3].parse().map_err(|_| "页不是整数")?;
+            let ident: u64 = args[4].parse().map_err(|_| "ident 不是整数")?;
+            chartcmd::delete_chart(&args[1], &args[2], page, ident).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("charts") => {
