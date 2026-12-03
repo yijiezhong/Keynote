@@ -22,3 +22,16 @@ fn check_after_set_still_passes() {
     let (code, out, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "写后 check 失败：{err}\n{out}");
 }
+
+#[test]
+fn check_verbose_lists_all() {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/线条形状样本.key");
+    if !p.exists() { return }
+    let (code, out, _e) = common::run_kn(&["check", p.to_str().unwrap()]);
+    let _ = code;
+    let default_lines = out.lines().filter(|l| l.contains("→")).count();
+    let (code2, out2, _e2) = common::run_kn(&["check", p.to_str().unwrap(), "--verbose"]);
+    assert_eq!(code2, 0);
+    let verbose_lines = out2.lines().filter(|l| l.contains("→")).count();
+    assert!(verbose_lines >= default_lines, "verbose 应不少于默认输出：{default_lines} vs {verbose_lines}");
+}

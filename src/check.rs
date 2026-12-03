@@ -34,7 +34,8 @@ pub fn check(path: &str, verbose: bool, strict: bool) -> Result<(), String> {
     println!("对象 {} 个，可解码 {checked} 个", map.len());
     if !decode_fail.is_empty() {
         println!("解码失败 {} 个：", decode_fail.len());
-        for line in decode_fail.iter().take(20) {
+        let lim = if verbose { decode_fail.len() } else { 20 };
+        for line in decode_fail.iter().take(lim) {
             println!("  {line}");
         }
     }
@@ -50,7 +51,8 @@ pub fn check(path: &str, verbose: bool, strict: bool) -> Result<(), String> {
             println!("  → {id}（被引用 {n} 次）");
         }
         if verbose {
-            for (src, p, id) in dangling.iter().take(50) {
+            // --verbose 时列全部，不再截断
+            for (src, p, id) in dangling.iter() {
                 println!("  {src}.{p} → {id}");
             }
         }
