@@ -606,3 +606,10 @@ message ASTNodeArchive {
 - `table-style … fill="#FFD700"`：正文行变黄，隔行灰底保留，表头行不受影响
 - 注意：属性名是 `fill`，不是 `body-fill`（文档里之前写错，已修）
 - `write-capabilities.zh-CN.md` 里这条从 ⚠️ 结构 升级为 ✅ 实测
+
+## 2026-12-03 20:43 · 验证表格 v-align / padding（不生效）
+
+- 用正确属性名（`v-align` 不是 `align`）写入成功、check 通过
+- 导出 PNG 与原始**完全相同**——垂直对齐和内边距改了不生效
+- 说明表格单元格的样式里，只有 `fill` 和文字样式（size/color/font）真正影响渲染
+- 已更新 `write-capabilities.zh-CN.md`：这两条标 ❌ 不生效
