@@ -369,6 +369,7 @@ pub fn set_cell_format(
     currency: Option<&str>,
     decimals: Option<u32>,
     thousands: bool,
+    date_format: Option<&str>,
 ) -> Result<u32, String> {
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
@@ -426,7 +427,7 @@ pub fn set_cell_format(
         let mut f = crate::tsk::FormatStructArchive::default();
         f.format_type = Some(format_type);
         if format_type == 261 {
-            f.date_time_format = Some("y/M/d HH:mm".to_string());
+            f.date_time_format = Some(date_format.unwrap_or("y/M/d HH:mm").to_string());
         } else {
             f.decimal_places = Some(dec);
             f.currency_code = cur.clone();

@@ -1517,3 +1517,13 @@ kn set-text 我的演示.key out.key 1 title "新标题"
 | tablecmd.rs:616 | 3（FORMULA） | `table-formula` 写公式 | ✅ 上轮已修 |
 
 **结论**：没有更多「查错 list_type」的隐患。
+
+## 2026-12-03 23:35 · table-format 加 --date-format，但日期格不支持
+
+**新增**：`--date-format "yyyy年M月d日"` 参数（默认仍是 `y/M/d HH:mm`）。
+
+**发现**：日期格是 **28 字节**，不是 36 字节的数字格，
+`set_cell_format` 只接受数字格，所以对日期格报错「不是数字格」。
+
+**限制**：日期格式无法通过 `table-format` 修改（需先扩展 Cell 布局支持）。
+**决定**：这个限制不阻塞，先记着。
