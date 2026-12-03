@@ -55,7 +55,8 @@
 | 表头行文字样式 | `table-style … header-text-size=` | ✅ 实测 |
 | 表头列文字样式 | `table-style … header-col-text-size=` | ⚠️ 结构（样本共享样式，看不出差异） |
 | 正文文字样式 | `table-style … text-size=` | ✅ 实测 |
-| 单元格底色/对齐/换行/内边距 | `table-style … *-fill/align/wrap/padding` | ⚠️ 结构 |
+| 单元格底色 | `table-style … fill=#RRGGBB` | ✅ 实测（正文行变黄，隔行灰保留） |
+| 对齐/换行/内边距 | `table-style … align/wrap/padding` | ⚠️ 结构 |
 | 边框 | `set-table-border` | ⚠️ 结构 |
 | 合并单元格 | `merge-cells` | ✅ 实测 |
 | 增删行列 | `add-row` / `del-row` / `add-col` / `del-col` | ⚠️ 结构（`del-col` 实验性） |
