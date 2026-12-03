@@ -232,6 +232,75 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
 
+    // labels=on/off → ChartNonStyleArchive.f10000.f30（tschchartinfodefaultsummarylabelshowlabels）
+    if let Some(on) = chart_labels {
+        let nodes = iwa::pb_parse_nodes(new_bytes.as_slice()).unwrap_or_default();
+        let mut non_style_ref: Option<u64> = None;
+        for n in nodes.iter() {
+            if n.field != 10000 { continue }
+            if let NodeValue::Bytes(v) = &n.value {
+                if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                    for x in inner.iter() {
+                        if x.field == 10 {
+                            if let NodeValue::Bytes(r) = &x.value {
+                                if let Ok(n3) = iwa::pb_parse_nodes(r.as_slice()) {
+                                    for y in n3.iter() {
+                                        if y.field == 1 { if let NodeValue::Varint(id) = &y.value { non_style_ref = Some(*id); } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(ns_id) = non_style_ref {
+            if let Some((ndi, nsi, noi)) = write::find_object(&docs, ns_id, "") {
+                let orig = docs[ndi].segs[nsi].objs[noi].clone();
+                let orig_nodes = iwa::pb_parse_nodes(orig.as_slice()).unwrap_or_default();
+                let mut out = Vec::with_capacity(orig.len());
+                for n in orig_nodes.iter() {
+                    if n.field == 10000 {
+                        if let NodeValue::Bytes(v) = &n.value {
+                            if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                                let mut rebuilt = Vec::with_capacity(v.len());
+                                let mut found = false;
+                                for x in inner.iter() {
+                                    if x.field == 30 {
+                                        iwa::uvarint_encode(&mut rebuilt, (30 << 3) | 0);
+                                        iwa::uvarint_encode(&mut rebuilt, if on { 1 } else { 0 });
+                                        found = true;
+                                    } else {
+                                        match &x.value {
+                                            NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 0); iwa::uvarint_encode(&mut rebuilt, *z); }
+                                            NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 2); iwa::uvarint_encode(&mut rebuilt, z.len() as u64); rebuilt.extend_from_slice(z); }
+                                            _ => {}
+                                        }
+                                    }
+                                }
+                                if !found {
+                                    iwa::uvarint_encode(&mut rebuilt, (30 << 3) | 0);
+                                    iwa::uvarint_encode(&mut rebuilt, if on { 1 } else { 0 });
+                                }
+                                iwa::uvarint_encode(&mut out, (10000 << 3) | 2);
+                                iwa::uvarint_encode(&mut out, rebuilt.len() as u64);
+                                out.extend_from_slice(&rebuilt);
+                                continue;
+                            }
+                        }
+                    }
+                    match &n.value {
+                        NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 0); iwa::uvarint_encode(&mut out, *z); }
+                        NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 2); iwa::uvarint_encode(&mut out, z.len() as u64); out.extend_from_slice(z); }
+                        NodeValue::F32(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 5); out.extend_from_slice(z); }
+                        NodeValue::F64(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 1); out.extend_from_slice(z); }
+                    }
+                }
+                docs[ndi].segs[nsi].objs[noi] = out;
+            }
+        }
+    }
+
     // label-color=black|white → ChartSeriesStyleArchive.f10000.f19（0=黑 1=白）
     let mut label_changed = false;
     if let Some(c) = &label_color {
@@ -310,7 +379,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     }
 
     // 同时改了 ChartDrawableArchive 与 ChartNonStyleArchive 两个对象，必须全量写
-    if chart_title.is_some() || label_changed {
+    if chart_title.is_some() || label_changed || chart_labels.is_some() {
         docs[di].segs[si].objs[oi] = new_bytes;
         write::save_docs(src, dst, &docs)?;
     } else {

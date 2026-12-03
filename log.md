@@ -1901,3 +1901,28 @@ ChartSeriesStyleArchive.f10000:
 
 **labels 盲试累计 7 轮无果**，决定转逆向分析（用 REA/Craft Anything 看 Keynote 代码），
 比盲试快。
+
+## 2026-12-04 01:30 · proto 里找到 labels 字段，但 f30/f53 试了无效
+
+**从 TSCHArchives_GEN.proto 找到所有 labels 相关字段**：
+
+| 字段 | 编号 | 所在 message |
+|---|---|---|
+| `tschchartinfodefaultsummarylabelshowlabels` | 30 | ChartNonStyleArchive (ext f10000) |
+| `tschchartinfosummarylabelshowlabels` | 43 | 另一层 |
+| `tschchartseriesshowvaluelabels` | 53 | ChartSeriesStyleArchive |
+| `tschchartseriesshowserieslabels` | 50 | 同上 |
+| `tschchartaxisdefaultshowlabels` | 10 | 轴 |
+| `tschchartaxisshowlabels` | 29 | 轴 |
+
+**试过**：
+- `ChartNonStyle.f10000.f30 = 0` → 写入成功（文件多 3 字节）但**画面不变**
+- `ChartSeriesStyle.f10000.f53 = 0` → **画面不变**
+
+**可能原因**：
+1. 样本的标签是「每个数据点」级别的配置（不在样式层）
+2. 或者字段写入的值不对（0/1 语义相反？）
+3. 或者需要同时改多个字段
+
+**决定**：labels 继续盲试效率太低，转做「Keynote 逆向分析」——这是用户明确的下一步目标。
+把已发现的 proto 字段语义整理成文档，方便以后重用。
