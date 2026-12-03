@@ -1722,3 +1722,18 @@ ChartArchive.f17 (×6) → ChartSeriesStyleArchive
 **目标 ③ 完成**：扫其他空操作 = 只发现已知的 5 个。
 
 已更新 `WAITING.md`，请求图表对照样本（有/无标签、隶书/黑体图例）。
+
+## 2026-12-04 00:30 · 抽查 save_rewrite 的使用（基本正确）
+
+`save_rewrite`（只写单个对象）在 5 个模块里用了 15+ 次。
+
+**抽查 3 处**：
+- `chartcmd.rs:436`（set_series_fill）→ 只改 ChartSeriesStyleArchive 一个对象 ✅
+- `inspect2.rs:123`（set_link）→ 只改 HyperlinkFieldArchive ✅
+- `chartcmd.rs:236`（apply）→ **已改为 save_docs**（因为 title 修复要改两个对象）
+
+**结论**：`save_rewrite` 的使用基本正确，只有 chart 的 title 场景需要 save_docs（上轮已修）。
+
+**教训（已记在代码注释里）**：
+「如果一个命令改了**多个** IWA 对象，必须用 `save_docs`（全量写）；
+只改一个对象才能用 `save_rewrite`（单对象写）——否则其他对象的改动会丢失。」
