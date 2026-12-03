@@ -3231,3 +3231,19 @@ fill / header-fill（填充）
 和 `del-table` 不同（del-table 要 TableInfoArchive，会自动转换）。
 
 **验证**：导出 PNG 表头从蓝色变红色。
+
+## 2026-12-04 17:30（新 goal 第 8 轮）· set-table-border 生效
+
+**测试**：`kn set-table-border 表格样本1.key out.key 7031029 color=#FF0000 width=8`
+→ 「表格 7031029：边框已更新（新样式 ident=7033034）」
+→ 导出**边框变红、变宽** ✓
+
+**说明**：`set-table-border` 完全可用（也传 TableModelArchive 的 ident）。
+
+**表格样式类命令汇总**：
+| 命令 | 需要的 ident | 效果 |
+|---|---|---|
+| `table-style` | TableModel（7031029） | ✅ 文字样式/填充 |
+| `set-table-fill` | TableModel | ✅ 表头/正文/交替行填充 |
+| `set-table-border` | TableModel | ✅ 边框颜色/宽度 |
+| `del-table` | TableInfo（7031026，自动转） | ✅ 删除 |
