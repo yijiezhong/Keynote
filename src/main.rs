@@ -55,7 +55,7 @@ fn usage() {
     println!("  kn gallery-remove <src> <dst> <画廊ident> <索引>      从画廊删图");
     println!("  kn gallery <deck.key>              列出图片画廊
   kn del-image <src> <dst> <页> <ident>   删除页上的图片
-  kn images <deck.key> [--json]");
+  kn images <deck.key> [--json] [--page N]");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
     println!("  kn links <deck.key> [--json]");
     println!("  kn builds <deck.key> [--json]   列出构建块");
@@ -1341,7 +1341,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("images") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
-            inspect2::images(p, json).map_err(|e| e.to_string())?;
+            let mut page: Option<usize> = None;
+            let mut i = 2;
+            while i < args.len() {
+                if args[i] == "--page" && i + 1 < args.len() {
+                    page = Some(args[i+1].parse().map_err(|_| "--page 不是整数")?);
+                    i += 2;
+                } else { i += 1; }
+            }
+            inspect2::images(p, json, page).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("links") => {

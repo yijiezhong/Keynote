@@ -126,14 +126,29 @@ pub fn set_link(src: &str, dst: &str, ident: u64, url: &str) -> Result<(), Strin
 }
 
 
-pub fn images(path: &str, json: bool) -> Result<(), String> {
+pub fn images(path: &str, json: bool, only_page: Option<usize>) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
+    // --page N：只列该页 owned_drawables 里的图片
+    let page_filter: Option<std::collections::HashSet<u64>> = match only_page {
+        Some(pg) => {
+            let slides = write::slides(&map);
+            if pg == 0 || pg > slides.len() { return Err(format!("页码越界：1..{}", slides.len())) }
+            let ids = write::slide_node_ids(&map);
+            let node = <kn::SlideNodeArchive as Message>::decode(map.get(&ids[pg - 1]).ok_or("节点不存在")?.1.as_slice()).map_err(|e| e.to_string())?;
+            let slide_id = node.slide.as_ref().ok_or("该页没有 SlideArchive")?.identifier;
+            let (_, sb) = map.get(&slide_id).ok_or("找不到 SlideArchive")?;
+            let sa = <kn::SlideArchive as Message>::decode(sb.as_slice()).map_err(|e| e.to_string())?;
+            Some(sa.owned_drawables.iter().map(|r| r.identifier).collect())
+        }
+        None => None,
+    };
     let mut n = 0usize;
     let mut rows = Vec::new();
     for (id, (_t, b)) in &map {
         if let Ok(m) = <tsd::ImageArchive as Message>::decode(b.as_slice()) {
             let Some(data) = m.data.as_ref() else { continue };
+            if let Some(f) = &page_filter { if !f.contains(id) { continue } }
             if json {
                 rows.push(serde_json::json!({
                     "ident": id,
