@@ -410,9 +410,12 @@ pub fn set_cell_format(
     for (_id, tdl) in &fmt_tables {
         for e in &tdl.entries {
             let Some(f) = &e.format else { continue };
+            let date_matches = format_type != 261
+                || f.date_time_format.as_deref() == Some(date_format.unwrap_or("y/M/d HH:mm"));
             if f.format_type == Some(format_type)
                 && f.decimal_places.map(|d| d as u32) == Some(dec)
                 && f.currency_code.clone() == cur
+                && date_matches
             {
                 key = Some(e.key);
                 break;
@@ -449,9 +452,28 @@ pub fn set_cell_format(
     let e = if (c + 1) * 2 + 1 < offs.len() {
         u16::from_le_bytes([offs[(c + 1) * 2], offs[(c + 1) * 2 + 1]]) as usize
     } else { buf.len() };
-    if e <= s || e - s < 36 || s + 36 > buf.len() {
-        return Err("该单元格不是数字格（只有数字格支持数字格式）".into());
+    if e <= s || e - s < 16 || e > buf.len() {
+        return Err("该单元格太小，无法设置格式".into());
     }
+    // 24 字节文本格（含日期文本）：尾部 4 字节是格式 key，直接改
+    if e - s == 24 {
+        let mut cells = crate::table::split_cells(&buf, &offs, row_info.cell_count);
+        if c >= cells.len() { return Err("列超出该行单元格数".into()) }
+        if let Some(Some(cell)) = cells.get_mut(c) {
+            let n = cell.len();
+            cell[n - 4..].copy_from_slice(&key.to_le_bytes());
+        }
+        let (nb, no, nc) = crate::table::rebuild_cells(&cells);
+        row_info.cell_storage_buffer = Some(nb);
+        row_info.cell_offsets = Some(no);
+        row_info.cell_count = nc;
+        row_info.cell_storage_buffer_pre_bnc = Vec::new();
+        row_info.cell_offsets_pre_bnc = Vec::new();
+        docs[ti].segs[si].objs[oi] = tile.encode_to_vec();
+        write::save_docs(src, dst, &docs)?;
+        return Ok(key);
+    }
+
     // 日期格是 28 字节：头（05 05 / 08 00 / 04 90）+ double（2001 起秒数）+ 类型 3 + 格式 key
     if fmt == "date" {
         let seconds = decimals.unwrap_or(0) as f64;
