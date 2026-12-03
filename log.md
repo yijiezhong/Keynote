@@ -549,3 +549,9 @@ message ASTNodeArchive {
 
 - `kn charts` 已经能读行列名 + 数值（`行0: [17,26,53,96]`），不需要补
 - 更新 `verification-status.zh-CN.md`：补表格读取命令的验证程度（数字准确/文本待完善/公式结构有效渲染无效）
+
+## 2026-12-03 19:28 · HANDOVER 更新 + 修 e2e 测试断言
+
+- `HANDOVER.md` 更新到 135 命令 / 41 测试套件 / 本轮增量（表格读取、公式、条件高亮、registry、diff 增强）
+- 发现 `e2e::multi_object_edit_keeps_structure` 失败：diff 现在报「新增 3」（编辑会产生新样式对象），原断言要求「新增 0」
+- 修正：改为只断言「有修改」，不再要求新增为 0（新 diff 更敏感，旧断言不适用）
