@@ -1265,3 +1265,30 @@ SlideStyle (128 字节)
 **下一步**：继续解析 fill 的字段，找到 gradient → stops 的偏移。
 
 **注意**：之前写的解析测试无输出（可能编译失败），需要重写。
+
+## 2026-12-03 22:38 · 渐变结构完全解析（字段 13 在 color 内部）
+
+递归解析渐变样本的 SlideStyle，完整结构：
+
+```
+style.11 (slide_properties, 106 字节)
+  .1 (fill, 104 字节)
+    .2 (gradient, 102 字节)
+      .1 = 0                    ← type = Linear
+      .2 = stop (41 字节) × 2
+        .1 = color (29 字节)    ← 关键：29 字节
+        .2 = fraction (f32)
+        .3 = inflection (f32 0.5)
+      .3 = opacity (f32 1.0)
+      .4 = advancedGradient (0)
+      .5 = anglegradient (5 字节)
+        .2 = gradientangle (f32 4.712389)
+```
+
+**重大更正**：字段 13 不在 GradientStop 层，而在 **TSP.Color 内部**！
+
+- Keynote 的 color：**29 字节**
+- kn 写的 color：**24 字节**（少 5 字节）
+- 差的 5 字节就是 `6d 00 00 80 3f`（字段 13 = 1.0）
+
+**下一步**：在 color 的字节末尾插入这 5 字节。
