@@ -64,7 +64,7 @@
 | 单元格底色 | `table-style … fill=#RRGGBB` | ✅ 实测（正文行变黄，隔行灰保留） |
 | 垂直对齐 | `table-style … v-align=top/middle/bottom` | ✅ 实测（配合 `set-table-size --row-height 200` 时，top 文字贴顶、bottom 贴底）**注意：行高小时看不出** |
 | 内边距 | `table-style … padding=N` | ✅ 实测（150 时行高变大、文字被挤出）**注意：值小时（20）看不出来** |
-| 换行 | `table-style … wrap=on/off` | ⚠️ 无法验证（样本文字都是单行，看不出差别） |
+| 换行 | `table-style … wrap=on/off` | ❌ 不生效（造了带长文字的表格，wrap=off 后导出 PNG 与原来完全相同） |
 | 边框 | `set-table-border color=#RRGGBB width=N` | ✅ 实测（红色 8pt 外框正常显示） |
 | 合并单元格 | `merge-cells` | ✅ 实测 |
 | 增删行列 | `add-row` / `del-row` / `add-col` / `del-col` | ✅ 实测（5→6→5 行、4→5→4 列）**注意**：增行后表格可能超出页面边界，需配合 `set-table-size` 调行高 |
