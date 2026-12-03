@@ -29,7 +29,7 @@
 | 替换文字 | `set-text` | ✅ 实测 |
 | 字号/字体/颜色 | `text-style` / `set-text-color` | ✅ 实测 |
 | 高亮/阴影/下划线/删除线 | `text-style` 对应字段 | ✅ 实测 |
-| 基线/字距/大小写/描边 | `text-style` 对应字段 | ⚠️ 结构 |
+| 基线/字距/大小写/描边 | `text-style --baseline/--tracking/--caps/--outline` | ⚠️ 无法验证（现有样本的标题为空） |
 | 演讲者备注 | `set-note` / `append-note` | ⚠️ 结构 |
 
 ## 形状
