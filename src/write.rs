@@ -147,8 +147,13 @@ pub fn find_object(docs: &[Doc], ident: u64, type_hint: &str) -> Option<(usize, 
                 if type_hint == "uid" && <tst::ColumnRowUidMapArchive as Message>::decode(obj.as_slice()).is_ok() {
                     return Some((di, si, oi));
                 }
-                if type_hint == "link" && <tswp::HyperlinkFieldArchive as Message>::decode(obj.as_slice()).is_ok() {
-                    return Some((di, si, oi));
+                if type_hint == "link" {
+                    if let Ok(m) = <tswp::HyperlinkFieldArchive as Message>::decode(obj.as_slice()) {
+                        // 必须是真正的链接对象（有 url_ref 或至少非空）
+                        if m.url_ref.is_some() || !obj.is_empty() && m != tswp::HyperlinkFieldArchive::default() {
+                            return Some((di, si, oi));
+                        }
+                    }
                 }
                 if type_hint == "image" && <tsd::ImageArchive as Message>::decode(obj.as_slice()).is_ok() {
                     return Some((di, si, oi));
