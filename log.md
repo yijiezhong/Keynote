@@ -2727,3 +2727,19 @@ TSD.DrawableArchive.geometry  = TSD.GeometryArchive（f1）
 **需要**：用实际数据调试（打印每层解析出的 message 类型）。
 
 **状态**：`comment-add` 仍不可用，但根因已缩小到「第 3 层 super 的类型解析」。
+
+## 2026-12-04 11:10 · comment-add 调试受阻（prost-reflect API 用法）
+
+**尝试**：写 test 逐层解析 `TSWP.CommentInfoArchive`，打印每层类型。
+
+**受阻**：`DynamicMessage` 的 `descriptor()` 方法需要 `prost_reflect::Message` trait，
+但 import 后仍报错（可能是版本差异）。
+
+**下一步**：换个思路——
+1. 用 `kn schema TSWP.CommentInfoArchive` 直接看定义（已做，路径对）
+2. 用 `kn props` 读一个**真实存在的** CommentInfoArchive（如果有）
+3. 或直接手动构造 `DynamicMessage`（不用 `set_path`）
+
+**当前状态**：`comment-add` 仍不可用，调试成本已超预期。
+
+**决定**：暂缓（批注功能不是核心），继续做别的。
