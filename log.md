@@ -494,3 +494,11 @@ message ASTNodeArchive {
 - `gallery-add 画廊样本.key /tmp/ga.key 2655892 2655933`：画廊从 2 条目变 3 条目，Keynote 能正常打开
 - 导出 PNG 显示第 1 张（新增的是第 2 张的重复，画面不变是预期的）
 - 状态：结构验证通过（B 档），视觉上无法区分（因为重复了同一张图）
+
+## 2026-12-03 19:14 · 新增 kn table-cells（读取单元格值）
+
+- 之前只能看表格行列数（`tables`）或全字段（`table-props`），**没有读单元格值的命令**
+- 新增 `kn table-cells <deck> <ref> [--json]`：逐格输出 `R1C1 = 2（36 字节）`
+- 实现：解 Tile 的 cell_offsets / cell_storage_buffer，数字格取偏移 12-15 的 int32
+- 与导出的 PNG 对照一致（R1C1=2、R2C2=6 …）
+- 测试：`tests/tablecells.rs`

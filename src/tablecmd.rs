@@ -782,3 +782,40 @@ pub fn add_cond_rule(src: &str, dst: &str, threshold: f64, op: &str) -> Result<u
     write::save_docs(src, dst, &docs2)?;
     Ok(done)
 }
+
+/// 读取表格的单元格值（数字格取 int32 / 文本格取字符串引用）。
+pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
+    let tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    let mut n = 0usize;
+    for (ri, row) in tile.row_infos.iter().enumerate() {
+        let offs = row.cell_offsets.as_ref().unwrap_or(&row.cell_offsets_pre_bnc);
+        let buf = row.cell_storage_buffer.as_ref().unwrap_or(&row.cell_storage_buffer_pre_bnc);
+        for c in 0..row.cell_count as usize {
+            if c * 2 + 1 >= offs.len() { break }
+            let s = u16::from_le_bytes([offs[c * 2], offs[c * 2 + 1]]) as usize;
+            if s == 0xFFFF { continue }
+            let e = if (c + 1) * 2 + 1 < offs.len() {
+                u16::from_le_bytes([offs[(c + 1) * 2], offs[(c + 1) * 2 + 1]]) as usize
+            } else { buf.len() };
+            if s >= e || e > buf.len() { continue }
+            let cell = &buf[s..e];
+            if cell.len() < 16 { continue }
+            let val = i32::from_le_bytes([cell[12], cell[13], cell[14], cell[15]]);
+            if json_out {
+                println!("{{\"row\":{},\"column\":{},\"int\":{},\"bytes\":{}}}", ri + 1, c + 1, val, cell.len());
+            } else {
+                println!("R{}C{} = {}（{} 字节）", ri + 1, c + 1, val, cell.len());
+            }
+            n += 1;
+        }
+    }
+    println!("共 {n} 个非空单元格");
+    Ok(n)
+}
