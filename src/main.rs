@@ -60,7 +60,8 @@ fn usage() {
     println!("  kn transitions <deck.key> [--json]");
     println!("  kn audit <deck.key>
   kn stats <deck.key>                      页数/字数统计");
-    println!("  kn check-notes <deck.key> [--require 文本]");
+    println!("  kn notes <deck.key> [页码] [--json]      读取演讲者备注
+  kn check-notes <deck.key> [--require 文本]");
     println!("  kn insert-image-paste <src> <dst> <页码> <图片>");
     println!("  kn change-layout <src> <dst> <页码> <版式>");
     println!("  kn add-slide <src> <dst> <版式> [--title T] [--body B] [--after N] [--replace N]");
@@ -744,6 +745,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let row: u32 = pos[2].parse().map_err(|_| "行不是整数")?;
             let col: u32 = pos[3].parse().map_err(|_| "列不是整数")?;
             tablecmd::get_cell(pos[0], pos[1], row, col, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("notes") => {
+            let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
+            if pos.is_empty() { eprintln!("用法: kn notes <deck> [页码] [--json]"); std::process::exit(2); }
+            let page = pos.get(1).and_then(|p| p.parse::<usize>().ok());
+            audit::read_notes(pos[0], page, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {

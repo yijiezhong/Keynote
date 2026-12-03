@@ -574,3 +574,11 @@ message ASTNodeArchive {
 - 新增 `kn table-cell <deck> <ref> <行> <列> [--json]`，行列从 1 开始
 - 越界会明确报错（`行越界：1..5`）
 - 测试：`tests/tablecells.rs` 新增 1 条
+
+## 2026-12-03 20:37 · 新增 kn notes（读取演讲者备注）
+
+- 之前只有 `set-note` / `append-note`（写），**没有读备注的命令**
+- `kn note` 其实是 `append-note` 的别名，容易误以为是读
+- 新增 `kn notes <deck> [页码] [--json]`：读取备注（复用现有的 `note_text`）
+- 样例读出第 3 页备注（爆品/案例/行业细分大纲包装）
+- 测试：`tests/notes.rs`

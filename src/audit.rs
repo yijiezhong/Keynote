@@ -105,3 +105,28 @@ pub fn stats(path: &str) -> Result<(), String> {
     }
     Ok(())
 }
+
+/// 读取演讲者备注（全部页或指定页）。
+pub fn read_notes(path: &str, only_page: Option<usize>, json_out: bool) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let slides = write::slides(&map);
+    let mut n = 0usize;
+    for (i, sa) in slides.iter().enumerate() {
+        let page = i + 1;
+        if let Some(want) = only_page {
+            if page != want { continue }
+        }
+        let text = write::note_text(&map, sa).unwrap_or_default();
+        if text.is_empty() { continue }
+        if json_out {
+            println!("{{\"page\":{page},\"note\":{}}}", serde_json::to_string(&text).unwrap_or_default());
+        } else {
+            println!("--- 第 {page} 页 ---");
+            println!("{text}");
+        }
+        n += 1;
+    }
+    if n == 0 { println!("没有演讲者备注"); } else { println!("共 {n} 页有备注"); }
+    Ok(n)
+}
