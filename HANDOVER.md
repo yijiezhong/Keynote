@@ -25,7 +25,7 @@
 - ✅ `legend-font=N`：选样式池第 N 条（改 LegendStyleArchive.f2）
 - ❌ `labels`（显示/隐藏）：排除 8 个位置，仍未找到
 - ❌ `legend=on/off`：加了参数但实测无效（保留待查）
-- ❌ `style-color`：仍是空操作
+- ⚠️ `style-color=#RRGGBB`：实现但默认索引 0 是空样式，需配合 `style-font=<idx>` 指定索引
 
 ### Keynote 逆向（用户要求的重点）
 
