@@ -81,6 +81,7 @@ fn usage() {
     println!("  kn schema [包|类型] [--json]     列出 protobuf 类型与字段（可写属性参考）
   kn refs   <deck.key> [--kind K] [--page N] [--json]  列出可寻址对象
   kn props  <deck.key> <ref> [--all]        对象全部字段（JSON）
+  kn raw    <deck.key> <ref>                对象原始 protobuf 字段树（逆向用）
   kn get    <deck.key> <ref> <path>        读单个字段
   kn set    <src> <dst> <ref> <path=值>... 写字段（自动自检）
   kn check  <deck.key> [-v] [--strict] [--json]  对象可解码性 + 引用完整性
@@ -881,6 +882,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let r = args.get(2).ok_or("缺少对象 ref")?;
             let all = args.iter().any(|a| a == "--all");
             propcmd::props(p, r, all).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("raw") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            let r = args.get(2).ok_or("缺少对象 ref")?;
+            propcmd::raw(p, r).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("get") => {

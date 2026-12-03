@@ -547,6 +547,7 @@ master:N                    母版/版式（kn layouts 查）
 | `kn schema [包\|类型] [--json]` | 列 protobuf 类型与字段（1074 类型 / 5780 字段） |
 | `kn refs <deck> [--kind K] [--page N]` | 对象索引（ref / ident / 类型 / 文字摘要） |
 | `kn props <deck> <ref> [--all]` | 对象全部字段（JSON） |
+| `kn raw <deck> <ref>` | 对象原始 protobuf 字段树（含 `f10000` 等扩展字段，逆向用） |
 | `kn get <deck> <ref> <path>` | 读单个字段 |
 | `kn set <src> <dst> <ref> path=值...` | 写字段（写后自动读回自检） |
 | `kn check <deck> [-v] [--strict]` | 可解码性 + 引用完整性 |
@@ -800,6 +801,7 @@ kn text-style 文件.key 输出.key "object:1221432" --size 140
 | `kn schema` | [包|类型] [--json] 列出 protobuf 类型与字段（可写属性参考） |
 | `kn refs` | <deck.key> [--kind K] [--page N] [--json] 列出可寻址对象 |
 | `kn props` | <deck.key> <ref> [--all] 对象全部字段（JSON） |
+| `kn raw` | <deck.key> <ref> 原始 protobuf 字段树 |
 | `kn get` | <deck.key> <ref> <path> 读单个字段 |
 | `kn set` | <src> <dst> <ref> <path=值>... 写字段（自动自检） |
 | `kn check` | <deck.key> [-v] [--strict] 对象可解码性 + 引用完整性 |

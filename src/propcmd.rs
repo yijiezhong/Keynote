@@ -88,3 +88,56 @@ pub fn set(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<(), 
     }
     Ok(())
 }
+
+/// `kn raw <deck> <ref>`：打印对象原始 protobuf 节点树。
+///
+/// descriptor 只覆盖部分字段（现代 Keynote 把大量属性放在 f10000 等扩展里），
+/// 逆向时靠它看真实字段号与取值。
+pub fn raw(path: &str, ref_str: &str) -> Result<(), String> {
+    let (_docs, map) = open(path)?;
+    let ident = resolve_ident(&map, ref_str)?;
+    let (t, b) = map.get(&ident).ok_or("对象不存在")?;
+    println!(
+        "{}  ident={}  bytes={}",
+        crate::schema::type_name(*t).unwrap_or("?"),
+        ident,
+        b.len()
+    );
+    dump_nodes(b, 0);
+    Ok(())
+}
+
+fn dump_nodes(buf: &[u8], depth: usize) {
+    let pad = "  ".repeat(depth);
+    let Ok(nodes) = crate::iwa::pb_parse_nodes(buf) else {
+        println!("{pad}<{} 字节，无法按节点解析>", buf.len());
+        return;
+    };
+    for n in nodes {
+        match &n.value {
+            crate::iwa::NodeValue::Varint(v) => println!("{pad}f{} = {}", n.field, v),
+            crate::iwa::NodeValue::F32(x) => {
+                println!("{pad}f{} = f32 {}", n.field, f32::from_le_bytes(*x))
+            }
+            crate::iwa::NodeValue::F64(x) => {
+                println!("{pad}f{} = f64 {}", n.field, f64::from_le_bytes(*x))
+            }
+            crate::iwa::NodeValue::Bytes(z) => {
+                let printable = z.iter().all(|c| (32..127).contains(c) || *c == 9);
+                match crate::iwa::pb_parse_nodes(z) {
+                    Ok(inner) if !inner.is_empty() && depth < 6 && !printable => {
+                        println!("{pad}f{} = <{} 字节，子节点 {}>", n.field, z.len(), inner.len());
+                        dump_nodes(z, depth + 1);
+                    }
+                    _ => {
+                        let s: String = z
+                            .iter()
+                            .map(|c| if (32..127).contains(c) { *c as char } else { '.' })
+                            .collect();
+                        println!("{pad}f{} = bytes[{}] \"{}\"", n.field, z.len(), s);
+                    }
+                }
+            }
+        }
+    }
+}

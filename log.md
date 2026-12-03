@@ -3599,3 +3599,36 @@ chart: 11 passed; 5 failed — 无法写入 …/kn-test-chart-1634/out.key.tmp�
 
 **顺带**：`media` 命令定位不到对象——`refs --kind movie` 对含 2 个 `TSD.MovieArchive`
 的样本返回「没有匹配的对象」，说明媒体对象不在可寻址图里，需要单独支持或用户提供真实影片样本。
+
+## 2026-12-04 08:45 · legend 保存 bug + raw 命令（chart 逆向第一刀）
+
+**背景**：`legend=on/off` 与 `labels=on/off` 一直「写入成功、渲染不变」。本轮先查保存路径。
+
+**发现 1（真 bug，已修）**：`chartcmd.rs` 末尾的保存分支判断里**漏了 `chart_legend`**：
+
+```rust
+if chart_title.is_some() || label_changed || chart_labels.is_some()
+   || legend_size.is_some() || legend_color.is_some() || style_color.is_some() { /* 全量写 */ }
+else { /* 只写 ChartDrawableArchive */ }
+```
+
+`legend` 改的是 **ChartNonStyleArchive（另一个 segment）**，走 else 分支时那份改动被丢弃 →
+「命令成功但 PNG 完全不变」。补上 `chart_legend.is_some()` 后，`chart-props` 读回从
+「显示」变成「隐藏」，证明写入落盘了。
+
+**发现 2（渲染仍不变）**：落盘后 PNG 的 md5 依旧与原图相同。又测了「off 时把 f20 整个删掉」
+（假设缺省=隐藏）——读回变「默认」，**渲染还是不变**。
+
+**结论**：`ChartNonStyleArchive.f10000.f20` 不是图例开关（只是覆盖位）；`f21` 才是标题（已验证有效）。
+图例开关大概率在 `ChartStylePreset`（本样本 `object:2651479`，3600 字节 / f10000 有 22 个子节点）里，
+需要一份「Keynote 里亲手关掉图例」的对照样本，比对同一个 preset 的字段差异才能定位。
+
+**发现 3（新工具）**：加 `kn raw <deck> <ref>`——打印对象原始 protobuf 字段树，递归展开
+`f10000` 等 descriptor 未覆盖的扩展字段。这是后续所有逆向的入口，`tests/raw.rs` 2 个用例。
+
+**样本对照（本轮额外确认）**：
+
+| 文件 | 渲染 | ns 字段 |
+|---|---|---|
+| `图表图例字体8.key` | 标签显示 + **图例显示** + 标题「标题」 | `f20=1`、`f21=1` |
+| `图表标签样本.key` | 标签黑块 + **无图例** + 标题隐藏 | `f21=0`，无 f20 |

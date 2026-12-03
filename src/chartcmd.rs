@@ -275,6 +275,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                         iwa::uvarint_encode(&mut rebuilt, if chart_labels.unwrap() { 1 } else { 0 });
                                         found = true;
                                     } else if x.field == 20 && chart_legend.is_some() {
+                                        // f20 只是「图例覆盖位」，不是渲染开关：
+                                        // 写 0、删字段两次实测渲染都不变（2026-12-04）。
+                                        // 保留写 0/1 的语义，真正的开关位置待对照样本确定。
                                         iwa::uvarint_encode(&mut rebuilt, (20 << 3) | 0);
                                         iwa::uvarint_encode(&mut rebuilt, if chart_legend.unwrap() { 1 } else { 0 });
                                         found = true;
@@ -290,8 +293,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                     iwa::uvarint_encode(&mut rebuilt, (30 << 3) | 0);
                                     iwa::uvarint_encode(&mut rebuilt, if chart_labels.unwrap() { 1 } else { 0 });
                                 }
-                                if chart_legend.is_some() && !rebuilt.windows(1).any(|_| false) {
-                                    // legend 单独处理见下
+                                // 原来缺失时 legend=on 什么也不做；补上「显式加 f20=1」
+                                if !found && chart_legend == Some(true) {
+                                    iwa::uvarint_encode(&mut rebuilt, (20 << 3) | 0);
+                                    iwa::uvarint_encode(&mut rebuilt, 1);
                                 }
                                 iwa::uvarint_encode(&mut out, (10000 << 3) | 2);
                                 iwa::uvarint_encode(&mut out, rebuilt.len() as u64);
@@ -579,8 +584,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
 
-    // 同时改了 ChartDrawableArchive 与 ChartNonStyleArchive 两个对象，必须全量写
-    if chart_title.is_some() || label_changed || chart_labels.is_some() || legend_size.is_some() || legend_color.is_some() || style_color.is_some() {
+    // 同时改了 ChartDrawableArchive 与 ChartNonStyleArchive 两个对象，必须全量写。
+    // legend 开关（f20）落在 ChartNonStyleArchive 上：漏掉 chart_legend 会让改动只存进内存、不落盘，
+    // 表现为「命令成功但 PNG 完全不变」（2026-12-04 定位）。
+    if chart_title.is_some() || label_changed || chart_labels.is_some() || chart_legend.is_some() || legend_size.is_some() || legend_color.is_some() || style_color.is_some() {
         docs[di].segs[si].objs[oi] = new_bytes;
         write::save_docs(src, dst, &docs)?;
     } else {

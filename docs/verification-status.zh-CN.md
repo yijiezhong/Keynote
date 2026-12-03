@@ -49,8 +49,9 @@
 | `build`（effect / duration） | 改后 `builds --json` 读回一致（`apple:dissolve` + 2.5）；`check` 与原始文件同（2 处悬空引用为原始文件固有，非本次引入）；Keynote 打开正常（123 页） |
 | `build-order` | `diff` 只列出 1 个 `KN.BuildChunkArchive`（79→81 字节）；`kn get … index` 读回 2（原始 0）；Keynote 打开正常 |
 | `transition`（k=v：effect/duration/direction/automatic） | `kn get` 逐字段读回一致（`apple:wipe` / 2.0 / 4）；`transitions --json` 只显示 effect+duration，不含 direction |
-| `chart … labels=on/off` | ⚠️ 五份 PNG（原样/on/off/legend on/legend off）md5 全同 → 写入生效、渲染不生效，需干净对照样本 |
-| `chart … legend=on/off` | ⚠️ 同上，无视觉效果 |
+| `chart … labels=on/off` | ⚠️ 写入 `ChartNonStyleArchive.f10000.f30` 且 `chart-props` 读回「显示/隐藏」，但渲染不变；**两个样本（标签样本、图例字体8）的 f30 都不存在**，说明 f30 不是标签开关，位置仍未确定 |
+| `chart … legend=on/off` | ⚠️ 2026-12-04 修了一个真 bug：保存条件漏了 `chart_legend`，导致改动只进内存不落盘（`chart-props` 读回「显示」不变）。修后读回正确，但**渲染仍不变**；进一步实测「写 0」与「删字段」都不改变渲染 → `f20` 只是覆盖位，不是开关 |
+| `kn raw <deck> <ref>` | ✅ 新增（2026-12-04）：打印对象原始 protobuf 字段树，能直接看 `f10000` 等 descriptor 未覆盖的扩展字段；`tests/raw.rs` 2 个用例 |
 
 ## C 档：未验证
 
