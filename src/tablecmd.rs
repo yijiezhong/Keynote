@@ -658,6 +658,24 @@ pub fn set_sum_formula(
     let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
     let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
     let mut tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    // Keynote 打开静态文件时**不跑计算引擎**（实测：改 B1 为 999，公式结果仍是旧缓存值），
+    // 所以 kn 必须自己算好结果写进目标格的值。
+    let mut sum: i64 = 0;
+    for rr in r1..=r2 {
+        for cc in c1..=c2 {
+            let Some(ri2) = tile.row_infos.get((rr - 1) as usize) else { continue };
+            let offs2 = ri2.cell_offsets.as_ref().unwrap_or(&ri2.cell_offsets_pre_bnc);
+            let buf2 = ri2.cell_storage_buffer.as_ref().unwrap_or(&ri2.cell_storage_buffer_pre_bnc);
+            let ci = (cc - 1) as usize;
+            if ci * 2 + 1 >= offs2.len() { continue }
+            let st = u16::from_le_bytes([offs2[ci * 2], offs2[ci * 2 + 1]]) as usize;
+            if st == 0xFFFF || st + 16 > buf2.len() { continue }
+            if buf2[st + 1] != 0x02 { continue }
+            sum += i32::from_le_bytes([buf2[st + 12], buf2[st + 13], buf2[st + 14], buf2[st + 15]]) as i64;
+        }
+    }
+
+
     let row_info = tile.row_infos.get_mut((row - 1) as usize).ok_or("行不存在")?;
     let offs = row_info.cell_offsets.clone().unwrap_or(row_info.cell_offsets_pre_bnc.clone());
     let buf = row_info.cell_storage_buffer.clone().unwrap_or(row_info.cell_storage_buffer_pre_bnc.clone());
@@ -671,6 +689,8 @@ pub fn set_sum_formula(
     }
     let n = cell.len();
     cell[n - 4..].copy_from_slice(&key.to_le_bytes());
+    // 把算好的结果写进值（KEYNOTE 不会自己算）
+    cell[12..16].copy_from_slice(&(sum as i32).to_le_bytes());
     let (nb, no, nc) = crate::table::rebuild_cells(&cells);
     row_info.cell_storage_buffer = Some(nb);
     row_info.cell_offsets = Some(no);
