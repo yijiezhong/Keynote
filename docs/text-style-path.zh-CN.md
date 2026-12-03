@@ -95,10 +95,29 @@ SlideArchive
 
 之前失败是因为「直接改原样式对象」，而原样式是共享的，静态改动被渲染忽略。
 
+## 母版样式也能改了（本轮）
+
+关键：不要用 `master:标题`（那是 SlideArchive），要用**母版里的占位符 ident**：
+
+```bash
+# 1. 查母版的 drawables
+kn props deck.key "master:标题"
+# owned_drawables: [1221449, 1221432, 1221437]
+#   #1221432 = kKindTitlePlaceholder（标题）
+#   #1221437 = kKindBodyPlaceholder（正文）
+
+# 2. 直接改占位符
+kn text-style deck.key out.key "object:1221432" --size 140
+```
+
+`storage_of` 支持 `KN.PlaceholderArchive`（取 `super.owned_storage`），所以这条路能通。
+
+**实测：母版标题字号 140 → 导出后所有用这个母版的页面标题都变大。**
+
 ## 所以
 
 | 想改什么 | 可行吗 |
 |---|---|
 | 正文样式（`slide:1/body`） | ✅ 用 `text-style` |
 | 标题样式（`slide:1/title`） | ❌ 本地改动无效，需改母版 |
-| 改母版的标题样式 | ❌ 三层寻址改字号后不生效（但「新建样式 + 改引用」的方法对幻灯片标题**已生效**） |
+| 改母版的标题样式 | ✅ 用占位符 ident（`object:1221432`）+ 新的「新建样式+改引用」逻辑，实测生效 |
