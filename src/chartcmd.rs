@@ -73,7 +73,7 @@ fn chart_type_value(name: &str) -> Result<i32, String> {
 }
 
 pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<(), String> {
-    let docs = write::load_docs(src)?;
+    let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
     let (t, b) = map.get(&ident).ok_or("图表不存在")?;
@@ -156,7 +156,85 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     chart.is_dirty = Some(true);
     let new_bytes = write_chart(b, &chart);
     let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到图表对象")?;
-    write::save_rewrite(src, dst, &docs[di].name, si, oi, &new_bytes)?;
+
+    // title=on/off → 改 ChartNonStyleArchive.f10000.f21（标题可见性）
+    if let Some(on) = chart_title {
+        let nodes = iwa::pb_parse_nodes(new_bytes.as_slice()).unwrap_or_default();
+        let mut non_style_ref: Option<u64> = None;
+        for n in nodes.iter() {
+            if n.field != 10000 { continue }
+            if let NodeValue::Bytes(v) = &n.value {
+                if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                    for x in inner.iter() {
+                        if x.field == 10 {
+                            if let NodeValue::Bytes(r) = &x.value {
+                                if let Ok(n3) = iwa::pb_parse_nodes(r.as_slice()) {
+                                    for y in n3.iter() {
+                                        if y.field == 1 {
+                                            if let NodeValue::Varint(id) = &y.value { non_style_ref = Some(*id); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(ns_id) = non_style_ref {
+            if let Some((ndi, nsi, noi)) = write::find_object(&docs, ns_id, "") {
+                let orig = docs[ndi].segs[nsi].objs[noi].as_slice();
+                let orig_nodes = iwa::pb_parse_nodes(orig).unwrap_or_default();
+                let mut out = Vec::with_capacity(orig.len());
+                for n in orig_nodes.iter() {
+                    if n.field == 10000 {
+                        if let NodeValue::Bytes(v) = &n.value {
+                            if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                                let mut rebuilt = Vec::with_capacity(v.len());
+                                let mut found = false;
+                                for x in inner.iter() {
+                                    if x.field == 21 {
+                                        iwa::uvarint_encode(&mut rebuilt, (21 << 3) | 0);
+                                        iwa::uvarint_encode(&mut rebuilt, if on { 1 } else { 0 });
+                                        found = true;
+                                    } else {
+                                        match &x.value {
+                                            NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 0); iwa::uvarint_encode(&mut rebuilt, *z); }
+                                            NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 2); iwa::uvarint_encode(&mut rebuilt, z.len() as u64); rebuilt.extend_from_slice(z); }
+                                            _ => {}
+                                        }
+                                    }
+                                }
+                                if !found {
+                                    iwa::uvarint_encode(&mut rebuilt, (21 << 3) | 0);
+                                    iwa::uvarint_encode(&mut rebuilt, if on { 1 } else { 0 });
+                                }
+                                iwa::uvarint_encode(&mut out, (10000 << 3) | 2);
+                                iwa::uvarint_encode(&mut out, rebuilt.len() as u64);
+                                out.extend_from_slice(&rebuilt);
+                                continue;
+                            }
+                        }
+                    }
+                    match &n.value {
+                        NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 0); iwa::uvarint_encode(&mut out, *z); }
+                        NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 2); iwa::uvarint_encode(&mut out, z.len() as u64); out.extend_from_slice(z); }
+                        NodeValue::F32(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 5); out.extend_from_slice(z); }
+                        NodeValue::F64(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 1); out.extend_from_slice(z); }
+                    }
+                }
+                docs[ndi].segs[nsi].objs[noi] = out;
+            }
+        }
+    }
+
+    // 同时改了 ChartDrawableArchive 与 ChartNonStyleArchive 两个对象，必须全量写
+    if chart_title.is_some() {
+        docs[di].segs[si].objs[oi] = new_bytes;
+        write::save_docs(src, dst, &docs)?;
+    } else {
+        write::save_rewrite(src, dst, &docs[di].name, si, oi, &new_bytes)?;
+    }
     Ok(())
 }
 
