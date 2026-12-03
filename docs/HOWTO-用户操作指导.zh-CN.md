@@ -137,6 +137,23 @@ brew install --cask hopper-disassembler
 
 ---
 
+## 三、渐变样本分析结果（2026-12-03）
+
+样本收到（`tests/samples/渐变背景样本.key`，471KB）。
+
+**已对比出两处差异**：
+
+| 项 | Keynote 的 | kn 写的 | 已修 |
+|---|---|---|---|
+| `anglegradient.gradientangle` | 4.712（270°） | 缺 | ✅ 补上了 |
+| `color.rgbspace` | `srgb` | 缺 | ✅ 补上了（枚举值 1） |
+
+**但补完后渐变仍然不渲染**——还有别的差异没找到。
+
+**下一步**：
+- 对比 stops 的完整结构（颜色值、fraction）
+- 或直接把样本的 SlideStyle 整段复制当模板
+
 ## 三、表格公式样本（已收到，谢谢！）
 
 已经看到 `tests/samples/表格公式样本.key`（489KB，21:50）了。

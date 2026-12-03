@@ -49,6 +49,18 @@ fn set_gradient(msg: &mut DynamicMessage, hexes: &str, angle: Option<f32>) -> Re
     grad.set_field_by_name("type", prost_reflect::Value::EnumNumber(0));
     grad.set_field_by_name("opacity", prost_reflect::Value::F32(1.0));
     grad.set_field_by_name("advancedGradient", prost_reflect::Value::Bool(false));
+    // Keynote 的渐变一定有 anglegradient（默认 270°），缺了它不渲染
+    let angle_val = angle.unwrap_or(4.71238899230957);
+    {
+        let ang_field = grad.descriptor().get_field_by_name("anglegradient").ok_or("缺 anglegradient")?;
+        let ang_md = match ang_field.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("anglegradient 不是结构体".into()),
+        };
+        let mut ang = DynamicMessage::new(ang_md);
+        ang.set_field_by_name("gradientangle", prost_reflect::Value::F32(angle_val));
+        grad.set_field(&ang_field, prost_reflect::Value::Message(ang));
+    }
     if let Some(a) = angle {
         let ang_field = grad.descriptor().get_field_by_name("anglegradient").ok_or("缺 anglegradient")?;
         let ang_md = match ang_field.kind() {
@@ -77,6 +89,7 @@ fn set_gradient(msg: &mut DynamicMessage, hexes: &str, angle: Option<f32>) -> Re
         c.set_field_by_name("g", prost_reflect::Value::F32(rgb.1));
         c.set_field_by_name("b", prost_reflect::Value::F32(rgb.2));
         c.set_field_by_name("a", prost_reflect::Value::F32(1.0));
+        let _ = c.set_field_by_name("rgbspace", prost_reflect::Value::EnumNumber(1));  // srgb=1
         s.set_field(&color_field, prost_reflect::Value::Message(c));
         s.set_field_by_name("fraction", prost_reflect::Value::F32(frac));
         // inflection 也必须有值，缺它会让 Keynote 打开时卡死
