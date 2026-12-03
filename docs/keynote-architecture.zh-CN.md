@@ -179,3 +179,42 @@ strings /Applications/Keynote\ Creator\ Studio.app/Contents/Frameworks/TSCharts.
 | 渐变背景凭空创建 | 10 个方向 | 新思路（文件级状态） |
 | 日期自定义格式 | — | 架构限制（缓存文本） |
 | 公式计算 | — | 架构限制（Keynote 不重算） |
+
+## 七、ObjC 方法名索引（strings 提取）
+
+### 图表 labels 相关（TSCharts）
+
+```
+setShowLabels:                       通用
+setDefaultShowLabels:                默认显示
+setDefaultSummaryLabelShowLabels:    摘要标签（对应 proto f30）
+p_labelsVisible:                     内部判据方法
+bottomAxisLabelsVisible              底轴标签
+leftAxisLabelsVisible                左轴标签
+rightAxisLabelsVisible               右轴标签
+```
+
+**推断**：`labels=on/off` 可能不只是改 f30——`p_labelsVisible:` 说明显示由**多个条件**决定
+（可能还有轴标签、series 标签等开关）。
+
+### 图表 title 相关
+
+（已确认 f21 有效）
+
+## 八、下一步建议（给未来）
+
+1. **labels 显示/隐藏**：需要「有标签 / 无标签」对照样本，用 `kn diff` 定位
+2. **legend-font**：同法，需要「隶书 / 黑体」图例对照
+3. **渐变凭空创建**：需要在**不同主题**下建渐变样本，对比 Theme 差异
+4. **日期自定义格式**：架构限制，无解（除非能让 Keynote 重新格式化）
+
+## 九、工具实测结论
+
+| 工具 | 结果 |
+|---|---|
+| `strings` | ✅ 最快，能找符号/字段名/ObjC 方法 |
+| `proto` 对照 | ✅ 准确，字段名与 strings 完全一致 |
+| 二分法 + md5 | ✅ 有效（label-color 就这么找到的） |
+| `lipo -thin` | ✅ 能把 universal 拆成 thin slice |
+| Ghidra（REA） | ❌ 15MB 二进制分析超时（>5 分钟） |
+| Hopper（REA） | ❌ 无法授权（缺 entitlement） |
