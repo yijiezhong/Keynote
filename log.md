@@ -613,3 +613,10 @@ message ASTNodeArchive {
 - 导出 PNG 与原始**完全相同**——垂直对齐和内边距改了不生效
 - 说明表格单元格的样式里，只有 `fill` 和文字样式（size/color/font）真正影响渲染
 - 已更新 `write-capabilities.zh-CN.md`：这两条标 ❌ 不生效
+
+## 2026-12-03 20:44 · 验证表格边框（生效）
+
+- `set-table-border 输入.key 输出.key 7031029 color="#EE2222" width=8`
+- 导出 PNG：表格四周出现红色粗边框（8pt），隔行灰底和表头蓝底都保留
+- `write-capabilities.zh-CN.md` 里这条从 ⚠️ 结构 升级为 ✅ 实测
+- **对比发现**：表格样式里 `fill` 和边框生效，但 `v-align`/`padding` 不生效——说明渲染路径不同
