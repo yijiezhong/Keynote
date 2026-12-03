@@ -1160,3 +1160,19 @@ message ASTNodeArchive {
 5. slide 的 template_slide / transition → 结构一致
 
 **结论**：还有别的关联对象或引用没找到。这轮已排除 5 个方向。
+
+## 2026-12-03 22:13 · 渐变：定位到 stops 里的未知字段 13
+
+逐字节对比渐变样本与 kn 写的 `slide_properties`（f11）：
+- 渐变样本：**106 字节**
+- kn 写的：**96 字节**
+
+差异在 stops 内部：
+- 渐变样本的每个 stop 有 `6d 00 00 80 3f` = **字段 13 + float 1.0**
+- kn 写的没有这个字段
+- `TSD.GradientArchive.GradientStop` 在 proto 里只有 3 个字段（color/fraction/inflection），字段 13 是未定义的扩展
+- `TSP.Color` 只有 1-12，也没有 13
+
+**推断**：字段 13 可能是 GradientStop 的隐藏扩展（值恒为 1.0），缺它 Keynote 不认渐变
+
+下一步：尝试给 stop 加 f13=1.0
