@@ -844,3 +844,12 @@ message ASTNodeArchive {
 - 说明："改 border 会让图片不渲染"，不是"不生效"这么轻——属于**破坏性副作用**
 - 阴影同样（之前一起测时也消失）
 - `write-capabilities.zh-CN.md` 标注为 ❌ **会导致图片不渲染**
+
+## 2026-12-03 21:12 · 指南新增「危险操作黑名单」
+
+- 三档标注：
+  - **破坏性**：`image border/shadow` 会让图片不渲染；母版渐变曾致 Keynote 卡死
+  - **不生效**：table v-align/padding、text outline、公式、条件高亮规则
+  - **瑕疵**：emphasis 渲染成字母
+- 附「使用前三条建议」：改图片先 kn images、破坏性操作在副本做、改完 check + 导 PNG 目检
+- 放在指南靠前位置（「从零创建」之前）
