@@ -11,7 +11,7 @@ fn usage() {
     println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字");
     println!("  kn types  <deck.key> [条数]        对象类型计数（默认全量）
   kn registry [模块|关键字]         列出 IWA 类型注册表");
-    println!("  kn slides  <deck.key> [--json]  列出所有幻灯片（页号/标题/对象数/备注）
+    println!("  kn slides  <deck.key> [--json] [--page N]  列出幻灯片（加 --page 看单页详情）
   kn outline <deck.key> [--json]  按页导出标题/正文");
     println!("  kn set-text <src> <dst> <页> <title|body> <文本>");
     println!("  kn skip <src> <dst> <页码|1-3,7> [--off]");
@@ -938,7 +938,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("slides") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
-            legacy::slides(p, json).map_err(|e| e.to_string())?;
+            let mut page: Option<usize> = None;
+            let mut i = 2;
+            while i < args.len() {
+                if args[i] == "--page" && i + 1 < args.len() {
+                    page = Some(args[i+1].parse().map_err(|_| "--page 不是整数")?);
+                    i += 2;
+                } else { i += 1; }
+            }
+            legacy::slides(p, json, page).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("outline") => {

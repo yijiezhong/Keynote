@@ -560,7 +560,7 @@ pub fn placeholder_text(
 }
 
 /// 列出所有幻灯片（页号 / 标题 / 对象数 / 备注有无）。
-pub fn slides(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn slides(path: &str, json: bool, only_page: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
     let map = ident_map(path)?;
     let slides = slides_of(&map);
     if slides.is_empty() {
@@ -578,6 +578,22 @@ pub fn slides(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> 
             })
         }).collect();
         println!("{}", serde_json::to_string_pretty(&rows)?);
+        return Ok(());
+    }
+    if let Some(pg) = only_page {
+        if pg == 0 || pg > slides.len() { return Err(format!("页码越界：1..{}", slides.len()).into()) }
+        let sa = &slides[pg - 1];
+        let title = placeholder_text(&map, &sa.title_placeholder)
+            .map(|t| { let h: String = t.trim().replace('\n', " ").chars().take(60).collect(); h.trim().to_string() })
+            .unwrap_or_default();
+        let notes = write::note_text(&map, sa).map(|n| n.trim().to_string()).unwrap_or_default();
+        println!("第 {pg} 页：{} 个对象", sa.owned_drawables.len());
+        if !title.is_empty() { println!("  标题：{title}"); }
+        if notes.is_empty() {
+            println!("  备注：无");
+        } else {
+            println!("  备注（{} 字）：{}", notes.chars().count(), notes.lines().take(3).collect::<Vec<_>>().join(" / "));
+        }
         return Ok(());
     }
     println!("共 {} 页：", slides.len());

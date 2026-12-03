@@ -22,3 +22,20 @@ fn slides_json_fields() {
     assert!(arr[0].get("page").is_some());
     assert!(arr[0].get("objects").is_some());
 }
+
+#[test]
+fn slides_page_detail() {
+    let Some(deck) = common::sample_deck() else { return };
+    let (code, out, err) = common::run_kn(&["slides", deck.to_str().unwrap(), "--page", "1"]);
+    assert_eq!(code, 0, "slides --page 失败：{err}");
+    assert!(out.contains("第 1 页"), "{out}");
+    assert!(out.contains("对象"), "{out}");
+}
+
+#[test]
+fn slides_page_out_of_range() {
+    let Some(deck) = common::sample_deck() else { return };
+    let (code, _o, err) = common::run_kn(&["slides", deck.to_str().unwrap(), "--page", "9999"]);
+    assert_ne!(code, 0);
+    assert!(err.contains("越界"), "{err}");
+}
