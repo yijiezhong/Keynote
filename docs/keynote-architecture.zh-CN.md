@@ -280,3 +280,42 @@ nm -U /tmp/TSCharts-arm64 | grep -iE "GSSPChartSeries.*Label"
 **结论**：深度反编译（看函数伪代码）在 MCP 架构下不实用。
 **但**：nm/strings 已经能拿到「有哪些类、哪些属性、哪些方法」——
 对理解数据模型足够，不需要看具体实现。
+
+## 十二、公式节点类型（TSTables，nm 提取）
+
+Keynote 的公式 AST 有 **24 种节点类**：
+
+| 类名 | 对应 AstNodeType |
+|---|---|
+| `TSCEColonTractFormulaNode` | 67（范围，如 B1:B4） |
+| `TSCEFunctionFormulaNode` | 16（函数，如 SUM） |
+| `TSCENumberFormulaNode` | 数字 |
+| `TSCEStringFormulaNode` | 字符串 |
+| `TSCEBooleanFormulaNode` | 布尔 |
+| `TSCEDateFormulaNode` | 日期 |
+| `TSCEDurationFormulaNode` | 时长 |
+| `TSCEOperatorFormulaNode` | 运算符 |
+| `TSCEArrayFormulaNode` | 数组 |
+| `TSCEListFormulaNode` | 列表 |
+| `TSCECategoryRefFormulaNode` | 分类引用 |
+| `TSCEIdentifierFormulaNode` | 标识符 |
+| `TSCELambdaFormulaNode` | Lambda（LAMBDA 函数） |
+| `TSCELetBindFormulaNode` | LET 绑定 |
+| `TSCELinkedRefFormulaNode` | 链接引用 |
+| `TSCECombinedReferenceFormulaNode` | 组合引用 |
+| `TSCERelativeCoordRefFormulaNode` | 相对坐标引用 |
+| `TSCEUidReferenceFormulaNode` | UID 引用 |
+| `TSCEViewTractRefFormulaNode` | 视图范围引用 |
+| `TSCEVariableFormulaNode` | 变量 |
+| `TSCETokenFormulaNode` | Token |
+| `TSCEColonFormulaNode` | 冒号 |
+| `TSCEEmptyFormulaNode` | 空 |
+| `TSCEUnknownFunctionFormulaNode` | 未知函数 |
+| `TSCEEndScopeFormulaNode` | 结束作用域 |
+
+**函数索引**：`TSCEFunctionIndex` 是枚举类型，
+`SUM = 168` 是实测值。其他函数（AVERAGE/MAX/MIN/COUNT）的索引**未提取**——
+需要反汇编 `TSCEEvaluateASTFunctionNodeWithContext` 或找枚举表才能确定。
+
+**现在的做法**：五种计算都用 SUM 的 AST（fn=168），结果由 kn 自己算。
+画面显示正确，但在 Keynote 里点开单元格看公式会显示成 SUM。
