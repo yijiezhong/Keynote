@@ -3344,3 +3344,14 @@ fill / header-fill（填充）
 **转场命令**：
 - `kn transitions <deck>` — 列出所有页的转场
 - `kn set-transition <src> <dst> <页> <effect> [duration]` — 设置转场
+
+## 2026-12-04 18:50（新 goal 第 19 轮）· builds/links 正常（样本为空）
+
+**测试**：
+- `kn builds 标准验证样本.key` → 「共 0 个构建动画」
+- `kn links 标准验证样本.key` → 「共 0 个超链接」
+- `kn gallery`（无参数）→ 显示用法
+
+**说明**：样本里没有构建动画和超链接，所以输出 0——**命令本身正常**。
+
+**`gallery`** 需要文件参数（用法：`kn gallery <deck.key>`）。
