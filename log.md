@@ -600,3 +600,9 @@ message ASTNodeArchive {
 - 把预设 idx 8-11 的字号改成 99，导出后**画面完全不变**（轴标签/图例/标题都没动）
 - 说明 25 条样式里只有少数真正被渲染使用（目前确认 idx 0-4 影响数据标签）
 - 已更新 `docs/chart-style-index.zh-CN.md`：8-11 标注「实测无效果」，并记下教训
+
+## 2026-12-03 20:42 · 验证表格底色（fill= 实测生效）
+
+- `table-style … fill="#FFD700"`：正文行变黄，隔行灰底保留，表头行不受影响
+- 注意：属性名是 `fill`，不是 `body-fill`（文档里之前写错，已修）
+- `write-capabilities.zh-CN.md` 里这条从 ⚠️ 结构 升级为 ✅ 实测
