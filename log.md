@@ -1538,3 +1538,12 @@ kn set-text 我的演示.key out.key 1 title "新标题"
 
 **本轮结论**：chart 的 4 个空操作（title/labels/legend-font/style-color）修复需要深入
 `ChartNonStyleArchive` 的 ext f10000，暂时搁置。
+
+## 2026-12-03 23:07 · 收尾：两份样本的成果总结
+
+- 新增 `docs/samples-contribution.zh-CN.md`：完整记录两份样本带来的成果
+- `WAITING.md` 更新：**目前没有待办事项**
+- 核心成果：
+  - 公式：两个根因（list_type=3 + Keynote 不跑引擎）→ kn 自算 → 五种计算全对
+  - 渐变：10 个方向排除 → 找到「样本作底」的可行工作流
+  - 附带：两个字节层工具 + `--date-format` 参数
