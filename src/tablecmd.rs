@@ -457,6 +457,12 @@ pub fn set_cell_format(
     }
     // 24 字节文本格（含日期文本）：尾部 4 字节是格式 key，直接改
     if e - s == 24 {
+        // 先把新格式条目写回 DataFrameList（否则只改了 cell 的 key，条目不存在）
+        for (dl_id, tdl) in &fmt_tables {
+            if let Some((di2, si2, oi2)) = write::find_object(&docs, *dl_id, "") {
+                docs[di2].segs[si2].objs[oi2] = tdl.encode_to_vec();
+            }
+        }
         let mut cells = crate::table::split_cells(&buf, &offs, row_info.cell_count);
         if c >= cells.len() { return Err("列超出该行单元格数".into()) }
         if let Some(Some(cell)) = cells.get_mut(c) {
