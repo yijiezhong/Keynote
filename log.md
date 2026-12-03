@@ -1174,3 +1174,10 @@
 1. 试 hook `TSPPackageWriter` / `TSPArchiverManager` 层
 2. 或改为 hook protobuf 层：`TSP::ArchiveInfo` 的字段赋值（需先定位符号）
 3. 或换目标：先不追 type-id 全表，改为「用已知的 633 个 id + 猜测 4002/4006」直接实现公式命令，再用 Keynote 打开验证
+
+## 2026-12-03 18:12 · 逆向第三轮：写路径 hook 仍不触发；转请用户提供公式样本
+
+- hook `TSPArchiver beginWrite` 后「另存为」和「修改后保存」都不触发
+- 推测：Keynote 的保存走快照/复制路径，不经过逐对象归档；或方法被子类 override（hook 父类无效）
+- 已把「提供公式样本」写入 WAITING.md，这是当前最省时的解法
+- 已把「给 DSH 开 Hopper 自动化权限」也写入 WAITING.md（可选，能大幅加速静态逆向）
