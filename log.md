@@ -516,3 +516,10 @@ message ASTNodeArchive {
 - 文本内容存在 `TableDataList` 的 `string` 字段（list_type=3）里
 - 已加 `text_map` 查询逻辑，但样例里 unicode 文本的 key 映射还没完全对上（输出仍是数字）
 - 当前状态：数字格读取准确；文本格已识别类型，字符串解析待完善
+
+## 2026-12-03 19:16 · 文本格字符串仍未打通（停在结构层）
+
+- dump 确认：`TableDataList` 里确实有 `string` 条目（如 key=3 → "PRD"），说明文本存在这里
+- 但 `table-cells` 查不到——Cell 的值（如 1）与 string 的 key（3）不在同一空间，需要额外的映射
+- 现状：数字格读取准确，文本格识别出类型但显示的是 key 而非文字
+- 这条不再深挖（收益低）；维持现状并在文档里如实标注
