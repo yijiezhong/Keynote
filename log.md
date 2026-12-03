@@ -2852,3 +2852,23 @@ super.super.super.hyperlink_url
 `link_path` 对占位符用 `super.super.super.hyperlink_url`（3 层），但可能实际层数不对。
 
 **待查**：PlaceholderArchive 的正确层级。
+
+## 2026-12-04 12:50 · PlaceholderArchive 的层级确认（3 层）
+
+**schema**：
+```
+KN.PlaceholderArchive.super = TSWP.ShapeInfoArchive
+TSWP.ShapeInfoArchive.super   = TSD.ShapeArchive
+TSD.ShapeArchive.super        = TSD.DrawableArchive
+TSD.DrawableArchive.hyperlink_url = f4
+```
+
+**所以** `super.super.super.hyperlink_url`（3 层）**是对的**。
+
+**那为什么之前 `object:1221862` 失败？**
+
+**可能**：`PlaceholderArchive` 的 `super`（required）**实际未设**（文件里没有这个字段）。
+
+**验证方法**：`kn props object:1221862` 看是否有 `super`。
+
+**当前**：`link` 对形状（ShapeInfoArchive）正常，对占位符**待验证**。
