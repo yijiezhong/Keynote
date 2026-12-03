@@ -2687,3 +2687,22 @@ AppleScript 超时后只留下部分 PDF。
 
 **批注功能状态**：`comment-get` / `comment-set` / `comment-add` 三个命令都在，
 但 `comment-add` 实测有 bug。
+
+## 2026-12-04 10:50 · comment-add 的 bug 定位
+
+**proto 层级**：
+```
+TSWP.CommentInfoArchive.super = TSWP.ShapeInfoArchive
+  .super = TSD.ShapeArchive
+    .super = TSD.DrawableArchive
+      .geometry = TSD.GeometryArchive（f1）
+```
+
+**所以路径 `super.super.super.geometry` 是对的**（3 层）。
+
+**报错原因**：`reflect::set_path` 对**未初始化**的嵌套消息字段报「字段不存在」——
+它不会自动创建中间层。
+
+**修复方案**：在 `set_path` 前**逐层创建** `super` / `super.super` / `super.super.super`。
+
+**已回滚**（路径改回 3 层）。
