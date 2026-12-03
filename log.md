@@ -3013,3 +3013,15 @@ pie3d / donut / radar / bubble / multi-* ...
 **当前**：`chart-style` 的 `--fill` **不可用**（写入成功但画面不变）。
 
 **和 `style-color` 一样**——样式类参数大多无效。
+
+## 2026-12-04 14:40 · chart-style --fill 的字段号可能猜错
+
+**代码分析**：`set_series_fill` 的 `rec` 函数假设：
+- 系列项里 `f2` = 填充（20 字节颜色）
+- 系列项里 `f3` = 描边
+
+**但**：`ChartSeriesStyleArchive` 的填充可能在**别的字段**（如 `f10000` 内的 `TSCH.Generated` 的 f1）。
+
+**下一步**：用 `kn props chart:X` 看系列样式的**实际字段结构**，确定填充在哪。
+
+**当前**：`chart-style --fill` 写入成功但画面不变——字段号可能猜错。
