@@ -1547,3 +1547,24 @@ kn set-text 我的演示.key out.key 1 title "新标题"
   - 公式：两个根因（list_type=3 + Keynote 不跑引擎）→ kn 自算 → 五种计算全对
   - 渐变：10 个方向排除 → 找到「样本作底」的可行工作流
   - 附带：两个字节层工具 + `--date-format` 参数
+
+## 2026-12-03 23:20 · 重大发现：ChartNonStyle.ext.f10000.f21 = 标题可见性
+
+**实验**：把 `ChartNonStyleArchive.f10000.f21` 从 0 改成 1 → 导出：
+**图表出现了「标题」**（原来是隐藏的）。
+
+**结论**：`f21` 就是**标题显示开关**（0=隐藏，1=显示）。
+
+**结构**：
+```
+ChartNonStyleArchive (9 字节)
+  f10000 (3 字节)
+    f21 = 0/1   ← 标题可见性
+```
+
+**但引用的链路还没打通**：
+- `ChartArchive.chart_style` → ChartStyleArchive (#2651479)
+- ChartStyleArchive 是 TSS.StyleArchive（f1 = 名字 + stylesheet），**没有 non_style 引用**
+
+**下一步**：找到 ChartStyleArchive 到 ChartNonStyleArchive 的引用关系，
+才能在 `chartcmd::apply` 里实现 `title=on/off`。
