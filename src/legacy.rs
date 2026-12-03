@@ -696,7 +696,18 @@ pub fn outline(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>>
 
 /// 全局文字替换：遍历所有 TSWP.StorageArchive，把 text 里的 old 换成 new。
 pub fn replace_text(src: &str, dst: &str, old: &str, new: &str) -> Result<usize, Box<dyn std::error::Error>> {
+    replace_text_impl(src, dst, old, new, false)
+}
+
+pub fn replace_text_regex(src: &str, dst: &str, pattern: &str, new: &str) -> Result<usize, Box<dyn std::error::Error>> {
+    replace_text_impl(src, dst, pattern, new, true)
+}
+
+fn replace_text_impl(src: &str, dst: &str, old: &str, new: &str, use_regex: bool) -> Result<usize, Box<dyn std::error::Error>> {
     use prost::Message;
+    let re = if use_regex {
+        Some(regex::Regex::new(old).map_err(|e| format!("正则无效：{e}"))?)
+    } else { None };
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let mut hits = 0usize;
@@ -712,10 +723,21 @@ pub fn replace_text(src: &str, dst: &str, old: &str, new: &str) -> Result<usize,
         let Ok(mut st) = <tswp::StorageArchive as Message>::decode(bytes.as_slice()) else { continue };
         let mut changed = false;
         for s in st.text.iter_mut() {
-            if s.contains(old) {
-                *s = s.replace(old, new);
-                changed = true;
-                hits += 1;
+            match &re {
+                Some(r) => {
+                    if r.is_match(s) {
+                        *s = r.replace_all(s, new).to_string();
+                        changed = true;
+                        hits += 1;
+                    }
+                }
+                None => {
+                    if s.contains(old) {
+                        *s = s.replace(old, new);
+                        changed = true;
+                        hits += 1;
+                    }
+                }
             }
         }
         if changed {

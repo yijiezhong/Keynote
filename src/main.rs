@@ -1573,7 +1573,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("replace-text") => {
             if args.len() < 5 { eprintln!("用法: kn replace-text <src> <dst> <旧文字> <新文字>"); std::process::exit(2); }
-            let n = legacy::replace_text(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
+            let use_regex = args.iter().any(|a| a == "--regex");
+            let n = if use_regex {
+                legacy::replace_text_regex(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?
+            } else {
+                legacy::replace_text(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?
+            };
             if n == 0 { println!("没有找到「{}」", args[3]); } else { println!("已替换 {n} 处（{}）", args[2]); }
             Ok(())
         }
