@@ -933,3 +933,14 @@ message ASTNodeArchive {
 **结论：Keynote 改字号是「新建样式对象 + 改引用」，不是改原样式**
 - 这解释了为什么直接改 #1220771 无效（原样式被共享，静态改动被忽略）
 - 正确的做法：新建 ParagraphStyleArchive → 改 storage 的 para_style 引用 → 注册进样式表
+
+## 2026-12-03 21:24 · 修好 text-style 对标题无效的问题（实测生效）
+
+- 按对比法得到的真相改造 `style_text`：当 storage 有 `table_para_style` 时
+  1. 复制原 ParagraphStyleArchive
+  2. 应用新字号/字体/粗体/描边
+  3. 改 storage 的 para_style 引用指向新样式
+  4. 注册进文件
+- **实测：`text-style … "slide:1/title" --size 140` → 导出 PNG 标题明显变大**
+- 之前失败是因为「直接改原样式」（共享对象，静态改动被渲染忽略）
+- `docs/text-style-path.zh-CN.md` 已更新
