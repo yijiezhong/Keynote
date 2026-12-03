@@ -11,7 +11,8 @@ fn usage() {
     println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字");
     println!("  kn types  <deck.key> [条数]        对象类型计数（默认全量）
   kn registry [模块|关键字]         列出 IWA 类型注册表");
-    println!("  kn outline <deck.key> [--json]  按页导出标题/正文");
+    println!("  kn slides  <deck.key> [--json]  列出所有幻灯片（页号/标题/对象数/备注）
+  kn outline <deck.key> [--json]  按页导出标题/正文");
     println!("  kn set-text <src> <dst> <页> <title|body> <文本>");
     println!("  kn skip <src> <dst> <页码|1-3,7> [--off]");
     println!("  kn skip-many <src> <dst> <表达式> [--off]");
@@ -930,6 +931,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("types") => {
             let p = args.get(1).ok_or("缺少文件")?;
             legacy::types(p, None)
+        }
+        Some("slides") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            let json = args.iter().any(|a| a == "--json");
+            legacy::slides(p, json).map_err(|e| e.to_string())?;
+            Ok(())
         }
         Some("outline") => {
             let p = args.get(1).ok_or("缺少文件")?;

@@ -559,6 +559,42 @@ pub fn placeholder_text(
     Some(st.text.join(""))
 }
 
+/// 列出所有幻灯片（页号 / 标题 / 对象数 / 备注有无）。
+pub fn slides(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
+    let map = ident_map(path)?;
+    let slides = slides_of(&map);
+    if slides.is_empty() {
+        println!("未找到幻灯片树（可能不是 Keynote 演示文稿）。");
+        return Ok(());
+    }
+    if json {
+        let rows: Vec<serde_json::Value> = slides.iter().enumerate().map(|(i, sa)| {
+            let title = placeholder_text(&map, &sa.title_placeholder).unwrap_or_default();
+            serde_json::json!({
+                "page": i + 1,
+                "title": title,
+                "objects": sa.owned_drawables.len(),
+                "has_notes": write::note_text(&map, sa).map(|n| !n.trim().is_empty()).unwrap_or(false),
+            })
+        }).collect();
+        println!("{}", serde_json::to_string_pretty(&rows)?);
+        return Ok(());
+    }
+    println!("共 {} 页：", slides.len());
+    for (i, sa) in slides.iter().enumerate() {
+        let title = placeholder_text(&map, &sa.title_placeholder)
+            .map(|t| {
+                let h: String = t.trim().replace('\n', " ").chars().take(40).collect();
+                format!("「{}」", h.trim())
+            })
+            .unwrap_or_default();
+        let notes = write::note_text(&map, sa).map(|n| !n.trim().is_empty()).unwrap_or(false);
+        println!("  第 {:>2} 页  {} 个对象  {} 备注{}",
+            i + 1, sa.owned_drawables.len(), if notes { "有" } else { "无" }, title);
+    }
+    Ok(())
+}
+
 pub fn outline(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     let map = ident_map(path)?;
     let slides = slides_of(&map);
