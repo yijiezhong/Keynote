@@ -617,6 +617,33 @@ master:N                    母版/版式（kn layouts 查）
 
 MIT。详见仓库根目录 [MIT 许可证](../LICENSE)。
 
+
+### 改母版（主题）的文字样式
+
+母版的样式不能直接用 `master:名` 改（那是整页对象），要**先查占位符 ident**：
+
+```bash
+# 1. 看母版里的占位符
+kn master 文件.key "master:标题"
+# → 占位符（改样式时用 object:<ident>）：
+#     object:1221432  标题
+#     object:1221437  正文
+
+# 2. 用占位符 ident 改样式（影响所有用这个母版的页面）
+kn text-style 文件.key 输出.key "object:1221432" --size 140
+```
+
+**工作原理**：`text-style` 会新建一个 `ParagraphStyleArchive`（复制原样式 + 应用新属性），
+再把占位符的 storage 指向它。Keynote 自己也是这么做的——直接改原样式会被忽略（共享对象）。
+
+### 幻灯片标题 vs 母版标题
+
+| 想改哪一层 | 命令 |
+|---|---|
+| 单页标题 | `kn text-style … "slide:N/title" --size 140` |
+| 所有页标题（母版） | `kn master …` 查 ident → `kn text-style … "object:<ident>"` |
+| 正文 | `kn text-style … "slide:N/body"` |
+
 ## 字体能力矩阵
 
 | 对象 | 命令 | 可改属性 |
