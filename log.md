@@ -2788,3 +2788,18 @@ TSD.DrawableArchive.geometry  = TSD.GeometryArchive（f1）
 - 交接记录更新到 79 轮
 
 **下次 push**：第 100 轮。
+
+## 2026-12-04 12:10 · link 命令也报「字段不存在：hyperlink_url」
+
+**测试**：`kn link 标准验证样本.key /tmp/lk.key object:1221862 "https://example.com"`
+→ `Error: "字段不存在：hyperlink_url"`
+
+**和 `comment-add` 一样的模式**：
+- 用 `reflect::set_path` 写字段
+- 但对象类型不对（`object:1221862` 可能是 SlideArchive，不带 `hyperlink_url`）
+
+**正确的对象类型**：应该是**形状/文字对象**（带 `hyperlink_url` 字段的）。
+
+**待查**：
+1. 哪些类型有 `hyperlink_url`
+2. 或 `set_path` 需要先创建中间层（和 comment-add 同根因）
