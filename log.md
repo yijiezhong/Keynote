@@ -2256,3 +2256,17 @@ shape.1.1.2 = size
 **当前状态**：`kn shapes` 能列出所有形状（ident + type），位置显示 (0,0)。
 
 **下次**：检查 read_pt 的实现，或直接用 `shape-props` 的路径。
+
+## 2026-12-04 04:25 · shapes 位置解析成功
+
+**方法**：递归扫描形状字节，找「10 字节且 f1/f2 都是 f32」的消息，
+前两个分别当 position 和 size。
+
+**实测**：
+```
+6885195 TSWP.ShapeInfoArchive pos=(5,4) 81x32
+6885193 TSWP.ShapeInfoArchive pos=(53,23) 37x18
+6897160 TSWP.ShapeInfoArchive pos=(42,0) 18x18
+```
+
+**遗留**：包含母版形状（101 个太多），应该只列当前页。
