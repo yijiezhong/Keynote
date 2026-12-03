@@ -3290,3 +3290,17 @@ fill / header-fill（填充）
 **说明**：`table-formula` 完全可用（kn 自算结果写入）。
 
 **公式命令的参数格式**：`object:7031029`（ref 字符串），不是裸 ident。
+
+## 2026-12-04 18:10（新 goal 第 14 轮）· table-cond 生效（条件高亮标记）
+
+**测试**：`kn table-cond 表格样本1.key out.key object:7031029 2 2 on`
+→ 「已写出（R2C2 条件高亮标记 = on）」
+
+**`table-cond-rules out.key`** → 「文档里没有条件高亮规则」（因为没加规则）
+
+**说明**：
+- `table-cond` = 给单元格**标记**「条件高亮」（开/关）
+- `table-cond-rule` = **添加**条件高亮规则（阈值/运算符）
+- `table-cond-rules` = **列出**已有规则
+
+**三者配合**：先 `table-cond-rule` 加规则，再 `table-cond` 标记单元格。
