@@ -582,3 +582,9 @@ message ASTNodeArchive {
 - 新增 `kn notes <deck> [页码] [--json]`：读取备注（复用现有的 `note_text`）
 - 样例读出第 3 页备注（爆品/案例/行业细分大纲包装）
 - 测试：`tests/notes.rs`
+
+## 2026-12-03 20:37 · 补齐读取命令（table-cell / notes）
+
+- `table-cell <deck> <ref> <行> <列>`：读单个单元格（之前只能列全部格自己筛）
+- `notes <deck> [页码]`：读演讲者备注（之前只有写没有读，`note` 是 `append-note` 的别名容易误导）
+- 命令数 135 → 137

@@ -31,14 +31,15 @@
 | 文档里所有可见字符串 | `kn text <deck> [关键字]` | 每满足条件的文件只显示前 15 条 |
 | 同上（带行号/字段深度） | `kn texts <deck> [关键字]` | |
 | 某个文本对象的属性 | `kn props <deck> <ref>` | ref 如 `slide:1/title` |
-| 演讲者备注 | `kn note <deck> <slide:N>` | |
+| 演讲者备注 | `kn notes <deck> [页码] [--json]` | 全部或指定页 |
 
 ## 表格
 
 | 想读什么 | 命令 | 备注 |
 |---|---|---|
 | 表格列表 | `kn tables <deck> [--json]` | 行列数 + 名字 |
-| 单元格数值 | `kn table-cells <deck> <ref> [--json]` | 数字准确；文本能读但同列可能重复 |
+| 单元格数值（全部） | `kn table-cells <deck> <ref> [--json]` | 数字准确；文本能读但同列可能重复 |
+| 单个单元格 | `kn table-cell <deck> <ref> <行> <列> [--json]` | 行列从 1 开始 |
 | 表格所有文字 | `kn table-text <deck> [--json]` | 不带行列位置 |
 | 表格全字段 | `kn table-props <deck> <ref>` | |
 | 公式 | `kn table-formulas <deck> <ref>` | |
@@ -66,7 +67,7 @@
 | 想读什么 | 命令 | 备注 |
 |---|---|---|
 | 超链接 | `kn links <deck> [--json]` | |
-| 演讲者备注 | `kn note <deck> <slide:N>` | |
+| 演讲者备注 | `kn notes <deck> [页码] [--json]` | 全部或指定页 |
 | 备注完整性检查 | `kn check-notes <deck>` | |
 
 ## 已知缺口
