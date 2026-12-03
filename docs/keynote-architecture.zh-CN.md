@@ -418,3 +418,35 @@ message ShapeArchive {
 不是持久化的枚举字段。
 
 **这解释了为什么 `ShapeArchive` 没有 `shape_type` 字段**（详见第十五节）。
+
+## 十八、TSText 的职责
+
+**注意**：Keynote Creator Studio 里**没有 `TSWP.framework`**，文字处理在 **`TSText.framework`**（12.7MB / 10276 符号）。
+
+**核心类**：
+
+| 类 | 作用 |
+|---|---|
+| `TSWPStorageInputCharacterProperties` | 字符属性（字号/字体/颜色） |
+| `TSWPStorageInputParagraphProperties` | 段落属性（对齐/行距/缩进） |
+| `TSWPStorageInputColumnProperties` | 分栏属性 |
+| `TSWPStorageInputDropCapCharacterStyleProperties` | 首字下沉 |
+| `TSWPStorageInputLabelProperties` | 标签 |
+
+**说明**：TSText 的职责是「文字存储的输入属性」——
+即 `kn text-style` / `kn para` 命令改的就是这些。
+
+**`TSWP.*` 类型的 proto 定义仍在别的 framework 里**（可能是 TSCore 或主二进制），
+但具体实现在 TSText。
+
+## 十九、framework 名称对照（修正）
+
+之前误以为有 `TSWP.framework`，实际是：
+
+| 功能 | 实际 framework |
+|---|---|
+| 文字 | **TSText.framework** |
+| 表格 | TSTables.framework |
+| 图表 | TSCharts.framework |
+| 绘图 | TSDrawables.framework |
+| 计算引擎 | TSCalculationEngine.framework（68KB，很薄） |
