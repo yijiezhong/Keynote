@@ -69,6 +69,19 @@ SlideArchive
 
 **说明字号还有更深一层来源**（可能是 `SlideArchive.bodyParagraphStyles` 或 `titlePlaceholder` 字段）。
 
+## 对比法揭示的真相（本轮）
+
+用「Keynote 手动改标题字号 → 保存 → diff」的方法，看清了 Keynote 实际做了什么：
+
+| 项 | 改前（A） | 改后（B） |
+|---|---|---|
+| storage #1221885 的 `table_para_style.entries[0].object` | **#1220771** | **#1223471**（新建） |
+| 对应 ParagraphStyleArchive 的 `font_size` | 60 | 140 |
+
+**Keynote 不是修改原样式，而是新建一个样式对象，再改引用。**
+
+这解释了为什么我之前「直接把 #1220771 改成 140」无效——原样式可能被多处共享，静态改动会被渲染忽略。
+
 ## 所以
 
 | 想改什么 | 可行吗 |
