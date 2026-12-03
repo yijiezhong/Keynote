@@ -285,8 +285,9 @@ kn add-slide 我的演示.key 我的演示-2.key "标题与项目符号" --title
 # 3. 插图片（x/y/宽 可选）
 kn insert-image 我的演示-2.key 我的演示-3.key 1 /path/to/pic.png 100 300 400
 
-# 4. 插形状（矩形，x/y/宽/高）
-kn insert-shape 我的演示-3.key 我的演示-4.key 1 100 450 300 150
+# 4. 插形状（矩形；位置可用别名或坐标）
+kn insert-shape 我的演示-3.key 我的演示-4.key 1 --pos center 300 150
+# 等价于 kn insert-shape … 1 362 309 300 150
 
 # 5. 插表格（行列数 + 位置尺寸）
 kn insert-table 我的演示-4.key 我的演示-5.key 1 3 3 80 380 400 120
@@ -304,6 +305,7 @@ kn export-png 我的演示-6.key /tmp/preview 50
 |---|---|
 | **插入类命令需要 Keynote** | `insert-image` / `insert-shape` / `insert-table` / `insert-chart` 内部都走 AppleScript，会启动 Keynote |
 | **位置是绝对值** | x/y 从幻灯片左上角算，单位是点（pt）；标准幻灯片 1024×768 |
+| **可以用位置别名** | `--pos center` / `top` / `bottom` / `left` / `right` / `top-left` / `top-right` / `bottom-left` / `bottom-right`，省去手算坐标 |
 | **对象会重叠** | 不给坐标时默认位置可能重叠；建议手动指定 x/y |
 | **保存后立即导出可能失败** | Keynote 需要几秒写盘，建议 `sleep 2` 再导出 |
 | **表格/图表是「带默认内容」的** | 插进来就有 3×3 空表、柱状图带示例数据，后续用 `set-cell` / `set-chart` 改 |

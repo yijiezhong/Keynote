@@ -770,12 +770,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("insert-shape") => {
-            if args.len() < 6 { eprintln!("用法: kn insert-shape <src> <dst> <页> <x> <y> <宽> <高>"); std::process::exit(2); }
+            if args.len() < 6 { eprintln!("用法: kn insert-shape <src> <dst> <页> <x> <y>|--pos 别名 <宽> <高>"); std::process::exit(2); }
             let page: usize = args[3].parse().map_err(|_| "页不是整数")?;
-            let x: i32 = args[4].parse().map_err(|_| "x 不是整数")?;
-            let y: i32 = args[5].parse().map_err(|_| "y 不是整数")?;
-            let w: i32 = args[6].parse().map_err(|_| "宽不是整数")?;
-            let h: i32 = args[7].parse().map_err(|_| "高不是整数")?;
+            let (x, y) = if args[4] == "--pos" {
+                let w: i32 = args[6].parse().map_err(|_| "宽不是整数")?;
+                let h: i32 = args[7].parse().map_err(|_| "高不是整数")?;
+                apple::resolve_position(&args[5], w, h)
+            } else {
+                (args[4].parse().map_err(|_| "x 不是整数")?, args[5].parse().map_err(|_| "y 不是整数")?)
+            };
+            let w: i32 = if args[4] == "--pos" { args[6].parse().map_err(|_| "宽不是整数")? } else { args[6].parse().map_err(|_| "宽不是整数")? };
+            let h: i32 = if args[4] == "--pos" { args[7].parse().map_err(|_| "高不是整数")? } else { args[7].parse().map_err(|_| "高不是整数")? };
             let n = apple::insert_shape(&args[1], &args[2], page, x, y, w, h).map_err(|e| e.to_string())?;
             println!("已写出 {}（第 {page} 页现有 {n} 个形状）", args[2]);
             Ok(())

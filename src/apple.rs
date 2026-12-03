@@ -777,3 +777,20 @@ pub fn insert_chart(
     }
     Err(format!("插入图表失败：{out}"))
 }
+
+/// 把位置别名（center / bottom-left 等）换算成坐标。标准幻灯片 1024×768。
+pub fn resolve_position(pos: &str, w: i32, h: i32) -> (i32, i32) {
+    let (sw, sh) = (1024, 768);
+    match pos {
+        "center" | "c" => ((sw - w) / 2, (sh - h) / 2),
+        "top" | "top-center" => ((sw - w) / 2, 80),
+        "bottom" | "bottom-center" => ((sw - w) / 2, sh - h - 60),
+        "left" | "left-center" => (60, (sh - h) / 2),
+        "right" | "right-center" => (sw - w - 60, (sh - h) / 2),
+        "top-left" => (60, 80),
+        "top-right" => (sw - w - 60, 80),
+        "bottom-left" => (60, sh - h - 60),
+        "bottom-right" => (sw - w - 60, sh - h - 60),
+        _ => (100, 100),
+    }
+}
