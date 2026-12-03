@@ -316,8 +316,10 @@ set -e
 OUT=演示.key
 kn new "$OUT" --title "季度汇报" --body "2026 年第四季度"
 kn add-slide "$OUT" /tmp/s1.key "标题与项目符号" --title "数据概览"
-kn insert-chart /tmp/s1.key /tmp/s2.key 1 80 350 500 250
-kn insert-table /tmp/s2.key /tmp/s3.key 1 3 3 80 620 400 120
+# 图表和表格都插在第 2 页（add-slide 后共 2 页），上下排开避免重叠
+kn insert-chart /tmp/s1.key /tmp/s2.key 2 80 200 600 300
+kn insert-table /tmp/s2.key /tmp/s3.key 2 80 540 600 180
+sleep 2
 kn export-png /tmp/s3.key /tmp/preview 50
 mv /tmp/s3.key "$OUT"
 echo "完成：$OUT"
