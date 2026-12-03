@@ -791,3 +791,10 @@ message ASTNodeArchive {
 - 实测：`insert-shape … 1 --pos center 400 200` → 黑色矩形出现在页面正中
 - 测试：`tests/posalias.rs`（三个数字断言）
 - 指南补了别名说明与示例
+
+## 2026-12-03 21:07 · insert-table / insert-chart 也支持 --pos
+
+- `insert-table … 1 3 3 --pos bottom 500 150` → 第 1 页表格（底部居中）
+- `insert-chart … 1 --pos top 500 200` → 第 1 页图表（顶部居中）
+- 三个 insert 命令（shape/table/chart）现在参数风格一致
+- 指南注意事项表更新：说明三者都支持 --pos
