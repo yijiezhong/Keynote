@@ -675,3 +675,54 @@ pub fn insert_shape(
     }
     Err(format!("插入形状失败：{out}"))
 }
+
+const INSERT_TABLE: &str = r#"
+on run argv
+	set pageNum to (item 1 of argv) as integer
+	set nRows to (item 2 of argv) as integer
+	set nCols to (item 3 of argv) as integer
+	set px to (item 4 of argv) as integer
+	set py to (item 5 of argv) as integer
+	set pw to (item 6 of argv) as integer
+	set ph to (item 7 of argv) as integer
+	tell application "Keynote"
+		activate
+		delay 1
+		set d to document 1
+		set s to slide pageNum of d
+		if pageNum > 1 then
+			show s
+			delay 1
+		end if
+		tell s
+			make new table with properties {row count:nRows, column count:nCols, position:{px, py}, width:pw, height:ph}
+		end tell
+		return "ok:" & (count of tables of s)
+	end tell
+end run
+"#;
+
+/// 在指定页插入一个表格。
+pub fn insert_table(
+    src: &str, dst: &str, page: usize,
+    rows: i32, cols: i32, x: i32, y: i32, w: i32, h: i32,
+) -> Result<usize, String> {
+    let src_abs = std::path::absolute(src).map_err(|e| e.to_string())?;
+    let dst_abs = std::path::absolute(dst).map_err(|e| e.to_string())?;
+    fs::copy(&src_abs, &dst_abs).map_err(|e| e.to_string())?;
+    let _ = run(r#"tell application "Keynote" to close every document saving no"#, &[]);
+    let _ = Command::new("open")
+        .args(["-b", "com.apple.Keynote", &dst_abs.to_string_lossy()])
+        .status();
+    std::thread::sleep(std::time::Duration::from_secs(3));
+    let args = vec![
+        page.to_string(), rows.to_string(), cols.to_string(),
+        x.to_string(), y.to_string(), w.to_string(), h.to_string(),
+    ];
+    let out = run(INSERT_TABLE, &args)?;
+    if let Some(rest) = out.strip_prefix("ok:") {
+        let _ = run(r#"tell application "Keynote" to save document 1"#, &[]);
+        return rest.parse::<usize>().map_err(|e| e.to_string());
+    }
+    Err(format!("插入表格失败：{out}"))
+}

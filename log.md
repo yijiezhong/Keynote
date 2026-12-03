@@ -749,3 +749,10 @@ message ASTNodeArchive {
 - 实测：`insert-shape 标准验证样本.key /tmp/sh.key 1 100 450 300 150` → 第 1 页现有 3 个形状
 - 导出 PNG 确认黑色矩形（300×150）出现（位置与图片重叠，视觉上覆盖了蓝色方块）
 - 测试：`tests/insertshape.rs`
+
+## 2026-12-03 21:03 · 实现 insert-table
+
+- AppleScript `make new table with properties {row count, column count, position, width, height}`
+- 实测：`insert-table 标准验证样本.key /tmp/tb2.key 1 3 3 80 380 400 120` → 第 1 页现有 2 个表格
+- 导出 PNG 确认 3×3 网格出现（部分被之前插入的黑色形状遮住）
+- 测试：`tests/inserttable.rs`
