@@ -1051,3 +1051,14 @@ message ASTNodeArchive {
 - 尝试解析内部结构，字符串提取失败（中文字节与二进制混在一起）
 - **结论：chart title 的数据位置已定位，但修复需要解析 f10000 的嵌套 protobuf 结构**
 - 成本较高，暂不修；`write-capabilities.zh-CN.md` 记录位置供以后参考
+
+## 2026-12-03 21:40 · 扫描「空操作」参数：只有 3 个无用变量警告
+
+- `touch src/main.rs && cargo build` 触发全量警告
+- 只有 3 个 `unused variable`：
+  - `animcmd.rs:11 b`
+  - `check.rs:14 b`
+  - `imagecmd.rs:237 o`
+- 都是局部变量（解码时的字节变量），不是「参数解析了没用」
+- `chart_title` 那种情况不会被触发（因为它被赋值了，编译器不报 unused）
+- 结论：无法靠编译器找「解析了但没应用」的参数；需要人工 review 或用其他方法
