@@ -861,3 +861,17 @@ message ASTNodeArchive {
 - 结论：padding 生效，只是值小（20 相对行高 100+）时看不出差异
 - `write-capabilities.zh-CN.md`：padding ❌ → ✅ 实测（附注意事项）
 - `kn-guide.zh-CN.md` 黑名单里移除 padding（保留 v-align）
+
+## 2026-12-03 21:14 · 更正：table v-align 其实生效
+
+验证方法：先用 `set-table-size --row-height 200` 把行高拉大，再对比两种对齐
+
+| 设置 | 导出效果 |
+|---|---|
+| `v-align=top` | 数字贴行顶部（紧贴表头下方） |
+| `v-align=bottom` | 数字贴行底部（靠近下边界） |
+
+- 两个文件 md5 不同（6aab4a03 vs f44c0b0d），导出 PNG 也不同
+- 结论：v-align 生效，行高小时（默认 ~100）看不出
+- `write-capabilities.zh-CN.md`：v-align ❌ → ✅ 实测
+- **黑名单里已全部移出 v-align 和 padding**——之前两条都是「值不够极端」的误判
