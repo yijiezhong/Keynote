@@ -253,7 +253,7 @@ pub fn save_rewrite_data(
     let f = File::open(src).map_err(|e| format!("读取 {src} 失败：{e}"))?;
     let mut zin = zip::ZipArchive::new(f).map_err(|e| format!("{src} 不是有效的 .key（zip）文件：{e}"))?;
     let tmp = format!("{dst}.tmp");
-    let out = File::create(&tmp).map_err(|e| e.to_string())?;
+    let out = File::create(&tmp).map_err(|e| format!("无法写入 {tmp}（目录不存在/磁盘满/无权限？）：{e}"))?;
     let mut zw = zip::ZipWriter::new(out);
     let mut found_data = false;
     for i in 0..zin.len() {
@@ -329,7 +329,7 @@ pub fn save_rewrite(
     let f = File::open(src).map_err(|e| format!("读取 {src} 失败：{e}"))?;
     let mut zin = zip::ZipArchive::new(f).map_err(|e| format!("{src} 不是有效的 .key（zip）文件：{e}"))?;
     let tmp = format!("{dst}.tmp");
-    let out = File::create(&tmp).map_err(|e| e.to_string())?;
+    let out = File::create(&tmp).map_err(|e| format!("无法写入 {tmp}（目录不存在/磁盘满/无权限？）：{e}"))?;
     let mut zw = zip::ZipWriter::new(out);
     for i in 0..zin.len() {
         let name = {
