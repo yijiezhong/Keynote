@@ -1327,3 +1327,9 @@ message ASTNodeArchive {
 ### 下一步
 
 公式这条路已经试了 7 种组合（尾部 key、head 类型 3/4、host、另存对比、FormulaStore、HiddenStateOwner）。除非有真实样本，否则不再盲试。
+
+## 2026-12-03 18:33 · 文档整合：交付报告补逆向章节
+
+- `docs/kn-4.0-report.zh-CN.md` 新增「十一、Keynote 本体逆向」：目标、已确认事实表、注册表覆盖、补的 4002、Frida 尝试清单、公式当前状态、未完成路径
+- 顺带确认：`KN.SlideStylePropertiesArchive` 只有 fill/transition/占位符可见性，**没有页面边框字段**（页面边框不是幻灯片级属性）
+- `kn slide` 已覆盖 bg/bg-gradient/占位符显隐
