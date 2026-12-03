@@ -16,3 +16,18 @@ fn registry_lists_all() {
     assert_eq!(code, 0);
     assert!(out.contains("KN.DocumentArchive"), "{out}");
 }
+
+#[test]
+fn registry_searches_by_name_fragment() {
+    let (code, out, err) = common::run_kn(&["registry", "Formula"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("TSCE.FormulaArchive"), "{out}");
+    assert!(out.contains("TST.FormulaSelectionArchive"), "{out}");
+}
+
+#[test]
+fn registry_module_prefix_still_works() {
+    let (code, out, _e) = common::run_kn(&["registry", "TSCE"]);
+    assert_eq!(code, 0);
+    assert!(out.contains("共 11 条"), "{out}");
+}

@@ -672,7 +672,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 for (k, v) in obj {
                     let Ok(id) = k.parse::<u32>() else { continue };
                     let Some(name) = v.as_str() else { continue };
-                    if filter.is_empty() || name.starts_with(&format!("{filter}.")) {
+                    // 过滤词既可以是模块前缀（TSCE），也可以是类型名片段（Formula）
+                    if filter.is_empty()
+                        || name.starts_with(&format!("{filter}."))
+                        || name.to_lowercase().contains(&filter.to_lowercase())
+                    {
                         rows.push((id, name.to_string()));
                     }
                 }
