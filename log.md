@@ -958,3 +958,10 @@ message ASTNodeArchive {
 - 18 个测试文件里的路径引用同步更新（`tests/xxx.key` → `tests/samples/xxx.key`）
 - 新增 `tests/samples/README.md`：按「自造 / 功能专项 / 大型综合」分类说明每个样本的用途
 - `cargo test --release` 51 个测试全过（路径改动无破坏）
+
+## 2026-12-03 21:31 · 确认 text-style 修复未破坏正文样式
+
+- `text-style … "slide:1/body" --size 40 --underline single --underline-color #FF0000`
+- 导出 PNG：正文明显变大 + 红色下划线（两个属性都生效）
+- 结论：上轮「新建样式 + 改引用」的修复对正文/标题都有效，没有破坏原有功能
+- `check` 引用完整性 OK
