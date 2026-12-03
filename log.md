@@ -1087,3 +1087,14 @@
 - 修复：改为「先关闭同名残留文档 → open → delay 4 → 确认文档数 > 0 → 导出 document 1」
 - 验证：`export-png /tmp/e1.key` 成功导出 1 张 PNG
 - 测试：`tests/e2e.rs::export_png_with_retry`（#[ignore]，需 Keynote）
+
+## 2026-12-03 17:37 · 复核：之前的「预设索引生效」结论不可靠
+
+用修好的 export-png 重跑网格试验（idx 0-4=20pt / 5-9=40 / 10-14=60 / 15-19=80 / 20-24=100）：
+
+- **画面与原始样本完全相同**（sha256 cab4a79b = 原图）
+- 说明改 `ChartStylePreset.paragraph_styles` 并不生效，之前那次「所有文字变大」应是把旧图当成新图（导出不可靠导致的误判）
+
+另测：改样式表里唯一的非 Helvetica 段落样式（图例样式）的 font_size → 画面也不变；但改同一对象的 font_name 确实生效（图例变隶书）
+
+结论：图表字体的可靠能力只有 `legend-font`（字体名）；`legend-size`/`legend-color` 在样本 6/7 上验证过，但在样本 8 的图例样式上不生效，情况依样本而异。`style-*` 仍无效。
