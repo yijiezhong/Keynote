@@ -482,3 +482,15 @@ message ASTNodeArchive {
 - 追加试验：打开后用 AppleScript `save` 让 Keynote 保存一次，再导出——**仍然是 6**
 - 结论：公式确实不参与计算（不是导出误判），需要真实公式样本才能确定 Cell 编码
 - 这条限制保留在 `verification-status.zh-CN.md` 的「重要限制」里
+
+## 2026-12-03 19:13 · 验证规程文档 + gallery-add 结构验证
+
+### 新增 `docs/verification-protocol.zh-CN.md`
+
+- 把三轮误判的教训固化成规程：验证前必须 pkill -9 + 等 5 秒 + 确认文档数归零
+
+### gallery-add 验证
+
+- `gallery-add 画廊样本.key /tmp/ga.key 2655892 2655933`：画廊从 2 条目变 3 条目，Keynote 能正常打开
+- 导出 PNG 显示第 1 张（新增的是第 2 张的重复，画面不变是预期的）
+- 状态：结构验证通过（B 档），视觉上无法区分（因为重复了同一张图）
