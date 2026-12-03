@@ -721,3 +721,11 @@ message ASTNodeArchive {
 - 导出 PNG 与之前**完全相同**（sha256 一致）——位置和尺寸都没变
 - **结论：图片样式里只有 `opacity` 生效**，border/shadow/几何全部不生效
 - 这条与表格的 v-align/padding 类似：字段写了但渲染不读
+
+## 2026-12-03 20:58 · 查明图片几何不生效的原因
+
+- `kn props` 确认图片的 `super.geometry` 存在：position=(519.5,23) size=452×361.6，`flags=3`
+- 改 `x=50` 后读回确认 `position.x=50` **写入成功**
+- 但导出 PNG 与原始完全相同（sha256 一致）——Keynote 渲染图片时**不读这个字段**
+- 结论：这不是「没写对路径」，而是「写了但渲染不认」。图片位置可能由 `SlideArchive.drawables` 的布局约束或画廊条目控制
+- 图片样式/几何的完整状态：只有 `opacity` 生效，border/shadow/x/y/w/h/angle 全不生效
