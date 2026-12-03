@@ -135,6 +135,7 @@ fn usage() {
   kn diff     <a.key> <b.key>               对象级差异
   kn layout-add <src> <dst> <名字>    新建版式（复制现有）
   kn layouts  <deck.key>                   列出版式/母版（master:名字）
+  kn master   <deck.key> <母版名>          查看单个母版全字段
   kn media    <src> <dst> <ref> k=v...      影片/音频播放属性
   kn media-props <deck.key> <ref>           查看媒体字段
   kn media-set <src> <dst> <ident> <文件>    替换影片/音频数据
@@ -752,6 +753,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if pos.is_empty() { eprintln!("用法: kn notes <deck> [页码] [--json]"); std::process::exit(2); }
             let page = pos.get(1).and_then(|p| p.parse::<usize>().ok());
             audit::read_notes(pos[0], page, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("master") => {
+            if args.len() < 3 { eprintln!("用法: kn master <deck.key> <母版名，如 master:标题项目符号>"); std::process::exit(2); }
+            let docs = write::load_docs(&args[1]).map_err(|e| e.to_string())?;
+            let map = write::ident_map(&docs);
+            let o = object::resolve(&map, &args[2]).map_err(|e| e.to_string())?;
+            let (tn, msg) = reflect::decode_ident(&map, o.ident).map_err(|e| e.to_string())?;
+            println!("{tn}  ident={}", o.ident);
+            let j = reflect::message_to_json(&msg, false);
+            println!("{}", serde_json::to_string_pretty(&j).unwrap_or_default());
             Ok(())
         }
         Some("check") => {

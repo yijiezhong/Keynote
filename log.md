@@ -588,3 +588,9 @@ message ASTNodeArchive {
 - `table-cell <deck> <ref> <行> <列>`：读单个单元格（之前只能列全部格自己筛）
 - `notes <deck> [页码]`：读演讲者备注（之前只有写没有读，`note` 是 `append-note` 的别名容易误导）
 - 命令数 135 → 137
+
+## 2026-12-03 20:39 · 新增 kn master（母版详情）
+
+- 之前只有 `layouts` 列名字和 ident，看不到母版结构
+- 新增 `kn master <deck> <母版名>`：显示该母版的 SlideArchive 全字段（JSON 缩进）
+- 测试：`tests/master.rs`（正常显示 / 不存在的名字报错）
