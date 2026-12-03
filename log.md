@@ -805,3 +805,21 @@ message ASTNodeArchive {
 - 补上 `--pos` 分支：`insert-image … 1 pic.png --pos bottom-left 300`
 - 实测：蓝色方块出现在左下角
 - 至此 **四个 insert 命令参数风格完全一致**（image/shape/table/chart 都支持 --pos）
+
+## 2026-12-03 21:09 · 系统扫描：pub fn vs CLI 命令，未发现新缺口
+
+扫了 14 个模块的 203 个 `pub fn`，逐个核对 main.rs 的 match 分支：
+
+| 模块 | 结论 |
+|---|---|
+| apple | new_deck/add_slide/insert_*/export_* 全部有命令 |
+| write | edit_text 是内部替换（set-text 已覆盖更好的方式） |
+| audit | audit/check_notes/stats/read_notes 全部有命令 |
+| textcmd | tabs/dropcap/list/columns 全部有命令 |
+| object | master_slides 与 layouts 重叠 |
+| table | move_col 有 table-move-col；split/rebuild/sum_formula 是内部函数 |
+| shape | set_bg → set-bg；set_geometry → set-shape-geometry |
+| imagecmd | list_props → image-props；set_mask → image-mask |
+| 其余 | chartcmd/layoutcmd/animcmd/mediacmd/slidecmd 全部有命令 |
+
+**结论：「已实现但未暴露」的缺口已经清零**——之前三次（notes / table-cells / insert-image 位置）都是这类，现在没有了。
