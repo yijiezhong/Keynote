@@ -142,7 +142,7 @@ fn usage() {
   kn comment-set <src> <dst> <ref> <文本>   改批注
   kn comment-add <src> <dst> <ref> <文本>   新建批注
   kn dump     <deck.key> [--page N] [--all]  结构化导出（JSON）
-  kn diff     <a.key> <b.key>               对象级差异
+  kn diff     <a.key> <b.key> [--json]      对象级差异
   kn layout-add <src> <dst> <名字>    新建版式（复制现有）
   kn layouts  <deck.key>                   列出版式/母版（master:名字）
   kn master   <deck.key> <母版名>          查看单个母版全字段
@@ -367,10 +367,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("diff") => {
-            if args.len() < 3 { eprintln!("用法: kn diff <a.key> <b.key>"); std::process::exit(2); }
+            if args.len() < 3 { eprintln!("用法: kn diff <a.key> <b.key> [--type T] [--page N] [--json]"); std::process::exit(2); }
             let tf = args.iter().position(|a| a == "--type").and_then(|i| args.get(i + 1)).map(|s| s.as_str());
             let pf = args.iter().position(|a| a == "--page").and_then(|i| args.get(i + 1)).and_then(|s| s.parse::<usize>().ok());
-            dumpcmd::diff(&args[1], &args[2], tf, pf).map_err(|e| e.to_string())?;
+            let json = args.iter().any(|a| a == "--json");
+            if json { dumpcmd::diff_json_out(&args[1], &args[2], tf, pf).map_err(|e| e.to_string())?; }
+            else { dumpcmd::diff(&args[1], &args[2], tf, pf).map_err(|e| e.to_string())?; }
             Ok(())
         }
         Some("layouts") => {
