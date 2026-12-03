@@ -951,3 +951,10 @@ message ASTNodeArchive {
 - 结果：**字号变大了（说明新逻辑生效），但标题没有红色描边**
 - 说明描边不是「共享样式」问题，而是 Keynote 根本不渲染 CharacterStylePropertiesArchive.outline
 - `write-capabilities.zh-CN.md` 标注确认不生效
+
+## 2026-12-03 21:30 · 测试样本整理到 tests/samples/
+
+- 18 个 .key 样本全部移入 `tests/samples/`（165MB，含 163MB 的样例.key）
+- 18 个测试文件里的路径引用同步更新（`tests/xxx.key` → `tests/samples/xxx.key`）
+- 新增 `tests/samples/README.md`：按「自造 / 功能专项 / 大型综合」分类说明每个样本的用途
+- `cargo test --release` 51 个测试全过（路径改动无破坏）
