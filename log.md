@@ -2706,3 +2706,24 @@ TSWP.CommentInfoArchive.super = TSWP.ShapeInfoArchive
 **修复方案**：在 `set_path` 前**逐层创建** `super` / `super.super` / `super.super.super`。
 
 **已回滚**（路径改回 3 层）。
+
+## 2026-12-04 11:00 · comment-add schema 确认（路径应该对）
+
+**逐层确认**：
+```
+TSWP.CommentInfoArchive.super = TSWP.ShapeInfoArchive
+TSWP.ShapeInfoArchive.super   = TSD.ShapeArchive
+TSD.ShapeArchive.super        = TSD.DrawableArchive
+TSD.DrawableArchive.geometry  = TSD.GeometryArchive（f1）
+```
+
+**所以路径 `super.super.super.geometry` 是对的**（3 层）。
+
+**但代码报「字段不存在：geometry」**——说明第 3 层 `super` 不是 `DrawableArchive`。
+
+**可能**：`set_path` 的 `field_of` 用了 `by_name`，但 `geometry` 在 **DrawableArchive** 里存在，
+而**第 3 层解析出的 message 类型不对**。
+
+**需要**：用实际数据调试（打印每层解析出的 message 类型）。
+
+**状态**：`comment-add` 仍不可用，但根因已缩小到「第 3 层 super 的类型解析」。
