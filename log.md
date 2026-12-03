@@ -2089,3 +2089,28 @@ ChartArchive.f3 → ChartStyleArchive
    - 顺手清理超过 1 小时的旧测试目录
 
 **教训**：测试用大样本时必须自动清理临时目录，否则多次运行会占满磁盘。
+
+## 2026-12-04 03:10 · legend-size/color 的正确实现路径找到
+
+**`kn chart-styles` 输出**：图表有 25 条段落样式（[0]-[24]），每条带字体/字号/颜色。
+
+```
+[0] HelveticaNeue 50.0 #000000
+[1] HelveticaNeue 50.0 #FEFFFE
+[2] HelveticaNeue 50.0 #FEFFFE
+...
+```
+
+**结论**：
+- `legend-font=N` = 选第 N 条段落样式（已实现）
+- **`legend-size`** = 改某条样式的**字号**
+- **`legend-color`** = 改某条样式的**颜色**
+
+**实现方案**：
+1. `legend-size=N`（可选 `--style-index=i`，默认改当前图例用的那条）
+2. `legend-color=#RRGGBB`（同上）
+3. 或者新建一条样式（不影响其他用户）
+
+**下次实现**。
+
+**同时发现**：`chart-styles` 已经能列出样式池——这个命令很有用。
