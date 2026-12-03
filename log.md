@@ -707,3 +707,10 @@ message ASTNodeArchive {
 - `kn image … image:1221800 opacity=0.3` → 导出后蓝色方块变半透明（与背景混合），确认生效
 - `write-capabilities.zh-CN.md`：图片透明度升级为 ✅ 实测
 - 样本已存入 `tests/图片验证样本.key`（471KB）
+
+## 2026-12-03 20:56 · 验证图片边框与阴影（都不生效）
+
+- `image … border=\"#FF0000\" border-width=12 shadow=true shadow-color=\"#000000\"`：写入成功（新样式 ident=1222561）
+- 导出 PNG 与上轮**完全相同**（sha256 一致）——边框和阴影都没出现
+- 结论：图片样式里只有 `opacity` 生效，`stroke` / `shadow` 写了但渲染不认
+- `write-capabilities.zh-CN.md`：这两条标 ❌ 不生效
