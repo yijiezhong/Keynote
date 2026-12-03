@@ -965,3 +965,13 @@ message ASTNodeArchive {
 - 导出 PNG：正文明显变大 + 红色下划线（两个属性都生效）
 - 结论：上轮「新建样式 + 改引用」的修复对正文/标题都有效，没有破坏原有功能
 - `check` 引用完整性 OK
+
+## 2026-12-03 21:31 · 母版样式也能改了
+
+- 关键：不用 `master:标题`（那是 SlideArchive），用**母版里的占位符 ident**
+- `kn props deck.key "master:标题"` → `owned_drawables: [1221449, 1221432, 1221437]`
+  - #1221432 = kKindTitlePlaceholder
+  - #1221437 = kKindBodyPlaceholder
+- `kn text-style … "object:1221432" --size 140` → 导出后标题变大
+- 原理：`storage_of` 支持 `KN.PlaceholderArchive`（取 super.owned_storage），所以能走通
+- `docs/text-style-path.zh-CN.md` 已更新
