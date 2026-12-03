@@ -1,0 +1,46 @@
+# 文字样式路径（逆向结果）
+
+> 用来解释「为什么 `text-style` 有时改不动」。最后更新：2026-12-03
+
+## 对象寻址的三个层次
+
+```
+slide:1/title          → KN.PlaceholderArchive（占位符壳）
+  └─ super.owned_storage → TSWP.StorageArchive（文字内容 + 段落样式）
+       └─ table_para_style → []TSWP.TableParaStyleArchive（每段一个，样式在这里）
+```
+
+## 实测结论
+
+| 寻址方式 | 结果 |
+|---|---|
+| `kn props … "slide:1/title"` | 返回 PlaceholderArchive，字段只有 `kind` + `super`（`char_properties` 是空的） |
+| `kn text-style … "slide:1/title" --size 120` | **不生效**（标题字号不变） |
+| `kn text-style … "text:1221885" --size 120` | **也不生效**（改的是 storage 层，不是段落样式） |
+
+## 真正的样式位置
+
+`StorageArchive` 的字段：
+
+```
+in_document
+style_sheet
+table_drop_cap_style
+table_list_style
+table_para_bidi
+table_para_data
+table_para_starts
+table_para_style     ← 每段的段落样式（这里才是字号等）
+text                 ← 纯文本内容
+```
+
+## 目前能改文字样式的场景
+
+`text-style` 对**正文占位符**（`slide:1/body`）有效（之前验证过下划线/删除线/字距）。
+
+对**标题占位符**（`slide:1/title`）无效——原因可能是标题用的是 `table_para_style`，而 `text-style` 改的是别的路径。
+
+## 待办
+
+- 搞清 `text-style` 内部实际改的是哪个字段
+- 或者实现一个新的「改段落样式」的命令，直接操作 `table_para_style`
