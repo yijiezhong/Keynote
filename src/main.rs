@@ -9,7 +9,8 @@ fn usage() {
     println!("  kn verify <deck.key>             IWA / 段 / 对象 / slides 统计");
     println!("  kn text   <deck.key> [关键字]    按对象提取可见字符串");
     println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字");
-    println!("  kn types  <deck.key>             对象类型计数");
+    println!("  kn types  <deck.key> [条数]        对象类型计数（默认全量）
+  kn registry [模块|关键字]         列出 IWA 类型注册表");
     println!("  kn outline <deck.key> [--json]  按页导出标题/正文");
     println!("  kn set-text <src> <dst> <页> <title|body> <文本>");
     println!("  kn skip <src> <dst> <页码|1-3,7> [--off]");
@@ -45,7 +46,8 @@ fn usage() {
     println!("  kn colors <deck.key>");
     println!("  kn set-color <src> <dst> <序号> <#RRGGBB> [--alpha a]");
     println!("  kn batch <in-dir> <out-dir> <子命令> [参数...]");
-    println!("  kn images <deck.key> [--json]");
+    println!("  kn gallery <deck.key>              列出图片画廊
+  kn images <deck.key> [--json]");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
     println!("  kn links <deck.key> [--json]");
     println!("  kn builds <deck.key> [--json]   列出构建块");
@@ -98,6 +100,12 @@ fn usage() {
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn table-sort <src> <dst> <ref> <列> <asc|desc> 表格按列排序
   kn table-format <src> <dst> <ref> <行> <列> <格式> 单元格数字格式
+  kn table-formulas <deck> <ref>           列出表格里的公式
+  kn table-formula <src> <dst> <ref> <行> <列> sum <r1> <c1> <r2> <c2>  设置 SUM 公式
+  kn table-deps <deck>                     列出公式依赖记录
+  kn table-cond <src> <dst> <ref> <行> <列> on|off   单元格条件高亮标记
+  kn table-cond-rules <deck>               列出条件高亮规则
+  kn table-cond-rule <src> <dst> <阈值> [运算符]  添加条件高亮规则
   kn table-cond <src> <dst> <ref> <行> <列> on|off 单元格条件高亮标记
   kn table-move <src> <dst> <ref> <源行> <目标行> 移动表格行
   kn table-move-col <src> <dst> <ident> <源列> <目标列> 移动表格列
@@ -120,6 +128,7 @@ fn usage() {
   kn comment-add <src> <dst> <ref> <文本>   新建批注
   kn dump     <deck.key> [--page N] [--all]  结构化导出（JSON）
   kn diff     <a.key> <b.key>               对象级差异
+  kn layout-add <src> <dst> <名字>    新建版式（复制现有）
   kn layouts  <deck.key>                   列出版式/母版（master:名字）
   kn media    <src> <dst> <ref> k=v...      影片/音频播放属性
   kn media-props <deck.key> <ref>           查看媒体字段

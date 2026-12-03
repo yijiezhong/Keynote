@@ -390,3 +390,10 @@ message ASTNodeArchive {
 - log.md 已从 1423 行降到 386 行
 - 2026-12-01~02 的 126 条记录归档到 `log-archive.md`（1045 行）
 - 主日志保留 2026-12-03 的 33 条；规则写在文件头：每轮追加，跨天归档
+
+## 2026-12-03 18:43 · 补齐帮助里缺失的命令
+
+- 检查发现 8 个新命令**没进 `kn help`**：table-formulas / table-formula / table-deps / table-cond / table-cond-rules / table-cond-rule / registry / gallery / layout-add
+- 原因：`usage()` 是手写清单，加命令时只改了 match 分支
+- 已全部补上；新增测试 `tests/help.rs` 校验帮助里必须包含这些命令
+- 日志整理：主文件 1423 → 386 行，早期 126 条归档到 `log-archive.md`
