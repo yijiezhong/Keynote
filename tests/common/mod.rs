@@ -47,6 +47,11 @@ pub fn sample_deck_chart() -> Option<PathBuf> {
 }
 
 /// 含表格的样例。
+pub fn sample_deck_image() -> Option<PathBuf> {
+    let p = PathBuf::from("tests/samples/图片验证样本.key");
+    if p.exists() { Some(p) } else { None }
+}
+
 pub fn sample_deck_table() -> Option<PathBuf> {
     if let Ok(p) = std::env::var("KN_SAMPLE_DECK_TABLE") {
         let p = PathBuf::from(p);
