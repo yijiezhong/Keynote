@@ -950,6 +950,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("texts") => {
             let p = args.get(1).ok_or("缺少文件")?;
+            if args.iter().any(|a| a == "--page") {
+                return Err("texts 不支持 --page（它按 IWA 文件遍历，不是按页）；用 outline 看按页内容".into());
+            }
             legacy::texts(p, args.get(2).map(|s| s.as_str()))
         }
         Some("types") => {
