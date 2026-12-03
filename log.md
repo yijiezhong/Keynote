@@ -1815,3 +1815,16 @@ f18 = 4, f19 = 1, f20 = 2, f21 = 0, f22 = 15, f23 = 2, f25 = 4, f26 = 6, f27 = 7
 虽然还不是「显示/隐藏」开关，但颜色控制已经可用。
 
 **下一步**：实现 `chart … label-color=black|white|auto`。
+
+## 2026-12-04 01:05 · 新命令：chart label-color=black|white
+
+**实现**：`chartcmd::apply` 加 `label-color` 参数：
+1. 从 `ChartArchive.f17` 取所有 ChartSeriesStyleArchive 引用
+2. 改每个的 `f10000.f19`（0=黑 1=白）
+3. 用 `save_docs` 全量写（改了多个对象）
+
+**实测**：
+- `label-color=black` → 数据标签从白变黑 ✅
+- 引用完整性 OK
+
+**这是第一个新增的图表标签控制参数**（不是修复空操作，是新能力）。
