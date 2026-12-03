@@ -343,7 +343,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("diff") => {
             if args.len() < 3 { eprintln!("用法: kn diff <a.key> <b.key>"); std::process::exit(2); }
-            dumpcmd::diff(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            let tf = args.iter().position(|a| a == "--type").and_then(|i| args.get(i + 1)).map(|s| s.as_str());
+            dumpcmd::diff(&args[1], &args[2], tf).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("layouts") => {

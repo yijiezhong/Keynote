@@ -46,7 +46,7 @@ pub fn dump(path: &str, page: Option<usize>, all: bool) -> Result<(), String> {
     Ok(())
 }
 
-pub fn diff(a: &str, b: &str) -> Result<(), String> {
+pub fn diff(a: &str, b: &str, type_filter: Option<&str>) -> Result<(), String> {
     let da = write::load_docs(a)?;
     let db = write::load_docs(b)?;
     let ma = write::ident_map(&da);
@@ -57,14 +57,19 @@ pub fn diff(a: &str, b: &str) -> Result<(), String> {
     let mut changed = 0usize;
 
     // 按 ident 匹配（同一次编辑保存的文件 ident 稳定）
+    let keep = |name: &str| match type_filter {
+        None => true,
+        Some(f) => name.to_lowercase().contains(&f.to_lowercase()),
+    };
     for (id, (t1, b1)) in &ma {
+        let n1 = schema::type_name(*t1).unwrap_or("?");
+        if !keep(n1) { continue }
         match mb.get(id) {
             None => {
                 println!("- #{id} {}（仅左侧存在）", schema::type_name(*t1).unwrap_or("?"));
                 removed += 1;
             }
             Some((t2, b2)) => {
-                let n1 = schema::type_name(*t1).unwrap_or("?");
                 let n2 = schema::type_name(*t2).unwrap_or("?");
                 if t1 != t2 {
                     println!("~ #{id}（类型 {n1} → {n2}）");
@@ -78,8 +83,10 @@ pub fn diff(a: &str, b: &str) -> Result<(), String> {
         }
     }
     for (id, (t2, _)) in &mb {
+        let n2 = schema::type_name(*t2).unwrap_or("?");
+        if !keep(n2) { continue }
         if !ma.contains_key(id) {
-            println!("+ #{id} {}（仅右侧存在）", schema::type_name(*t2).unwrap_or("?"));
+            println!("+ #{id} {n2}（仅右侧存在）");
             added += 1;
         }
     }

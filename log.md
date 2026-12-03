@@ -1407,3 +1407,9 @@ message ASTNodeArchive {
 - `kn registry Formula` 能同时列出 TSCE 和 TST 里所有含 Formula 的类型
 - `docs/registry-coverage.zh-CN.md` 补了 `TST.CellType` 与 `TSCE.ASTNodeType` 两个枚举表，以及条件高亮规则的完整结构
 - 测试：`tests/registry.rs` 新增 2 条
+
+## 2026-12-03 18:41 · diff 支持 --type 类型过滤
+
+- `kn diff <a> <b> --type Table` 只显示类型名含 `Table` 的对象差异
+- 实测两份条件高亮样本：过滤后只剩 `TST.TableDataList（字节 4 → 17）`
+- 测试：`tests/diff.rs::diff_type_filter`
