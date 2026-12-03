@@ -28,7 +28,9 @@
 |---|---|---|
 | 替换文字 | `set-text` | ✅ 实测 |
 | 字号/字体/颜色 | `text-style` / `set-text-color` | ✅ 实测 |
-| 高亮/阴影/下划线/删除线 | `text-style` 对应字段 | ✅ 实测 |
+| 高亮 / 阴影 | `text-style … --highlight/--shadow` | ✅ 实测 |
+| 下划线（含颜色） | `text-style … --underline single --underline-color #RRGGBB` | ✅ 实测（正文出现红色下划线） |
+| 删除线（含颜色） | `text-style … --strike single --strike-color #RRGGBB` | ✅ 实测（正文出现绿色删除线） |
 | 字距 | `text-style … --tracking 50` | ✅ 实测（标题变成竖排，字距过大） |
 | 描边 | `text-style … --outline 6 --outline-color #FF0000` | ❌ 不生效（标题无红色描边，画面与改 caps 时相同） |
 | 基线/大小写 | `text-style … --baseline/--caps` | ⚠️ 无法单独确认（中文无大小写，基线偏移被行高吸收） |
