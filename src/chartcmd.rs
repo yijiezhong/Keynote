@@ -412,6 +412,52 @@ pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
     println!("类型：{:?}", chart.chart_type);
     println!("系列方向：{:?}", chart.series_direction);
     println!("网格：{} 行 × {} 列", chart.grid.as_ref().map(|g| g.grid_row.len()).unwrap_or(0), chart.grid.as_ref().map(|g| g.column_name.len()).unwrap_or(0));
+    // 标题/标签可见性（ChartNonStyleArchive.f10000 的 f21/f30/f20）
+    let nodes = iwa::pb_parse_nodes(b.as_slice()).unwrap_or_default();
+    let mut non_style_ref: Option<u64> = None;
+    for n in nodes.iter() {
+        if n.field != 10000 { continue }
+        if let NodeValue::Bytes(v) = &n.value {
+            if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                for x in inner.iter() {
+                    if x.field == 10 {
+                        if let NodeValue::Bytes(r) = &x.value {
+                            if let Ok(n3) = iwa::pb_parse_nodes(r.as_slice()) {
+                                for y in n3.iter() {
+                                    if y.field == 1 { if let NodeValue::Varint(id) = &y.value { non_style_ref = Some(*id); } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if let Some(ns_id) = non_style_ref {
+        if let Some((_, nb)) = map.get(&ns_id) {
+            if let Ok(nodes2) = iwa::pb_parse_nodes(nb.as_slice()) {
+                for n in nodes2.iter() {
+                    if n.field != 10000 { continue }
+                    if let NodeValue::Bytes(v) = &n.value {
+                        if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                            let mut title = "默认"; let mut labels = "默认"; let mut legend = "默认";
+                            for x in inner.iter() {
+                                if let NodeValue::Varint(z) = &x.value {
+                                    match x.field {
+                                        21 => title = if *z == 0 { "隐藏" } else { "显示" },
+                                        30 => labels = if *z == 0 { "隐藏" } else { "显示" },
+                                        20 => legend = if *z == 0 { "隐藏" } else { "显示" },
+                                        _ => {}
+                                    }
+                                }
+                            }
+                            println!("标题：{title}　数据标签：{labels}　图例：{legend}");
+                        }
+                    }
+                }
+            }
+        }
+    }
     println!("图例框：{:?}", chart.legend_frame);
     Ok(())
 }
