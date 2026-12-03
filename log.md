@@ -683,3 +683,14 @@ message ASTNodeArchive {
 
 - 两者都作用于 `slide:1/body` 的整段文字
 - `write-capabilities.zh-CN.md` 已拆成两行，均标 ✅ 实测
+
+## 2026-12-03 20:53 · 验证强调点（生效但渲染异常）
+
+| 参数 | 结果 |
+|---|---|
+| `--emphasis dot` | 正文上方出现一排「d d d…」 |
+| `--emphasis circle` | 正文上方出现一排「c c c…」 |
+
+- 强调符号确实加上去了（位置正确、数量对应每个字符），但**渲染成字母**而不是点/圈
+- 推测：中文字体缺少强调符号字形，Keynote 回退到显示 fallback 字符
+- `write-capabilities.zh-CN.md` 标「✅ 生效但渲染成字母」
