@@ -561,3 +561,9 @@ message ASTNodeArchive {
 - `docs/write-capabilities.zh-CN.md`：按对象分类，每条标「✅ 实测 / ⚠️ 结构 / ❌ 不生效」
 - 覆盖幻灯片、文字、形状、表格、图表、图片、动画七类
 - 末尾汇总三条硬限制（公式不计算、条件高亮不重算、图表标题 on 不明显）和自验步骤
+
+## 2026-12-03 19:31 · CHANGELOG 3.3.0 + 版本号升级
+
+- `CHANGELOG.md` 新增 3.3.0 段落：13 个新命令、7 项修复、逆向成果、三条已知限制、6 份新文档
+- `Cargo.toml` 版本 3.2.1 → 3.3.0；`kn version` 输出 `kn 3.3.0（descriptor 1074 类型）`
+- `HANDOVER.md` 同步版本号
