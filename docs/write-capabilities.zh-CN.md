@@ -33,7 +33,7 @@
 | 删除线（含颜色） | `text-style … --strike single --strike-color #RRGGBB` | ✅ 实测（正文出现绿色删除线） |
 | 字距 | `text-style … --tracking 50` | ✅ 实测（标题变成竖排，字距过大） |
 | 强调点 | `text-style … --emphasis dot/circle` | ✅ 生效但**渲染成字母**（显示「d d d…」/「c c c…」而非点/圈） |
-| 描边 | `text-style … --outline 6 --outline-color #FF0000` | ❌ 不生效（标题无红色描边，画面与改 caps 时相同） |
+| 描边 | `text-style … --outline 15 --outline-color #FF0000` | ❌ 确认不生效（字号 100 变大但无红边；已排除「共享样式」原因） |
 | 基线/大小写 | `text-style … --baseline/--caps` | ⚠️ 无法单独确认（中文无大小写，基线偏移被行高吸收） |
 | 演讲者备注 | `set-note` / `append-note` | ⚠️ 结构 |
 
