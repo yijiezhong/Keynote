@@ -2,7 +2,7 @@
 use kn::{animcmd, gallery, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, layoutcmd, legacy, media, mediacmd, object, objcmd, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, themecmd, write};
 
 fn usage() {
-    println!("kn (Rust) — Apple Keynote .key 工具（57 条命令）");
+    println!("kn (Rust) — Apple Keynote .key 工具");
     println!();
     println!("用法：");
     println!("  kn list   <deck.key>             列出 zip 条目");

@@ -497,3 +497,133 @@ MIT。详见仓库根目录 [MIT 许可证](../LICENSE)。
 | 图表其他文字 | `chart … style-font=<索引> style-size/style-name/style-color` | 字体、字号、颜色（索引先用 `chart-styles` 查） |
 
 图例定位规则：图表样式池里「font_name 不属于 Helvetica 系」的那个段落样式。
+
+## 命令索引（全量）
+
+共 123 条命令，按帮助输出顺序排列。
+
+| 命令 | 用法与说明 |
+|---|---|
+| `kn list` | <deck.key> 列出 zip 条目 |
+| `kn verify` | <deck.key> IWA / 段 / 对象 / slides 统计 |
+| `kn text` | <deck.key> [关键字] 按对象提取可见字符串 |
+| `kn texts` | <deck.key> [关键字] 按文本对象列出文字 |
+| `kn types` | <deck.key> 对象类型计数 |
+| `kn outline` | <deck.key> [--json] 按页导出标题/正文 |
+| `kn set-text` | <src> <dst> <页> <title|body> <文本> |
+| `kn skip` | <src> <dst> <页码|1-3,7> [--off] |
+| `kn skip-many` | <src> <dst> <表达式> [--off] |
+| `kn tables` | <deck.key> [--json] 列出表格 ident/行列 |
+| `kn del-col` | <src> <dst> <ident> <列> |
+| `kn add-col` | <src> <dst> <ident> [--at N] |
+| `kn add-row` | <src> <dst> <ident> <源行> [--at N] |
+| `kn del-row` | <src> <dst> <ident> <行> |
+| `kn set-table-size` | <src> <dst> <ident> [--row-height H] [--col-width W] |
+| `kn set-cell` | <src> <dst> <ident> <行> <列> <新值> |
+| `kn del-slide` | <src> <dst> <页码> |
+| `kn dup-slide` | <src> <dst> <页码> |
+| `kn insert-image` | <src> <dst> <页> <图片> [x] [y] [width] |
+| `kn set-image` | <src> <dst> <图片ident> <新图片> |
+| `kn edit` | <src> <dst> <iwa名|-> <旧串> <新串> [--resize] |
+| `kn set-text-color` | <src> <dst> <页> <title|body> <#RRGGBB> |
+| `kn set-text-style` | <src> <dst> <页> <title|body> [--size] [--bold] [--italic] [--color] [--substr] |
+| `kn set-table-border` | <src> <dst> <ident> [color=#RRGGBB width=4] |
+| `kn merge-cells` | <src> <dst> <ident> <r1> <c1> <r2> <c2> |
+| `kn set-table-fill` | <src> <dst> <ident> [--body C] [--header C] [--band C] |
+| `kn set-shape` | <src> <dst> <页> <路径> <#RRGGBB> |
+| `kn dup-shape` | <src> <dst> <页> <路径> [--offset dx,dy] |
+| `kn group` | <src> <dst> <页> <路径1,路径2> |
+| `kn ungroup` | <src> <dst> <页> <组路径> |
+| `kn del-shape` | <src> <dst> <页> <路径> |
+| `kn set-bg` | <src> <dst> <页码> <#RRGGBB> |
+| `kn set-shape-geometry` | <src> <dst> <页> <路径> [x= y= w= h=] |
+| `kn styles` | <deck.key> [关键字] |
+| `kn set-style` | <src> <dst> <样式ident> <属性=值> |
+| `kn charts` | <deck.key> [--json] |
+| `kn set-chart` | <src> <dst> <图表ident> <行> <列> <新值> |
+| `kn colors` | <deck.key> |
+| `kn set-color` | <src> <dst> <序号> <#RRGGBB> [--alpha a] |
+| `kn batch` | <in-dir> <out-dir> <子命令> [参数...] |
+| `kn images` | <deck.key> [--json] |
+| `kn image-info` | <deck.key> <图片ident> 单张图片的 data 字节与编码尺寸 |
+| `kn links` | <deck.key> [--json] |
+| `kn builds` | <deck.key> [--json] 列出构建块 |
+| `kn builds-list` | <deck.key> builds 的别名 |
+| `kn set-link` | <src> <dst> <ident> <url> |
+| `kn set-transition` | <src> <dst> <页> <effect> [duration] |
+| `kn add-build` | <src> <dst> <页> <路径> [effect] |
+| `kn set-build` | <src> <dst> <块ident> [duration=2.5] [automatic=true] |
+| `kn transitions` | <deck.key> [--json] |
+| `kn audit` | <deck.key> |
+| `kn stats` | <deck.key> 页数/字数统计 |
+| `kn check-notes` | <deck.key> [--require 文本] |
+| `kn insert-image-paste` | <src> <dst> <页码> <图片> |
+| `kn change-layout` | <src> <dst> <页码> <版式> |
+| `kn add-slide` | <src> <dst> <版式> [--title T] [--body B] [--after N] [--replace N] |
+| `kn new` | <输出.key> [--theme T] [--layout L] [--title T] [--body B] [--force] |
+| `kn set-note` | <src> <dst> <页> <文本> |
+| `kn append-note` | <src> <dst> <页> <文本>（note 是别名） |
+| `kn note` | <src> <dst> <页> <文本> |
+| `kn schema` | [包|类型] [--json] 列出 protobuf 类型与字段（可写属性参考） |
+| `kn refs` | <deck.key> [--kind K] [--page N] [--json] 列出可寻址对象 |
+| `kn props` | <deck.key> <ref> [--all] 对象全部字段（JSON） |
+| `kn get` | <deck.key> <ref> <path> 读单个字段 |
+| `kn set` | <src> <dst> <ref> <path=值>... 写字段（自动自检） |
+| `kn check` | <deck.key> [-v] [--strict] 对象可解码性 + 引用完整性 |
+| `kn text-get` | <deck.key> <ref> 读任意文本对象 |
+| `kn text-set` | <src> <dst> <ref> <文字> 写任意文本对象 |
+| `kn text-style` | <src> <dst> <ref> [选项] 字符样式（字号/字体/颜色/下划线/高亮…） |
+| `kn para` | <src> <dst> <ref> [选项] 段落样式（对齐/行距/缩进…） |
+| `kn shape` | <src> <dst> <ref> k=v... 形状填充/描边/阴影/透明度/几何 |
+| `kn shape-props` | <deck.key> <ref> 查看形状样式全字段 |
+| `kn image` | <src> <dst> <ref> k=v... 图像几何/透明度/边框/阴影/调整 |
+| `kn image-props` | <deck.key> <ref> 查看图像全字段 |
+| `kn image-mask` | <src> <dst> <ref> x y w h [r] 图像矩形遮罩/裁剪 |
+| `kn path` | <src> <dst> <ref> <点序号> [x=] [y=] 编辑形状路径点 |
+| `kn object` | <src> <dst> <ref> k=v... 锁定/无障碍/题注显隐/翻转 |
+| `kn align` | <src> <dst> <slide:N> <边> [--kind K] 多对象对齐（谨慎：对整页生效） |
+| `kn shape-boolean` | <src> <dst> <ref1> <ref2> <op> 形状布尔（union/intersect/subtract） |
+| `kn zorder` | <src> <dst> <ref> <front|back> 调整对象层级 |
+| `kn object-props` | <deck.key> <ref> 查看对象通用属性 |
+| `kn export-pdf` | <src.key> <out.pdf> 导出 PDF（预览/验证用） |
+| `kn export-png` | <src.key> <out-dir> [dpi] 导出每页 PNG（验证用） |
+| `kn doctor` | 环境自检（Keynote/pdftoppm/descriptor） |
+| `kn version` | 显示版本 |
+| `kn tabs` | <src> <dst> <ref> 制表位列表 段落制表位（坑位:对齐） |
+| `kn dropcap` | <src> <dst> <ref> on|off [行数] 首字下沉 |
+| `kn theme-colors` | <deck.key> 列出主题色 |
+| `kn table` | <src> <dst> <ref> k=v... 表格结构/表头表尾/行高列宽/交替行色 |
+| `kn table-props` | <deck.key> <ref> 查看表格模型全字段 |
+| `kn table-style` | <src> <dst> <ref> k=v... 表格文字样式/单元格填充 |
+| `kn table-sort` | <src> <dst> <ref> <列> <asc|desc> 表格按列排序 |
+| `kn table-format` | <src> <dst> <ref> <行> <列> <格式> 单元格数字格式 |
+| `kn table-cond` | <src> <dst> <ref> <行> <列> on|off 单元格条件高亮标记 |
+| `kn table-move` | <src> <dst> <ref> <源行> <目标行> 移动表格行 |
+| `kn table-move-col` | <src> <dst> <ident> <源列> <目标列> 移动表格列 |
+| `kn chart` | <src> <dst> <ref> k=v... 图表类型/系列方向/图例 |
+| `kn chart-props` | <deck.key> <ref> 查看图表字段 |
+| `kn chart-data` | <src> <dst> <ref> 数据列表 批量改图表数值 |
+| `kn chart-style` | <src> <dst> <ref> <序号> [--fill HEX] [--stroke HEX] [--opacity F] 图表系列样式 |
+| `kn chart-axis` | <src> <dst> <ref> <value|category> [--color HEX] [--width F] 图表轴/网格线 |
+| `kn slide` | <src> <dst> <slide:N> k=v... 幻灯片背景/渐变/占位符显隐 |
+| `kn slide-props` | <deck.key> <slide:N> 查看幻灯片样式 |
+| `kn doc` | <src> <dst> k=v... [--scale] 文档尺寸/页码/循环/自动播放/语言（--scale 等比缩放对象） |
+| `kn doc-props` | <deck.key> 查看演示设置 |
+| `kn build` | <src> <dst> <ident> k=v... 构建动画效果/时长/延迟/方向 |
+| `kn build-order` | <src> <dst> <ident> <序号> 设置构建顺序 |
+| `kn transition` | <src> <dst> <slide:N> k=v... 转场参数 |
+| `kn link` | <src> <dst> <ref> <目标> 对象链接（URL/跳页/邮件/退出） |
+| `kn link-get` | <deck.key> <ref> 读链接 |
+| `kn comment-get` | <deck.key> <ref> 读批注 |
+| `kn comment-set` | <src> <dst> <ref> <文本> 改批注 |
+| `kn comment-add` | <src> <dst> <ref> <文本> 新建批注 |
+| `kn dump` | <deck.key> [--page N] [--all] 结构化导出（JSON） |
+| `kn diff` | <a.key> <b.key> 对象级差异 |
+| `kn layouts` | <deck.key> 列出版式/母版（master:名字） |
+| `kn media` | <src> <dst> <ref> k=v... 影片/音频播放属性 |
+| `kn media-props` | <deck.key> <ref> 查看媒体字段 |
+| `kn media-set` | <src> <dst> <ident> <文件> 替换影片/音频数据 |
+| `kn columns` | <src> <dst> <ref> <列数> [间距] 文本分栏 |
+| `kn list` | <src> <dst> <ref> <列表样式ident> 套用列表样式 |
+| `kn info` | <deck.key> verify 的别名 |
+| `kn help` | 显示本帮助 |
