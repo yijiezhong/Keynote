@@ -1132,8 +1132,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("image-info") => {
-            let p = args.get(1).ok_or("缺少文件")?;
-            let ident: u64 = args.get(2).ok_or("缺少 ident")?.parse().map_err(|_| "ident 不是整数")?;
+            if args.len() < 3 { eprintln!("用法: kn image-info <deck.key> <ident>（ident 从 kn images 拿）"); std::process::exit(2); }
+            let p = &args[1];
+            let ident: u64 = args[2].parse().map_err(|_| "ident 不是整数")?;
             media::image_info(p, ident).map_err(|e| e.to_string())?;
             Ok(())
         }
