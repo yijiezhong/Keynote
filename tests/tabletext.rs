@@ -3,7 +3,7 @@ mod common;
 
 #[test]
 fn table_text_reads_strings() {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/样例.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/样例.key");
     if !p.exists() { return }
     let (code, out, err) = common::run_kn(&["table-text", p.to_str().unwrap()]);
     assert_eq!(code, 0, "{err}");
@@ -13,7 +13,7 @@ fn table_text_reads_strings() {
 
 #[test]
 fn table_text_json() {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/样例.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/样例.key");
     if !p.exists() { return }
     let (code, out, _e) = common::run_kn(&["table-text", p.to_str().unwrap(), "--json"]);
     assert_eq!(code, 0);

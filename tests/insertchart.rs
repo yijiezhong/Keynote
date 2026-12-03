@@ -3,7 +3,7 @@ mod common;
 
 #[test]
 fn insert_chart_runs() {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/标准验证样本.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/标准验证样本.key");
     if !p.exists() { return }
     let dir = common::temp_dir("insert-chart");
     let dst = dir.join("out.key");

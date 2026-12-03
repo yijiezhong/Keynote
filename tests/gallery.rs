@@ -1,10 +1,10 @@
-//! 图片画廊（样本：tests/画廊样本.key）。
+//! 图片画廊（样本：tests/samples/画廊样本.key）。
 mod common;
 
 use std::path::PathBuf;
 
 fn sample() -> Option<PathBuf> {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/画廊样本.key");
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/画廊样本.key");
     if p.exists() { Some(p) } else { None }
 }
 

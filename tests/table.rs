@@ -294,14 +294,14 @@ fn conditional_highlight_flag() {
 }
 
 fn sample_cond() -> Option<std::path::PathBuf> {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格条件高亮样本.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/表格条件高亮样本.key");
     if p.exists() { Some(p) } else { None }
 }
 
 #[test]
 fn formula_read_write() {
     let dir = common::temp_dir("table-formula");
-    let sample = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格样本1.key");
+    let sample = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/表格样本1.key");
     if !sample.exists() { return }
     let dst = dir.join("out.key");
     let (code, out, err) = common::run_kn(&[

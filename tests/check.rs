@@ -25,7 +25,7 @@ fn check_after_set_still_passes() {
 
 #[test]
 fn check_verbose_lists_all() {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/线条形状样本.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/线条形状样本.key");
     if !p.exists() { return }
     let (code, out, _e) = common::run_kn(&["check", p.to_str().unwrap()]);
     let _ = code;

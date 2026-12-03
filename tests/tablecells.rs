@@ -3,7 +3,7 @@ mod common;
 
 #[test]
 fn table_cells_reads_values() {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格样本1.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/表格样本1.key");
     if !p.exists() { return }
     let (code, out, err) = common::run_kn(&["table-cells", p.to_str().unwrap(), "table:7031029"]);
     assert_eq!(code, 0, "{err}");
@@ -13,7 +13,7 @@ fn table_cells_reads_values() {
 
 #[test]
 fn table_cells_json() {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格样本1.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/表格样本1.key");
     if !p.exists() { return }
     let (code, out, _e) = common::run_kn(&["table-cells", p.to_str().unwrap(), "table:7031029", "--json"]);
     assert_eq!(code, 0);
@@ -22,7 +22,7 @@ fn table_cells_json() {
 
 #[test]
 fn table_cells_cond_sample() {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格条件高亮样本.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/表格条件高亮样本.key");
     if !p.exists() { return }
     let (code, out, err) = common::run_kn(&["table-cells", p.to_str().unwrap(), "table:7032013"]);
     assert_eq!(code, 0, "{err}");
@@ -34,7 +34,7 @@ fn table_cells_cond_sample() {
 
 #[test]
 fn table_cell_single() {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格样本1.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/表格样本1.key");
     if !p.exists() { return }
     let (code, out, err) = common::run_kn(&["table-cell", p.to_str().unwrap(), "table:7031029", "1", "1"]);
     assert_eq!(code, 0, "{err}");

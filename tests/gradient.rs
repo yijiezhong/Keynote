@@ -3,7 +3,7 @@ mod common;
 
 #[test]
 fn slide_gradient_keeps_file_valid() {
-    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格条件高亮样本.key");
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/表格条件高亮样本.key");
     if !p.exists() { return }
     let dir = common::temp_dir("slide-grad");
     let dst = dir.join("out.key");
