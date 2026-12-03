@@ -1217,3 +1217,22 @@ message ASTNodeArchive {
 
 **下一步**：对比公式样本的 13 个 `FormulaOwnerDependenciesArchive`，看新公式需要什么样的依赖记录。
 每个记录可能包含：`owner_id`、`cell_dependencies`、`range_precedents` 等。
+
+## 2026-12-03 22:26 · 公式依赖记录结构（复杂，成本高）
+
+dump `FormulaOwnerDependenciesArchive`（公式样本 13 个）：
+
+| 字段 | 内容 |
+|---|---|
+| f1 | owner uuid（21 字节 CFUUID） |
+| f2 | 计数（12 / 15） |
+| f3 | 计数（1 / 3） |
+| f4 | 单元格依赖列表 |
+| f5 | 范围前驱列表 |
+| f6 | 空结构（12 字节占位） |
+| f7 / f8 | 依赖细节（20-44 字节） |
+
+**`ReferencesToDirtyArchive` 是 0 字节（空）**——说明脏标记不是触发计算的关键。
+
+**结论**：要么构造完整的依赖记录（成本高），要么找别的触发方式。
+暂时搁置，优先做渐变（字节补丁方案更明确）。
