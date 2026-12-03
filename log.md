@@ -3406,3 +3406,19 @@ lock / aspect-locked / accessibility / title-hidden / caption-hidden / flip-h / 
 ```
 
 **注意**：命令参数名（`lock`）和 proto 字段名（`locked`）不同。
+
+## 2026-12-04 19:40（新 goal 第 24 轮）· media 命令生效（要 MovieArchive）
+
+**测试**：
+- `media … object:1222514`（图片）→ `Error: "不是影片/音频对象"`
+- `media … object:1221639`（MovieArchive）→ ✅ 「媒体属性已更新」
+
+**说明**：`media` 要传 **MovieArchive / AudioArchive** 的 ident，不是图片。
+
+**`图片验证样本.key` 里有 2 个 MovieArchive**（1221639 / 1221608）。
+
+**`media` 支持的参数**：
+```
+start-time / end-time / poster-time / volume / autoplay /
+plays-across-slides / audio-only / loop
+```
