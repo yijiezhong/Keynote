@@ -892,3 +892,11 @@ message ASTNodeArchive {
 - 实测：对 title 或 storage 改 `--size 120` 都不生效（标题字号不变）
 - **但 `text-style` 对正文（`slide:1/body`）是有效的**（下划线/删除线/字距都验证过）
 - 新增 `docs/text-style-path.zh-CN.md` 记录这三个层次与实测结论
+
+## 2026-12-03 21:18 · 查明标题字号为什么改不动（母版控制）
+
+- 查 `style_text` 源码：改的是 `st.table_char_style`（字符样式表）
+- 标题的真实样式在 `st.table_para_style.entries[0].object` = #1220771（ParagraphStyleArchive）
+- 直接改 #1220771 的 `char_properties.font_size=120`：`kn props` 读回 120，**但导出画面标题字号不变**
+- **结论：标题字号由母版控制**，本地改 char/para 层都被母版覆盖
+- `docs/text-style-path.zh-CN.md` 补了这轮发现
