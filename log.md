@@ -523,3 +523,10 @@ message ASTNodeArchive {
 - 但 `table-cells` 查不到——Cell 的值（如 1）与 string 的 key（3）不在同一空间，需要额外的映射
 - 现状：数字格读取准确，文本格识别出类型但显示的是 key 而非文字
 - 这条不再深挖（收益低）；维持现状并在文档里如实标注
+
+## 2026-12-03 19:17 · 新增 kn table-text（表格文字提取）
+
+- 补上文本格的替代路径：直接列 `TableDataList` 里所有 `string` 条目
+- 输出：`[type 1 key 1] 需求定义`、`[type 1 key 2] 代码实现`…
+- 这比解单元格索引映射更实用——文字都在，只是不带行列位置
+- 测试：`tests/tabletext.rs`

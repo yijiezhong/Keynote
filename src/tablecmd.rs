@@ -839,3 +839,26 @@ pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, St
     println!("共 {n} 个非空单元格");
     Ok(n)
 }
+
+/// 列出表格里的所有文字（TableDataList 的 string 条目）。
+pub fn list_texts(path: &str, json_out: bool) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let mut n = 0usize;
+    for (_id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TST.TableDataList") { continue }
+        let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
+        for e in &tdl.entries {
+            let Some(s) = &e.string else { continue };
+            if s.is_empty() { continue }
+            if json_out {
+                println!("{{\"list_type\":{},\"key\":{},\"text\":{}}}", tdl.list_type, e.key, serde_json::to_string(s).unwrap_or_default());
+            } else {
+                println!("[type {} key {}] {}", tdl.list_type, e.key, s);
+            }
+            n += 1;
+        }
+    }
+    if n == 0 { println!("文档里没有表格文字"); } else { println!("共 {n} 条表格文字"); }
+    Ok(n)
+}

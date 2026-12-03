@@ -101,7 +101,8 @@ fn usage() {
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn table-sort <src> <dst> <ref> <列> <asc|desc> 表格按列排序
   kn table-format <src> <dst> <ref> <行> <列> <格式> 单元格数字格式
-  kn table-cells <deck> <ref> [--json]     读取单元格值
+  kn table-cells <deck> <ref> [--json]     读取单元格数值
+  kn table-text <deck> [--json]            列出表格文字
   kn table-formulas <deck> <ref>           列出表格里的公式
   kn table-formula <src> <dst> <ref> <行> <列> sum <r1> <c1> <r2> <c2>  设置 SUM 公式
   kn table-deps <deck>                     列出公式依赖记录
@@ -728,6 +729,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
             if pos.len() < 2 { eprintln!("用法: kn table-cells <deck> <ref> [--json]"); std::process::exit(2); }
             tablecmd::list_cells(pos[0], pos[1], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("table-text") => {
+            let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
+            if pos.is_empty() { eprintln!("用法: kn table-text <deck> [--json]"); std::process::exit(2); }
+            tablecmd::list_texts(pos[0], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check") => {
