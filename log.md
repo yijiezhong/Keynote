@@ -3304,3 +3304,17 @@ fill / header-fill（填充）
 - `table-cond-rules` = **列出**已有规则
 
 **三者配合**：先 `table-cond-rule` 加规则，再 `table-cond` 标记单元格。
+
+## 2026-12-04 18:20（新 goal 第 15 轮）· table-cond-rule 需要已有规则对象
+
+**测试**：`kn table-cond-rule 表格样本1.key out.key 50 ">"`
+→ `Error: "找不到条件高亮规则（样本里没有 ConditionalStyleSetArchive）"`
+
+**说明**：`table-cond-rule` 需要**已有的 `ConditionalStyleSetArchive`**（条件高亮规则集），
+不能凭空创建。
+
+**样本里没有**这个对象 → 报错合理。
+
+**要用这个命令**：需要先用 Keynote 建一个带条件高亮的表格（生成 ConditionalStyleSetArchive）。
+
+**已记录到 WAITING.md**（作为可选样本需求）。
