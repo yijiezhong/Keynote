@@ -78,3 +78,15 @@ kn export-png /tmp/before.key /tmp/before-png 50
 kn export-png /tmp/after.key /tmp/after-png 50
 # 4. 目检两张 PNG（或在 Keynote 里打开 after.key）
 ```
+
+## 表格读取命令（2026-12-03 新增）
+
+| 命令 | 验证程度 |
+|---|---|
+| `table-cells`（数字格） | ✅ 与导出 PNG 对照一致（R1C1=43 等） |
+| `table-cells`（文本格） | ⚠️ 能读出文字，但同列可能显示相同内容（key 映射不精确） |
+| `table-text` | ✅ 完整列出表格文字（样例.key 读出 42 条） |
+| `table-formulas` / `table-deps` / `table-cond-rules` | ✅ 结构读取正常 |
+| `table-formula` / `table-cond-rule` | ✅ 结构写入；❌ 渲染不生效（引擎不重算） |
+| `charts` | ✅ 行列名 + 数值完整（2×4 表读出 8 个值） |
+
