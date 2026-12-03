@@ -440,3 +440,11 @@ message ASTNodeArchive {
 - 另外发现 `table … header-cols=1` 也会导致卡死（表头行数改动）
 - 判断：表头行/列的结构改动与样式写入缺配套字段（可能是样式表引用或表头区域的独立结构）
 - 已把这两条写入 `docs/verification-status.zh-CN.md` 的重要限制
+
+## 2026-12-03 19:07 · 更正：表头列格式并不会写坏文件（上轮误判）
+
+- 重新验证：`header-col-text-size=60` 写出的文件**能正常打开**（上轮「卡死」是 Keynote 进程残留状态导致的误判）
+- 但对比发现：`header-text-size` 与 `header-col-text-size` 生成的文件 **md5 完全相同**（9bc62eef）
+- 说明 `header-col-text-size` 实际是 **no-op**（改的是表头行样式，不是表头列）
+- 更正 `verification-status.zh-CN.md`：撤回「表头列写坏文件」，改为「表头列样式未生效（no-op）」
+- 教训：Keynote 卡死后必须彻底重启进程再验证，否则会把残留状态误判成文件损坏
