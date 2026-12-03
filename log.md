@@ -2670,3 +2670,20 @@ AppleScript 超时后只留下部分 PDF。
 
 **注意**：用大样本（164 页）时 `export-pdf` 仍会超时——
 **`--pages` 不能加速 PDF 导出**（Keynote 总是导全部再让 pdftoppm 截取）。
+
+## 2026-12-04 10:40 · comment-add 有 bug（「字段不存在：super」）
+
+**测试**：`kn comment-add 标准验证样本.key /tmp/cm1.key object:1221862 "这是一条批注"`
+→ `Error: "字段不存在：super"`
+
+**说明**：`comment_add` 的实现假设对象有 `super` 字段，但 `object:1221862` 的类型可能不对
+（应该是 `Slide-1221862.iwa` 里的 SlideArchive，不是带 super 的对象）。
+
+**可能**：
+1. ident 选错了（应该选文本对象或形状）
+2. 或 `comment_add` 的反射路径有 bug
+
+**待查**：`comment-add` 的正确用法（需要什么类型的对象）。
+
+**批注功能状态**：`comment-get` / `comment-set` / `comment-add` 三个命令都在，
+但 `comment-add` 实测有 bug。
