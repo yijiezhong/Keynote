@@ -148,3 +148,65 @@
 
 - 条件高亮：需要「同一表格关闭条件高亮」的对照样本，做 A/B 字节对比
 - 图例字体通用定位：需要多个图表的 `chart-N-legend` 与 `paragraphStyle_M` 对应关系样本
+
+---
+
+## 十一、Keynote 本体逆向（2026-12-03）
+
+### 目标
+
+从 Keynote Creator Studio.app 里取出 IWA 类型注册表，补齐 `proto/registry.json` 缺失的类型（尤其 `TSCE.FormulaArchive`），据此实现表格公式命令。
+
+### 已确认的事实
+
+| 项 | 结论 |
+|---|---|
+| Keynote 主二进制 | 585 KB（启动器），实际代码在 301 MB 的 Frameworks 里 |
+| 核心框架 | TSCharts 97M / Keynote 29M / TSTables 23M / TSDrawables 19M / TSApplication 18M |
+| `TSCE::FormulaArchive` | protobuf 方法确实在 TSTables 里（`_InternalParse` / `default_instance` / `_InternalSerialize`） |
+| `TSP::ArchiveInfo` | 在 TSPersistence 里，是 IWA 包装头（含 type 字段） |
+| `archiveType()` 符号 | **不存在**——类型 id 不在被符号化的 C++ 方法里 |
+| Swift 符号 | TSPersistence / Keynote.framework 都是 0 个 `$s` 符号 |
+| `TST.CellType` 枚举 | formula=4 / number=2 / text=3 / date=5 / bool=6 / duration=7 / formulaError=8 |
+
+### 类型注册表覆盖
+
+- `proto/*.proto` 共 1349 个消息（含嵌套），`registry.json` 有 632 条 type-id 映射
+- **TSCE 有 101 个 proto 消息，但只有 11 个有 type-id**——其余 90 个是内联消息
+
+### 已补齐的映射
+
+| id | 类型 | 状态 |
+|---|---|---|
+| 4002 | TSCE.FormulaArchive | ✅ 已补，写出的文件 Keynote 能正常打开 |
+| 4006 | 未确认 | 空缺 |
+
+### 动态插桩尝试（Frida）
+
+- Frida 17.25 可 attach Keynote，ObjC bridge 正常（94934 个类）
+- 试过的 hook 点全部**挂上但不触发**：
+
+| 类 | 方法 | 触发方式 |
+|---|---|---|
+| TSPComponentWriter | writeArchiver:forObjectIdentifier: | 另存 / 保存 / 关闭 |
+| TSPArchiver | updateMessageInfo:withArchiver: | 同上 |
+| TSPArchiver | beginWrite | 同上 |
+| TSPPackageWriteCoordinator | archiveComponent / writeComponent / writeRootObject | 同上 |
+| TSPComponentReader | componentParser:didReadArchiveInfo:stream:error: | 打开文件 |
+
+结论：Keynote 这些 ObjC 方法不在这条路径上（可能被 Swift 层替换），动态法拿不到 type-id ↔ 类名。
+
+### 表格公式的当前状态
+
+| 能力 | 状态 |
+|---|---|
+| `table-formulas` 读取 | ✅ 可用（能读回自己写的公式） |
+| `table-formula` 写入 SUM | ✅ 命令可用，写出的文件 Keynote 能打开 |
+| 公式计算结果 | ❌ 不显示（试了 7 种 Cell 编码组合都无效） |
+| `table-deps` 依赖读取 | ✅ 可用 |
+
+### 未完成的路径
+
+- 需要一份「公式能正常算出结果」的 `.key` 样本，对比 Cell 字节
+- 或给 DSH 开 Hopper 的自动化权限，用 Hopper 做静态反汇编
+
