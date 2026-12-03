@@ -403,3 +403,9 @@ message ASTNodeArchive {
 - `table-formulas` / `table-deps` / `table-cond-rules` 都支持 `--json`（逐行 JSON 对象，便于脚本处理）
 - 顺带修了参数解析：带 `--json` 时之前的逻辑把它当成位置参数
 - 测试：`tests/jsonout.rs`（JSON 行可解析）
+
+## 2026-12-03 18:46 · 文档更新（命令索引 133 条 + 字体矩阵边界）
+
+- `docs/kn-guide.zh-CN.md` 的命令索引重新生成为 133 条（与 `kn help` 一致）
+- 字体能力矩阵补上实测边界：文本/表格/形状/图例已验证生效；图表标题/轴标签/数据标签改 `paragraph_styles` 不动画面
+- 确认 `kn schema --json` 仍正常（单类型 / 全包统计两种用法都可用）
