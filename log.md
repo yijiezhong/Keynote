@@ -908,3 +908,15 @@ message ASTNodeArchive {
 - 要改母版的标题样式，得先找到母版里的占位符（`KN.PlaceholderArchive`）→ 它的 `owned_storage` → `table_para_style`
 - 这是三层间接寻址，`text-style` 目前只支持一层（ref → storage）
 - 结论：母版样式修改需要**新命令**，不是现有命令能做的
+
+## 2026-12-03 21:22 · 母版三层寻址也不生效
+
+完整路径：
+1. `master:标题` → SlideArchive
+2. `owned_drawables[1]` = #1221432（kKindTitlePlaceholder）
+3. `super.owned_storage` = #1221431（StorageArchive）
+4. `table_para_style.entries[0].object` = #1220770（ParagraphStyleArchive）
+
+- 改 #1220770 的 `char_properties.font_size=140`：读回确认 140，**导出画面标题字号不变**
+- 说明字号还有更深层来源（`SlideArchive.bodyParagraphStyles` / `titlePlaceholder` 字段）
+- `docs/text-style-path.zh-CN.md` 已更新
