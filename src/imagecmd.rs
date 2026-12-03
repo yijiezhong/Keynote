@@ -258,3 +258,23 @@ fn apply_json(msg: &mut prost_reflect::DynamicMessage, text: &str) -> Result<(),
     }
     walk(msg, &v)
 }
+
+/// 从指定页删除一个图片（按 ident）。从 SlideArchive 的 owned_drawables 移除。
+pub fn delete_image(src: &str, dst: &str, page: usize, ident: u64) -> Result<(), String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let slides = write::slides(&map);
+    if page == 0 || page > slides.len() { return Err(format!("页码越界：1..{}", slides.len())) }
+    let ids = write::slide_node_ids(&map);
+    let node = <crate::kn::SlideNodeArchive as Message>::decode(map.get(&ids[page - 1]).ok_or("节点不存在")?.1.as_slice()).map_err(|e| e.to_string())?;
+    let slide_id = node.slide.as_ref().ok_or("该页没有 SlideArchive")?.identifier;
+    let (di, si, oi) = write::find_object(&docs, slide_id, "slidearchive").ok_or("找不到 SlideArchive")?;
+    let mut sa = <crate::kn::SlideArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    let before = sa.owned_drawables.len();
+    sa.owned_drawables.retain(|r| r.identifier != ident);
+    sa.drawables_z_order.retain(|r| r.identifier != ident);
+    if sa.owned_drawables.len() == before { return Err(format!("第 {page} 页没有 ident={ident} 的对象")) }
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &sa.encode_to_vec())?;
+    println!("第 {page} 页已移除图片 {ident}");
+    Ok(())
+}

@@ -54,6 +54,7 @@ fn usage() {
     println!("  kn gallery-add <src> <dst> <画廊ident> <图片ident>   往画廊加图");
     println!("  kn gallery-remove <src> <dst> <画廊ident> <索引>      从画廊删图");
     println!("  kn gallery <deck.key>              列出图片画廊
+  kn del-image <src> <dst> <页> <ident>   删除页上的图片
   kn images <deck.key> [--json]");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
     println!("  kn links <deck.key> [--json]");
@@ -1328,6 +1329,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
             shapecmd::list(p, json).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("del-image") => {
+            if args.len() < 5 { eprintln!("用法: kn del-image <src> <dst> <页> <ident>"); std::process::exit(2); }
+            let page: usize = args[3].parse().map_err(|_| "页不是整数")?;
+            let ident: u64 = args[4].parse().map_err(|_| "ident 不是整数")?;
+            imagecmd::delete_image(&args[1], &args[2], page, ident).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("images") => {
