@@ -566,9 +566,16 @@ on run argv
 		end repeat
 		delay 0.5
 		open POSIX file inPath
-		delay 4
-		set n to count documents
-		if n is 0 then error "打开后没有文档：" & baseName
+		-- 大文件打开慢，轮询等待文档出现（最多 60 秒）
+		set n to 0
+		repeat with wait_i from 1 to 60
+			delay 1
+			try
+				set n to count documents
+			end try
+			if n > 0 then exit repeat
+		end repeat
+		if n is 0 then error "打开后没有文档（等待 60 秒）：" & baseName
 		export document 1 to POSIX file outPath as PDF
 		delay 1
 	end tell
@@ -578,7 +585,14 @@ end run
 
 /// 用 Keynote 导出 PDF（预览/验证用途，不是交付格式）。
 pub fn export_pdf(src: &str, dst: &str) -> Result<(), String> {
-    run(EXPORT_PDF, &[src.into(), dst.into()])?;
+    // osascript 的工作目录与 shell 不同，必须传绝对路径，否则 open 会失败（-2700）
+    let abs_src = std::fs::canonicalize(src).map_err(|e| format!("找不到文件 {src}：{e}"))?;
+    let abs_dst = if std::path::Path::new(dst).is_absolute() {
+        std::path::PathBuf::from(dst)
+    } else {
+        std::env::current_dir().map_err(|e| e.to_string())?.join(dst)
+    };
+    run(EXPORT_PDF, &[abs_src.to_string_lossy().to_string(), abs_dst.to_string_lossy().to_string()])?;
     Ok(())
 }
 

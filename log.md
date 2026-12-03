@@ -1106,3 +1106,16 @@
 - `TST.TableModelArchive` 无直接的 formula 字段（只有 hidden_state_formula_owner 与 conditional_style_formula_owner_id）
 - 扫了 80 份 AIDoc deck：**没有一个含 `TSCE.FormulaArchive`**，样例库没有公式表格
 - 结论：要实现表格公式，需要一份「单元格里设了公式（如 =SUM(B2:B4)）」的 .key 样本
+
+## 2026-12-03 17:45 · 重大修复：export-png/-pdf 的相对路径 bug
+
+- 根因：`osascript` 的工作目录与 shell 不同，传相对路径（如 tests/样例.key）时 `open POSIX file` 必然失败（-2700）
+- 之前的「无法打开」大半是这个原因，不是 Keynote 状态问题
+- 修复：`export_pdf` 先把源文件 `canonicalize` 成绝对路径、目标路径也转绝对，再交给 osascript
+- 验证：`export-png tests/样例.key`（163MB / 154 页）成功导出 154 张 PNG
+
+## 样例.key 情况
+
+- 154 页，长江存储敏捷培训 D1；11 个表格
+- 有 123 个 `FormulaOwnerDependenciesArchive`、36 个 `CellRecordTileArchive`，但**没有 `TSCE.FormulaArchive`**
+- 说明这份样例里也没有「公式本体」对象，表格公式仍需一份真正设了公式的样本
