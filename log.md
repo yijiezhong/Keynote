@@ -3447,3 +3447,16 @@ plays-across-slides / audio-only / loop
 - `kn image <src> <dst> <ref> k=v...` — 改图片属性
 - `kn image-mask` — 遮罩
 - `kn image-info` — 图片信息
+
+## 2026-12-04 20:10（新 goal 第 27 轮）· doc-props 输出完整
+
+**测试**：`kn doc-props 样例.key` → 输出 20+ 字段：
+- `automatically_plays_upon_open` / `autoplay_build_delay` / `autoplay_transition_delay`
+- `idle_timer_active` / `idle_timer_delay`
+- `loop_presentation` / `mode`（kKNShowModeNormal）
+- `size`（1920×1080）
+- `slideTree.slides`（页列表，含 ident）
+
+**说明**：`doc-props` 完全可用（读 ShowArchive 全字段）。
+
+**注意**：`样例.key` 的 show ident 是 **3841**（不是 1222097，不同文件不同）。
