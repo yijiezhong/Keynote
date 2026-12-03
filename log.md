@@ -1252,3 +1252,28 @@ message ASTNodeArchive {
 ### 结论
 
 需要一份真实公式样本才能确定 Cell 编码（已写入 WAITING.md）
+
+## 2026-12-03 18:28 · 公式：Keynote 另存不修正我的写入，但仍然不计算
+
+### 关键试验：让 Keynote 另存我写的文件，对比差异
+
+- 我写的 `/tmp/f2.key`（489104 字节）→ Keynote 打开后另存 `/tmp/f2-resaved.key`（489245 字节）
+- 解压对比：**Tile.iwa / DataList 都没有差异**
+  - 说明 Keynote 接受了我写的单元格和公式表结构，没有「修正」它们
+- CalculationEngine / Document / Metadata 有差异（常规保存差异）
+- 两边 `FormulaOwnerDependenciesArchive` 都是 13 个——Keynote **没有为我写的公式新增计算记录**
+
+### 另一试验：改 Cell 头类型
+
+- 把 R5C3 的 Cell 头 `05 02` 改成 `05 03`（猜测公式类型）→ 导出仍显示原值 6
+
+### 结论
+
+- 公式 entry 写进去了但处于「游离」状态：Cell 没有真正引用它，计算引擎也不认
+- 缺的是「公式格 Cell 的完整编码」——必须对照真实公式样本才能确定
+- 这条路已经试了 5 种方案（改尾部 key、改头部类型、改 host、让 Keynote 重存），都没有让公式算出来
+
+### 下轮
+
+- 转做其他能力（不再在公式上盲试）
+- 候选：`TSCE.CellRecordTileArchive` 的读、`TST.HiddenStateFormulaOwnerArchive` 的结构、或者 kn 现有命令的空白点
