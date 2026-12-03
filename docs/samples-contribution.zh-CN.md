@@ -99,3 +99,55 @@ kn set-text 我的演示.key out.key 1 title "新标题"
 3. **框架限制优先于代码 bug**（公式不计算是架构问题，不是 kn 写错了）
 
 第 3 条是这次最大的收获：**先搞清楚「这件事能不能做到」，再决定「怎么做」**。
+
+---
+
+## 五、图表参数的突破（2026-12-04，第二批工作）
+
+### ✅ title=on/off 修复
+
+**引用链**：
+```
+ChartDrawableArchive
+  f10000 = ChartArchive
+    f10 = TSP.Reference → ChartNonStyleArchive
+      f10000 (ext)
+        f21 = 标题可见性（0=隐藏 1=显示）
+```
+
+**实测**：`chat … title=on` → 图表顶部出现「标题」；`title=off` → 消失。
+
+**关键坑**：改了两个对象（ChartDrawableArchive + ChartNonStyleArchive），
+必须用 `save_docs`（全量写），不能用 `save_rewrite`（只写一个）。
+
+### ✅ label-color=black|white 新增
+
+**字段**：`ChartSeriesStyleArchive.f10000.f19`（0=黑 1=白）
+
+**定位方法**：二分法
+1. 把 f18-f25 全改 0 → 标签颜色变了（白→黑）
+2. 逐个试 f18/f19/f20/f21
+3. **只有 f19 的导出 md5 不同** → 精确定位
+
+**实测**：`label-color=black` → 数据标签从白变黑。
+
+### ❌ labels（显示/隐藏）未找到
+
+已排除 6 个位置：
+1. ChartNonStyle.f10000.f21 → 实际是 title
+2. ChartNonStyle.f10000.f22-f28 → 无效果
+3. ChartSeriesNonStyle.f10001-3 → 无效果
+4. ChartStyleArchive.f10000 → 样式表
+5. ChartArchive.f7（grid）→ 数据网格
+6. ChartArchive.f21-f30 → 无效果
+
+**需要**：有标签 / 无标签的对照样本，diff 一次即可定位。
+
+### 这个阶段的教训
+
+**二分法是定位未知字段的有效方法**：
+- 先大范围改（f18-f25）看有没有效果
+- 有效果就逐半缩小（f18-f21 → f18/f19/f20/f21）
+- 用**导出 PNG 的 md5 差异**作为判断依据（比肉眼看更可靠）
+
+`label-color` 就是这样两步定位的。
