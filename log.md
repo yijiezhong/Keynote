@@ -1017,3 +1017,11 @@ message ASTNodeArchive {
 - `kn transitions` 读回：`第 1 页：effect=dissolve duration=2`（原为 none/1）
 - 转场在静态导出 PNG 里看不到（只有播放时生效），所以只能做结构验证
 - `write-capabilities.zh-CN.md`：转场从 ⚠️ 升级为 ✅ 结构验证
+
+## 2026-12-03 21:35 · 构建动画结构验证通过
+
+- 用 `样例.key`（10 个构建动画）测试
+- `kn build … 7044655 effect=fade duration=3`
+- 读回：`effect: apple:appear → fade`、`duration: 0.5 → 3.0`（其余字段不变）
+- 与转场一样，构建动画只在播放时可见，只能做结构验证
+- `write-capabilities.zh-CN.md`：构建从 ⚠️ 升级为 ✅ 结构验证
