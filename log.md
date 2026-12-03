@@ -823,3 +823,16 @@ message ASTNodeArchive {
 | 其余 | chartcmd/layoutcmd/animcmd/mediacmd/slidecmd 全部有命令 |
 
 **结论：「已实现但未暴露」的缺口已经清零**——之前三次（notes / table-cells / insert-image 位置）都是这类，现在没有了。
+
+## 2026-12-03 21:11 · 重大更正：图片几何其实生效
+
+**之前误判的原因**：改的是 `image:1221800`（母版/背景图），不是插入的那张（`image:1222514`）
+
+验证方法：
+1. 用 AppleScript 让 Keynote 移动图片 → `kn images` 显示 #1222514 从 (100,400) 变 (50,50)，而 #1221800 没动
+2. 于是对正确 ident 用 `kn image … x=300 y=200` → `kn images` 显示 pos=(300,200)
+3. 导出 PNG：蓝色方块确实移到了 (300,200)
+
+- `write-capabilities.zh-CN.md`：图片几何 ❌ → ✅ 实测
+- 图片边框/阴影之前也测的错对象，标回 ⚠️ 待重验
+- 教训：改图片前必须先用 `kn images` 确认 ident（一个 deck 里可能有多张图，包括母版图）
