@@ -101,7 +101,7 @@ fn usage() {
   kn zorder   <src> <dst> <ref> <front|back> 调整对象层级
   kn object-props <deck.key> <ref>          查看对象通用属性
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
-  kn export-png <src.key> <out-dir> [dpi]   导出每页 PNG（验证用）
+  kn export-png <src.key> <out-dir> [dpi] [--pages N-M]   导出 PNG（可只导出指定页）
   kn doctor                                  环境自检（Keynote/pdftoppm/descriptor）
   kn version                                 显示版本
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
@@ -525,9 +525,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("export-png") => {
-            if args.len() < 3 { eprintln!("用法: kn export-png <src.key> <out-dir> [dpi]"); std::process::exit(2); }
-            let dpi: u32 = args.get(3).and_then(|v| v.parse().ok()).unwrap_or(120);
-            let n = apple::export_png(&args[1], &args[2], dpi).map_err(|e| e.to_string())?;
+            if args.len() < 3 { eprintln!("用法: kn export-png <src.key> <out-dir> [dpi] [--pages N-M]"); std::process::exit(2); }
+            let dpi: u32 = args.iter().filter(|a| !a.starts_with("--")).nth(3).and_then(|v| v.parse().ok()).unwrap_or(120);
+            let mut pages: Option<(u32, u32)> = None;
+            if let Some(p) = args.iter().position(|a| a == "--pages") {
+                if let Some(spec) = args.get(p + 1) {
+                    let parts: Vec<&str> = spec.split('-').collect();
+                    if parts.len() == 2 {
+                        let f: u32 = parts[0].parse().map_err(|_| "--pages 格式应为 N-M")?;
+                        let l: u32 = parts[1].parse().map_err(|_| "--pages 格式应为 N-M")?;
+                        pages = Some((f, l));
+                    }
+                }
+            }
+            let n = apple::export_png(&args[1], &args[2], dpi, pages).map_err(|e| e.to_string())?;
             println!("已导出 {n} 张 PNG 到 {}", args[2]);
             Ok(())
         }

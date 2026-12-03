@@ -607,15 +607,19 @@ pub fn export_pdf(src: &str, dst: &str) -> Result<(), String> {
 }
 
 /// 导出每页 PNG（先经 PDF，再用 pdftoppm 转图；临时 PDF 自动删除）。
-pub fn export_png(src: &str, out_dir: &str, dpi: u32) -> Result<usize, String> {
+pub fn export_png(src: &str, out_dir: &str, dpi: u32, pages: Option<(u32, u32)>) -> Result<usize, String> {
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
     let tmp = std::env::temp_dir().join(format!("kn_export_{}_{}.pdf", std::process::id(), nanos));
     let tmp_s = tmp.to_string_lossy().to_string();
     export_pdf(src, &tmp_s)?;
     fs::create_dir_all(out_dir).map_err(|e| e.to_string())?;
     let prefix = format!("{out_dir}/slide");
-    let out = Command::new("pdftoppm")
-        .args(["-png", "-r", &dpi.to_string(), &tmp_s, &prefix])
+    let mut cmd = Command::new("pdftoppm");
+    cmd.args(["-png", "-r", &dpi.to_string()]);
+    if let Some((f, l)) = pages {
+        cmd.args(["-f", &f.to_string(), "-l", &l.to_string()]);
+    }
+    let out = cmd.arg(&tmp_s).arg(&prefix)
         .output()
         .map_err(|e| format!("需要 pdftoppm（poppler）：{e}"))?;
     let _ = fs::remove_file(&tmp);
