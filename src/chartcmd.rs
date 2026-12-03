@@ -557,8 +557,30 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
 
+    // style-color=<idx> #RRGGBB → 改 ChartStylePreset.paragraph_styles[idx] 的字体颜色
+    if let Some((idx, hex)) = &style_color {
+        let preset_id = chart.preset.as_ref().map(|r| r.identifier).ok_or("图表没有关联样式预设")?;
+        if let Some((_, pb)) = map.get(&preset_id) {
+            if let Ok(preset) = <tsch::ChartStylePreset as prost::Message>::decode(pb.as_slice()) {
+                if let Some(pref) = preset.paragraph_styles.get(*idx) {
+                    if let Some((sdi, ssi, ssoi)) = write::find_object(&docs, pref.identifier, "") {
+                        let sb = docs[sdi].segs[ssi].objs[ssoi].clone();
+                        if let Ok(mut msg) = crate::reflect::decode_bytes("TSWP.ParagraphStyleArchive", sb.as_slice()) {
+                            let rgb = crate::textcmd::rgb(hex)?;
+                            let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.r", &rgb.0.to_string());
+                            let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.g", &rgb.1.to_string());
+                            let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.b", &rgb.2.to_string());
+                            docs[sdi].segs[ssi].objs[ssoi] = prost::Message::encode_to_vec(&msg);
+                            label_changed = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // 同时改了 ChartDrawableArchive 与 ChartNonStyleArchive 两个对象，必须全量写
-    if chart_title.is_some() || label_changed || chart_labels.is_some() || legend_size.is_some() || legend_color.is_some() {
+    if chart_title.is_some() || label_changed || chart_labels.is_some() || legend_size.is_some() || legend_color.is_some() || style_color.is_some() {
         docs[di].segs[si].objs[oi] = new_bytes;
         write::save_docs(src, dst, &docs)?;
     } else {
