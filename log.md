@@ -900,3 +900,11 @@ message ASTNodeArchive {
 - 直接改 #1220771 的 `char_properties.font_size=120`：`kn props` 读回 120，**但导出画面标题字号不变**
 - **结论：标题字号由母版控制**，本地改 char/para 层都被母版覆盖
 - `docs/text-style-path.zh-CN.md` 补了这轮发现
+
+## 2026-12-03 21:21 · 母版样式：text-style 不支持，需要专门路径
+
+- `text-style … "master:标题" --size 120` 报 `KN.SlideArchive 不是文本对象`
+- 原因：母版对象是 `KN.SlideArchive`，不是 `TSWP.StorageArchive`
+- 要改母版的标题样式，得先找到母版里的占位符（`KN.PlaceholderArchive`）→ 它的 `owned_storage` → `table_para_style`
+- 这是三层间接寻址，`text-style` 目前只支持一层（ref → storage）
+- 结论：母版样式修改需要**新命令**，不是现有命令能做的
