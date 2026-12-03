@@ -604,60 +604,37 @@ pub fn list(path: &str, json_out: bool) -> Result<usize, String> {
         // 位置/尺寸：在 super.super（DrawableArchive）里
         let mut pos = None;
         let mut size = None;
-        if let Ok(nodes) = crate::iwa::pb_parse_nodes(b.as_slice()) {
-            // 找 geometry 相关字段（可能嵌套）
-            fn find_geom(buf: &[u8], depth: usize) -> (Option<(f32, f32)>, Option<(f32, f32)>) {
-                if depth > 3 { return (None, None) }
-                let Ok(nodes) = crate::iwa::pb_parse_nodes(buf) else { return (None, None) };
-                let mut p = None; let mut s = None;
-                for n in nodes.iter() {
-                    if let crate::iwa::NodeValue::Bytes(v) = &n.value {
-                        // 6 = geometry（DrawableArchive 的常见位置）
-                        if n.field == 6 {
-                            if let Ok(g) = crate::iwa::pb_parse_nodes(v.as_slice()) {
-                                for x in g.iter() {
-                                    if x.field == 1 {
-                                        if let crate::iwa::NodeValue::Bytes(pv) = &x.value {
-                                            if let Ok(pn) = crate::iwa::pb_parse_nodes(pv.as_slice()) {
-                                                let mut px = 0.0; let mut py = 0.0;
-                                                for y in pn.iter() {
-                                                    match (&y.value, y.field) {
-                                                        (crate::iwa::NodeValue::F32(z), 1) => px = f32::from_le_bytes(*z),
-                                                        (crate::iwa::NodeValue::F32(z), 2) => py = f32::from_le_bytes(*z),
-                                                        _ => {}
-                                                    }
-                                                }
-                                                p = Some((px, py));
-                                            }
-                                        }
-                                    } else if x.field == 2 {
-                                        if let crate::iwa::NodeValue::Bytes(sv) = &x.value {
-                                            if let Ok(sn) = crate::iwa::pb_parse_nodes(sv.as_slice()) {
-                                                let mut sw = 0.0; let mut sh = 0.0;
-                                                for y in sn.iter() {
-                                                    match (&y.value, y.field) {
-                                                        (crate::iwa::NodeValue::F32(z), 1) => sw = f32::from_le_bytes(*z),
-                                                        (crate::iwa::NodeValue::F32(z), 2) => sh = f32::from_le_bytes(*z),
-                                                        _ => {}
-                                                    }
-                                                }
-                                                s = Some((sw, sh));
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        let (p2, s2) = find_geom(v, depth + 1);
-                        if p.is_none() { p = p2; }
-                        if s.is_none() { s = s2; }
+        // geometry 路径：shape.f1(DrawableArchive).f1(geometry).f1(pos)/f2(size)
+        fn read_pt(buf: &[u8]) -> (f32, f32) {
+            let mut x = 0.0; let mut y = 0.0;
+            if let Ok(ns) = crate::iwa::pb_parse_nodes(buf) {
+                for n in ns.iter() {
+                    if let crate::iwa::NodeValue::F32(z) = &n.value {
+                        if n.field == 1 { x = f32::from_le_bytes(*z); }
+                        if n.field == 2 { y = f32::from_le_bytes(*z); }
                     }
                 }
-                (p, s)
             }
-            let _ = nodes;
-            let (p, s) = find_geom(b, 0);
-            pos = p; size = s;
+            (x, y)
+        }
+        if let Ok(nodes) = crate::iwa::pb_parse_nodes(b.as_slice()) {
+            for n in nodes.iter() {
+                if n.field != 1 { continue }
+                let crate::iwa::NodeValue::Bytes(v1) = &n.value else { continue };
+                let Ok(n1) = crate::iwa::pb_parse_nodes(v1.as_slice()) else { continue };
+                for m in n1.iter() {
+                    if m.field != 1 { continue }
+                    let crate::iwa::NodeValue::Bytes(v2) = &m.value else { continue };
+                    let Ok(n2) = crate::iwa::pb_parse_nodes(v2.as_slice()) else { continue };
+                    for g in n2.iter() {
+                        if g.field == 1 {
+                            if let crate::iwa::NodeValue::Bytes(pv) = &g.value { pos = Some(read_pt(pv.as_slice())); }
+                        } else if g.field == 2 {
+                            if let crate::iwa::NodeValue::Bytes(sv) = &g.value { size = Some(read_pt(sv.as_slice())); }
+                        }
+                    }
+                }
+            }
         }
         rows.push((*id, name.to_string(), pos, size));
     }
