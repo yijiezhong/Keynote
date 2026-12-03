@@ -1620,3 +1620,21 @@ ChartDrawableArchive
 
 **决定**：这个方向单轮成本太高（每轮只能试一两个字段）。
 **建议**：需要你提供「有标签 / 无标签」的对照样本，diff 一次就能定位。
+
+## 2026-12-03 23:45 · 追踪到 ChartSeriesStyleArchive.f10000（3169 字节）
+
+**引用链**：
+```
+ChartArchive.f17 (×6) → ChartSeriesStyleArchive
+  f1 = 25 字节
+  f10000 = 3169 字节（大 blob）
+  f10001 = 1
+  f10002 = 1
+```
+
+**labels 可能在 ChartSeriesStyleArchive.f10000 里**（每个系列一个）。
+
+**分析**：f10000 有 3169 字节，需要解析内部结构才能定位 labels 字段。
+单轮成本较高（需要递归解析 + 逐字段试）。
+
+**结论**：这条线需要「有/无标签」的对照样本才高效。
