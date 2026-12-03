@@ -793,6 +793,15 @@ pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, St
     let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
     let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
     let tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    // 文本格的字符串存在 TableDataList（list_type=3）的 string 字段里，用 Cell 头的值当 key
+    let mut text_map: std::collections::HashMap<u32, String> = std::collections::HashMap::new();
+    for (_id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TST.TableDataList") { continue }
+        let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
+        for e in &tdl.entries {
+            if let Some(sv) = &e.string { text_map.insert(e.key, sv.clone()); }
+        }
+    }
     let mut n = 0usize;
     for (ri, row) in tile.row_infos.iter().enumerate() {
         let offs = row.cell_offsets.as_ref().unwrap_or(&row.cell_offsets_pre_bnc);
@@ -810,8 +819,17 @@ pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, St
             let cell = &buf[s..end];
             if cell.len() < 16 { continue }
             let val = i32::from_le_bytes([cell[12], cell[13], cell[14], cell[15]]);
+            // 05 03 = textCellType，值是文本 key
+            let is_text = cell[1] == 0x03;
+            let text = if is_text { text_map.get(&(val as u32)).cloned().unwrap_or_default() } else { String::new() };
             if json_out {
-                println!("{{\"row\":{},\"column\":{},\"int\":{},\"bytes\":{}}}", ri + 1, c + 1, val, cell.len());
+                if is_text {
+                    println!("{{\"row\":{},\"column\":{},\"text\":{},\"bytes\":{}}}", ri + 1, c + 1, serde_json::to_string(&text).unwrap_or_default(), cell.len());
+                } else {
+                    println!("{{\"row\":{},\"column\":{},\"int\":{},\"bytes\":{}}}", ri + 1, c + 1, val, cell.len());
+                }
+            } else if is_text {
+                println!("R{}C{} = {:?}（{} 字节，文本）", ri + 1, c + 1, text, cell.len());
             } else {
                 println!("R{}C{} = {}（{} 字节）", ri + 1, c + 1, val, cell.len());
             }
