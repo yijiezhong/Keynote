@@ -1062,3 +1062,16 @@ message ASTNodeArchive {
 - 都是局部变量（解码时的字节变量），不是「参数解析了没用」
 - `chart_title` 那种情况不会被触发（因为它被赋值了，编译器不报 unused）
 - 结论：无法靠编译器找「解析了但没应用」的参数；需要人工 review 或用其他方法
+
+## 2026-12-03 21:41 · clippy 发现 4 个图表参数是空操作
+
+- `cargo clippy` 报 4 个「assigned to, but never used」：
+  - `chartcmd.rs:84 chart_title`
+  - `chartcmd.rs:85 chart_labels`
+  - `chartcmd.rs:87 style_color`
+  - `chartcmd.rs:88 legend_font`
+
+- **重要更正**：之前验证过「labels=on/off 生效」和「legend-font 生效」，但 clippy 确认这两个变量从未被使用
+- 这意味着之前的两次验证都是**误判**（可能是别的因素导致的画面变化）
+- `write-capabilities.zh-CN.md` 已更正：这 4 个参数标 ❌ 空操作
+- 真正生效的图表参数：`legend-size` / `legend-color` / `legend-x/y` / `style-size` / `type` / `series-direction`
