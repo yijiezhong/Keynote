@@ -1033,3 +1033,13 @@ message ASTNodeArchive {
 - 说明 wrap 在 Keynote 里也会自动换行（表格布局强制），off 不起作用
 - `write-capabilities.zh-CN.md`：wrap 从 ⚠️ 改为 ❌ 不生效
 - 样本已存入 `tests/samples/长文字表格样本.key`
+
+## 2026-12-03 21:39 · 查明 chart title 不生效的真因（空操作）
+
+查 `src/chartcmd.rs` 源码：
+
+
+- 所以 `chart … title=on/off` 是**空操作**——参数被接受了但完全没应用
+- 这不是「渲染不明显」，而是**代码漏了应用逻辑**
+- 尝试用 Keynote AppleScript 显示标题来反推字段，但 chart 对象没有 title 属性（properties 只有 position/height/width）
+- `write-capabilities.zh-CN.md` 标注为 ❌ 空操作
