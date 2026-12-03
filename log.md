@@ -1938,3 +1938,21 @@ ChartSeriesStyleArchive.f10000:
 **继续用**：strings + proto 对照 + 二分法（已验证有效）。
 
 **已产出**：`docs/keynote-architecture.zh-CN.md`（181 行，记录 42 个 framework、字段语义、方法、待解问题）。
+
+## 2026-12-04 01:45 · legend=on/off 也无效（f20 不是图例开关）
+
+**尝试**：`chart … legend=on` / `legend=off` → 改 `ChartNonStyle.f10000.f20`
+（proto 名 `tschchartinfodefaultshowlegend`）。
+
+**结果**：导出 PNG 均无变化（样本原本就没有图例，on 也没让它出现）。
+
+**结论**：`f20` 不是图例显示开关（或需要别的字段配合）。
+
+**累计**：图表参数盲试已排除
+- f21 → title ✅（唯一成功的）
+- f30 / f53 / f22-f28 / f20 → 均无效
+- f19 → label-color ✅（唯一成功的）
+
+**成功率 2/8**。其余字段的语义可能与 proto 名字不完全对应，或需要多字段组合。
+
+**决定**：保留 `legend` 参数（无害），文档标注 ❌。

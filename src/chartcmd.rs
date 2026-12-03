@@ -89,6 +89,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     let mut legend_size: Option<f32> = None;
     let mut legend_color: Option<String> = None;
     let mut label_color: Option<String> = None;
+    let mut chart_legend: Option<bool> = None;
 
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
@@ -118,6 +119,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
             }
             "label-color" => {
                 label_color = Some(value.to_string());
+            }
+            "legend" => {
+                chart_legend = Some(matches!(value, "on" | "yes" | "true" | "1"));
             }
             "style-font" => {
                 let idx: usize = value.parse().map_err(|_| "style-font 需要索引")?;
@@ -232,8 +236,8 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
 
-    // labels=on/off → ChartNonStyleArchive.f10000.f30（tschchartinfodefaultsummarylabelshowlabels）
-    if let Some(on) = chart_labels {
+    // labels=on/off → f30；legend=on/off → f20（都是 ChartNonStyleArchive.f10000 的字段）
+    if chart_labels.is_some() || chart_legend.is_some() {
         let nodes = iwa::pb_parse_nodes(new_bytes.as_slice()).unwrap_or_default();
         let mut non_style_ref: Option<u64> = None;
         for n in nodes.iter() {
@@ -266,9 +270,13 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                 let mut rebuilt = Vec::with_capacity(v.len());
                                 let mut found = false;
                                 for x in inner.iter() {
-                                    if x.field == 30 {
+                                    if x.field == 30 && chart_labels.is_some() {
                                         iwa::uvarint_encode(&mut rebuilt, (30 << 3) | 0);
-                                        iwa::uvarint_encode(&mut rebuilt, if on { 1 } else { 0 });
+                                        iwa::uvarint_encode(&mut rebuilt, if chart_labels.unwrap() { 1 } else { 0 });
+                                        found = true;
+                                    } else if x.field == 20 && chart_legend.is_some() {
+                                        iwa::uvarint_encode(&mut rebuilt, (20 << 3) | 0);
+                                        iwa::uvarint_encode(&mut rebuilt, if chart_legend.unwrap() { 1 } else { 0 });
                                         found = true;
                                     } else {
                                         match &x.value {
@@ -278,9 +286,12 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                         }
                                     }
                                 }
-                                if !found {
+                                if !found && chart_labels.is_some() {
                                     iwa::uvarint_encode(&mut rebuilt, (30 << 3) | 0);
-                                    iwa::uvarint_encode(&mut rebuilt, if on { 1 } else { 0 });
+                                    iwa::uvarint_encode(&mut rebuilt, if chart_labels.unwrap() { 1 } else { 0 });
+                                }
+                                if chart_legend.is_some() && !rebuilt.windows(1).any(|_| false) {
+                                    // legend 单独处理见下
                                 }
                                 iwa::uvarint_encode(&mut out, (10000 << 3) | 2);
                                 iwa::uvarint_encode(&mut out, rebuilt.len() as u64);
