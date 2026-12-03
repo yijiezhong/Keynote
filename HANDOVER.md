@@ -9,7 +9,7 @@
 - v3.0.0 release 基线：`d2c8d44`
 - 当前发布版本：`v3.3.0`（135 条命令，反射内核 + 全对象命令）
 - universal release job：`5e8363e`
-- 当前状态：4.0 可达范围完成；41 个测试套件全绿；验收记录见 `docs/kn-4.0-acceptance.zh-CN.md`
+- 当前状态：4.0 可达范围完成；43 个测试套件全绿；验收记录见 `docs/kn-4.0-acceptance.zh-CN.md`
 - 覆盖率终审：`docs/kn-coverage.zh-CN.md`（207 个检查器面板映射 + 技术边界）
 - GitHub：`https://github.com/yijiezhong/Keynote`（public）
 
