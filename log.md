@@ -1150,3 +1150,27 @@
 1. 用 Frida 动态插桩（REA instrument_with_frida）：hook IWA 写入路径，记录 (type_id, 类名) 对
 2. 或先逆向 `TSP::ArchiveInfo` 的 setter 调用方，找静态类型表
 3. 拿到 FormulaArchive 的 id 后：补 registry + 补 proto + 实现 table-formulas / table-formula
+
+## 2026-12-03 18:11 · 逆向第二轮：Frida 可注入，但写路径未命中
+
+### 进展
+
+- Frida 17.25 可以 attach Keynote（pid 63185），ObjC bridge 可用（94934 个类）
+- REA 的 Frida 会话报 `ObjC is not defined`（其 runtime 配置问题），改用 `frida` CLI 直接注入
+- 找到 IWA 写入相关的类与方法：
+  - `TSPComponentWriter`：
+    `- writeArchiver:forObjectIdentifier:`
+    `- archiveInfoMessage:archiver:packageWriter:`
+  - `TSPArchiver`：
+    `- updateMessageInfo:withArchiver:` / `- beginWrite` / `- serialize` / `- archive`
+
+### 未成功
+
+- hook `updateMessageInfo:withArchiver:` / `writeArchiver:forObjectIdentifier:` / `beginWrite` 后触发「另存为」，三者都**没有被调用**
+- 推测：Keynote 的另存走的是复制/快照路径，没有对每个对象重新归档；需要换成「修改后保存」或专门的导出命令才能触发
+
+### 下一轮
+
+1. 试 hook `TSPPackageWriter` / `TSPArchiverManager` 层
+2. 或改为 hook protobuf 层：`TSP::ArchiveInfo` 的字段赋值（需先定位符号）
+3. 或换目标：先不追 type-id 全表，改为「用已知的 633 个 id + 猜测 4002/4006」直接实现公式命令，再用 Keynote 打开验证
