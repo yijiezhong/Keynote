@@ -639,3 +639,37 @@ pub fn outline(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>>
     Ok(())
 }
 
+
+/// 全局文字替换：遍历所有 TSWP.StorageArchive，把 text 里的 old 换成 new。
+pub fn replace_text(src: &str, dst: &str, old: &str, new: &str) -> Result<usize, Box<dyn std::error::Error>> {
+    use prost::Message;
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let mut hits = 0usize;
+    let mut targets: Vec<(usize, usize, usize)> = Vec::new();
+    for (id, (t, _b)) in &map {
+        if crate::schema::type_name(*t) != Some("TSWP.StorageArchive") { continue }
+        if let Some((di, si, oi)) = write::find_object(&docs, *id, "") {
+            targets.push((di, si, oi));
+        }
+    }
+    for (di, si, oi) in targets {
+        let bytes = docs[di].segs[si].objs[oi].clone();
+        let Ok(mut st) = <tswp::StorageArchive as Message>::decode(bytes.as_slice()) else { continue };
+        let mut changed = false;
+        for s in st.text.iter_mut() {
+            if s.contains(old) {
+                *s = s.replace(old, new);
+                changed = true;
+                hits += 1;
+            }
+        }
+        if changed {
+            docs[di].segs[si].objs[oi] = st.encode_to_vec();
+        }
+    }
+    if hits > 0 {
+        write::save_docs(src, dst, &docs)?;
+    }
+    Ok(hits)
+}
