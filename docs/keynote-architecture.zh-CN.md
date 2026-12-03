@@ -1,0 +1,181 @@
+# Keynote 架构与逆向成果索引
+
+日期：2026-12-04
+用途：记录 Keynote Creator Studio 的内部结构分析成果，方便以后重用
+方法：strings + proto 对照 + 动态验证（二分法）
+
+## 一、应用结构
+
+```
+/Applications/Keynote Creator Studio.app   （686 MB）
+  Contents/MacOS/Keynote                    585 KB   ← 启动器，逻辑很少
+  Contents/Frameworks/                      42 个 framework
+```
+
+**关键**：主二进制只有 585 KB，真正的逻辑全在 frameworks 里。
+
+## 二、核心 framework 对照表
+
+| Framework | 二进制大小 | 负责 | 对应 proto |
+|---|---|---|---|
+| **TSCalculationEngine** | — | 公式计算引擎 | `TSCEArchives.proto` |
+| **TSCharts** | 32 MB | 图表 | `TSCHArchives*.proto` |
+| **TSTables** | — | 表格 | `TSTArchives.proto` |
+| **TSDrawables** | — | 图形/图片/形状 | `TSDArchives*.proto` |
+| **TSPersistence** | — | IWA 包格式 | `TSPArchives*.proto` |
+| **TSStyles** | — | 样式系统 | `TSSArchives*.proto` |
+| **TSAccessibility** | — | 无障碍 | `TSAArchives.proto` |
+| **TSApplication** | — | 应用主体 | `TSKArchives.proto` |
+
+**Keynote 专属**（不在 Frameworks 里，在 app 的 PlugIns 或主二进制）：
+- `KNArchives.proto`（幻灯片/母版/转场）
+- `KNCommandArchives.proto`（编辑命令）
+
+## 三、已确认的字段语义
+
+### 3.1 图表（TSCharts）
+
+**ChartNonStyleArchive.f10000**（ext，`TSCH.Generated.ChartNonStyleArchive`）：
+
+| 字段 | proto 名 | 语义 | 验证 |
+|---|---|---|---|
+| f20 | `tschchartinfodefaultshowlegend` | 显示图例 | 未试 |
+| **f21** | `tschchartinfodefaultshowtitle` | **显示标题** | ✅ 实测（title=on 后标题出现） |
+| f22 | `tschchartinfodefaultskiphiddendata` | 跳过隐藏数据 | 未试 |
+| f30 | `tschchartinfodefaultsummarylabelshowlabels` | 显示摘要标签 | 写入成功但画面不变 |
+| f43 | `tschchartinfosummarylabelshowlabels` | 显示摘要标签（另一层） | 未试 |
+
+**ChartSeriesStyleArchive.f10000**：
+
+| 字段 | proto 名 | 语义 | 验证 |
+|---|---|---|---|
+| **f19** | （未在 proto 找到） | **数据标签颜色**（0=黑 1=白） | ✅ 实测 |
+| f50 | `tschchartseriesshowserieslabels` | 显示系列标签 | 未试 |
+| f53 | `tschchartseriesshowvaluelabels` | 显示值标签 | 试了无效 |
+| f100/101 | `showlabelsinfront` | 标签在前 | 未试 |
+
+**结构**：
+```
+ChartDrawableArchive
+  f10000 = ChartArchive
+    f7 = grid（数据网格）
+    f10 = Reference → ChartNonStyleArchive
+    f17 = Reference[] → ChartSeriesStyleArchive（每系列一个）
+```
+
+### 3.2 表格（TSTables）
+
+**TableDataList.listType**（关键——曾经搞错过）：
+
+| 值 | 含义 | 用途 |
+|---|---|---|
+| 1 | STRING | 文本 |
+| **2** | **FORMAT** | 数字格式（`table-format` 用这个） |
+| **3** | **FORMULA** | **公式**（`table-formula` 必须用这个！） |
+| 4 | STYLE | 样式 |
+
+**曾踩坑**：`table-formulas` / `table-formula` 一直查 `list_type=2`，
+所以永远读不到、写不进公式。改成 3 就好了。
+
+**单元格字节布局**：
+
+| 类型 | 字节数 | 标记 | 说明 |
+|---|---|---|---|
+| 数字 | 36 | `05 02` | 值在 12-15（int32） |
+| 文本 | 20/24/28 | `05 03` | 12-15 是文本 key |
+| 日期 | 24 | `05 03` | 本质是文本格（缓存显示） |
+| 公式 | 40 | `05 02` | 数字格 + 尾部 4 字节公式 key |
+| 条件高亮 | 44 | — | +8 字节样式引用 |
+
+**公式 AST**（`TSCE.FormulaArchive.ast_node_array`）：
+
+```
+NODE0 type=67（COLON_TRACT）→ 范围
+NODE1 type=16（FUNCTION）→ fn_index=168 是 SUM
+```
+
+### 3.3 文字（TSWP）
+
+**样式寻址的层次**：
+
+```
+slide:N/title                    → KN.PlaceholderArchive
+  super.owned_storage            → TSWP.StorageArchive
+    table_para_style.entries[0]  → TSWP.ParagraphStyleArchive（字号等）
+    table_char_style             → TSWP.CharacterStyleArchive（字符样式）
+```
+
+**关键**：Keynote 改样式是「**新建样式对象 + 改引用**」，不是改原样式。
+直接改原样式会被忽略（共享对象）。
+
+### 3.4 幻灯片（KN）
+
+**SlideStyleArchive.f11（slide_properties）**：
+
+```
+f1 = fill（背景填充）
+  f1 = color（纯色）
+  f2 = gradient（渐变）
+    f1 = type（0=Linear）
+    f2 = stops[]（渐变色标）
+    f3 = opacity
+    f5 = anglegradient
+```
+
+**渐变问题**（未解）：kn 构造的渐变 Keynote 不渲染，但**复制样本文件再改内容可以**。
+判断为「文件级渐变状态」，静态构造改不动。
+
+## 四、逆向方法（验证有效）
+
+### 4.1 strings 快速定位
+
+```bash
+strings /Applications/Keynote\ Creator\ Studio.app/Contents/Frameworks/TSCharts.framework/Versions/A/TSCharts \
+  | grep -i "label.*shown\|show.*label"
+```
+
+**这次就是这么找到 6 个 labels 字段的**（比 Ghidra 分析 32MB 二进制快得多）。
+
+### 4.2 proto 对照
+
+`proto/` 目录下有 100+ 个 `.proto` 文件（从 Keynote 的符号表还原）。
+`strings` 出的字段名与 proto 字段名**完全一致**（全小写），可以交叉验证。
+
+### 4.3 二分法动态验证
+
+定位未知字段的有效方法：
+
+1. 先大范围改（如 f18-f25 全改 0）看有没有效果
+2. 有效果就逐半缩小（f18-f21 → f18/f19/f20/f21）
+3. 用**导出 PNG 的 md5 差异**作为客观判据（比肉眼看可靠）
+
+`label-color`（f19）就是这么两步定位的。
+
+### 4.4 对比法
+
+在 Keynote UI 里手动操作 → 保存 → `kn diff` 看改了什么。
+
+**注意**：AppleScript 不支持的操作（如设渐变背景）就不能用这个方法。
+
+## 五、工具选择
+
+| 工具 | 适用 | 限制 |
+|---|---|---|
+| **strings** | 快速找符号/字段名 | 只能找字符串 |
+| **proto 对照** | 确认字段编号和语义 | 需要已有 proto |
+| **二分法** | 定位未知字段 | 需要能导出验证 |
+| **对比法** | 看 Keynote 自己怎么做 | 需要 AppleScript 支持 |
+| **Ghidra/REA** | 全量反汇编 | 32MB 二进制很慢（330 秒超时） |
+| **Hopper** | — | ❌ 无法授权（REA 缺 entitlement） |
+
+**结论**：大多数场景用 **strings + proto + 二分法** 就够了，不需要全量反汇编。
+
+## 六、待解问题（记录备查）
+
+| 问题 | 已排除 | 需要什么 |
+|---|---|---|
+| 图表 labels 显示/隐藏 | f30 / f53 / f22-f28 / f21 | 对照样本（有/无标签） |
+| 图表 legend-font | — | 对照样本（隶书/黑体图例） |
+| 渐变背景凭空创建 | 10 个方向 | 新思路（文件级状态） |
+| 日期自定义格式 | — | 架构限制（缓存文本） |
+| 公式计算 | — | 架构限制（Keynote 不重算） |
