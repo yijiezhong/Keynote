@@ -1592,3 +1592,18 @@ ChartDrawableArchive
 
 **这是第一个从「空操作」修复成功的图表参数。**
 剩下的 labels / legend-font / style-color 可以用同样的方法继续挖。
+
+## 2026-12-03 23:35 · labels 字段未找到（不在 series non-style 的 f10001-3）
+
+**尝试**：把 `ChartSeriesNonStyleArchive` 的 f10001/f10002/f10003 全改为 0 → 导出：
+**数据标签仍然显示**（17/55/26…）。
+
+**结论**：这三不是 labels 开关。
+
+**已排除**：
+- ChartNonStyleArchive.f10000.f21 → 确认是 **title**（已修复）
+- ChartSeriesNonStyleArchive.f10001-3 → 不是 labels
+- AppleScript 的 chart 对象没有 labels 属性（无法对比法）
+
+**下一步**：labels 可能在 ChartNonStyle 的别的 f2x 字段，或在 ChartArchive 的更深层。
+需要在**有 labels 和没有 labels 的两个文件**之间做完整 diff（需要新样本）。
