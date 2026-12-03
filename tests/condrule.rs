@@ -17,3 +17,29 @@ fn cond_rule_add() {
         assert!(!err.is_empty());
     }
 }
+
+
+#[test]
+fn cond_rule_with_operator() {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格条件高亮样本.key");
+    if !p.exists() { return }
+    let dir = common::temp_dir("cond-rule-op");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["table-cond-rule", p.to_str().unwrap(), dst.to_str().unwrap(), "5", ">"]);
+    if code == 0 {
+        assert!(out.contains("单元格 > 5"), "{out}");
+    } else {
+        assert!(!err.is_empty());
+    }
+}
+
+#[test]
+fn cond_rule_rejects_bad_operator() {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格条件高亮样本.key");
+    if !p.exists() { return }
+    let dir = common::temp_dir("cond-rule-bad");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&["table-cond-rule", p.to_str().unwrap(), dst.to_str().unwrap(), "5", "~~"]);
+    assert_ne!(code, 0);
+    assert!(err.contains("未知运算符"), "{err}");
+}

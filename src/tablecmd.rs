@@ -710,7 +710,7 @@ pub fn list_cond_rules(path: &str, _ref_str: &str) -> Result<usize, String> {
 }
 
 /// 给表格添加一条「等于某值」的条件高亮规则（复制现有规则结构，只改阈值）。
-pub fn add_cond_rule(src: &str, dst: &str, threshold: f64) -> Result<usize, String> {
+pub fn add_cond_rule(src: &str, dst: &str, threshold: f64, op: &str) -> Result<usize, String> {
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let mut docs2 = write::load_docs(src)?;
@@ -721,12 +721,27 @@ pub fn add_cond_rule(src: &str, dst: &str, threshold: f64) -> Result<usize, Stri
         let Some(rules) = set.rules.as_mut() else { continue };
         let Some(first) = rules.rule.first().cloned() else { continue };
         let mut r = first;
-        // 改谓词里的 NUMBER 节点
+        // 比较运算符 → AST 节点类型
+        let cmp = match op {
+            "=" | "==" | "eq" => crate::tsce::ast_node_array_archive::AstNodeType::EqualToNode,
+            ">" | "gt" => crate::tsce::ast_node_array_archive::AstNodeType::GreaterThanNode,
+            ">=" | "ge" => crate::tsce::ast_node_array_archive::AstNodeType::GreaterThanOrEqualToNode,
+            "<" | "lt" => crate::tsce::ast_node_array_archive::AstNodeType::LessThanNode,
+            "<=" | "le" => crate::tsce::ast_node_array_archive::AstNodeType::LessThanOrEqualToNode,
+            "!=" | "ne" => crate::tsce::ast_node_array_archive::AstNodeType::NotEqualToNode,
+            other => return Err(format!("未知运算符：{other}（支持 = > >= < <= !=）")),
+        } as i32;
+        // 改谓词里的 NUMBER 与比较节点
         if let Some(p) = r.predicate.as_mut() {
             if let Some(f) = p.formula.as_mut() {
                 for n in f.ast_node_array.ast_node.iter_mut() {
                     if n.ast_node_type == crate::tsce::ast_node_array_archive::AstNodeType::NumberNode as i32 {
                         n.ast_number_node_number = Some(threshold);
+                    }
+                    // 把旧的等于节点换成目标比较节点
+                    let is_cmp = n.ast_node_type >= 7 && n.ast_node_type <= 12;
+                    if is_cmp {
+                        n.ast_node_type = cmp;
                     }
                 }
             }

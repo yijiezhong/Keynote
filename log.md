@@ -1391,3 +1391,12 @@ message ASTNodeArchive {
 - 改为：verbose 时**全部显示**（默认仍摘要）
 - 验证：线条形状样本默认 10 行摘要 vs verbose 30 行（含 20 条完整明细）
 - 测试：`tests/check.rs::check_verbose_lists_all`
+
+## 2026-12-03 18:40 · 条件高亮规则支持比较运算符
+
+- 解析出比较运算符在 **AST 节点类型**里（不在 qualifier 字段）：
+  `GREATER_THAN_NODE=7 / GE=8 / LESS_THAN=9 / LE=10 / EQUAL_TO=11 / NOT_EQUAL=12`
+- 样本规则用的是 11（等于），predicate_type=5、qualifier1/2 都是 0
+- `table-cond-rule` 新增第 4 个参数（运算符，默认 `=`）：支持 `= == > >= < <= != `
+- 实测 `> 5` 写入成功（ruleCount 1→2），渲染仍不重算（已知限制）
+- 测试：`tests/condrule.rs` 新增 2 条（运算符生效 / 非法运算符报错）

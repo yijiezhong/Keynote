@@ -697,10 +697,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("table-cond-rule") => {
-            if args.len() < 4 { eprintln!("用法: kn table-cond-rule <src> <dst> <阈值>"); std::process::exit(2); }
+            if args.len() < 4 { eprintln!("用法: kn table-cond-rule <src> <dst> <阈值> <运算符，默认 =>"); std::process::exit(2); }
             let th: f64 = args[3].parse().map_err(|_| "阈值需要数字")?;
-            let n = tablecmd::add_cond_rule(&args[1], &args[2], th).map_err(|e| e.to_string())?;
-            println!("已写出 {}（新增规则，阈值={th}，改动 {n} 组）", args[2]);
+            let op = args.get(4).cloned().unwrap_or_else(|| "=".to_string());
+            let n = tablecmd::add_cond_rule(&args[1], &args[2], th, &op).map_err(|e| e.to_string())?;
+            println!("已写出 {}（新增规则：单元格 {op} {th}，改动 {n} 组）", args[2]);
             Ok(())
         }
         Some("check") => {
