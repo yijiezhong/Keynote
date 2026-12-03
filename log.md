@@ -2304,3 +2304,20 @@ shape.1.1.2 = size
 **实测**：`del-table … 1 7031029` → 表格消失（只剩页脚）✓
 
 **同样的转换逻辑也适用于 del-image / del-chart**（它们的 ident 是 drawable 本身，不用转）。
+
+## 2026-12-04 05:30 · 第 20 轮：push 到 NAS 成功
+
+**推送**：`46af105..cca28ed  main -> main`
+
+**remote**：`ssh://gitcommiter@nas/volume2/gitrepos/Keynote.git`
+
+**注意**：SSH 有 post-quantum 警告（服务端需要升级），但不影响推送。
+
+**本轮累计推送内容**（从上次 push 到现在）：
+- 图表参数修复（title / label-color / legend-*）
+- 7 个新命令（shapes / slides / del-image / del-chart / del-table / dup-image / dup-chart）
+- 逆向文档（keynote-architecture 350+ 行）
+- 交接记录更新
+- 测试临时目录清理修复
+
+**下次 push**：第 40 轮。
