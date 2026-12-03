@@ -729,3 +729,15 @@ message ASTNodeArchive {
 - 但导出 PNG 与原始完全相同（sha256 一致）——Keynote 渲染图片时**不读这个字段**
 - 结论：这不是「没写对路径」，而是「写了但渲染不认」。图片位置可能由 `SlideArchive.drawables` 的布局约束或画廊条目控制
 - 图片样式/几何的完整状态：只有 `opacity` 生效，border/shadow/x/y/w/h/angle 全不生效
+
+## 2026-12-03 20:59 · 发现缺口：没有 insert-shape 命令
+
+- 想对比「形状几何生效 / 图片不生效」，需要一个含形状的样本
+- 查了现有 9 个样本：线条形状样本的形状是「线条」（`type: lineTo` 路径数据），不是可寻址的 ShapeArchive
+- 查命令：只有 `insert-image` / `insert-image-paste`，**没有 `insert-shape`**
+- 结论：无法从命令行插入形状对象（需要构造完整的 TSD.ShapeArchive + 注册样式表）
+
+### 这是一个真实缺口
+
+用户想「新建一张图 + 一个形状 + 一段文字」的 deck，现在只能用 Keynote 手工加形状，再用 kn 改属性。
+- 已记入 `docs/read-capabilities.zh-CN.md` 的已知缺口
