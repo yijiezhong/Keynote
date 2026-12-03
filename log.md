@@ -1350,3 +1350,10 @@ message ASTNodeArchive {
 - 样本内容：1 条规则，样式 #7033487，谓词 3 个 AST 节点（LINKED_CELL_REF_NODE + 比较）
 - 新增 `kn table-cond-rules <deck>`：列出条件高亮规则
 - 测试：`tests/condrules.rs`
+
+## 2026-12-03 18:37 · 条件高亮规则写入（结构生效，渲染未变）
+
+- 新增 `kn table-cond-rule <src> <dst> <阈值>`：复制现有规则、改谓词里的 NUMBER 节点值、追加到 rules
+- 实测：ruleCount 从 1 变 2，`table-cond-rules` 能读回两条（样式同为 #7033487，谓词各 3 节点）
+- 但导出 PNG 与原始**完全相同**——新规则没有改变渲染（可能规则优先级/重新计算机制）
+- 测试：`tests/condrule.rs`

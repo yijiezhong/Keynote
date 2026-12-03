@@ -708,3 +708,37 @@ pub fn list_cond_rules(path: &str, _ref_str: &str) -> Result<usize, String> {
     if total == 0 { println!("文档里没有条件高亮规则"); } else { println!("共 {total} 组规则"); }
     Ok(total)
 }
+
+/// 给表格添加一条「等于某值」的条件高亮规则（复制现有规则结构，只改阈值）。
+pub fn add_cond_rule(src: &str, dst: &str, threshold: f64) -> Result<usize, String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let mut docs2 = write::load_docs(src)?;
+    let mut done = 0usize;
+    for (id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TST.ConditionalStyleSetArchive") { continue }
+        let Ok(mut set) = <crate::tst::ConditionalStyleSetArchive as Message>::decode(b.as_slice()) else { continue };
+        let Some(rules) = set.rules.as_mut() else { continue };
+        let Some(first) = rules.rule.first().cloned() else { continue };
+        let mut r = first;
+        // 改谓词里的 NUMBER 节点
+        if let Some(p) = r.predicate.as_mut() {
+            if let Some(f) = p.formula.as_mut() {
+                for n in f.ast_node_array.ast_node.iter_mut() {
+                    if n.ast_node_type == crate::tsce::ast_node_array_archive::AstNodeType::NumberNode as i32 {
+                        n.ast_number_node_number = Some(threshold);
+                    }
+                }
+            }
+        }
+        rules.rule.push(r);
+        set.rule_count = rules.rule.len() as u32;
+        if let Some((di, si, oi)) = write::find_object(&docs2, *id, "") {
+            docs2[di].segs[si].objs[oi] = set.encode_to_vec();
+            done += 1;
+        }
+    }
+    if done == 0 { return Err("找不到条件高亮规则（样本里没有 ConditionalStyleSetArchive）".into()) }
+    write::save_docs(src, dst, &docs2)?;
+    Ok(done)
+}
