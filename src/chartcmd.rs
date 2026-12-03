@@ -898,7 +898,15 @@ pub fn set_axis_style(
                                 f.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&c));
                                 changed = true;
                             } else if let Ok(mut c) = iwa::pb_parse_nodes(cb) {
-                                // 29 字节结构：尝试在内部找 20 字节颜色子节点
+                                // 29 字节结构：颜色在 f3/f4/f5（实测），先试这个
+                                for ch in c.iter_mut() {
+                                    let val = match ch.field { 3 => Some(rgb.0), 4 => Some(rgb.1), 5 => Some(rgb.2), 6 => Some(1.0), _ => None };
+                                    if let Some(v) = val {
+                                        ch.value = iwa::NodeValue::F32(v.to_le_bytes());
+                                        changed = true;
+                                    }
+                                }
+                                // 兼容：如果内部还有 20 字节颜色子节点，也改
                                 for ch in c.iter_mut() {
                                     if let iwa::NodeValue::Bytes(inner) = &ch.value {
                                         if inner.len() == 20 {
