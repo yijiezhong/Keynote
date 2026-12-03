@@ -1926,3 +1926,15 @@ ChartSeriesStyleArchive.f10000:
 
 **决定**：labels 继续盲试效率太低，转做「Keynote 逆向分析」——这是用户明确的下一步目标。
 把已发现的 proto 字段语义整理成文档，方便以后重用。
+
+## 2026-12-04 01:35 · REA 深度分析受阻（Hopper 无权限、Ghidra 太慢）
+
+**尝试**：
+1. `open_binary` TSCharts（32MB universal）→ Hopper provider 报权限错误
+2. `lipo -thin arm64` 提取 thin slice（15MB）→ Ghidra 打开成功
+3. `search_strings "summarylabelshowlabels"` → **超时**（Ghidra 分析 15MB 太慢）
+
+**结论**：REA 的深度反汇编对 15MB+ 的二进制不实用。
+**继续用**：strings + proto 对照 + 二分法（已验证有效）。
+
+**已产出**：`docs/keynote-architecture.zh-CN.md`（181 行，记录 42 个 framework、字段语义、方法、待解问题）。
