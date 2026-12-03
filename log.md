@@ -1075,3 +1075,11 @@ message ASTNodeArchive {
 - 这意味着之前的两次验证都是**误判**（可能是别的因素导致的画面变化）
 - `write-capabilities.zh-CN.md` 已更正：这 4 个参数标 ❌ 空操作
 - 真正生效的图表参数：`legend-size` / `legend-color` / `legend-x/y` / `style-size` / `type` / `series-direction`
+
+## 2026-12-03 21:41 · 确认 4 个空操作参数的修复成本
+
+- 查 `chartcmd.rs`：`labels` / `legend-font` / `style-color` / `title` 只在参数解析处出现
+- `set_data` / `set_series_fill` 也不处理它们——**确认从未实现**
+- 之前「labels=off 无标签」的验证是误判（可能画面上有别的因素在变）
+- 修复需要构造 ext 字段（如 `ChartSeriesNonStyleArchive` 的 f39），涉及嵌套 protobuf 编解码
+- 剩余轮次不足，先记录，不修
