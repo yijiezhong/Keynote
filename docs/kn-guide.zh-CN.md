@@ -227,6 +227,49 @@ cargo build --release
 - `set-table-border` 写入表格样式变体；Keynote 打开后复核边框。
 - `merge-cells` 的行列从 0 开始，和 `set-cell` 的 1 基不同。
 
+
+### 读取表格内容（本轮新增）
+
+```bash
+# 单元格数值（数字格准确；文本格显示文字，同列可能重复）
+./bin/kn table-cells 文件.key table:7031011
+./bin/kn table-cells 文件.key table:7031011 --json
+
+# 表格里的所有文字（不带行列位置，全部列出）
+./bin/kn table-text 文件.key
+./bin/kn table-text 文件.key --json
+
+# 表格里的公式
+./bin/kn table-formulas 文件.key table:7031011
+
+# 公式依赖记录（哪些格参与计算、是否循环）
+./bin/kn table-deps 文件.key
+
+# 条件高亮规则
+./bin/kn table-cond-rules 文件.key
+```
+
+### 写入公式与条件高亮（结构层）
+
+```bash
+# 设置 SUM 公式（行/列从 1 开始，范围为左上到右下）
+./bin/kn table-formula 输入.key 输出.key table:7031011 5 3 sum 1 2 4 2
+
+# 添加条件高亮规则（阈值 + 运算符，运算符默认 =）
+./bin/kn table-cond-rule 输入.key 输出.key 5 ">"
+./bin/kn table-cond-rule 输入.key 输出.key 3
+```
+
+**重要限制**（都是实测确认的，不是没验过）：
+
+| 命令 | 结构 | 渲染 |
+|---|---|---|
+| `table-formula` | ✅ 写入成功、文件能打开、能读回 | ❌ 不计算（单元格显示原值） |
+| `table-cond-rule` | ✅ ruleCount 增加、规则能读回 | ❌ 不重算（背景不变） |
+| `table-cond on/off` | ✅ | ✅ 视觉生效（44↔36 字节） |
+
+公式和条件高亮的渲染都依赖 Keynote 内部的计算引擎重算，而静态改文件不会触发重算。
+
 ---
 
 ## 八、图表 / 图片 / 链接 / 动画 / 转场
