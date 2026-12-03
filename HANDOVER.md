@@ -7,9 +7,9 @@
 - 分支：`main`
 - 当前提交：以 `git log -1 --oneline` 为准
 - v3.0.0 release 基线：`d2c8d44`
-- 当前发布版本：`v3.2.1`（122 条命令，反射内核 + 全对象命令）
+- 当前发布版本：`v3.2.1`（135 条命令，反射内核 + 全对象命令）
 - universal release job：`5e8363e`
-- 当前状态：4.0 可达范围完成；36 个测试套件全绿；验收记录见 `docs/kn-4.0-acceptance.zh-CN.md`
+- 当前状态：4.0 可达范围完成；41 个测试套件全绿；验收记录见 `docs/kn-4.0-acceptance.zh-CN.md`
 - 覆盖率终审：`docs/kn-coverage.zh-CN.md`（207 个检查器面板映射 + 技术边界）
 - GitHub：`https://github.com/yijiezhong/Keynote`（public）
 
@@ -22,6 +22,13 @@
 - 图表图例：`legend-font` / `legend-size` / `legend-color`（定位规则：唯一非 Helvetica 段落样式）
 - 图表样式池：`chart-styles` + `style-font/size/name/color`，数据源是 `ChartArchive.preset` → `ChartStylePreset.paragraph_styles`
 - 文档：`docs/kn-guide.zh-CN.md` 增加「全量命令索引」与「字体能力矩阵」
+- **表格读取**：`table-cells`（数字准确/文本可读）、`table-text`（所有表格文字）
+- **表格公式**：`table-formulas` / `table-formula`（结构读写，渲染不计算）、`table-deps`（依赖记录）
+- **条件高亮规则**：`table-cond-rules` / `table-cond-rule <阈值> [运算符]`（结构读写，渲染不重算）
+- **类型注册表**：`registry [模块|关键字]`，补了 `4002 → TSCE.FormulaArchive`
+- **差异对比增强**：`diff` 改为按 ident 匹配 + 对象字节比较，支持 `--type` / `--page`
+- **修复**：`types` 去掉 30 条截断、`check --verbose` 显示全部明细、`help` 补齐 9 个缺失命令
+- **逆向文档**：`docs/registry-coverage.zh-CN.md`、`docs/verification-status.zh-CN.md`、`docs/verification-protocol.zh-CN.md`、`docs/read-capabilities.zh-CN.md`
 
 ## 快速验收
 
@@ -42,7 +49,7 @@ cargo build --release
 
 ## 当前能力
 
-118 条帮助条目分为：
+135 条帮助条目分为：
 
 | 分组 | 数量 |
 |---|---:|
