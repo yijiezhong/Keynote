@@ -68,7 +68,7 @@ fn usage() {
     println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true]");
     println!("  kn transitions <deck.key> [--json]");
     println!("  kn audit <deck.key>
-  kn stats <deck.key>                      页数/字数统计");
+  kn stats <deck.key> [--json]             页数/字数统计");
     println!("  kn notes <deck.key> [页码] [--json]      读取演讲者备注
   kn check-notes <deck.key> [--require 文本]");
     println!("  kn insert-image-paste <src> <dst> <页码> <图片>");
@@ -590,8 +590,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("stats") => {
-            if args.len() < 2 { eprintln!("用法: kn stats <deck.key>"); std::process::exit(2); }
-            audit::stats(&args[1]).map_err(|e| e.to_string())?;
+            if args.len() < 2 { eprintln!("用法: kn stats <deck.key> [--json]"); std::process::exit(2); }
+            let json = args.iter().any(|a| a == "--json");
+            if json { audit::stats_json(&args[1]).map_err(|e| e.to_string())?; } else { audit::stats(&args[1]).map_err(|e| e.to_string())?; }
             Ok(())
         }
         Some("align") => {

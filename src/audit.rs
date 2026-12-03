@@ -76,7 +76,15 @@ pub fn check_notes(path: &str, requires: &[String]) -> Result<(), String> {
 }
 
 /// 内容统计：页数、对象数、字数分布。
+pub fn stats_json(path: &str) -> Result<(), String> {
+    stats_impl(path, true)
+}
+
 pub fn stats(path: &str) -> Result<(), String> {
+    stats_impl(path, false)
+}
+
+fn stats_impl(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let slides = write::slides(&map);
@@ -98,6 +106,18 @@ pub fn stats(path: &str) -> Result<(), String> {
     }
     let pages = slides.len();
     let avg = if pages > 0 { total_chars / pages } else { 0 };
+    if json {
+        let out = serde_json::json!({
+            "pages": pages,
+            "total_chars": total_chars,
+            "avg_per_page": avg,
+            "max_per_page": per_page.iter().max(),
+            "min_per_page": per_page.iter().min(),
+            "per_page": per_page,
+        });
+        println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
     println!("页数：{pages}");
     println!("字数：{total_chars}（平均每页 {avg}）");
     if let (Some(max), Some(min)) = (per_page.iter().max(), per_page.iter().min()) {
