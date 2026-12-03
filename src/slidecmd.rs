@@ -48,6 +48,7 @@ fn set_gradient(msg: &mut DynamicMessage, hexes: &str, angle: Option<f32>) -> Re
     let mut grad = DynamicMessage::new(grad_md);
     grad.set_field_by_name("type", prost_reflect::Value::EnumNumber(0));
     grad.set_field_by_name("opacity", prost_reflect::Value::F32(1.0));
+    grad.set_field_by_name("advancedGradient", prost_reflect::Value::Bool(false));
     if let Some(a) = angle {
         let ang_field = grad.descriptor().get_field_by_name("anglegradient").ok_or("缺 anglegradient")?;
         let ang_md = match ang_field.kind() {
@@ -78,6 +79,8 @@ fn set_gradient(msg: &mut DynamicMessage, hexes: &str, angle: Option<f32>) -> Re
         c.set_field_by_name("a", prost_reflect::Value::F32(1.0));
         s.set_field(&color_field, prost_reflect::Value::Message(c));
         s.set_field_by_name("fraction", prost_reflect::Value::F32(frac));
+        // inflection 也必须有值，缺它会让 Keynote 打开时卡死
+        s.set_field_by_name("inflection", prost_reflect::Value::F32(0.5));
         Ok(s)
     };
     let s1 = make_stop(c1, 0.0)?;

@@ -417,3 +417,11 @@ message ASTNodeArchive {
 - 说明渐变背景的写入缺关键字段（`TSP.Color.model` 或 gradient 的其它必填项）
 - 已把这一条写进 `docs/verification-status.zh-CN.md` 的「重要限制」，并在指南里标注「渐变背景暂不可靠，用纯色背景」
 - 未修：需要一份「Keynote 自己设的渐变背景」样本做对照
+
+## 2026-12-03 18:55 · 修复 bg-gradient 写坏文件的问题
+
+- 根因：`GradientStop` 缺 `inflection` 字段、`GradientArchive` 缺 `advancedGradient`
+- 补上后：Keynote **能正常打开**（之前卡死 -1712）
+- 但渐变**没有渲染**（背景仍是白的）——fill 可能被主题/母版覆盖
+- 状态：从「写坏文件」进步到「文件安全、但视觉不生效」
+- 测试：`tests/gradient.rs`（至少保证文件有效、check 通过）
