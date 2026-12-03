@@ -644,6 +644,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             chartcmd::list_styles(&args[1], &args[2]).map_err(|e| e.to_string())?;
             Ok(())
         }
+        Some("table-formulas") => {
+            if args.len() < 3 { eprintln!("用法: kn table-formulas <deck> <表格引用>"); std::process::exit(2); }
+            tablecmd::list_formulas(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("table-formula") => {
+            if args.len() < 10 { eprintln!("用法: kn table-formula <src> <dst> <ref> <行> <列> sum <r1> <c1> <r2> <c2>"); std::process::exit(2); }
+            let row: u32 = args[4].parse().map_err(|_| "行不是整数")?;
+            let col: u32 = args[5].parse().map_err(|_| "列不是整数")?;
+            if args[6] != "sum" { return Err("目前只支持 sum".into()) }
+            let r1: u32 = args[7].parse().map_err(|_| "r1 不是整数")?;
+            let c1: u32 = args[8].parse().map_err(|_| "c1 不是整数")?;
+            let r2: u32 = args[9].parse().map_err(|_| "r2 不是整数")?;
+            let c2: u32 = args[10].parse().map_err(|_| "c2 不是整数")?;
+            let key = tablecmd::set_sum_formula(&args[1], &args[2], &args[3], row, col, r1, c1, r2, c2).map_err(|e| e.to_string())?;
+            println!("已写出 {}（R{row}C{col} = SUM({r1},{c1}:{r2},{c2})，公式 key={key}）", args[2]);
+            Ok(())
+        }
         Some("check") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let verbose = args.iter().any(|a| a == "-v" || a == "--verbose");

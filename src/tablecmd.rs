@@ -552,3 +552,108 @@ pub fn set_cond_flag(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, on
     write::save_docs(src, dst, &docs)?;
     Ok(())
 }
+
+/// 列出表格里的公式（TableDataList 条目中带 formula 的）。
+pub fn list_formulas(path: &str, ref_str: &str) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    let mut n = 0usize;
+    for (_id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TST.TableDataList") { continue }
+        let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
+        if tdl.list_type != 2 { continue }
+        for e in &tdl.entries {
+            let Some(f) = &e.formula else { continue };
+            println!(
+                "公式 key={} 节点数={} host=({:?},{:?})",
+                e.key,
+                f.ast_node_array.ast_node.len(),
+                f.host_row,
+                f.host_column
+            );
+            n += 1;
+        }
+    }
+    if n == 0 {
+        println!("表格 {ref_str}（{} 行 × {} 列）里没有公式", tm.number_of_rows, tm.number_of_columns);
+    } else {
+        println!("共 {n} 条公式");
+    }
+    Ok(n)
+}
+
+
+/// 给单元格设置 SUM 公式：=SUM(范围)。
+pub fn set_sum_formula(
+    src: &str, dst: &str, ref_str: &str,
+    row: u32, col: u32,
+    r1: u32, c1: u32, r2: u32, c2: u32,
+) -> Result<u32, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    if row == 0 || row > tm.number_of_rows { return Err(format!("行越界：1..{}", tm.number_of_rows)) }
+    if col == 0 || col > tm.number_of_columns { return Err(format!("列越界：1..{}", tm.number_of_columns)) }
+    let table_id = tm.table_id.clone();
+
+    // 1) 找 DataList（list_type=2），造一条带公式的 entry
+    let mut fmt_tables: Vec<(u64, tst::TableDataList)> = Vec::new();
+    let mut new_key: Option<u32> = None;
+    for (id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TST.TableDataList") { continue }
+        let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
+        if tdl.list_type != 2 || tdl.entries.is_empty() { continue }
+        fmt_tables.push((*id, tdl));
+    }
+    if fmt_tables.is_empty() { return Err("找不到表格数据表（list_type=2）".into()) }
+    let mut formula = crate::table::sum_formula(&table_id, r1, c1, r2, c2);
+    formula.host_row = Some(row - 1);
+    formula.host_column = Some(col - 1);
+    for (_id, tdl) in fmt_tables.iter_mut() {
+        let next = tdl.next_list_id.max(1);
+        tdl.entries.push(tst::table_data_list::ListEntry {
+            key: next,
+            refcount: 1,
+            formula: Some(formula.clone()),
+            ..Default::default()
+        });
+        tdl.next_list_id = next + 1;
+        new_key = Some(next);
+    }
+    let key = new_key.ok_or("构造公式条目失败")?;
+
+    // 2) 写回所有计算表
+    for (dl_id, tdl) in &fmt_tables {
+        if let Some((di, si, oi)) = write::find_object(&docs, *dl_id, "") {
+            docs[di].segs[si].objs[oi] = tdl.encode_to_vec();
+        }
+    }
+
+    // 3) 目标单元格尾部 key 指向新条目
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
+    let mut tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    let row_info = tile.row_infos.get_mut((row - 1) as usize).ok_or("行不存在")?;
+    let offs = row_info.cell_offsets.clone().unwrap_or(row_info.cell_offsets_pre_bnc.clone());
+    let buf = row_info.cell_storage_buffer.clone().unwrap_or(row_info.cell_storage_buffer_pre_bnc.clone());
+    let mut cells = crate::table::split_cells(&buf, &offs, row_info.cell_count);
+    let c = (col - 1) as usize;
+    let Some(Some(cell)) = cells.get_mut(c) else { return Err("该单元格为空".into()) };
+    if cell.len() < 36 { return Err("该单元格不支持公式（需数字格）".into()) }
+    let n = cell.len();
+    cell[n - 4..].copy_from_slice(&key.to_le_bytes());
+    let (nb, no, nc) = crate::table::rebuild_cells(&cells);
+    row_info.cell_storage_buffer = Some(nb);
+    row_info.cell_offsets = Some(no);
+    row_info.cell_count = nc;
+    row_info.cell_storage_buffer_pre_bnc = Vec::new();
+    row_info.cell_offsets_pre_bnc = Vec::new();
+    docs[ti].segs[si].objs[oi] = tile.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(key)
+}

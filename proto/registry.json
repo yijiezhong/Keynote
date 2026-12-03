@@ -333,6 +333,7 @@
  "400": "TSS.StyleArchive",
  "4000": "TSCE.CalculationEngineArchive",
  "4001": "TSCE.FormulaRewriteCommandArchive",
+ "4002": "TSCE.FormulaArchive",
  "4003": "TSCE.NamedReferenceManagerArchive",
  "4004": "TSCE.TrackedReferenceStoreArchive",
  "4005": "TSCE.TrackedReferenceArchive",

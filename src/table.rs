@@ -442,7 +442,7 @@ fn cfuuid_from_string(s: &str) -> Option<tsp::CfuuidArchive> {
     })
 }
 
-fn merge_formula(table_id: &str, r1: u32, c1: u32, r2: u32, c2: u32) -> tsce::FormulaArchive {
+pub fn merge_formula(table_id: &str, r1: u32, c1: u32, r2: u32, c2: u32) -> tsce::FormulaArchive {
     let table_uuid = cfuuid_from_string(table_id).unwrap_or_default();
     let sticky = tsce::ast_node_array_archive::AstStickyBits {
         begin_row_is_absolute: true, begin_column_is_absolute: true,
@@ -640,4 +640,10 @@ pub fn move_col(src: &str, dst: &str, ident: u64, from: u32, to: u32) -> Result<
     docs[di].segs[si].objs[oi] = tile.encode_to_vec();
     write::save_docs(src, dst, &docs)?;
     Ok(())
+}
+
+
+/// SUM(range) 公式（函数索引 168 = SUM）。
+pub fn sum_formula(table_id: &str, r1: u32, c1: u32, r2: u32, c2: u32) -> tsce::FormulaArchive {
+    merge_formula(table_id, r1, c1, r2, c2)
 }

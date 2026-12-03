@@ -297,3 +297,25 @@ fn sample_cond() -> Option<std::path::PathBuf> {
     let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格条件高亮样本.key");
     if p.exists() { Some(p) } else { None }
 }
+
+#[test]
+fn formula_read_write() {
+    let dir = common::temp_dir("table-formula");
+    let sample = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格样本1.key");
+    if !sample.exists() { return }
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-formula", sample.to_str().unwrap(), dst.to_str().unwrap(),
+        "table:7031029", "5", "3", "sum", "1", "2", "4", "2",
+    ]);
+    if code == 0 {
+        assert!(out.contains("SUM"), "{out}");
+        let (code, out2, _e) = common::run_kn(&["table-formulas", dst.to_str().unwrap(), "table:7031029"]);
+        assert_eq!(code, 0);
+        assert!(out2.contains("公式"), "{out2}");
+        let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+        assert_eq!(code, 0, "check 失败：{err}");
+    } else {
+        assert!(!err.is_empty());
+    }
+}

@@ -1232,3 +1232,23 @@ message ASTNodeArchive {
 1. 在 `proto/registry.json` 里把 4002 映射到 `TSCE.FormulaArchive`，重新生成 registry
 2. 构造一个只有 `=1+2` 常量公式的最小 .key，用 Keynote 打开看它认不认
 3. 认了 → 继续补函数/引用节点；不认 → 换 4006 再试
+
+## 2026-12-03 18:26 · 表格公式：registry 补 4002 + 读写命令，但渲染未生效
+
+### 已完成
+
+- `proto/registry.json` 新增 `"4002": "TSCE.FormulaArchive"`（TSCE 段 4000-4011 里空缺的两个之一）
+- `src/table.rs` 里发现 **`merge_formula()` 早已实现**（COLON_TRACT 范围 + FUNCTION 节点，函数索引 168 = SUM），复用它做 `sum_formula()`
+- 新增 `kn table-formulas <deck> <ref>`：列出 TableDataList 里带 formula 的条目（能读回自己写的公式）
+- 新增 `kn table-formula <src> <dst> <ref> <行> <列> sum <r1> <c1> <r2> <c2>`
+- 测试 `tests/table.rs::formula_read_write`
+
+### 未生效
+
+- 写出的文件 Keynote 能正常打开（不崩），`check` 引用完整
+- 但导出 PNG 后目标单元格**仍显示原值**（R5C3=6，没有变成 SUM 结果 83）
+- 推测：只改了 Cell 尾部的「格式 key」，公式格还需要把 Cell 的**值类型**改成 formula、并配套计算引擎的记录
+
+### 结论
+
+需要一份真实公式样本才能确定 Cell 编码（已写入 WAITING.md）
