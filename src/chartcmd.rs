@@ -511,35 +511,19 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         let preset_id = chart.preset.as_ref().map(|r| r.identifier).ok_or("图表没有关联样式预设")?;
         if let Some((_, pb)) = map.get(&preset_id) {
             if let Ok(preset) = <tsch::ChartStylePreset as prost::Message>::decode(pb.as_slice()) {
-                // 目标索引：legend-font 指定的，否则从 LegendStyleArchive.f2 读图例当前用的
-                let idx_from_legend: Option<usize> = chart.chart_style.as_ref().and_then(|cs| {
-                    let (_, cb) = map.get(&cs.identifier)?;
-                    let cbn = iwa::pb_parse_nodes(cb.as_slice()).ok()?;
-                    for n in cbn.iter() {
-                        if n.field == 10000 {
-                            if let NodeValue::Bytes(v) = &n.value {
-                                let inner = iwa::pb_parse_nodes(v.as_slice()).ok()?;
-                                for x in inner.iter() {
-                                    if x.field == 11 {
-                                        if let NodeValue::Bytes(r) = &x.value {
-                                            let rn = iwa::pb_parse_nodes(r.as_slice()).ok()?;
-                                            for y in rn.iter() {
-                                                if y.field == 1 {
-                                                    if let NodeValue::Varint(id) = &y.value {
-                                                        let (_, lb) = map.get(id)?;
-                                                        let lbn = iwa::pb_parse_nodes(lb.as_slice()).ok()?;
-                                                        for z in lbn.iter() {
-                                                            if z.field == 10000 {
-                                                                if let NodeValue::Bytes(lv) = &z.value {
-                                                                    let lin = iwa::pb_parse_nodes(lv.as_slice()).ok()?;
-                                                                    for w in lin.iter() {
-                                                                        if w.field == 2 {
-                                                                            if let NodeValue::Varint(n2) = &w.value { return Some(*n2 as usize); }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
+                // 目标索引：从 chart.preset → ChartStylePreset.f2(legend_style) → LegendStyleArchive.f10000.f2
+                let mut idx_from_legend: Option<usize> = None;
+                if let Ok(preset) = <tsch::ChartStylePreset as prost::Message>::decode(pb.as_slice()) {
+                    if let Some(ls) = &preset.legend_style {
+                        if let Some((_, lb)) = map.get(&ls.identifier) {
+                            if let Ok(lbn) = iwa::pb_parse_nodes(lb.as_slice()) {
+                                for n in lbn.iter() {
+                                    if n.field == 10000 {
+                                        if let NodeValue::Bytes(v) = &n.value {
+                                            if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                                                for x in inner.iter() {
+                                                    if x.field == 2 {
+                                                        if let NodeValue::Varint(z) = &x.value { idx_from_legend = Some(*z as usize); }
                                                     }
                                                 }
                                             }
@@ -549,8 +533,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                             }
                         }
                     }
-                    None
-                });
+                }
                 let idx: usize = legend_font.as_ref().and_then(|s| s.parse().ok()).or(idx_from_legend).unwrap_or(1);
                 if let Some(pref) = preset.paragraph_styles.get(idx) {
                     if let Some((sdi, ssi, ssoi)) = write::find_object(&docs, pref.identifier, "") {
