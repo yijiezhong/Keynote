@@ -2903,3 +2903,31 @@ TSD.DrawableArchive.hyperlink_url = f4
 **和 link 一样的教训**：ident 要先确认类型。
 
 **加测试**：`tests/comment.rs`（1 个用例）。
+
+## 2026-12-04 13:30 · Ghidra 命令行装好了（绕开 MCP 超时）
+
+**用户要求**：把 REA + Ghidra 的超时再增加更长。
+
+**已做**：
+1. REA 的 `ghidra.startup_timeout_ms` 调到**最大**（2147483647 ms ≈ 24.8 天）
+2. `ghidra.decompile_timeout_seconds` 调到最大（2147483 秒 ≈ 24.8 天）
+3. `delivery.agent_result_budget_bytes` 调到 10MB
+
+**但**：`list_strings` **仍超时**——证明瓶颈是 **MCP 客户端（DSH）的 tool timeout**，REA 侧已无限制。
+
+**解决方案**：装 Ghidra 命令行（绕开 MCP）。
+
+**已装**：
+- `brew install ghidra` → Ghidra 12.2（800MB）
+- `brew install openjdk@25`（388MB，Java 25）
+- `analyzeHeadless` 路径：`/opt/homebrew/Cellar/ghidra/12.2/libexec/support/analyzeHeadless`
+- `JAVA_HOME=/opt/homebrew/opt/openjdk@25`
+
+**验证**：`analyzeHeadless -import /tmp/TSCharts-arm64 -noanalysis` **成功**（导入不分析，很快）。
+
+**遇阻**：自定义 Java 脚本（`DumpStrings.java`）报 `ClassNotFoundException`——
+Ghidra 需要脚本在 `ghidra_scripts` 目录**并编译**，或用 Jython `.py`。
+
+**下轮**：
+1. 用 Ghidra 内置脚本（`-postScript` 不带参数，或找内置的导出脚本）
+2. 或用 `.py` 脚本（Ghidra 12.2 可能还要装 Jython）
