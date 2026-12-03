@@ -1105,3 +1105,11 @@ message ASTNodeArchive {
 - 样本 20 个（tests/samples/）
 
 - WAITING.md 补了第二轮收尾说明，剩余三项待用户配合（公式样本 / Hopper 权限 / 渐变样本）
+
+## 2026-12-03 21:52 · 收到公式样本 + 写操作指导
+
+- 找到 `tests/samples/表格公式样本.key`（489KB）
+- 初步分析：13 个 FormulaOwnerDependencies、5 个 CellRecordTile
+- **关键发现：40 字节单元格**（R3C2/R5C2），比普通数字格多 4 字节，很可能是公式格
+- 写 `docs/HOWTO-用户操作指导.zh-CN.md`：Hopper 权限 + 渐变样本的详细步骤
+- `table-formulas` 读不到公式——说明公式可能内联在 Cell 里，不在 TableDataList
