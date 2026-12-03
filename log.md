@@ -2975,3 +2975,18 @@ Error processing variable 'Choose File Location Save' in headless mode
 - 所有需要的字段信息都拿到了
 
 **决定**：Ghidra 深分析**暂缓**（投入产出比低）。
+
+## 2026-12-04 14:00 · chart type 用字符串名（不是数字）
+
+**测试**：`kn chart … type=2` → `Error: "未知图表类型：2"`
+
+**说明**：`chart` 的 `type` 参数用**字符串名**，不是数字：
+```
+column / bar / line / area / pie / stacked-column / stacked-bar /
+scatter / mixed / two-axis / column3d / bar3d / line3d / area3d /
+pie3d / donut / radar / bubble / multi-* ...
+```
+
+**正确用法**：`type=column`。
+
+**这是设计如此**（不是 bug）——用中文名更直观。
