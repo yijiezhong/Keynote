@@ -273,6 +273,38 @@ cargo build --release
 ---
 
 
+
+## ⚠️ 危险操作黑名单（实测确认，会破坏画面）
+
+这几种操作**数据层面正常**（`check` 通过、字段能读回），但**渲染会坏**。用之前务必先备份。
+
+| 命令 | 症状 | 安全替代 |
+|---|---|---|
+| `image … border=#RRGGBB` | 图片**不再渲染**（deck 里还在，导出看不见） | 不用边框 |
+| `image … shadow=true` | 同上 | 不用阴影 |
+| `slide … "master:名" bg-gradient=…` | 曾导致 Keynote 打开卡死 | 用纯色 `bg=#RRGGBB` |
+
+### 不生效（不会坏，但看不到效果）
+
+| 命令 | 情况 |
+|---|---|
+| `table-style … v-align=` / `padding=` | 写入成功，画面不变 |
+| `text-style … --outline` | 同上 |
+| `table-formula` | 公式写入成功，不参与计算 |
+| `table-cond-rule` | 规则写入成功，不触发重算 |
+
+### 生效但渲染有瑕疵
+
+| 命令 | 瑕疵 |
+|---|---|
+| `text-style … --emphasis dot/circle` | 强调符号渲染成字母（「d d d」/「c c c」） |
+
+### 使用前的三条建议
+
+1. **改图片属性前先 `kn images <deck>`** —— 一个 deck 里可能有母版图、背景图、内容图，改错对象会得出错误结论
+2. **破坏性操作在副本上做** —— `cp 原文件.key /tmp/work.key`，改完确认没问题再替换
+3. **改完立即 `kn check` + 导出一张 PNG 目检** —— `check` 只能验证结构，验证不了渲染
+
 ## 从零创建一个演示文稿（六种基础对象）
 
 ```bash
