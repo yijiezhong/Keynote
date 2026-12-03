@@ -1997,3 +1997,23 @@ ChartSeriesStyleArchive.f10000:
 1. 用 `kn insert-image` + 预制的形状 PNG
 2. 或者用 kn 的 XML/proto 层直接改形状的 path（复杂）
 3. 或者在 Keynote UI 里手动改
+
+## 2026-12-04 02:15 · REA 超时问题：Ghidra 分析 15MB 二进制超出 MCP 客户端超时
+
+**已做**：把 `ghidra.startup_timeout_ms` 从 30 分钟调到 **2 小时**（7200000 ms），
+`delivery.agent_result_budget_bytes` 调到 1MB。
+
+**重新 open_binary + binary_overview → 仍超时**。
+
+**原因分析**：
+- REA 的 `startup_timeout` 只控制 Ghidra 启动，**不控制 MCP 客户端的等待**
+- DSH 的 MCP 客户端有自己的 tool timeout（REA 无法控制）
+- `binary_overview` 需要等 Ghidra 完成全量分析（15MB 二进制可能要几十分钟）
+
+**替代方案**：
+1. **strings**（秒级，已证明够用——找字段名/ObjC 方法都靠它）
+2. **Ghidra 后台分析**：open_binary 后等它分析完，再调 `list_strings`（如果 MCP 超时短就不行）
+3. **Ghidra 命令行**：本机没装（REA 内置的不在 PATH）
+
+**结论**：深反汇编（Ghidra 全量分析）在 MCP 架构下不实用。
+**继续用**：strings + proto + 二分法（这三样已经解决了 title 和 label-color）。
