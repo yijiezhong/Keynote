@@ -714,3 +714,10 @@ message ASTNodeArchive {
 - 导出 PNG 与上轮**完全相同**（sha256 一致）——边框和阴影都没出现
 - 结论：图片样式里只有 `opacity` 生效，`stroke` / `shadow` 写了但渲染不认
 - `write-capabilities.zh-CN.md`：这两条标 ❌ 不生效
+
+## 2026-12-03 20:57 · 验证图片几何（不生效）
+
+- `image … x=50 y=50 w=600 h=200`：写入成功（无新样式）
+- 导出 PNG 与之前**完全相同**（sha256 一致）——位置和尺寸都没变
+- **结论：图片样式里只有 `opacity` 生效**，border/shadow/几何全部不生效
+- 这条与表格的 v-align/padding 类似：字段写了但渲染不读
