@@ -2389,3 +2389,14 @@ shape.1.1.2 = size
 - `save_docs` / `save_rewrite` 的读取错误带路径
 
 **剩余**：`File::create` 的错误（目标目录不存在/磁盘满）仍不带路径。
+
+## 2026-12-04 06:40 · 写操作错误也统一了
+
+**改**：`save_docs` / `save_rewrite_data` / `save_rewrite` 的 `File::create` 错误。
+
+**效果**：
+```
+Error: "无法写入 /nonexistent-dir/out.key.tmp（目录不存在/磁盘满/无权限？）：No such file or directory (os error 2)"
+```
+
+**现在读写两个方向的错误都带路径了**。
