@@ -990,3 +990,9 @@ message ASTNodeArchive {
 - 配合上一轮发现的「用占位符 ident 改母版样式」，形成完整工作流：
   1. `kn master deck.key "master:名"` → 看占位符 ident
   2. `kn text-style deck.key out.key "object:1221432" --size 140`
+
+## 2026-12-03 21:33 · 指南补「改母版文字样式」工作流
+
+- 新增小节：母版样式不能用 `master:名` 改，要先 `kn master` 查占位符 ident
+- 附三步示例 + 原理解释（新建 ParagraphStyleArchive + 改引用）
+- 附「幻灯片标题 vs 母版标题」对照表
