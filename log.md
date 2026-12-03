@@ -694,3 +694,9 @@ message ASTNodeArchive {
 - 强调符号确实加上去了（位置正确、数量对应每个字符），但**渲染成字母**而不是点/圈
 - 推测：中文字体缺少强调符号字形，Keynote 回退到显示 fallback 字符
 - `write-capabilities.zh-CN.md` 标「✅ 生效但渲染成字母」
+
+## 2026-12-03 20:53 · 图片属性验证受阻（样本缺样式表）
+
+- `kn image 画廊样本.key … image:2655892 opacity=0.3` 报 `找不到样式表`
+- 画廊样本的图片是画廊条目（GalleryItem），不是普通图片对象，可能没有独立样式表
+- `write-capabilities.zh-CN.md` 标「无法验证」，需要一份「普通图片 + 有样式表」的样本
