@@ -3422,3 +3422,14 @@ lock / aspect-locked / accessibility / title-hidden / caption-hidden / flip-h / 
 start-time / end-time / poster-time / volume / autoplay /
 plays-across-slides / audio-only / loop
 ```
+
+## 2026-12-04 19:50（新 goal 第 25 轮）· gallery 正常（样本无画廊）
+
+**测试**：`kn gallery 标准验证样本.key` → 「文档里没有图片画廊」
+
+**说明**：命令正常（样本没有画廊对象）。
+
+**画廊命令**：
+- `kn gallery <deck>` — 列出画廊
+- `kn gallery-add <src> <dst> <画廊ident> <图片>` — 加图
+- `kn gallery-remove <src> <dst> <画廊ident> <索引>` — 删图
