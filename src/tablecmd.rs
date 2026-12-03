@@ -819,8 +819,8 @@ pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, St
             let cell = &buf[s..end];
             if cell.len() < 16 { continue }
             let val = i32::from_le_bytes([cell[12], cell[13], cell[14], cell[15]]);
-            // 05 03 = textCellType，值是文本 key
-            let is_text = cell[1] == 0x03;
+            // 05 03 = textCellType；也可能落在其它字节布局，用长度兜底（20/24/28 字节为文本格）
+            let is_text = cell[1] == 0x03 || matches!(cell.len(), 20 | 24 | 28) && cell[0] == 0x05;
             let text = if is_text { text_map.get(&(val as u32)).cloned().unwrap_or_default() } else { String::new() };
             if json_out {
                 if is_text {
@@ -829,7 +829,11 @@ pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, St
                     println!("{{\"row\":{},\"column\":{},\"int\":{},\"bytes\":{}}}", ri + 1, c + 1, val, cell.len());
                 }
             } else if is_text {
-                println!("R{}C{} = {:?}（{} 字节，文本）", ri + 1, c + 1, text, cell.len());
+                if text.is_empty() {
+                    println!("R{}C{} = <文本 key={}>（{} 字节）", ri + 1, c + 1, val, cell.len());
+                } else {
+                    println!("R{}C{} = {:?}（{} 字节，文本）", ri + 1, c + 1, text, cell.len());
+                }
             } else {
                 println!("R{}C{} = {}（{} 字节）", ri + 1, c + 1, val, cell.len());
             }
