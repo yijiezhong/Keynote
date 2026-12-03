@@ -1341,3 +1341,12 @@ message ASTNodeArchive {
 - 实测两份条件高亮样本：新增 11、仅左 7、修改 8（含 Tile 6172→6332 字节）
 - **附带发现**：条件高亮样本里有一个 `TST.ConditionalStyleSetArchive`（之前扫 types 时没注意到）——这才是条件高亮的规则对象
 - 测试：`tests/diff.rs`
+
+## 2026-12-03 18:35 · 重大发现：条件高亮有独立的规则对象（之前漏看了）
+
+- 用增强后的 `kn diff` 发现条件高亮样本里有一个 `TST.ConditionalStyleSetArchive`（#7033485）
+- 之前 `kn types | grep conditional` 返回 0，是因为 types 只输出前 20 条类型（被截断），漏看了
+- 结构：`ruleCount` + `rules.rule[]`（每条含 `cell_style` 引用 + `predicate`（含 formula AST））
+- 样本内容：1 条规则，样式 #7033487，谓词 3 个 AST 节点（LINKED_CELL_REF_NODE + 比较）
+- 新增 `kn table-cond-rules <deck>`：列出条件高亮规则
+- 测试：`tests/condrules.rs`

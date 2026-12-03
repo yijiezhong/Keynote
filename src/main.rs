@@ -690,6 +690,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             tablecmd::list_dependencies(&args[1], &ref_str).map_err(|e| e.to_string())?;
             Ok(())
         }
+        Some("table-cond-rules") => {
+            if args.len() < 2 { eprintln!("用法: kn table-cond-rules <deck>"); std::process::exit(2); }
+            let ref_str = args.get(2).cloned().unwrap_or_default();
+            tablecmd::list_cond_rules(&args[1], &ref_str).map_err(|e| e.to_string())?;
+            Ok(())
+        }
         Some("check") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let verbose = args.iter().any(|a| a == "-v" || a == "--verbose");

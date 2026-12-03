@@ -685,3 +685,26 @@ pub fn list_dependencies(path: &str, _ref_str: &str) -> Result<usize, String> {
     if n == 0 { println!("文档里没有公式依赖记录"); } else { println!("共 {n} 个依赖块"); }
     Ok(n)
 }
+
+/// 列出条件高亮规则（TST.ConditionalStyleSetArchive）。
+pub fn list_cond_rules(path: &str, _ref_str: &str) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let mut total = 0usize;
+    for (id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TST.ConditionalStyleSetArchive") { continue }
+        let Ok(set) = <crate::tst::ConditionalStyleSetArchive as Message>::decode(b.as_slice()) else { continue };
+        let rules = set.rules.as_ref().map(|r| r.rule.len()).unwrap_or(0);
+        println!("条件高亮 #{id}：ruleCount={} rules={}", set.rule_count, rules);
+        if let Some(rs) = &set.rules {
+            for (i, r) in rs.rule.iter().enumerate() {
+                let style = r.cell_style.identifier;
+                let nodes = r.predicate.as_ref().map(|p| p.formula.as_ref().map(|f| f.ast_node_array.ast_node.len()).unwrap_or(0)).unwrap_or(0);
+                println!("  [{i}] 样式 #{style}，谓词节点 {nodes} 个");
+            }
+        }
+        total += 1;
+    }
+    if total == 0 { println!("文档里没有条件高亮规则"); } else { println!("共 {total} 组规则"); }
+    Ok(total)
+}
