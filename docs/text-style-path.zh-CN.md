@@ -51,10 +51,28 @@ text                 ← 纯文本内容
 
 **结论：标题字号由母版控制**，改幻灯片本地样式（无论 char 还是 para 层）都会被母版覆盖。
 
+## 三层寻址也不通（本轮）
+
+母版 `master:标题` 的结构：
+
+```
+SlideArchive
+  owned_drawables:
+    #1221432  kKindTitlePlaceholder   ← 标题占位符
+      super.owned_storage = #1221431
+        table_para_style.entries[0].object = #1220770  (ParagraphStyleArchive)
+```
+
+把 #1220770 的 `char_properties.font_size` 改成 140：
+- `kn props` 读回确认 140
+- 导出 PNG **标题字号仍然不变**
+
+**说明字号还有更深一层来源**（可能是 `SlideArchive.bodyParagraphStyles` 或 `titlePlaceholder` 字段）。
+
 ## 所以
 
 | 想改什么 | 可行吗 |
 |---|---|
 | 正文样式（`slide:1/body`） | ✅ 用 `text-style` |
 | 标题样式（`slide:1/title`） | ❌ 本地改动无效，需改母版 |
-| 改母版的标题样式 | ❌ `text-style … "master:标题"` 报「不是文本对象」；需要专门命令做三层寻址 |
+| 改母版的标题样式 | ❌ 三层寻址（占位符 #1221432 → storage #1221431 → para_style #1220770）改字号后仍不生效 |
