@@ -804,8 +804,10 @@ pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, St
             let e = if (c + 1) * 2 + 1 < offs.len() {
                 u16::from_le_bytes([offs[(c + 1) * 2], offs[(c + 1) * 2 + 1]]) as usize
             } else { buf.len() };
-            if s >= e || e > buf.len() { continue }
-            let cell = &buf[s..e];
+            if s >= e { continue }
+            // offs 末尾可能没有边界，限制单格最多 512 字节
+            let end = e.min(buf.len()).min(s + 512);
+            let cell = &buf[s..end];
             if cell.len() < 16 { continue }
             let val = i32::from_le_bytes([cell[12], cell[13], cell[14], cell[15]]);
             if json_out {

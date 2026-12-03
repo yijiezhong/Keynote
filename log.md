@@ -502,3 +502,10 @@ message ASTNodeArchive {
 - 实现：解 Tile 的 cell_offsets / cell_storage_buffer，数字格取偏移 12-15 的 int32
 - 与导出的 PNG 对照一致（R1C1=2、R2C2=6 …）
 - 测试：`tests/tablecells.rs`
+
+## 2026-12-03 19:14 · 修 table-cells 的单元格边界误判
+
+- 发现某格读出 65403 字节——offs 末尾没有边界，把整个剩余 buffer 都算进去了
+- 修复：单格最多取 512 字节（正常格 36/44 字节）
+- 验证：条件高亮样本表头读出 43/45/5/5，与图上显示一致，共 20 格
+- 测试：`tests/tablecells.rs` 新增 1 条（表头值 + 无超长格）

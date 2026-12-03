@@ -19,3 +19,15 @@ fn table_cells_json() {
     assert_eq!(code, 0);
     assert!(out.lines().any(|l| l.starts_with('{') && l.contains("\"int\"")), "{out}");
 }
+
+#[test]
+fn table_cells_cond_sample() {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/表格条件高亮样本.key");
+    if !p.exists() { return }
+    let (code, out, err) = common::run_kn(&["table-cells", p.to_str().unwrap(), "table:7032013"]);
+    assert_eq!(code, 0, "{err}");
+    // 表头第一格应为 43
+    assert!(out.contains("R1C1 = 43"), "{out}");
+    // 不应出现超长单元格（>512 字节的误判）
+    assert!(!out.contains("65403"), "{out}");
+}
