@@ -6,7 +6,7 @@ fn usage() {
     println!();
     println!("用法：");
     println!("  kn list   <deck.key>             列出 zip 条目");
-    println!("  kn verify <deck.key>             IWA / 段 / 对象 / slides 统计");
+    println!("  kn verify <deck.key> [--json]    IWA / 段 / 对象 / slides 统计");
     println!("  kn text   <deck.key> [关键字]    按对象提取可见字符串");
     println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字");
     println!("  kn types  <deck.key> [条数] [--json]  对象类型计数（默认全量）
@@ -920,7 +920,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("verify") | Some("info") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            legacy::verify(p)
+            let json = args.iter().any(|a| a == "--json");
+            if json { legacy::verify_json(p).map_err(|e| e.to_string())?; Ok(()) } else { legacy::verify(p) }
         }
         Some("list") => {
             let p = args.get(1).ok_or("缺少文件")?;

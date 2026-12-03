@@ -246,7 +246,15 @@ pub fn count_tree(idents: &std::collections::HashMap<u64, (u64, Vec<u8>)>, root:
     n
 }
 
+pub fn verify_json(path: &str) -> Result<(), Box<dyn std::error::Error>> {
+    verify_impl(path, true)
+}
+
 pub fn verify(path: &str) -> Result<(), Box<dyn std::error::Error>> {
+    verify_impl(path, false)
+}
+
+fn verify_impl(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     let f = File::open(&path)?;
     let mut zip = zip::ZipArchive::new(f)?;
     let mut names = Vec::new();
@@ -254,7 +262,7 @@ pub fn verify(path: &str) -> Result<(), Box<dyn std::error::Error>> {
         names.push(zip.by_index(i)?.name()?.to_string());
     }
     let iwa: Vec<String> = names.iter().filter(|n| n.ends_with(".iwa")).cloned().collect();
-    println!("entries={} iwa={}", names.len(), iwa.len());
+    if !json { println!("entries={} iwa={}", names.len(), iwa.len()); }
 
     // ident → (type, object bytes)；段内只有第一个对象有 ident（ArchiveInfo.identifier）
     let mut idents: std::collections::HashMap<u64, (u64, Vec<u8>)> = std::collections::HashMap::new();
@@ -285,8 +293,10 @@ pub fn verify(path: &str) -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     }
-    println!("segments={segments} objects={objects}");
-    println!("document.iwa raw={doc_raw} unwrapped={doc_unwrapped}");
+    if !json {
+        println!("segments={segments} objects={objects}");
+        println!("document.iwa raw={doc_raw} unwrapped={doc_unwrapped}");
+    }
 
     // 页序：优先 slideTree.slides（扁平），否则 root_slide_node（M6.x 树形）
     use prost::Message;
@@ -304,7 +314,17 @@ pub fn verify(path: &str) -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     }
-    println!("show_slides={slides}");
+    if json {
+        let out = serde_json::json!({
+            "entries": names.len(), "iwa": iwa.len(),
+            "segments": segments, "objects": objects,
+            "document_raw": doc_raw, "document_unwrapped": doc_unwrapped,
+            "slides": slides,
+        });
+        println!("{}", serde_json::to_string_pretty(&out)?);
+    } else {
+        println!("show_slides={slides}");
+    }
     Ok(())
 }
 
