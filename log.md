@@ -1098,3 +1098,11 @@
 另测：改样式表里唯一的非 Helvetica 段落样式（图例样式）的 font_size → 画面也不变；但改同一对象的 font_name 确实生效（图例变隶书）
 
 结论：图表字体的可靠能力只有 `legend-font`（字体名）；`legend-size`/`legend-color` 在样本 6/7 上验证过，但在样本 8 的图例样式上不生效，情况依样本而异。`style-*` 仍无效。
+
+## 2026-12-03 17:38 · 表格公式：结构调研（缺样本）
+
+- `TSCE.FormulaArchive`：AST_node_array（公式语法树）+ host_column/host_row（宿主单元格）
+- `TSCE.FormulaOwnerDependenciesArchive`：依赖记录（16 字段），样本里出现过 13 个，但那是依赖关系不是公式本体
+- `TST.TableModelArchive` 无直接的 formula 字段（只有 hidden_state_formula_owner 与 conditional_style_formula_owner_id）
+- 扫了 80 份 AIDoc deck：**没有一个含 `TSCE.FormulaArchive`**，样例库没有公式表格
+- 结论：要实现表格公式，需要一份「单元格里设了公式（如 =SUM(B2:B4)）」的 .key 样本
