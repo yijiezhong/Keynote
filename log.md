@@ -3278,3 +3278,15 @@ fill / header-fill（填充）
 - `table-sort` / `table-cell` / `table-cells` / `table-formula`：**ref 字符串**（object:7031029）
 
 **这是 kn 的不一致之处**，但都可用。
+
+## 2026-12-04 18:00（新 goal 第 12 轮）· table-formula 生效（SUM 结果正确）
+
+**测试**：`kn table-formula 表格样本1.key out.key object:7031029 5 2 sum 1 1 4 1`
+→ 「R5C2 = SUM(1,1:4,1)，公式 key=2」
+→ `table-cells` 验证：R5C2 = **69**
+
+**验证**：SUM(1,1:4,1) = 列 1 的 R1-R4 = 2+4+7+56 = **69** ✓
+
+**说明**：`table-formula` 完全可用（kn 自算结果写入）。
+
+**公式命令的参数格式**：`object:7031029`（ref 字符串），不是裸 ident。
