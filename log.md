@@ -1079,3 +1079,11 @@
 - 单条验证需要人工逐次打开+导出，25 条约 25 分钟，且每张图只能看出「有没有变」，看不出「哪个元素变」
 - 决定：停在已确认的分组结论（idx 0-4 → 标题/图例/数据标签；idx 20-24 → 轴刻度/轴标题/类别标签），不再逐条建表
 - 清理：删除扫描脚本与临时产物
+
+## 2026-12-03 17:35 · 修复：export-png 的 Keynote 打开逻辑
+
+- 问题：`export-png` 对未打开的文档报「无法打开（-2700）」，但手工 osascript open 同一文件可以成功
+- 根因：旧脚本「按名匹配 → open + delay 3 → 再匹配」，Keynote 激活未完成时 open 失败且不重试
+- 修复：改为「先关闭同名残留文档 → open → delay 4 → 确认文档数 > 0 → 导出 document 1」
+- 验证：`export-png /tmp/e1.key` 成功导出 1 张 PNG
+- 测试：`tests/e2e.rs::export_png_with_retry`（#[ignore]，需 Keynote）

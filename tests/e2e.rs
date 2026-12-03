@@ -92,3 +92,14 @@ fn new_capabilities_combine() {
     let (code, _o, err) = common::run_kn(&["check", final_path.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+#[ignore = "需要 Keynote 本体"]
+fn export_png_with_retry() {
+    let dir = common::temp_dir("export-retry");
+    let sample = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/图表图例字体8.key");
+    if !sample.exists() { return }
+    let out = dir.join("png");
+    let (code, _o, err) = common::run_kn(&["export-png", sample.to_str().unwrap(), out.to_str().unwrap(), "40"]);
+    assert_eq!(code, 0, "{err}");
+}

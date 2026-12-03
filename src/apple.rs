@@ -557,28 +557,19 @@ on run argv
 	set baseName to do shell script "basename " & quoted form of inPath
 	tell application "Keynote"
 		activate
-		delay 0.5
-		set d to missing value
+		delay 1
+		-- 关闭同名残留文档，避免 open 返回 -2700
 		repeat with x in documents
-			if name of x is baseName then
-				set d to x
-				exit repeat
-			end if
-		end repeat
-		if d is missing value then
 			try
-				open POSIX file inPath
-				delay 3
+				if name of x is baseName then close x saving no
 			end try
-			repeat with x in documents
-				if name of x is baseName then
-					set d to x
-					exit repeat
-				end if
-			end repeat
-		end if
-		if d is missing value then error "无法打开：" & baseName
-		export d to POSIX file outPath as PDF
+		end repeat
+		delay 0.5
+		open POSIX file inPath
+		delay 4
+		set n to count documents
+		if n is 0 then error "打开后没有文档：" & baseName
+		export document 1 to POSIX file outPath as PDF
 		delay 1
 	end tell
 	return "ok"
