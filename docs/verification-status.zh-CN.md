@@ -44,7 +44,7 @@
 | `registry` | 能按模块/片段过滤列出映射 |
 | `gallery-add` | 结构写入了，但样本里没有可加的 GalleryItem |
 | `chart-styles` | 能列出预设的 25 条段落样式 |
-| `chart … style-*` | 改了但画面不变（预设路线也验证失败） |
+| `chart … style-*` | ✅ 改预设 idx 0-4 后数据标签变大（干净环境重验） |
 | `diff --type/--page` | 输出正确，但没有多页样本可对照 |
 
 ## C 档：未验证
@@ -62,7 +62,7 @@
 
 1. **公式不计算**：`table-formula` 写进去但单元格显示原值
 2. **条件高亮不重算**：`table-cond-rule` 改了规则但背景不变
-3. **图表标题/轴标签字体改不动**：改 `paragraph_styles` 无效，改预设也无效
+3. **图表文字样式的索引需要试**：改 `ChartArchive.paragraph_styles` 无效，必须改 `chart.preset` 指向的 `ChartStylePreset.paragraph_styles`；索引与元素的对应关系未建表（idx 0-4 实测影响数据标签）
 5. **表头行/列共享样式时改不出区别**：样本 1 的 `header_row_text_style` 与 `header_column_text_style` 指向同一对象（#1611107），所以改哪个结果都一样。命令本身正确，要验证表头列需要一个真有独立表头列的表格
 4. **`slide bg-gradient` 不渲染**：已修复「写坏文件」（补了 `inflection` / `advancedGradient`），Keynote 能正常打开，但渐变**不显示**（背景仍白）——fill 可能被主题覆盖。暂用纯色背景 `bg=#RRGGBB`
 
