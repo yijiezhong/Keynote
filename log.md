@@ -836,3 +836,11 @@ message ASTNodeArchive {
 - `write-capabilities.zh-CN.md`：图片几何 ❌ → ✅ 实测
 - 图片边框/阴影之前也测的错对象，标回 ⚠️ 待重验
 - 教训：改图片前必须先用 `kn images` 确认 ident（一个 deck 里可能有多张图，包括母版图）
+
+## 2026-12-03 21:12 · 图片 border/shadow 会让图片消失
+
+- 用正确 ident（1222514）只改 `border=\"#FF0000\"` → 导出画面里**蓝色方块不见了**
+- 但 `kn images` 显示图片还在（pos 100,400）、`check` 引用完整性 OK
+- 说明："改 border 会让图片不渲染"，不是"不生效"这么轻——属于**破坏性副作用**
+- 阴影同样（之前一起测时也消失）
+- `write-capabilities.zh-CN.md` 标注为 ❌ **会导致图片不渲染**
