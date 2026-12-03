@@ -378,3 +378,28 @@ message ShapeArchive {
 
 **成本**：需要知道每种形状的精确路径参数（比例、控制点）。
 **务实**：暂不做——API 层用 AppleScript 不方便，proto 层改路径成本高。
+
+## 十六、图例样式属性（GSSPChartLegendStyleProperties）
+
+从 nm 提取，只有 **5 个**属性：
+
+| ObjC 属性 | proto 字段 | 语义 |
+|---|---|---|
+| `mDefaultFill` | f1 | 图例填充 |
+| `mDefaultLabelParagraphStyleIndex` | **f2** | **图例文字段落样式索引**（`legend-font` 已实现） |
+| `mDefaultOpacity` | f3 | 图例透明度 |
+| `mDefaultShadow` | f4 | 图例阴影 |
+| `mDefaultStroke` | f5 | 图例描边 |
+
+**关键**：**没有独立的 `legend-size` / `legend-color` 字段**！
+
+字号和颜色都在**段落样式**（`TSWP.ParagraphStyleArchive`）里。
+
+**所以**：
+- `legend-size` = 先改图例段落样式的 `char_properties.font_size`
+- `legend-color` = 先改图例段落样式的 `char_properties.font_color`
+
+**正确做法**：
+1. 从 `LegendStyleArchive.f2` 拿到段落样式索引
+2. 在 `ChartStyleArchive` 的 stylesheet 里按索引找到 `TSWP.ParagraphStyleArchive`
+3. 改它的字号/颜色（用 `text-style` 同类逻辑）
