@@ -1247,3 +1247,21 @@ style 只有 152 字节，结构与我预想的不同（stops 的编码模式不
 已回滚改动。**结论**：字节补丁需要先精确解析 stops 的字节位置，不能靠猜测模式。
 
 **下一步**：用 `pb_parse_nodes` 完整解析 style 的结构，找到 stops 的确切偏移，再做插入。
+
+## 2026-12-03 22:34 · 渐变字节结构：摸到 fill 层
+
+用 `pb_parse_nodes` 逐层解析渐变样本的 SlideStyle：
+
+```
+SlideStyle (128 字节)
+  f1  = super (16 字节)
+  f10 = override_count (varint 1)
+  f11 = slide_properties (106 字节)
+         f1 = fill (104 字节)      ← 目标在这一层
+```
+
+从 SlideStyle 到 fill 需要两层解析（f11 → f1）。
+
+**下一步**：继续解析 fill 的字段，找到 gradient → stops 的偏移。
+
+**注意**：之前写的解析测试无输出（可能编译失败），需要重写。
