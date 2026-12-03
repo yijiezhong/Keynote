@@ -883,3 +883,12 @@ message ASTNodeArchive {
 - 查 `kn props slide:1/title`：返回的是 `PlaceholderArchive`（kind + super），没有直接的 char_properties
 - 说明标题的真实样式在 `super.style` 里，`text-style` 改的位置可能对它无效
 - 结论：outline 仍无法确认；需要先搞清占位符标题的样式路径
+
+## 2026-12-03 21:17 · 定位文字样式的真实路径
+
+- `slide:1/title` → `KN.PlaceholderArchive`（只有 kind + super）
+- `super.owned_storage` → `TSWP.StorageArchive`（#1221885）
+- `StorageArchive` 字段里的真正样式位置：`table_para_style`（每段一个）
+- 实测：对 title 或 storage 改 `--size 120` 都不生效（标题字号不变）
+- **但 `text-style` 对正文（`slide:1/body`）是有效的**（下划线/删除线/字距都验证过）
+- 新增 `docs/text-style-path.zh-CN.md` 记录这三个层次与实测结论
