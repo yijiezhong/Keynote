@@ -1010,3 +1010,10 @@ message ASTNodeArchive {
 - `text-style … "slide:1/title" --caps all` → 导出后标题变成 **ENGLISH SAMPLE**（全大写）
 - `write-capabilities.zh-CN.md`：大小写从 ⚠️ 升级为 ✅ 实测
 - **文字样式的 10 个属性全部验证完毕**（8 个生效 + 1 个不渲染 + 1 个已确认）
+
+## 2026-12-03 21:34 · 转场结构验证通过
+
+- `kn transition … slide:1 effect=dissolve duration=2`
+- `kn transitions` 读回：`第 1 页：effect=dissolve duration=2`（原为 none/1）
+- 转场在静态导出 PNG 里看不到（只有播放时生效），所以只能做结构验证
+- `write-capabilities.zh-CN.md`：转场从 ⚠️ 升级为 ✅ 结构验证
