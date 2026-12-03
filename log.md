@@ -1053,3 +1053,10 @@
 - 说明 `ChartStylePreset.paragraph_styles` 就是渲染数据源，且不同索引对应不同图表文字
 - 修复后 `style-font=N style-size=S` 走这条路径：索引 N 对 → 生效；索引 N 不对 → 无变化（需试）
 - 与之前失败的区别：旧实现改 `ChartArchive.paragraph_styles`（模板，不参与渲染）
+
+## 2026-12-03 17:19 · 图表预设索引：多个索引各自生效
+
+- 二分结果：改 idx 0 → 画面变化 A（md5 3da7617c）；改 idx 1-2 → 变化 B（deacdefe，数据标签变大）
+- 说明预设段落样式里多个索引都参与渲染，各自对应不同元素，不是「一个索引对应全部文字」
+- 结论：`style-font=N` 能生效（N 对时），但「N 对应哪个元素」需逐个试；`chart-styles` 可列出候选
+- 提交：本轮提交
