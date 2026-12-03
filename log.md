@@ -1892,3 +1892,12 @@ ChartSeriesStyleArchive.f10000:
 ```
 
 **下一步**：labels 显示开关可能在 f1/f2（54 字节，标签文本样式）里。
+
+## 2026-12-04 01:20 · f1/f2 清空无效果（labels 未找到）
+
+清空 `ChartSeriesStyle.f10000` 的 f1 或 f2（54 字节 blob）→ 导出 md5 与原始相同（faf0c9e1）。
+
+**结论**：f1/f2 不是 labels。
+
+**labels 盲试累计 7 轮无果**，决定转逆向分析（用 REA/Craft Anything 看 Keynote 代码），
+比盲试快。
