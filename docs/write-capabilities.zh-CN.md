@@ -87,7 +87,9 @@
 |---|---|---|
 | 替换图片 | `set-image` | ✅ 实测 |
 | 图片透明度 | `image … image:<ident> opacity=0.3` | ✅ 实测（蓝色方块变半透明，颜色与背景混合） |
-| 图片几何/边框/阴影 | `image` | ⚠️ 结构（透明度已验证，其余未单独确认） |
+| 图片边框 | `image … border=#RRGGBB border-width=N` | ❌ 不生效（画面与未改时完全相同） |
+| 图片阴影 | `image … shadow=true shadow-color=#000000` | ❌ 不生效 |
+| 图片几何（x/y/w/h/angle） | `image … x=/y=/w=/h=/angle=` | ⚠️ 结构 |
 | 插入图片 | `insert-image` / `insert-image-paste` | ✅ 实测 |
 | 画廊增删条目 | `gallery-add` / `gallery-remove` | ✅ 实测（删除会切换显示图） |
 
