@@ -3524,3 +3524,25 @@ plays-across-slides / audio-only / loop
 4. WeChat 容器 48 GB、draw-things 11 GB 等是**用户自己的数据**，不是本次操作造成的
 
 **根因**：测试的 `temp_dir` 清理逻辑只清「超过 1 小时」的旧目录，但**测试跑得快**，新目录不会被清。**需要改成「每次测试结束就删」或「启动时全清」。**
+
+## 2026-12-04 20:50 · 交接文档完成 + NAS 不可达
+
+**交接文档**：`HANDOVER.md`（120 行，完整版）——包含：
+- 两阶段成果（120 轮 + 30 轮）
+- 15 个验证通过的命令
+- 磁盘空间问题说明
+- 24 份文档索引
+- 3 项待用户配合
+- 4 条重要教训
+
+**NAS 推送失败**：
+```
+ssh: connect to host nas918.local port 22: Undefined error: 0
+fatal: Could not read from remote repository.
+```
+
+**原因**：NAS 离线或网络问题。
+
+**已提交本地**（`35ae53b`），NAS 可达时再推。
+
+**修复完成**：`temp_dir` 改为「每次调用全清其他进程的」（提交 `440360d`），测试验证 0 个残留。
