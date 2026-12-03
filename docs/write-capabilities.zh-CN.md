@@ -124,3 +124,26 @@ kn check /tmp/wout.key | grep 引用完整性
 kn export-png /tmp/wout.key /tmp/wout-png 50
 ls -la /tmp/wout-png/    # 确认是当次产物
 ```
+
+### 图表参数最终状态（2026-12-04）
+
+| 参数 | 状态 | 字段/实现 |
+|---|---|---|
+| `type` | ✅ | 字符串名（column/bar/line/pie/radar…） |
+| `series-direction` | ✅ | |
+| `title=on/off` | ✅ | `ChartNonStyleArchive.f10000.f21` |
+| `label-color` | ✅ | `ChartSeriesStyleArchive.f10000.f19` |
+| `legend-font=N` | ✅ | `LegendStyleArchive.f10000.f2` |
+| `legend-size` | ✅ | `ChartStylePreset.f2 → LegendStyleArchive.f2 → paragraph_styles[N]` |
+| `legend-color` | ✅ | 同上 |
+| `legend-x/y/width/height` | ✅ | `ChartArchive` |
+| `chart-axis --color` | ✅ | `ChartAxisStyleArchive.f10000.f17/f23` 的 `.f1` 内部 f3/f4/f5 |
+| `chart-axis --width` | ✅ | `.f5` |
+| `chart-axis --opacity` | ✅ | `.f2` |
+| `chart-data` | ✅ | `行:列=值`（0 基） |
+| `labels=on/off` | ❌ | 排除 12 处，需对照样本 |
+| `legend=on/off` | ❌ | f20 无效，需对照样本 |
+| `style-color` | ❌ | 需正确索引 |
+| `chart-style --fill` | ❌ | 需对照样本（试了 5 轮） |
+
+**13/16 可用（81%）**。
