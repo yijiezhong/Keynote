@@ -2219,3 +2219,20 @@ chart.preset → ChartStylePreset.f2 (legend_style)
 - ✅ 可用 10 个
 - ⚠️ 部分 1 个（style-color 需索引）
 - ❌ 不可用 2 个（labels / legend）
+
+## 2026-12-04 04:05 · 新增 kn shapes 命令（列出所有形状）
+
+**发现**：kn 有 `shape`（单个改）/ `shape-props`（单个看）/ `insert-shape`，
+但**没有「列出所有形状」**的命令（而 tables/images/charts 都有）。
+
+**新增**：`kn shapes <deck.key> [--json]`
+
+**实测**：`线条形状样本.key` 列出 101 个形状（含母版的）。
+
+**遗留**：
+- 位置/尺寸解析失败（geometry 字段号不对，输出空）
+- 包含母版形状（应该只列当前页）
+
+**下次修**：
+1. 找正确的 geometry 路径（可能不是 f6）
+2. 只列当前页的形状（slide → owned_drawables）
