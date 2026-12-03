@@ -16,7 +16,8 @@ fn usage() {
     println!("  kn set-text <src> <dst> <页> <title|body> <文本>");
     println!("  kn skip <src> <dst> <页码|1-3,7> [--off]");
     println!("  kn skip-many <src> <dst> <表达式> [--off]");
-    println!("  kn tables <deck.key> [--json]   列出表格 ident/行列");
+    println!("  kn del-table <src> <dst> <页> <ident>   删除页上的表格
+  kn tables <deck.key> [--json]   列出表格 ident/行列");
     println!("  kn del-col <src> <dst> <ident> <列>");
     println!("  kn add-col <src> <dst> <ident> [--at N]");
     println!("  kn add-row <src> <dst> <ident> <源行> [--at N]");
@@ -1014,6 +1015,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let skip = !args.iter().any(|a| a == "--off");
             let msg = slide::set_skip(&args[1], &args[2], &args[3], skip).map_err(|e| e.to_string())?;
             println!("{msg}");
+            Ok(())
+        }
+        Some("del-table") => {
+            if args.len() < 5 { eprintln!("用法: kn del-table <src> <dst> <页> <ident>"); std::process::exit(2); }
+            let page: usize = args[3].parse().map_err(|_| "页不是整数")?;
+            let ident: u64 = args[4].parse().map_err(|_| "ident 不是整数")?;
+            tablecmd::delete_table(&args[1], &args[2], page, ident).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("tables") => {

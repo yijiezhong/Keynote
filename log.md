@@ -2293,3 +2293,14 @@ shape.1.1.2 = size
 **和 del-image 一样**：对象本身还在文件里（孤儿），只是从 owned_drawables 移除。
 
 **说明**：kn 的删除命令都是「从页上移除」，不清理孤儿对象（安全优先）。
+
+## 2026-12-04 05:10 · 新增 del-table 命令（自动转换 ident）
+
+**关键**：`kn tables` 列的 ident 是 **TableModelArchive**（7031029），
+但页上的是 **TableInfoArchive**（7031026，引用 model）。
+
+**实现**：`del-table` 自动从 TableModelArchive 找引用它的 TableInfoArchive。
+
+**实测**：`del-table … 1 7031029` → 表格消失（只剩页脚）✓
+
+**同样的转换逻辑也适用于 del-image / del-chart**（它们的 ident 是 drawable 本身，不用转）。
