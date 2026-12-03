@@ -594,3 +594,9 @@ message ASTNodeArchive {
 - 之前只有 `layouts` 列名字和 ident，看不到母版结构
 - 新增 `kn master <deck> <母版名>`：显示该母版的 SlideArchive 全字段（JSON 缩进）
 - 测试：`tests/master.rs`（正常显示 / 不存在的名字报错）
+
+## 2026-12-03 20:41 · 图表样式索引实测（idx 8-11 无效果）
+
+- 把预设 idx 8-11 的字号改成 99，导出后**画面完全不变**（轴标签/图例/标题都没动）
+- 说明 25 条样式里只有少数真正被渲染使用（目前确认 idx 0-4 影响数据标签）
+- 已更新 `docs/chart-style-index.zh-CN.md`：8-11 标注「实测无效果」，并记下教训
