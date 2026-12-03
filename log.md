@@ -944,3 +944,10 @@ message ASTNodeArchive {
 - **实测：`text-style … "slide:1/title" --size 140` → 导出 PNG 标题明显变大**
 - 之前失败是因为「直接改原样式」（共享对象，静态改动被渲染忽略）
 - `docs/text-style-path.zh-CN.md` 已更新
+
+## 2026-12-03 21:25 · 描边确认不生效（排除共享样式原因）
+
+- 用修复后的 `text-style`（新建样式 + 改引用）测 `--size 100 --outline 15 --outline-color #FF0000`
+- 结果：**字号变大了（说明新逻辑生效），但标题没有红色描边**
+- 说明描边不是「共享样式」问题，而是 Keynote 根本不渲染 CharacterStylePropertiesArchive.outline
+- `write-capabilities.zh-CN.md` 标注确认不生效
