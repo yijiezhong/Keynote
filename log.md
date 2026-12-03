@@ -1568,3 +1568,27 @@ ChartNonStyleArchive (9 字节)
 
 **下一步**：找到 ChartStyleArchive 到 ChartNonStyleArchive 的引用关系，
 才能在 `chartcmd::apply` 里实现 `title=on/off`。
+
+## 2026-12-03 23:30 · chart title=on/off 修复成功！
+
+**引用链找到了**：
+```
+ChartDrawableArchive
+  f10000 = ChartArchive
+    f10 = TSP.Reference → ChartNonStyleArchive
+      f10000 (ext)
+        f21 = 标题可见性（0=隐藏 1=显示）
+```
+
+**实现**：`chartcmd::apply` 里，`title=on/off` 时：
+1. 从 ChartArchive 的 f10 取 non_style 引用
+2. 找到 ChartNonStyleArchive
+3. 改它的 f10000.f21
+4. **用 save_docs 全量写**（因为改了两个对象，save_rewrite 只写一个）
+
+**实测**：
+- `title=on` → 图表顶部出现「标题」
+- `title=off` → 标题消失
+
+**这是第一个从「空操作」修复成功的图表参数。**
+剩下的 labels / legend-font / style-color 可以用同样的方法继续挖。
