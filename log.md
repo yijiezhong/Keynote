@@ -3264,3 +3264,17 @@ fill / header-fill（填充）
 | `set-table-size` | ✅（本轮） |
 | `del-table` | ✅ |
 | `table-cell` / `table-cells` | ✅（之前验证） |
+
+## 2026-12-04 17:50（新 goal 第 11 轮）· table-sort 生效（用 object: 前缀）
+
+**测试**：
+- `kn table-sort … 7031029 2 asc` → `Error: "无法解析 ref：7031029"`（裸 ident 不行）
+- `kn table-sort … object:7031029 2 asc` → ✅ 「表格按第 2 列升序排序，共 5 行」
+
+**结论**：`table-sort` 需要 **`object:` 前缀**（ref 字符串），不是裸 ident。
+
+**注意**：不同命令的参数格式不同：
+- `table-style` / `set-table-fill` / `set-table-border` / `set-table-size`：**裸 ident**（7031029）
+- `table-sort` / `table-cell` / `table-cells` / `table-formula`：**ref 字符串**（object:7031029）
+
+**这是 kn 的不一致之处**，但都可用。
