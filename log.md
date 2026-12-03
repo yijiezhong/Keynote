@@ -1505,3 +1505,15 @@ kn set-text 我的演示.key out.key 1 title "新标题"
   - 公式的两个根因（list_type=3 + Keynote 不跑引擎）
   - 渐变的 10 个排除方向 + 可行工作流
   - 两个新工具（append/replace_bytes_at_path）
+
+## 2026-12-03 23:30 · 扫「查错参数」类隐患：list_type 判断全部正确
+
+扫 `src/*.rs` 里所有 `list_type != N` 判断，共 3 处：
+
+| 行号 | 值 | 场景 | 正确性 |
+|---|---|---|---|
+| tablecmd.rs:390 | 2（FORMAT） | `table-format` 格式表 | ✅ 正确 |
+| tablecmd.rs:567 | 3（FORMULA） | `table-formulas` 列出公式 | ✅ 上轮已修 |
+| tablecmd.rs:616 | 3（FORMULA） | `table-formula` 写公式 | ✅ 上轮已修 |
+
+**结论**：没有更多「查错 list_type」的隐患。
