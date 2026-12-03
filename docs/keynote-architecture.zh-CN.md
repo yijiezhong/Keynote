@@ -450,3 +450,16 @@ message ShapeArchive {
 | 图表 | TSCharts.framework |
 | 绘图 | TSDrawables.framework |
 | 计算引擎 | TSCalculationEngine.framework（68KB，很薄） |
+
+## 二十、主二进制
+
+**路径**：`/Applications/Keynote Creator Studio.app/Contents/MacOS/Keynote`
+
+**大小**：290 KB（arm64 thin）
+
+**符号**：`nm -U` 返回 **0 个符号**（stripped）
+
+**说明**：主二进制是「启动器 + 框架加载」，真正的逻辑都在 framework 里。
+
+**这也解释了为什么 `REA open_binary` 主二进制很快但没内容**——
+要分析的话得挑具体的 framework（TSCharts / TSTables / TSText）。
