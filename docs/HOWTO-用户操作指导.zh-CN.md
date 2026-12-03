@@ -4,7 +4,18 @@
 
 ---
 
-## 一、Hopper 自动化权限（让逆向快 10 倍）
+## 一、Hopper 自动化权限（结论：这条路走不通，已放弃）
+
+> **2026-12-03 更新**：实际测试后确认，**Hopper 权限无法通过系统设置授予**。
+>
+> 原因：REA（DSH 的逆向引擎）是 hardened runtime 应用，缺少
+> `com.apple.security.automation.apple-events` entitlement，macOS 根本不会弹授权窗口，
+> 系统设置里也不会出现可勾选项。
+>
+> **替代方案**：继续用 Ghidra（已把超时调到 30 分钟），或纯静态分析（nm / otool / strings）。
+> 后者对这种「找字段名、看符号」的需求其实够用。
+
+### 以下是原计划（保留作参考，但不必执行）
 
 ### 背景
 
