@@ -1668,3 +1668,23 @@ ChartArchive.f17 (×6) → ChartSeriesStyleArchive
 这和公式不计算是同一类架构限制（Keynote 不重新计算/格式化）。
 
 **决定**：接受这个限制，`--date-format` 只对「新建日期格」有意义（如果有的话），对已有文本格无效。
+
+## 2026-12-04 00:10 · clippy 再扫：legend-size/legend-color 也是空操作
+
+`cargo clippy` 报 5 个未使用赋值（chartcmd.rs 85/87/88/89/90）：
+
+| 行 | 变量 | 参数 |
+|---|---|---|
+| 85 | chart_labels | `labels=` |
+| 87 | style_color | `style-color=` |
+| 88 | legend_font | `legend-font=` |
+| 89 | legend_size | `legend-size=` |
+| 90 | legend_color | `legend-color=` |
+
+**重要更正**：之前「图例字号/颜色 ✅ 实测」是**误判**——这两个变量从未被使用。
+
+**图表参数的真实状态**：
+- ✅ 生效：`type` / `series-direction` / `legend-x` / `legend-y` / `legend-width` / `legend-height` / `title`（本轮修复）
+- ❌ 空操作：`labels` / `style-color` / `legend-font` / `legend-size` / `legend-color`（5 个）
+
+`docs/write-capabilities.zh-CN.md` 已更正。
