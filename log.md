@@ -2181,3 +2181,23 @@ chart.preset → ChartStylePreset.f2 (legend_style)
 | style-color | ❌ 空操作 |
 
 **可用率：7/10（70%）**！从最初的 2/9 提升到 7/10。
+
+## 2026-12-04 03:45 · style-color 实现（默认索引 0 未生效）
+
+**实现**：`chart … style-color=#RRGGBB` → 改 `ChartStylePreset.paragraph_styles[0]` 的字体颜色。
+
+**实测**：`style-color=#00FF00` → 画面无变化（md5 同原始）。
+
+**原因**：索引 0 对应的是**空样式**（没被任何图表元素使用）。
+
+**正确用法**：需要指定实际使用的样式索引（如 legend-font 用的那条）。
+
+**保留实现**：用户可通过 `style-font=<idx>` 先指定索引，再 `style-color`。
+
+**图表参数最终**：
+| 参数 | 状态 |
+|---|---|
+| title / label-color / legend-font / legend-size / legend-color | ✅ |
+| legend-x/y/w/h / type / series-direction | ✅ 原有 |
+| style-color | ⚠️ 实现但需正确索引 |
+| labels / legend | ❌ |
