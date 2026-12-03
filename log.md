@@ -2772,3 +2772,19 @@ TSD.DrawableArchive.geometry  = TSD.GeometryArchive（f1）
 **和 `add-slide` / `insert-image-paste` / `new` 一样**——属于「kn 内部调用 Keynote」的命令。
 
 **正确用法**：先 `open -a Keynote` 打开源文件，再跑命令。
+
+## 2026-12-04 12:00 · 第 80 轮：push 到 NAS 成功
+
+**推送**：`095b9b8..7e37aba  main -> main`
+
+**本轮累计推送内容**（第 61-80 轮）：
+- `export-png --pages` 参数（页范围）
+- `replace-text --regex`（正则替换，加 regex crate）
+- `texts --page` 明确报错
+- `image-info` 用法提示
+- `comment-add` bug 定位（set_path 不自动创建中间层，暂缓）
+- `layouts` / `group` / `change-layout` 验证
+- 命令矩阵补「依赖 Keynote 的命令」小节
+- 交接记录更新到 79 轮
+
+**下次 push**：第 100 轮。
