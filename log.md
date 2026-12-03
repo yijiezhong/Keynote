@@ -741,3 +741,11 @@ message ASTNodeArchive {
 
 用户想「新建一张图 + 一个形状 + 一段文字」的 deck，现在只能用 Keynote 手工加形状，再用 kn 改属性。
 - 已记入 `docs/read-capabilities.zh-CN.md` 的已知缺口
+
+## 2026-12-03 21:01 · 实现 insert-shape（插入了第一个形状命令）
+
+- 之前只能 `insert-image`，无法从命令行创建形状
+- 实现：AppleScript `make new shape` + 设 position/width/height + 保存
+- 实测：`insert-shape 标准验证样本.key /tmp/sh.key 1 100 450 300 150` → 第 1 页现有 3 个形状
+- 导出 PNG 确认黑色矩形（300×150）出现（位置与图片重叠，视觉上覆盖了蓝色方块）
+- 测试：`tests/insertshape.rs`

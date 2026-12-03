@@ -619,3 +619,59 @@ pub fn export_png(src: &str, out_dir: &str, dpi: u32) -> Result<usize, String> {
         .count();
     Ok(n)
 }
+
+const INSERT_SHAPE: &str = r#"
+on run argv
+	set pageNum to (item 1 of argv) as integer
+	set px to (item 2 of argv) as integer
+	set py to (item 3 of argv) as integer
+	set pw to (item 4 of argv) as integer
+	set ph to (item 5 of argv) as integer
+	tell application "Keynote"
+		activate
+		delay 1
+		set d to document 1
+		set s to slide pageNum of d
+		if pageNum > 1 then
+			show s
+			delay 1
+		end if
+		tell s
+			set sh to make new shape
+			set position of sh to {px, py}
+			set width of sh to pw
+			set height of sh to ph
+		end tell
+		return "ok:" & (count of shapes of s)
+	end tell
+end run
+"#;
+
+/// 在指定页插入一个矩形形状。
+pub fn insert_shape(
+    src: &str,
+    dst: &str,
+    page: usize,
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+) -> Result<usize, String> {
+    let src_abs = std::path::absolute(src).map_err(|e| e.to_string())?;
+    let dst_abs = std::path::absolute(dst).map_err(|e| e.to_string())?;
+    fs::copy(&src_abs, &dst_abs).map_err(|e| e.to_string())?;
+    let _ = run(r#"tell application "Keynote" to close every document saving no"#, &[]);
+    let _ = Command::new("open")
+        .args(["-b", "com.apple.Keynote", &dst_abs.to_string_lossy()])
+        .status();
+    std::thread::sleep(std::time::Duration::from_secs(3));
+    let args = vec![
+        page.to_string(), x.to_string(), y.to_string(), w.to_string(), h.to_string(),
+    ];
+    let out = run(INSERT_SHAPE, &args)?;
+    if let Some(rest) = out.strip_prefix("ok:") {
+        let _ = run(r#"tell application "Keynote" to save document 1"#, &[]);
+        return rest.parse::<usize>().map_err(|e| e.to_string());
+    }
+    Err(format!("插入形状失败：{out}"))
+}
