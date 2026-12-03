@@ -2825,3 +2825,17 @@ super.super.super.hyperlink_url
 **link 的实现需要**：按对象类型选择正确的路径。
 
 **和 comment-add 同根因**：`set_path` 直接写顶层字段，但字段在嵌套层里。
+
+## 2026-12-04 12:30 · link 修复尝试失败（find_object 误判）
+
+**测试**：`kn link … object:1221862 "https://example.com"` → 仍报「字段不存在：hyperlink_url」。
+
+**原因**：`find_object(&docs, ident, "link")` 找到了对象（可能任何对象都能「解码」成空的 HyperlinkFieldArchive），
+所以走了第一个分支，但那个对象不是真正的 HyperlinkFieldArchive。
+
+**关键**：prost 的 `decode` 对**任意合法 protobuf 字节**都成功，空消息也能解码——
+不能用「decode 成功」判断类型。
+
+**修复方案**：加「`url_ref` 非空 或 字段数 > 0」的检查，否则走 drawable 分支。
+
+**已改代码保留**（drawable 分支的逻辑是对的，只是入口判断有 bug）。

@@ -116,12 +116,72 @@ pub fn builds(path: &str, detail: bool, json: bool) -> Result<(), String> {
 
 pub fn set_link(src: &str, dst: &str, ident: u64, url: &str) -> Result<(), String> {
     let docs = write::load_docs(src)?;
-    let (di, si, oi) = write::find_object(&docs, ident, "link").ok_or("找不到链接对象")?;
-    let mut m = <tswp::HyperlinkFieldArchive as Message>::decode(
-        docs[di].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
-    m.url_ref = Some(url.to_string());
-    write::save_rewrite(src, dst, &docs[di].name, si, oi, &m.encode_to_vec())?;
-    println!("超链接 {ident} → {url}");
+    let map = write::ident_map(&docs);
+    // 1) 先试 HyperlinkFieldArchive（独立链接对象）
+    if let Some((di, si, oi)) = write::find_object(&docs, ident, "link") {
+        if let Ok(mut m) = <tswp::HyperlinkFieldArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice()) {
+            m.url_ref = Some(url.to_string());
+            write::save_rewrite(src, dst, &docs[di].name, si, oi, &m.encode_to_vec())?;
+            println!("超链接 {ident} → {url}");
+            return Ok(());
+        }
+    }
+    // 2) 再试 DrawableArchive.hyperlink_url（f4），按对象类型选 super 层数
+    let (t, b) = map.get(&ident).ok_or("找不到对象")?;
+    let name = crate::schema::type_name(*t).unwrap_or("");
+    let depth = match name {
+        "TSD.ImageArchive" | "TSD.ShapeArchive" | "TSD.MovieArchive" => 1,
+        "TSWP.ShapeInfoArchive" | "TST.TableInfoArchive" => 3,
+        _ => 0,
+    };
+    if depth == 0 { return Err(format!("{name} 不支持超链接（只支持图片/形状/表格/媒体）")) }
+    // 用 IWA 层级改：顶层 super 逐层
+    let mut cur = b.clone();
+    for _ in 0..depth {
+        let nodes = crate::iwa::pb_parse_nodes(cur.as_slice()).map_err(|e| e.to_string())?;
+        let mut next = None;
+        for n in nodes.iter() {
+            if n.field == 1 {
+                if let crate::iwa::NodeValue::Bytes(v) = &n.value { next = Some(v.clone()); break; }
+            }
+        }
+        cur = next.ok_or(format!("{name} 第 {} 层 super 不存在", depth))?;
+    }
+    // 在 cur（DrawableArchive）里加 f4 = url
+    let mut out = cur.clone();
+    crate::iwa::uvarint_encode(&mut out, (4 << 3) | 2);
+    crate::iwa::uvarint_encode(&mut out, url.len() as u64);
+    out.extend_from_slice(url.as_bytes());
+    // 递归写回：从内到外重建
+    fn rebuild(orig: &[u8], new_inner: &[u8], depth: usize) -> Result<Vec<u8>, String> {
+        if depth == 0 { return Ok(new_inner.to_vec()) }
+        let nodes = crate::iwa::pb_parse_nodes(orig).map_err(|e| e.to_string())?;
+        let mut out = Vec::with_capacity(orig.len() + new_inner.len());
+        let mut found = false;
+        for n in nodes.iter() {
+            if n.field == 1 && !found {
+                if let crate::iwa::NodeValue::Bytes(v) = &n.value {
+                    let child = rebuild(v, new_inner, depth - 1)?;
+                    crate::iwa::uvarint_encode(&mut out, (1 << 3) | 2);
+                    crate::iwa::uvarint_encode(&mut out, child.len() as u64);
+                    out.extend_from_slice(&child);
+                    found = true;
+                    continue;
+                }
+            }
+            match &n.value {
+                crate::iwa::NodeValue::Varint(z) => { crate::iwa::uvarint_encode(&mut out, (n.field << 3) | 0); crate::iwa::uvarint_encode(&mut out, *z); }
+                crate::iwa::NodeValue::Bytes(z) => { crate::iwa::uvarint_encode(&mut out, (n.field << 3) | 2); crate::iwa::uvarint_encode(&mut out, z.len() as u64); out.extend_from_slice(z); }
+                crate::iwa::NodeValue::F32(z) => { crate::iwa::uvarint_encode(&mut out, (n.field << 3) | 5); out.extend_from_slice(z); }
+                crate::iwa::NodeValue::F64(z) => { crate::iwa::uvarint_encode(&mut out, (n.field << 3) | 1); out.extend_from_slice(z); }
+            }
+        }
+        Ok(out)
+    }
+    let new_bytes = rebuild(b, &out, depth)?;
+    let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到对象")?;
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &new_bytes)?;
+    println!("超链接 {ident} → {url}（DrawableArchive.hyperlink_url）");
     Ok(())
 }
 
