@@ -2803,3 +2803,25 @@ TSD.DrawableArchive.geometry  = TSD.GeometryArchive（f1）
 **待查**：
 1. 哪些类型有 `hyperlink_url`
 2. 或 `set_path` 需要先创建中间层（和 comment-add 同根因）
+
+## 2026-12-04 12:20 · link 的 hyperlink_url 在 DrawableArchive 里
+
+**proto 定位**：
+```
+TSD.DrawableArchive.hyperlink_url = 4（optional string）
+```
+
+**所以**：`hyperlink_url` **不是顶层字段**，而是在 DrawableArchive 里。
+
+**正确路径**（以 ShapeInfoArchive 为例）：
+```
+super.super.super.hyperlink_url
+```
+
+**但**：不同对象类型的 super 层数不同：
+- `TSWP.ShapeInfoArchive`：3 层（→ ShapeArchive → DrawableArchive）
+- `TSD.ImageArchive`：1 层（→ DrawableArchive）
+
+**link 的实现需要**：按对象类型选择正确的路径。
+
+**和 comment-add 同根因**：`set_path` 直接写顶层字段，但字段在嵌套层里。
