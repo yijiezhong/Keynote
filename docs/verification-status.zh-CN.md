@@ -52,7 +52,7 @@
 | 命令 | 情况 |
 |---|---|
 | `slide` 的渐变背景 | ⚠️ 文件安全（不再卡死），但渐变不渲染 |
-| `table-style` 的表头列/表尾文字样式 | 只验证过正文与表头行 |
+| `table-style` 的表头列/表尾文字样式 | ❌ 表头列样式写入后 Keynote 卡死；表头行与正文正常 |
 | `builds` / `transitions` 的写入 | 只做过读取 |
 | `image` 的即时 Alpha | 无样本 |
 | 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取 |
@@ -62,6 +62,7 @@
 1. **公式不计算**：`table-formula` 写进去但单元格显示原值
 2. **条件高亮不重算**：`table-cond-rule` 改了规则但背景不变
 3. **图表标题/轴标签字体改不动**：改 `paragraph_styles` 无效，改预设也无效
+5. **表头行/列的改动会写坏文件**：`table … header-cols=1`、`table-style … header-col-text-size=60` 都会让 Keynote 打开时卡死（-1712）。表头行（`header-rows`）与正文样式是安全的
 4. **`slide bg-gradient` 不渲染**：已修复「写坏文件」（补了 `inflection` / `advancedGradient`），Keynote 能正常打开，但渐变**不显示**（背景仍白）——fill 可能被主题覆盖。暂用纯色背景 `bg=#RRGGBB`
 
 ## 怎么自己验证一条命令

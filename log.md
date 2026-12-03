@@ -432,3 +432,11 @@ message ASTNodeArchive {
 - 但 Keynote 打开又卡死（-1712）——母版对象（SlideNodeArchive）的渐变写入也有问题
 - 对比：幻灯片级（SlideArchive）补字段后能打开但不渲染；母版级直接卡死
 - 结论：渐变这条路需要真实样本，暂不再试
+
+## 2026-12-03 19:05 · 表头列样式写入会写坏文件（新 bug）
+
+- `table-style … header-col-text-size=60`：命令成功、check 通过
+- 但 Keynote 打开**卡死**（-1712 超时），与之前渐变的现象一致
+- 另外发现 `table … header-cols=1` 也会导致卡死（表头行数改动）
+- 判断：表头行/列的结构改动与样式写入缺配套字段（可能是样式表引用或表头区域的独立结构）
+- 已把这两条写入 `docs/verification-status.zh-CN.md` 的重要限制
