@@ -237,3 +237,34 @@
 **其余命令都是纯 IWA 操作**（不需要 Keynote 打开），例如：
 - 读：`texts` / `shapes` / `tables` / `charts` / `slides` / `verify` / `check`
 - 写：`set-text` / `chart` / `del-*` / `replace-text` / `shape` / `table-*`
+
+## 五、ident 类型速查（避免选错）
+
+**教训**：`comment-add` / `link` 都因为 ident 选错（用了 SlideArchive）而报「字段不存在」。
+
+| 对象类型 | 典型 ident | 用途 |
+|---|---|---|
+| `KN.SlideArchive` | 1221862 | **页**（有 bodyPlaceholder / drawables_z_order） |
+| `KN.PlaceholderArchive` | 1221895 | 占位符（标题/正文） |
+| `TSWP.ShapeInfoArchive` | 1222502 | 形状 |
+| `TSD.ImageArchive` | 1222514 | 图片 |
+| `TST.TableInfoArchive` | 7031026 | 表格（drawable） |
+| `TST.TableModelArchive` | 7031029 | 表格模型（`kn tables` 列的是这个） |
+| `TSCH.ChartDrawableArchive` | 2655295 | 图表 |
+
+**确认类型的方法**：
+```bash
+kn props deck.key object:<ident>       # 看字段名（bodyPlaceholder = SlideArchive）
+kn shapes deck.key --page 1            # 列形状（带类型）
+kn tables deck.key                     # 表格 ident
+```
+
+**哪些命令要什么类型**：
+
+| 命令 | 需要的类型 |
+|---|---|
+| `comment-add` / `link` | **形状 / 占位符 / 图片**（不是 SlideArchive） |
+| `chart` / `chart-props` | `ChartDrawableArchive` |
+| `table-*` | `TableInfoArchive` 或 `TableModelArchive` |
+| `shape` / `shape-props` | `ShapeInfoArchive` |
+| `text-get` / `text-style` | 文本存储 / 形状 |
