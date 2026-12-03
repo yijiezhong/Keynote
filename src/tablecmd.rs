@@ -640,7 +640,21 @@ pub fn set_sum_formula(
         }
     }
 
-    // 3) 目标单元格尾部 key 指向新条目
+    // 3) 更新计算引擎的 number_of_formulas
+    for (id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TSCE.CalculationEngineArchive") { continue }
+        if let Ok(mut ce) = <crate::tsce::CalculationEngineArchive as Message>::decode(b.as_slice()) {
+            {
+                let cur = ce.dependency_tracker.number_of_formulas.unwrap_or(0);
+                ce.dependency_tracker.number_of_formulas = Some(cur + 1);
+                if let Some((di, si, oi)) = write::find_object(&docs, *id, "") {
+                    docs[di].segs[si].objs[oi] = ce.encode_to_vec();
+                }
+            }
+        }
+    }
+
+    // 4) 目标单元格尾部 key 指向新条目
     let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
     let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
     let mut tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;

@@ -1204,3 +1204,16 @@ message ASTNodeArchive {
 
 下一步：对比公式样本的 `CalculationEngineArchive` / `FormulaOwnerDependenciesArchive`，
 看引擎需要什么记录才会重算。
+
+## 2026-12-03 22:23 · 公式：找到 number_of_formulas 字段，更新后仍不计算
+
+**发现**：`CalculationEngineArchive.dependency_tracker` 有 `number_of_formulas` 字段：
+- 公式样本：13（有 2 条公式）
+- kn 写的（修复前）：12（少 1）
+
+**已修复**：`table-formula` 现在会把 `number_of_formulas` +1。验证：12 → 13。
+
+**但 R5C3 仍显示 6（不计算）**——还差 FormulaOwnerDependenciesArchive 的新增记录。
+
+**下一步**：对比公式样本的 13 个 `FormulaOwnerDependenciesArchive`，看新公式需要什么样的依赖记录。
+每个记录可能包含：`owner_id`、`cell_dependencies`、`range_precedents` 等。
