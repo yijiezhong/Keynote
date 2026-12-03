@@ -119,7 +119,7 @@ fn usage() {
   kn table-cond <src> <dst> <ref> <行> <列> on|off 单元格条件高亮标记
   kn table-move <src> <dst> <ref> <源行> <目标行> 移动表格行
   kn table-move-col <src> <dst> <ident> <源列> <目标列> 移动表格列
-  kn chart    <src> <dst> <ref> k=v...      图表类型/系列方向/图例
+  kn chart    <src> <dst> <ref> k=v...      图表类型/方向/标题/标签/图例/样式
   kn chart-props <deck.key> <ref>           查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
   kn chart-style <src> <dst> <ref> <序号> [--fill HEX] [--stroke HEX] [--opacity F] 图表系列样式
@@ -274,7 +274,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("chart") => {
-            if args.len() < 5 { eprintln!("用法: kn chart <src> <dst> <ref> key=value...（type/series-direction/legend-x/y/width/height）"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn chart <src> <dst> <ref> key=value...（type/series-direction/title/labels/legend/label-color/legend-x/y/width/height/style-font/style-size）"); std::process::exit(2); }
             chartcmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（图表属性已更新）", args[2]);
             Ok(())
