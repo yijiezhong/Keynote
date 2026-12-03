@@ -3355,3 +3355,16 @@ fill / header-fill（填充）
 **说明**：样本里没有构建动画和超链接，所以输出 0——**命令本身正常**。
 
 **`gallery`** 需要文件参数（用法：`kn gallery <deck.key>`）。
+
+## 2026-12-04 19:00（新 goal 第 20 轮）· push 到 NAS 成功
+
+**推送**：`7caa958..4b5e69a  main -> main`
+
+**本轮累计推送内容**（新 goal 第 1-20 轮）：
+- 10 个命令验证通过（table-style / set-table-fill / set-table-border / set-table-size / table-sort / table-formula / table-cond / skip / set-transition / builds/links）
+- 3 个关键发现（ident 格式不一致、表格 TableModel vs TableInfo、明显值验证法）
+- 命令矩阵补「表格类命令的 ident 规则」和「参数格式」
+- WAITING 补「条件高亮样本」需求
+- chart-style / style-color 确认无效（需样本）
+
+**下次 push**：第 40 轮。
