@@ -935,7 +935,12 @@ pub fn set_axis_style(
         n.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&sub));
     }
     if !changed {
-        return Err("没有可修改的轴字段（需要 --color/--width/--opacity 至少一项）".into());
+        return Err(format!(
+            "该图表的轴样式里没有可修改的字段（f17/f23）；\
+             可能这个图表的轴没有显式样式，或样式字段在别的位置。\
+             图表 {ref_str} 的 {which} 轴样式 #{} 只有 {} 个字段",
+            sid, ext.len()
+        ));
     }
     for n in top.iter_mut() {
         if n.field == 10000 {
