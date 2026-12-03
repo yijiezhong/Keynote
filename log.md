@@ -2433,3 +2433,23 @@ Error: "无法写入 /nonexistent-dir/out.key.tmp（目录不存在/磁盘满/�
 - 测试从 57 增到 62 个
 
 **下次 push**：第 60 轮。
+
+## 2026-12-04 07:40 · 抽查命令（发现一个小问题）
+
+**抽查 5 个命令**：
+- `chart-data` ✅（1 个数据点已更新）
+- `chart-axis` ❌（报「没有可修改的轴字段」）
+- `layouts` ✅
+- `colors` ✅
+- `master` ❌（「找不到版式：标题项目符号」——基础主题没有这个版式）
+
+**chart-axis 的问题**：
+`kn chart-axis src dst chart:X value --color "#FF0000"` 报「没有可修改的轴字段」。
+**可能**：`set_axis_style` 的字段判断有问题，或这个图表的轴样式字段不存在。
+
+**master 的问题**：
+`kn master deck "master:标题项目符号"` 在「基本白色」主题上找不到（版式名不同）。
+
+**说明**：这两个都不是「命令缺失」，是**参数/环境问题**。
+
+**待查**：`chart-axis` 的实际行为。
