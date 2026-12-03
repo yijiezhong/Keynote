@@ -59,7 +59,7 @@
 | 垂直对齐 | `table-style … v-align=top/middle/bottom` | ❌ 不生效（改了画面不变） |
 | 内边距 | `table-style … padding=N` | ❌ 不生效 |
 | 换行 | `table-style … wrap=on/off` | ⚠️ 结构（未单独验） |
-| 边框 | `set-table-border` | ⚠️ 结构 |
+| 边框 | `set-table-border color=#RRGGBB width=N` | ✅ 实测（红色 8pt 外框正常显示） |
 | 合并单元格 | `merge-cells` | ✅ 实测 |
 | 增删行列 | `add-row` / `del-row` / `add-col` / `del-col` | ⚠️ 结构（`del-col` 实验性） |
 | 排序 | `table-sort` | ⚠️ 结构 |
