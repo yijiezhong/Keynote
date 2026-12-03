@@ -594,9 +594,23 @@ pub fn boolean(src: &str, dst: &str, ref1: &str, ref2: &str, op: &str) -> Result
 }
 
 /// 列出文档里所有形状（TSWP.ShapeInfoArchive 带文字的形状 + TSD.ShapeArchive 纯形状）。
-pub fn list(path: &str, json_out: bool) -> Result<usize, String> {
+pub fn list(path: &str, json_out: bool, only_page: Option<usize>) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
+    // --page N：只列该页 owned_drawables 里的形状
+    let page_filter: Option<std::collections::HashSet<u64>> = match only_page {
+        Some(pg) => {
+            let slides = write::slides(&map);
+            if pg == 0 || pg > slides.len() { return Err(format!("页码越界：1..{}", slides.len())) }
+            let ids = write::slide_node_ids(&map);
+            let node = <crate::kn::SlideNodeArchive as prost::Message>::decode(map.get(&ids[pg - 1]).ok_or("节点不存在")?.1.as_slice()).map_err(|e| e.to_string())?;
+            let slide_id = node.slide.as_ref().ok_or("该页没有 SlideArchive")?.identifier;
+            let (_, sb) = map.get(&slide_id).ok_or("找不到 SlideArchive")?;
+            let sa = <crate::kn::SlideArchive as prost::Message>::decode(sb.as_slice()).map_err(|e| e.to_string())?;
+            Some(sa.owned_drawables.iter().map(|r| r.identifier).collect())
+        }
+        None => None,
+    };
     let mut rows: Vec<(u64, String, Option<(f32, f32)>, Option<(f32, f32)>)> = Vec::new();
     for (id, (t, b)) in &map {
         let name = schema::type_name(*t).unwrap_or("");
