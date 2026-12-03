@@ -50,6 +50,8 @@ fn usage() {
     println!("  kn colors <deck.key>");
     println!("  kn set-color <src> <dst> <序号> <#RRGGBB> [--alpha a]");
     println!("  kn batch <in-dir> <out-dir> <子命令> [参数...]");
+    println!("  kn gallery-add <src> <dst> <画廊ident> <图片ident>   往画廊加图");
+    println!("  kn gallery-remove <src> <dst> <画廊ident> <索引>      从画廊删图");
     println!("  kn gallery <deck.key>              列出图片画廊
   kn images <deck.key> [--json]");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
