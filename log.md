@@ -620,3 +620,10 @@ message ASTNodeArchive {
 - 导出 PNG：表格四周出现红色粗边框（8pt），隔行灰底和表头蓝底都保留
 - `write-capabilities.zh-CN.md` 里这条从 ⚠️ 结构 升级为 ✅ 实测
 - **对比发现**：表格样式里 `fill` 和边框生效，但 `v-align`/`padding` 不生效——说明渲染路径不同
+
+## 2026-12-03 20:45 · 验证表格 wrap（样本无法验证）
+
+- `table-style … wrap=off` 写入成功、check 通过、导出画面无变化
+- 但样本里的文字都是短单行，本来就不换行，所以看不出 off 的效果
+- 结论：无法用现有样本验证，需要一份「长文字需要换行」的表格样本
+- 已更新 `write-capabilities.zh-CN.md` 标注
