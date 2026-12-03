@@ -1285,3 +1285,9 @@ message ASTNodeArchive {
 - **重要发现**：TSCE 有 101 个 proto 消息，但只有 11 个有 type-id——其余 90 个是内联消息（作为父消息字段存在，不独立存储）
 - 这解释了公式命令的方向是对的（FormulaArchive 内联在 ListEntry 里），缺的只是 Cell 引用方式
 - 测试：`tests/registry.rs`
+
+### 本轮补充（2026-12-03 18:30）
+
+- 已实现 `kn registry`（列出/过滤 IWA 类型映射）
+- 新增 `docs/registry-coverage.zh-CN.md`
+- 发现：`TSCE` 101 个 proto 消息中只有 11 个独立存储，其余是内联——这解释了为什么公式难做
