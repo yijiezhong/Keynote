@@ -98,7 +98,7 @@
 
 | 能力 | 命令 | 状态 |
 |---|---|---|
-| 转场效果/时长 | `transition` | ⚠️ 结构 |
+| 转场效果/时长 | `transition <src> <dst> <slide:N> effect=dissolve duration=2` | ✅ 结构验证（读回 effect=dissolve duration=2；静态导出看不到转场） |
 | 构建动画 | `build` | ⚠️ 结构 |
 
 ## 三条硬限制（实测确认）
