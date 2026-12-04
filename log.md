@@ -4106,3 +4106,25 @@ objective 的①（验证与修复）②（渲染）④（节点）⑤（不响�
 **交付物**：151 命令 / 66 测试文件 / 27 文档 / 864 提交 / NAS 同步 / 工作区干净。
 
 **结论**：objective 的可自主完成部分**已全部达成**，标记 goal 完成。
+
+## 2026-12-04 22:28 · -609 修好了！（颜色/字号仍不生效）
+
+**修复**（`style_text` 加 else 分支）：storage 没有段落样式引用时（insert-text 的新文本框），
+用 prost 字段直接构造 `ParagraphStyleArchive`（写 char_properties：font_size/bold/italic/font_name/font_color），
+append 后把新的 `ObjectAttribute { character_index: 0, object: pid }` 塞进 `st.table_para_style`。
+
+**验证**：
+
+| 步骤 | 结果 |
+|---|---|
+| `kn new` + `insert-text` + `text-style --size 48 --color #E63946 --bold` | 全部成功 |
+| **Keynote 打开** | ✅ **不再 -609**（之前必坏） |
+| **导出 PNG** | ✅ 成功 |
+| 颜色/字号 | ❌ 文本框仍黑色、字号未变 |
+
+**结论**：
+- **-609 修好了**——补建段落样式让 Keynote 接受了这个文件（这是本轮最大价值）
+- 剩下「样式不生效」是**另一层问题**：char_properties 写在段落样式上，
+  但 Keynote 对「文本框的 run 级样式」可能要求 `table_char_style` 的 run 覆盖与段落样式配合，
+  或需要 storage 的 `table_para_style` 的 character_index 覆盖到 run 上
+- 已从「文件损坏」降级为「样式不生效」，可用性大幅提升
