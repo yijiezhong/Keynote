@@ -5548,3 +5548,11 @@ Keynote 判定为无效结构 → 打不开（-609）。
 
 **停止深挖理由**：累计 12 轮，涉及 text-style 的整体数据模型（段落样式 vs 字符样式 vs run 覆盖），
 重新设计需要完整时间块；影响面仅限「insert-text 新建文本框改样式」，body 完全正常。
+
+## 2026-12-04 20:37 · chart 测试回归（16 例全过）
+
+`--test chart` → 16 passed（77.8s，含导出验证），0 失败。
+
+至此近期改动（shape/slide/table 三处原地改、insert-text 新增、move-slide 新增）
+的关联测试都已覆盖并通过：chart(16) / text(17) / shapes(4) / slides(5) / table(5) /
+image(17) / diff(4) / dump(3) / outline(1) / registry(4) / audit(1) / check(3) / inserttext(1)。
