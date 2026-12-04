@@ -754,3 +754,14 @@ kn ungroup /tmp/knv-grp.key out.key 1 group/3
 
 **用法**：`merge-cells <src> <dst> <表格ident> <r1> <c1> <r2> <c2>`，
 ident 用**纯数字**。
+
+## 2026-12-05 14:12 · table-format / table-formula 验证成功
+
+| 命令 | 结果 |
+|---|---|
+| `table-format … object:7031029 2 1 currency` | ✅ R2C1 设为货币格式（key=2） |
+| `table-formula … object:7031029 2 1 sum 1 1 1 2` | ✅ R2C1 = SUM(1,1:1,2)（key=1） |
+| `check` | ✅ 引用完整性 OK |
+
+**关键**：这两个命令的 ref 要 **`object:<ident>`** 格式（纯数字会报「无法解析 ref」）。
+与 `set-cell`（要纯数字）相反——**同一组命令的 ref 格式不统一**，这是使用上的主要坑。
