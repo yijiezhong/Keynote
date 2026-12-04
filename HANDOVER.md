@@ -154,6 +154,28 @@
 
 需要确认整体状态时，看 `git log` 与最近的定向测试结果即可，不要为「全绿」跑全量。
 
+#### 四·六、round 19-39 增量
+
+**命令行为修正**
+- `check` 计数文案： 「对象 N 个」→「段 N 个」（原值是 segment 数，与 verify 的 objects 差 10）
+- `master <deck> <母版名>`：自动补 `master:` 前缀（原来漏前缀报「无法解析 ref」）
+- `columns <src> <dst> <ref> <列数>`：不传间距也能用（参数检查 6→5）
+- 文本属性命令（columns/list/tabs/dropcap）对 placeholder 报错时，给出「请用文本对象 ref」的可操作提示
+
+**验证过的命令（结构层）**
+- `transition … automatic=on` → `database_is_automatic=true`
+- `build … delivery="By Paragraph"` → builds 读回一致
+- `slide … title-visible=off` → 新 SlideStyleArchive 的 `titlePlaceholderVisibility=false`
+- `doc … loop=on` → `doc-props` 读回 true
+- `append-note` → 原备注完整保留、新内容追加在末尾
+- `check-notes` → 默认查「内容依据/设计依据」，`--require` 查指定文本
+- `stats` / `outline` / `texts` / `registry` 在大文件（123 页）上正常
+- `diff` 在 123 页文件上 0.055s 完成，类型过滤正常
+- `theme-colors` / `layouts` / `master` / `doc-props` / `slide-props` 正常
+
+**环境**
+- rustc shim 故障已恢复（`rustup component add rustc` 后 `cargo build` 直接可用）
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
