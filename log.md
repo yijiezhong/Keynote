@@ -997,3 +997,12 @@ kn insert-text … 1 100 500 600 200 "新插入的文本框"
 
 **用法**：`dup-slide <src> <dst> <页码>` / `del-slide <src> <dst> <页码>`
 ——**页码是整数**。
+
+## 2026-12-05 20:36 · move-slide / add-slide 验证
+
+| 命令 | 结果 |
+|---|---|
+| `move-slide … 2 1` | ✅ 「第 2 页移到第 1 位」 |
+| `add-slide <src> <dst> <版式> [--title T] [--body B] [--after N] [--replace N]` | 需要 Keynote + 版式名（用 `kn layouts` 查） |
+
+**用法**：`move-slide <src> <dst> <原页码> <目标页码>`——页码整数。
