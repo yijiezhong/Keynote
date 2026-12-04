@@ -172,6 +172,52 @@ TSCHChartLegendAccessibilityElement / TSCHChartLegendLabelAccessibilityElement
 
 ---
 
+## 四·七、链路打通：headless + 自定义脚本（2026-12-04 验证）
+
+**结论：可行，且脚本自动编译。**
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@25
+GH=~/ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless
+SCRIPTS=tools/rea/ghidra_scripts     # 备用的脚本目录（也复制一份到 ~/ghidra_scripts）
+
+# 1) 导入 + 分析（TSPersistence 5.2 MB 实测 356 秒）
+$GH /tmp/kn-ghidra-project KnPersistence -import tools/rea/thin/TSPersistence-arm64 -analysisTimeoutPerFile 3600
+
+# 2) 导出全部函数（TSPersistence 实测 23686 个函数）
+$GH /tmp/kn-ghidra-project KnPersistence -process TSPersistence-arm64 -noanalysis \
+    -scriptPath ~/ghidra_scripts -postScript DumpFuncs.java /tmp/kn-tsp-funcs.txt
+
+# 3) 按函数名关键字反编译
+$GH /tmp/kn-ghidra-project KnPersistence -process TSPersistence-arm64 -noanalysis \
+    -scriptPath ~/ghidra_scripts -postScript DumpDecomp.java /tmp/kn-tsp-decomp.txt "fieldpath" 10
+```
+
+**实测输出**（`/tmp/kn-tsp-decomp.txt`）：
+
+```c
+void TSPArchiverBase::setMustUnderstandRuleForFieldPath_message_
+               (ID param_1, SEL param_2, int *param_3, const Message * param_4)
+{
+  setRule_forFieldPath_fileFormatVersion_featureIdentifier_message_(param_1, 3, param_3, 0, 0, param_4);
+}
+```
+
+Ghidra 把 ObjC 方法恢复成 C++ 风格静态函数，可读性足够做字段语义分析。
+
+### 脚本说明
+
+| 脚本 | 参数 | 作用 |
+|---|---|---|
+| `DumpFuncs.java` | `<输出文件>` | 导出全部函数的 `entry 	 name` |
+| `DumpDecomp.java` | `<输出文件> <函数名关键字> [上限]` | 按名字过滤后反编译，写伪代码 |
+
+脚本放在 `tools/rea/ghidra_scripts/`，headless 用 `-scriptPath` 指向即可；
+Ghidra 会自动编译 `.java`（无需手动 javac）。
+
+**注意**：内置脚本（如 `ExportFunctionInfoScript.java`）用 `askFile`/`askChoice` 弹 GUI 对话框，
+headless 下会报错——必须用自写脚本。
+
 ## 五·五、TSPersistence（IWA 格式）首批成果
 
 切片：`tools/rea/thin/TSPersistence-arm64`（5.2 MB），headless 分析已在后台启动。
