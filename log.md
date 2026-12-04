@@ -5375,3 +5375,21 @@ kn insert-text /tmp/knv-v9.key /tmp/knv-tx.key 1 400 600 700 150 "这是插入�
 `refs` 出现新 shape、`check` 引用完整性通过；失败时只要求报错清晰（兼容无 Keynote 环境）。
 
 `--test inserttext` 1 passed（9.39s，AppleScript 驱动）。
+
+## 2026-12-04 20:28 · 发现新 bug：text-style 改 insert-text 的文本框会破坏文件
+
+**复现**：
+
+```
+kn slide v9.key h1.key slide:1 title-visible=off      → ok
+kn insert-text h1.key h2.key 1 400 80 1100 150 "彩色标题"  → ok（h2 能正常导出）
+kn text-style h2.key h3.key slide:1/shape/3 --size 60 --color "#E63946" --bold
+→ h3 结构检查 OK（check/verify 都通过），但 Keynote 打不开（-609 连接无效）
+```
+
+**结论**：`text-style` 对 `insert-text` 插入的文本框（shape）写入样式时破坏了兼容性——
+结构上无损（kn 自己能读），但 Keynote 拒绝打开。可能写到了错误的样式引用（如把
+StorageArchive 当 ShapeStyleArchive 改了）。
+
+**影响**：使用指南第九章的「改文本框样式」这一步**暂不可用**，需要先修这个 bug。
+目前的可行做法：**插入文本框时颜色用默认黑**，需要彩色标题时只能在 Keynote 里手动设。
