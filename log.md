@@ -4428,3 +4428,13 @@ shadow: {...}
 ```
 
 三个属性都写入并读回一致。
+
+## 2026-12-04 18:48 · zorder / group / ungroup 验证
+
+| 命令 | 用法 | 结果 |
+|---|---|---|
+| `zorder … slide:1/shape/1 front` | 层级调整 | 已调整，`check` 引用完整性 OK |
+| `group … 1 "shape/1,shape/3"` | 页码用数字、路径不带 slide: 前缀 | 2 个形状打成组 1223288，refs 出现 `slide:1/group/1` + 组内 `shape/1/0`、`shape/1/1`，`check` OK |
+| `ungroup … 1 "group/1"` | 组路径 | 拆组后恢复为独立 `shape/1`、`shape/2`，`check` OK |
+
+**用法注意**：`group`/`ungroup` 的页码参数是**数字**（不是 `slide:N`），路径也不带 `slide:` 前缀。
