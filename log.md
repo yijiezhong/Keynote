@@ -5056,3 +5056,10 @@ V9 主题的版式才叫「标题项目符号」。传错会报「找不到版�
 文本已迁移，对象数 3 → **0**（空白版式无占位符），`check` 引用完整性 OK。
 
 **注意**：`kn` 没有 `move-slide`（页序调整需 del+add 组合）。
+
+## 2026-12-04 19:52 · layout-add 验证 + move-slide 缺口记录
+
+- `layout-add /tmp/knv-en.key out.key "我的版式"` → 新版式已创建（节点 1222297），
+  `kn layouts` 显示 18 个版式，`check` 引用完整性 OK
+- **缺口**：`kn` 没有 `move-slide`（页序调整只能 del + add 组合）；
+  实现需要改 `KN.ShowArchive.slideTree` 的树结构，成本高于收益，先记为已知缺口
