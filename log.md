@@ -5311,3 +5311,13 @@ kn insert-chart out.key out2.key 1 1100 400 600 400              → 第 1 页�
 
 **结论**：V9 主题下「新建 → 加页 → 插表格/图表 → 导出」的完整流程可用，
 可以直接用于交付 slide。
+
+## 2026-12-04 20:10 · field-map 测试
+
+`tests/field_map.rs` 三个用例：
+
+1. `field-map labels` → 输出含 `f10000.f39` 与 `ChartSeriesNonStyleArchive`
+2. `field-map fill --json` → JSON 数组每行含 group/prop/object/field/note
+3. `field-map 不存在的属性xyz` → 非零退出 + 「没有匹配」
+
+3 个用例全过。
