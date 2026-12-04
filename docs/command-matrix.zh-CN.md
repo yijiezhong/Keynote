@@ -1,8 +1,8 @@
 # kn 命令能力矩阵
 
 > 版本：3.3.0
-> 命令数：146（`kn help` 全量）
-> 本文档覆盖：74 个主要命令
+> 命令数：150（`kn help` 全量）
+> 本文档覆盖：76 个主要命令
 > 更新：2026-12-04
 >
 > 完整清单见 `./bin/kn help`；本文档按「对象类型 + 功能」组织，聚焦常用操作。
@@ -18,6 +18,7 @@
 | 增 | `kn add-slide <src> <dst> [--layout L]` |
 | 删 | `kn del-slide <src> <dst> <页>` |
 | 复制 | `kn dup-slide <src> <dst> <页>` |
+| **调整页序** | `kn move-slide <src> <dst> <原页码> <目标页码>`（页序在 `ShowArchive.f3`，重排节点） |
 | 改 | `kn slide <src> <dst> <页> k=v...` |
 | 跳过 | `kn skip <src> <dst> <页>` / `skip-many` |
 
@@ -299,3 +300,13 @@ kn tables deck.key                     # 表格 ident
 - `table-sort … object:7031029` → ✅ 成功
 - `table-formula … object:7031029 5 2 sum 1 1 4 1` → ✅ R5C2 = 69
 
+
+## 附：字段映射与逆向
+
+| 命令 | 说明 |
+|---|---|
+| `kn raw <deck> <ref>` | 对象原始 protobuf 字段树 |
+| `kn set-raw <deck> <out> <ref> <路径>=<值>` | 直接改原始字段（支持 `--all`、`[n]`、f32） |
+| `kn field-map [关键字] [--json]` | **字段映射表**：属性 → 对象 → 字段号（含已排除位置） |
+
+详细字段说明见 `docs/kn-field-map.zh-CN.md`；Keynote 模块反编译见 `docs/rea-keynote-modules.zh-CN.md`。
