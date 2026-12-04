@@ -3969,6 +3969,19 @@ md5 `f1adae74` → `e2200229`。字段 `ChartSeriesStyleArchive.f10000.f19`，**
 - 下一步候选：图例文字可能用**独立的段落样式**（`LegendStyleArchive.f10000.f2` 指向的
   index 之外），或颜色在 `ChartStyleArchive.f10000.f18/f10001` 附近
 
+## 2026-12-04 12:05 · 候选三：ChartStyleArchive.f12 是轴线色，不是图例
+
+改 `ChartStyleArchive.f10000.f12.f1` 的 RGB 为红 → 导出 md5 变 `e651ccfa`，
+图上看**底部 x 轴线变红**，图例文字仍是黑色。
+
+**结论**：
+- `ChartStyleArchive.f10000.f12` = **坐标轴/基线颜色**（这是新信息，可作为 `chart-axis --color` 的参考）
+- 图例文字颜色仍未知（已排除 3 个候选：段落样式 f11.f7、LegendStyle f5.f1、ChartStyle f12.f1）
+
+**下一步**：图例文字灰度/颜色可能由 `LegendStyleArchive.f10000.f3`（f32 1）或
+f10000.f2 指向的段落样式**以外**的字符样式决定；也可以用「大范围改色 + 二分」法：
+把 ChartStyleArchive.f10000 下所有 29 字节颜色块一次改红，看哪个影响图例。
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`
