@@ -884,3 +884,14 @@ kn set-style 标准验证样本.key out.key 1221163 font_size=48
 
 **用法**：`set-text-style <src> <dst> <页> <title|body> [--size N] [--bold] [--italic] [--color #RRGGBB] [--substr 文字]`
 ——**页码是整数**（不是 `slide:N`）。
+
+## 2026-12-05 18:24 · chart-data / chart-axis 验证成功
+
+| 命令 | 结果 |
+|---|---|
+| `chart-data … chart:2655295 "0:0=12,0:1=34"` | ✅ 「2 个数据点已更新」，check OK |
+| `chart-axis … chart:2655295 value --color "#FF0000"` | ✅ 「坐标轴样式已更新」 |
+
+**用法**：
+- `chart-data <src> <dst> <ref> "行列:列=值,..."`（ref 用 `chart:<ident>`）
+- `chart-axis <src> <dst> <ref> <value|category> [--color] [--width] [--opacity]`
