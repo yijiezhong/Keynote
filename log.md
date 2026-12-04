@@ -647,3 +647,11 @@ kn 3.3.1
 ——ref 是 **`slide:N`**（整页），不是数字。
 `zorder <src> <dst> <ref> <front|back>`——ref 的格式可能与 align 不同（待查，
 可能是 `image/3` 这种带实际 ident 的路径）。
+
+## 2026-12-05 10:59 · zorder 验证成功（路径要用实际编号）
+
+`kn zorder /tmp/knv-dup.key out.key slide:1/image/4 front`
+→ 「第 1 页对象层级已调整」，check 引用完整性 OK
+
+**关键**：路径里的编号是**实际的对象序号**（dup 后是 `image/3` 和 `image/4`，
+不是 `image/1`）——用 `kn refs` 查准后再传。
