@@ -185,6 +185,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
         style_changed = true;
     }
 
+    if style_changed {
+        // 描边的虚线标志必须是 1，否则 Keynote 不渲染（对照样本实测）
+        fix_stroke_dash_flag(&mut style_msg)?;
+    }
     if style_changed && inplace {
         // 原地改原样式（对线条形状等 Keynote 不认可复制样式的情况）
         let (sdi, ssi, soi) = write::find_object(&docs, style_ident, "").ok_or("找不到样式对象")?;
@@ -853,6 +857,51 @@ fn orig_style_name(style_msg: &prost_reflect::DynamicMessage) -> String {
 }
 
 /// 按节点树写描边宽度：`f1.f11.f2.f2`（描边消息的 width）。
+/// 修正描边虚线结构的渲染标志：f11.f2.f6.f1 必须是 1。
+/// 对照样本实测：值不为 1 时 Keynote 不渲染描边（宽度/颜色都对也不显示）。
+fn fix_stroke_dash_flag(style_msg: &mut prost_reflect::DynamicMessage) -> Result<(), String> {
+    use crate::iwa::NodeValue;
+    let blob = style_msg.encode_to_vec();
+    let mut nodes = crate::iwa::pb_parse_nodes(&blob).map_err(|e| e.to_string())?;
+    fn walk(nodes: &mut Vec<crate::iwa::Node>, changed: &mut bool) {
+        for n in nodes.iter_mut() {
+            if let NodeValue::Bytes(v) = &n.value {
+                if let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) {
+                    // 描边结构的特征：同时有 f2(f32，宽度) 和 f6(嵌套，虚线)
+                    let has_width = sub.iter().any(|x| x.field == 2 && matches!(x.value, NodeValue::F32(_)));
+                    let has_dash = sub.iter().any(|x| x.field == 6);
+                    if has_width && has_dash {
+                        for s in sub.iter_mut() {
+                            if s.field != 6 { continue }
+                            let NodeValue::Bytes(v2) = &s.value else { continue };
+                            if let Ok(mut d) = crate::iwa::pb_parse_nodes(v2) {
+                                for x in d.iter_mut() {
+                                    if x.field == 1 {
+                                        x.value = NodeValue::Varint(1);
+                                        *changed = true;
+                                    }
+                                }
+                                s.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&d));
+                            }
+                        }
+                    }
+                    walk(&mut sub, changed);
+                    n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+                }
+            }
+        }
+    }
+    let mut changed = false;
+    walk(&mut nodes, &mut changed);
+    if changed {
+        let new_blob = crate::iwa::pb_serialize_nodes(&nodes);
+        let m = prost_reflect::DynamicMessage::decode(style_msg.descriptor().clone(), new_blob.as_slice())
+            .map_err(|e| e.to_string())?;
+        *style_msg = m;
+    }
+    Ok(())
+}
+
 fn set_stroke_width_nodes(style_msg: &mut prost_reflect::DynamicMessage, w: f32) -> Result<(), String> {
     use crate::iwa::NodeValue;
     let blob = style_msg.encode_to_vec();
