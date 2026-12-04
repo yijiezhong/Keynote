@@ -4352,3 +4352,16 @@ let path = match shape_type.as_str() {
 | `kn list … slide:1/body 1` | 新段落样式 ident=1223288 |
 
 `--test text` 16 个用例全过。调试 eprintln 已全部删除。
+
+## 2026-12-04 17:47 · link 三种目标验证
+
+`kn link … slide:2/title <目标>` + `link-get` 读回：
+
+| 目标 | 读回 |
+|---|---|
+| `mailto:test@example.com` | `mailto:test@example.com` ✓ |
+| `exit` | `exit` ✓ |
+| `slide:5` | `slide:5` ✓ |
+
+（`http(s)://` 之前在 annot.rs 测试里已覆盖。）四种目标类型都正常，`normalize_link`
+的非法值拒绝逻辑也已在测试里覆盖。
