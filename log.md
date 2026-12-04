@@ -1265,3 +1265,14 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 | `shape … stroke=… stroke-width=…` | ✅ 之前已验证（红描边 13580 像素） |
 
 **关键**：`shape … fill` 需要形状**已有 fill 颜色块**；没有的话要用 `set-shape`（简化版）。
+
+## 2026-12-05 06:47 · set-shape 的限制（只对纯色填充的形状有效）
+
+`kn set-shape … 1 slide:1/shape/1 "#FFD700"` → 「**该形状不是纯色填充**」
+
+**结论**：`set-shape` 是「改已有纯色填充」的简化命令——
+- 形状**有纯色填充** → ✅ 改颜色
+- 形状**无填充/渐变/图片填充** → ❌ 报错
+
+**要设置任意填充**用 `shape … fill=#RRGGBB`（但它要求「样式里已有颜色块」）。
+两者都不行时，只能 `set-raw` 手动建结构，或在 Keynote 里手工设。
