@@ -4452,3 +4452,13 @@ R1C1 = 2 …（单元格值仍可正常读取）
 
 **技巧**：传 `object:7031026`（TableInfo）也能用——命令内部会转到 TableModel 7031029 上。
 `kn tables` 输出的 ident 即 TableModel，直接传 `object:<该 ident>` 即可。
+
+## 2026-12-04 18:58 · table-move / table-move-col 验证
+
+| 命令 | 用法 | 结果 |
+|---|---|---|
+| `table-move … object:7031029 1 3` | ident 可用 ref 形式 | 第 1 行移到第 3 行：R1C1 从 2 变 4，生效 |
+| `table-move-col … 7031029 1 3` | ident **必须纯数字** | 第 1 列移到第 3 列：R1 从 `2,2,5,6` 变 `2,5,2,6`，生效；`check` OK |
+
+**用法不一致**：`table-move` 接受 `object:<id>`，`table-move-col` 只接受纯数字（报「ident 不是整数」）。
+可统一为都走 `object::resolve`，但属易用性改进，先记录。
