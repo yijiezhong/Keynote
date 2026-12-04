@@ -5556,3 +5556,29 @@ Keynote 判定为无效结构 → 打不开（-609）。
 至此近期改动（shape/slide/table 三处原地改、insert-text 新增、move-slide 新增）
 的关联测试都已覆盖并通过：chart(16) / text(17) / shapes(4) / slides(5) / table(5) /
 image(17) / diff(4) / dump(3) / outline(1) / registry(4) / audit(1) / check(3) / inserttext(1)。
+
+## 2026-12-04 20:52 · -609 的根因一句话版（已可修，但需类型映射）
+
+**`text-style` 调用的是 `style_text`（`CharOpts` → `CharacterStyleArchive`）**，
+不是 `style_para`（`ParaOpts` → `ParagraphStyleArchive`）。
+
+- `text-style`（main.rs 219 行）：输出「新**字符**样式」→ `style_text`
+- `para`（main.rs 249 行）：输出「新**段落**样式」→ `style_para`
+
+**所以 -609 的完整链条是**：
+
+```
+text-style → style_text → 建 CharacterStyleArchive → 写进 ShapeInfoArchive 的 style 字段
+                                                        ↑
+                        Keynote 要求这里是 ShapeStyleArchive/ParagraphStyleArchive → -609
+```
+
+**修法（需类型映射，留待专项）**：
+1. 把 `CharOpts`（size/font/bold/color/...）映射成 `ParaOpts` 的 char_properties 部分
+2. 对 `ShapeInfoArchive` 的 ref，改调 `style_para`（建段落样式）
+3. 对 `PlaceholderArchive`（body），保持 `style_text`（现有路径正常）
+
+**为什么不能一步改**：两个函数参数类型不同（`CharOpts` vs `ParaOpts`），
+需要在调用点做字段搬运；且要保留 `--substr`（按子串改样式）的语义。
+
+**影响面**：仅 `insert-text` 新建的文本框改样式；body 完全正常。
