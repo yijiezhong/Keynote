@@ -139,8 +139,9 @@
 - `set-build` 接受 build ident 并写回 BuildArchive 的 duration/is_automatic
 - `add-build` 实测 12→13 个构建、check 通过
 - cargo fix 清理 11 个 unused import（警告 31→20）
-- **环境**：`rustc` shim 报 `binary … not applicable`，编译需
-  `RUSTC="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustc" cargo build --release`
+- **环境**：曾出现 `rustc` shim 报 `binary … not applicable`（round 10）；
+  round 19 跑 `rustup component add rustc` 后恢复正常，`cargo build --release` 直接可用。
+  若复现，临时绕过：`RUSTC="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustc" cargo build --release`
 
 #### 五、下一步
 

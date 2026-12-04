@@ -4116,3 +4116,9 @@ kn set-raw in.key out.key object:2651479 10000.2.2[1].1=0.5
 `kn refs 实战项目管理V4.key --kind note` 列出 **123 个** note 对象（与 123 页一一对应），
 `kn notes` 能正常读出内容。备注对象同样不在 slide.owned_drawables 里，
 是 `refs` 兜底逻辑（按类型扫全量）顺带覆盖到的。
+
+## 2026-12-04 14:45 · rustc shim 故障已恢复
+
+跑 `rustup component add rustc --toolchain stable-aarch64-apple-darwin`（输出 up to date），
+随后 `rustc -vV` 正常（1.100.1），`cargo build --release` 直接可用（0.08s）。
+round 10 记的 `RUSTC=…` 绕过方式仍作为备选保留。
