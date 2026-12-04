@@ -172,6 +172,37 @@ TSCHChartLegendAccessibilityElement / TSCHChartLegendLabelAccessibilityElement
 
 ---
 
+## 五·五、TSPersistence（IWA 格式）首批成果
+
+切片：`tools/rea/thin/TSPersistence-arm64`（5.2 MB），headless 分析已在后台启动。
+
+### 关键类
+
+```
+TSPArchiver / TSPArchiverBase / TSPArchiverManager
+TSPDatabaseArchiverWriter / TSPDatabaseUnarchiver
+TSPDirectoryPackage / TSPDirectoryPackageWriter / TSPDirectoryPackageDataStorage
+TSPCopyArchiver / TSPDeepCopyArchiver / TSPAlternateArchiver
+```
+
+### 关键方法（strings）
+
+```
+-[TSPArchiver archive]
+-[TSPArchiver serialize]
+-[TSPArchiver updateMessageInfo:withArchiver:]
+-[TSPArchiverBase addAlternateArchiverForVersion:fieldPath:...]
+-[TSPArchiverBase setRule:forFieldPath:fileFormatVersion:featureIdentifier:message:]
+```
+
+### 关键类型
+
+`TSP.FieldPath`、`TSP.MessageInfo` —— IWA 的字段路径与消息信息。
+
+**对 kn 的意义**：`kn` 目前用「字段号 + 试错」定位属性（如 f39=labels、f13=填充）。
+TSPersistence 定义了**字段路径如何分配**。读懂它可以把「试错」变成「查表」，
+甚至自动生成「属性 → 字段号」的映射表。
+
 ## 六、其他待分析的框架（按 kn 优先级）
 
 | 框架 | 要回答的问题 |
