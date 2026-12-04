@@ -237,7 +237,7 @@
 - `stats` / `outline` / `texts` / `registry` 在 123 页样本上正常
 - `link` 的 `mailto:` / `exit` / `slide:N` 三种目标读回一致
 
-**命令数**：146 → **149**（新增 `raw`、`set-raw`、`field-map`；以 `kn help` 去重计数为准）
+**命令数**：146 → **149**（新增 `raw`、`set-raw`、`field-map`；后续又加 `insert-text`/`move-slide` 到 **151**）
 
 **新增命令**：`kn field-map [关键字] [--json]`（字段映射表）
 
@@ -308,7 +308,7 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 **新增命令：`move-slide`**
 - 页序存在 `KN.ShowArchive.f3` 的 `f2` 子节点序列里（每个 f2 = `{f1: slideIdent}`）
 - `kn move-slide <src> <dst> <原页码> <目标页码>`，重排节点即可，不必改 slideTree
-- 已验证 + 加回归测试；命令数 150
+- 已验证 + 加回归测试；当时命令数 150（再加 insert-text 后为 151）
 
 **两条已知限制定稿（详见「四·十一」）**
 - `stroke`：累计 7 轮，普通形状不显示、线条写入后消失 → 停止深挖
