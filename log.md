@@ -496,3 +496,13 @@ TSUtility/TSCalculationEngine 反编译失败。
 
 **约束**：`set-link` 的 ident 要**纯数字**（不带路径/前缀），且**只支持图片/形状/表格/媒体**
 （占位符不行）。
+
+## 2026-12-05 08:22 · 批注命令验证通过
+
+| 命令 | 结果 |
+|---|---|
+| `comment-add … slide:1/title "测试批注"` | ✅ 「批注已新建」 |
+| `comment-get … slide:1/title` | ✅ 读回「测试批注」 |
+| `check` | ✅ 引用完整性 OK |
+
+**用法**：ref 用**对象路径**（`slide:1/title`），不是数字（数字会报「无法解析 ref」）。
