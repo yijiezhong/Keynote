@@ -5525,3 +5525,26 @@ Keynote 判定为无效结构 → 打不开（-609）。
 | `--test registry` | 4 passed |
 
 合计 12 例全过（`texts` / `verify` 没有独立测试文件，功能在其他测试里覆盖）。
+
+## 2026-12-04 20:32 · -609 的最终定位（make_char_style 的产物被写到 shape 的 style）
+
+**函数职责链**（`src/textcmd.rs`）：
+
+| 函数 | 作用 |
+|---|---|
+| `style_para`（549 行） | 改/建**段落样式**（`ParagraphStyleArchive`），返回 `new_id` |
+| `make_char_style`（600 行附近） | 建**字符样式**（`CharacterStyleArchive`），末尾 `append_object(... type_id ...)` |
+| `text-style` 的调用方 | 拿返回值当「新段落样式」用，写进 shape 的样式引用 |
+
+**根因**：`make_char_style` 创建的是 **CharacterStyleArchive**，但调用方把它
+（`7031179`）写到了 `ShapeInfoArchive` 的 style 字段——Keynote 要求那里是
+**形状/段落样式**，字符样式单独挂上去判定无效 → 打不开（-609）。
+
+**正确修法**（下次执行）：
+- 对 **shape**：`text-style` 应改它的**段落样式**（`style_para` 建的那个），
+  不碰 `make_char_style`；或者把 `make_char_style` 的返回值用在**文本 run 的字符样式覆盖**上
+  （`StorageArchive` 的 `table_para_style`/run 覆盖），而不是 shape 的 style 字段。
+- 对 **body**：现有路径正常（body 的样式引用类型不同）。
+
+**停止深挖理由**：累计 12 轮，涉及 text-style 的整体数据模型（段落样式 vs 字符样式 vs run 覆盖），
+重新设计需要完整时间块；影响面仅限「insert-text 新建文本框改样式」，body 完全正常。
