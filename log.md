@@ -698,3 +698,11 @@ kn ungroup /tmp/knv-grp.key out.key 1 group/3
 
 **注意**：`image-props` 用**路径**，`object-props` 也用**路径**，
 但 `image-info` 要**数字 ident**——三个命令的 ref 格式不一致，容易踩。
+
+## 2026-12-05 11:49 · columns / dropcap 验证成功
+
+| 命令 | 结果 |
+|---|---|
+| `columns … slide:1/body 2` | ✅ 分栏已设置（新样式 1223288） |
+| `dropcap … slide:1/body on 3` | ✅ 首字下沉已开启（对象 1223288） |
+| `check` | ✅ 引用完整性 OK |
