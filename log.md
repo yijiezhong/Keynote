@@ -270,3 +270,13 @@ kn table 表格样本1.key out.key object:7031029 header-rows=1 row-height=64 ba
 
 **结论**：`table` 的 `banded-rows` / `banded-fill` / `header-rows` / `row-height` 全部生效
 （`banded-fill` 是 2026-12-04 改原地改样式后修好的）。
+
+## 2026-12-05 03:40 · chart title 未生效的观察
+
+`kn chart 图表标签样本.key out.key chart:2655295 title="销售数据"` → 导出后图上**没有标题**。
+
+**原因线索**：`chart-props` 显示该图表的「标题：隐藏」——`title=` 只写了标题内容，
+没有打开标题的显示开关（`ChartNonStyleArchive` 里的对应字段）。
+
+**待查**：`title` 参数应自动设「显示标题」标志（类似 legend 的处理）。
+**不是回归**（该样本本来就是隐藏标题），但影响「给隐藏标题的图表设标题」这个场景。
