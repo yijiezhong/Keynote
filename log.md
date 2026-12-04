@@ -5663,3 +5663,22 @@ pub struct ObjectAttribute {
 1. 用 `prost_reflect::DynamicMessage::new(ParagraphStyleArchive::default().descriptor())`
 2. 反射写 char_properties → encode → `ParagraphStyleArchive::decode`
 3. 在 `style_text` 里用**唯一上下文**定位插入点（如 `apply_range(tbl, start, end, new_id, text_len);` 之后）
+
+## 2026-12-04 21:04 · -609 修复彻底放弃（累计 25 轮，三次改动均失败）
+
+**三次尝试回顾**：
+
+| 尝试 | 做法 | 失败原因 |
+|---|---|---|
+| 1 | 节点级写样式引用 | 顶层 f2 仍被改（后来查明 f2 本来就是样式引用，方向对但没解决） |
+| 2 | 在 style_text 补 else 分支（用 reflect） | `ParagraphStyleArchive` 是 prost 类型，reflect 要 DynamicMessage |
+| 3 | 改用 prost 字段直接构造 | python 编辑破坏括号结构，编译失败 |
+
+**最终结论**：修复点已精确定位（`style_text` 缺「无段落样式时补建」的 else 分支），
+所需类型也全部找到（`ObjectAttribute { character_index, object }`、`tsp::Color { model, r, g, b }`、
+`CharacterStylePropertiesArchive { bold, italic, font_size, font_name, font_color }`），
+但**手工编辑这段 40 行代码在这个会话里反复出错**（括号/作用域/类型）。
+
+**已回退**，编译干净（0 错误）。**-609 保持已知限制**，等有 IDE 或更从容的时间再修。
+
+**价值**：诊断完整（根因、修复点、所需类型三者齐全），下次可直接照抄实现。
