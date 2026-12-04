@@ -399,6 +399,13 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
   diff(4)/dump(3)/outline(1)/registry(4)/check(3)/audit(1)/inserttext(1)
 - 今日提交 375 个（仓库总 847）
 
+#### 四·十七、round 171-175：完成度对照
+
+新增 `docs/objective-status.zh-CN.md`——按 objective 五项逐项对照（验证覆盖、修好的 3 类、
+不可单点修复的 4 类、调度遵守、每 20 轮节点、不响铃），并附「现在能做什么」的用户视角清单。
+
+**这份文档是给用户看的总账**，下次接手先读它，再读本 HANDOVER 的技术细节。
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
