@@ -4549,3 +4549,10 @@ TSPersistence（5.2 MB）是上限附近。大二进制的反编译需要更强�
 `text-style 标准验证样本.key out.key slide:1/body --size 48 --color "#FF0000"`
 → 导出图里正文变**红色**、字号明显放大（48pt），md5 与基线不同。
 新字符样式 ident=1223288。之前 A 档记录是**对的**（干净导出复核通过）。
+
+## 2026-12-04 19:12 · table-format currency 复核有效
+
+`table-format 表格样本1.key out.key object:7031029 1 1 currency --currency CNY`
+→ 导出图里 R1C1 从 `2` 变成 **`¥2.00`**（其他单元格不变），md5 4686707b。
+
+干净导出流程下复核通过，A 档记录正确。
