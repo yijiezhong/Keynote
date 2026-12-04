@@ -5321,3 +5321,9 @@ kn insert-chart out.key out2.key 1 1100 400 600 400              → 第 1 页�
 3. `field-map 不存在的属性xyz` → 非零退出 + 「没有匹配」
 
 3 个用例全过。
+
+## 2026-12-04 20:10 · e2e 测试
+
+`cargo test --release --test e2e` → **3 passed**，2 ignored（需 GUI/Keynote 的用例标记为忽略），0.29s。
+
+整体流程健康。
