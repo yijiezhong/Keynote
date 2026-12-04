@@ -13,17 +13,26 @@
 #   3. 用 Ghidra 12.1.4 headless 跑 DumpFuncs.java（函数清单）与 DumpDecomp.java（伪代码）
 #
 # 环境要求（本机已满足）:
-#   - Ghidra 12.1.4: /Users/yijiezhong/ghidra/ghidra_12.1.4_PUBLIC
-#   - JDK 21: /opt/homebrew/opt/openjdk@21
-#   - 注意：Ghidra 12.2 需要 Java 24+，用 openjdk21 会报 UseCompactObjectHeaders，所以固定 12.1.4
+#   - Ghidra 12.1.4: /Users/yijiezhong/ghidra/ghidra_12.1.4_PUBLIC + JDK 21（默认，稳定）
+#   - Ghidra 12.2:  /Users/yijiezhong/tools/ghidra_12.2_PUBLIC + JDK 25（大文件用，环境变量 GHIDRA_VER=12.2）
+#   注意：Ghidra 12.2 需要 Java 24+，用 openjdk21 会报 UseCompackObjectHeaders
+#
+# 用法:
+#   ./run_headless.sh TSText                  # 默认 12.1.4 + JDK21
+#   GHIDRA_VER=12.2 ./run_headless.sh TSTables   # 大文件（25MB+）用 12.2 + JDK25
 set -euo pipefail
 
 FRAMEWORK="${1:?用法: $0 <框架名，如 TSText> [输出目录]}"
 OUT_DIR="${2:-/tmp/ghidra-$(echo "$FRAMEWORK" | tr 'A-Z' 'a-z')}"
 
 APP="/Applications/Keynote Creator Studio.app/Contents/Frameworks/${FRAMEWORK}.framework/Versions/A/${FRAMEWORK}"
-GHIDRA="/Users/yijiezhong/ghidra/ghidra_12.1.4_PUBLIC"
-JAVA_HOME="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+if [ "${GHIDRA_VER:-12.1.4}" = "12.2" ]; then
+  GHIDRA="/Users/yijiezhong/tools/ghidra_12.2_PUBLIC"
+  JAVA_HOME="/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home"
+else
+  GHIDRA="/Users/yijiezhong/ghidra/ghidra_12.1.4_PUBLIC"
+  JAVA_HOME="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+fi
 SCRIPTS="$(cd "$(dirname "$0")/ghidra_scripts" && pwd)"
 THIN_DIR="$(cd "$(dirname "$0")" && pwd)/thin"
 THIN="${THIN_DIR}/${FRAMEWORK}-arm64"
