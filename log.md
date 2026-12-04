@@ -1255,3 +1255,13 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 
 **用法**：`shape-boolean <src> <dst> <ref1> <ref2> <union|intersect|subtract|subtract_reverse>`
 ——两个 ref 都用**对象路径**（`slide:1/shape/N`）。内部用 swiftc 编译几何运算。
+
+## 2026-12-05 06:43 · set-shape / shape fill 验证
+
+| 命令 | 结果 |
+|---|---|
+| `shape … fill="#FFD700"` | ❌ 「样式里没找到颜色块」（该形状没有 fill 样式） |
+| `set-shape <src> <dst> <页> <路径> <#RRGGBB>` | 用法确认 |
+| `shape … stroke=… stroke-width=…` | ✅ 之前已验证（红描边 13580 像素） |
+
+**关键**：`shape … fill` 需要形状**已有 fill 颜色块**；没有的话要用 `set-shape`（简化版）。
