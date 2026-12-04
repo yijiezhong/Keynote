@@ -5582,3 +5582,22 @@ text-style → style_text → 建 CharacterStyleArchive → 写进 ShapeInfoArch
 需要在调用点做字段搬运；且要保留 `--substr`（按子串改样式）的语义。
 
 **影响面**：仅 `insert-text` 新建的文本框改样式；body 完全正常。
+
+## 2026-12-04 21:02 · -609 诊断完结：修复需重写 run 覆盖机制
+
+**`style_text`（text-style 的实现）**：只有一个 `make_char_style` + 应用到文本 run，
+**没有 shape 类型分支**。它对 body 能工作，是因为 body 的样式引用路径不同。
+
+**要让 shape（insert-text 的文本框）也能改样式，需要**：
+1. 建**段落样式**（或形状样式），把 char_properties（字号/颜色/字体）写进它的 `f11`
+2. 把 shape 的 style 引用指向它
+3. **或者**用「run 覆盖」：在 `StorageArchive` 的 `table_para_style` 之外，
+   再加 run 级的字符样式引用（Keynote 的富文本机制）
+
+**两者都是重写级别的工作**（>1 小时），**诊断到此完结**。
+
+**交付结论**：
+- 根因：`text-style` → `style_text` → `CharacterStyleArchive` 被写到 shape 的 style 字段
+- 修法：段落样式 + char_properties，或 run 覆盖机制
+- 现状：`insert-text` 的文本框改样式**不可用**；body 完全正常
+- 全部诊断记录：`ffcf9d7` / `957ac0d` / `b9daf5d` / `bbd761c` / `ef4eafc` / `86e50b0` / 本条
