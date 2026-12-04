@@ -160,10 +160,22 @@ pub fn set_raw(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<
         let (path, value) = pair
             .split_once('=')
             .ok_or_else(|| format!("参数应为 路径=值：{pair}"))?;
-        let fields: Vec<u64> = path
+        // 路径段支持 `3[2]`：字段号 3 的第 2 个匹配（0 基）。用于区分同号兄弟节点。
+        let fields: Vec<(u64, Option<usize>)> = path
             .split('.')
-            .map(|s| s.trim().parse::<u64>().map_err(|_| format!("路径段不是字段号：{s}")))
-            .collect::<Result<_, _>>()?;
+            .map(|s| {
+                let s = s.trim();
+                if let Some((f, i)) = s.split_once('[') {
+                    let nth = i
+                        .trim_end_matches(']')
+                        .parse::<usize>()
+                        .map_err(|_| format!("序号不合法：{s}"))?;
+                    Ok((f.parse::<u64>().map_err(|_| format!("路径段不是字段号：{s}"))?, Some(nth)))
+                } else {
+                    Ok((s.parse::<u64>().map_err(|_| format!("路径段不是字段号：{s}"))?, None))
+                }
+            })
+            .collect::<Result<_, String>>()?;
         if fields.is_empty() {
             return Err("字段路径为空".into());
         }
@@ -174,12 +186,26 @@ pub fn set_raw(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<
     Ok(())
 }
 
-fn set_node_path(buf: &[u8], path: &[u64], value: &str, all: bool) -> Result<Vec<u8>, String> {
+fn set_node_path(
+    buf: &[u8],
+    path: &[(u64, Option<usize>)],
+    value: &str,
+    all: bool,
+) -> Result<Vec<u8>, String> {
     let nodes = crate::iwa::pb_parse_nodes(buf)?;
+    let (want, nth) = path[0];
     let mut out = Vec::with_capacity(nodes.len());
     let mut hit = 0usize;
+    let mut seen = 0usize;
     for mut n in nodes {
-        if n.field == path[0] && (all || hit == 0) {
+        let is_target = if n.field == want {
+            let ok = nth.map(|k| seen == k).unwrap_or(true);
+            seen += 1;
+            ok
+        } else {
+            false
+        };
+        if is_target && (all || hit == 0) {
             if path.len() == 1 {
                 if value.contains('.') || value.contains('e') || value.contains('E') {
                     // 小数视为 f32（颜色分量、透明度等），只改写已存在的 f32 字段
@@ -204,7 +230,7 @@ fn set_node_path(buf: &[u8], path: &[u64], value: &str, all: bool) -> Result<Vec
         out.push(n);
     }
     if hit == 0 {
-        return Err(format!("字段路径不存在：f{}", path[0]));
+        return Err(format!("字段路径不存在：f{}", path[0].0));
     }
     Ok(crate::iwa::pb_serialize_nodes(&out))
 }
