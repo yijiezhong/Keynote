@@ -299,10 +299,23 @@ kn export-png deck4.key /tmp/out 100 --pages 1
 **注意**：V9 的版式名是 `标题项目符号`（无「与」），Basic White 的是 `标题与项目符号`——
 传错会报「找不到版式」并列出当前主题的全部版式名。
 
-## 九、标题变色的替代方案（title 占位符的限制）
+## 九、标题变色（2026-12-05 已原生支持，替代方案不再需要）
 
-**限制**：title 占位符的文字颜色由**主题默认样式**决定——`text-style --color` 与
-`set-text-color` 都写入成功但渲染不变（body 的段落样式独立，所以正文能改）。
+**现在直接改就行**：
+
+```bash
+kn set-text-color deck.key out.key 1 title "#E63946"     # 标题变红
+kn text-style out.key out2.key slide:1/body --size 60 --bold   # 正文 60pt 加粗
+```
+
+机制（2026-12-05 逆向 + 样本实测确认）：Keynote 只认「**新建段落样式**」这条路——
+`text-style` 与 `set-text-color` 对 `slide:N/title|body` 会自动新建段落样式
+（parent = 原样式、`char_properties` 写 `f7` + `f46` 两个颜色块、样式表加 `f5` 映射），
+所以**标题和正文都能真正改色**。像素验证：body 红 721、title 红 264。
+
+> ⚠️ **历史记录**：2026-12-04 及之前，`text-style` 建的是**字符样式**（CharacterStyleArchive）
+> 写 run 覆盖，Keynote 不采用，表现为「写入成功但不渲染」。
+> 下面的替代方案（文本框）**已不需要**，保留仅作参考。
 
 **替代做法**（用文本框代替 title）：
 
