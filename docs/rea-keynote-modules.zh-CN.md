@@ -527,3 +527,31 @@ Keynote 的样式解析是「子样式优先、无则父样式」，改父样式
 
 **规模经验**：≤15 MB 用 12.1.4+JDK21（快），≥25 MB 必须 12.2+JDK25。
 31 MB 的 Keynote 主框架约 1 小时完成。
+
+## 附九、图表标题的真实存储（2026-12-05 反编译定位）
+
+### 9.1 反编译证据
+
+`TSCHChartMainTitleLayoutItem::titleTextForModel:`：
+
+```objc
+id chartInfo = [self chartInfo];
+return [chartInfo objectValueForProperty: 0x464];   // 0x464 = 1124
+```
+
+`TSCHChartTitleLayoutItem::titleText` → `titleTextForModel:` → 属性 `0x464`。
+
+### 9.2 结论
+
+- **图表标题文字 = chartInfo 的属性 `0x464`**（不是 `ChartNonStyleArchive` 的直接字段）
+- `ChartNonStyleArchive.f10000.f21` 只是**可见性开关**（0=隐藏，1=显示）
+- 所以 `kn chart … title="销售数据"` 无效的根因：**`title` 参数只写了可见性，没写属性 0x464**
+
+### 9.3 修复方向
+
+在 `kn chart` 里加 `title-text="..."`：
+1. 按 `0x464` 找到对应的 IWA 字段（需要反查 `objectValueForProperty` 的字段映射表）
+2. 或先设可见性（`f21=1`），再用 Keynote 手工输入标题做对照——看哪个字段变了
+
+**`objectValueForProperty:` 的字段映射**需要从 `TSCHChartInfo` 的属性表反推（属性 ID → protobuf 字段号），
+是下一步的工作。
