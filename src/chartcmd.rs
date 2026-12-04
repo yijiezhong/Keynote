@@ -1166,7 +1166,37 @@ fn set_para_color(buf: &[u8], rgb: (f32, f32, f32)) -> Result<Vec<u8>, String> {
         }
         Ok(iwa::pb_serialize_nodes(&nodes))
     }
-    down(buf, &[11, 7], rgb)
+    let updated = down(buf, &[11, 7], rgb)?;
+    add_char_color_copy(&updated, rgb)
+}
+
+/// 补 char_properties.f46（与 f7 相同的颜色块）。
+/// 对照样本实测（2026-12-05）：只写 f7 不渲染，f7 + f46 才渲染。
+fn add_char_color_copy(buf: &[u8], rgb: (f32, f32, f32)) -> Result<Vec<u8>, String> {
+    use crate::iwa::Node;
+    let mut nodes = iwa::pb_parse_nodes(buf)?;
+    let idx = nodes.iter().position(|n| n.field == 11).ok_or("缺 f11")?;
+    let NodeValue::Bytes(z) = &nodes[idx].value else { return Err("f11 不是子消息".into()) };
+    let mut cp = iwa::pb_parse_nodes(z)?;
+    let color_block = vec![
+        Node { field: 1, value: NodeValue::Varint(1) },
+        Node { field: 3, value: NodeValue::F32(rgb.0.to_le_bytes()) },
+        Node { field: 4, value: NodeValue::F32(rgb.1.to_le_bytes()) },
+        Node { field: 5, value: NodeValue::F32(rgb.2.to_le_bytes()) },
+        Node { field: 6, value: NodeValue::F32(1.0f32.to_le_bytes()) },
+        Node { field: 12, value: NodeValue::Varint(1) },
+        Node { field: 13, value: NodeValue::F32(1.0f32.to_le_bytes()) },
+    ];
+    let inner = iwa::pb_serialize_nodes(&color_block);
+    let f46 = vec![Node { field: 1, value: NodeValue::Bytes(inner) }];
+    let f46_bytes = iwa::pb_serialize_nodes(&f46);
+    if let Some(pos) = cp.iter().position(|n| n.field == 46) {
+        cp[pos].value = NodeValue::Bytes(f46_bytes);
+    } else {
+        cp.push(Node { field: 46, value: NodeValue::Bytes(f46_bytes) });
+    }
+    nodes[idx].value = NodeValue::Bytes(iwa::pb_serialize_nodes(&cp));
+    Ok(iwa::pb_serialize_nodes(&nodes))
 }
 
 /// 写图例整体透明度：LegendStyleArchive.f10000.f3（f32）。

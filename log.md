@@ -4430,3 +4430,16 @@ Keynote 仍不显示——同样差最后一步。
 - 复用 `textstyle.rs` 的 f46 构造逻辑
 
 **同一方案适用于 `style-color`（也是改预设样式）和表格单元格字色。**
+
+## 2026-12-05 01:32 · 图例改色「只补 f46」不够（需要真正新建样式）
+
+**实验**：给 `set_para_color` 补了 `add_char_color_copy`（写 `f11.f46` = 同一颜色块），
+再跑 `kn chart … legend-color="#E63946"` → 导出 **红色像素 0**。
+
+**结论**：图例样式**必须真正新建段落样式**（parent=原样式）+ 样式表 f5 映射 +
+**preset.paragraph_styles[idx] 改指向新样式**——只补 f46 不行（与 body/title 一样，
+Keynote 只认"新建"这条路径）。
+
+**代码已保留** `add_char_color_copy`（补 f46 对任何段落样式都无害，是必要条件之一）。
+
+**待实现**：图例的新建样式路径（`chartcmd.rs` 的 legend-color 分支）。
