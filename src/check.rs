@@ -50,7 +50,9 @@ fn check_impl(path: &str, verbose: bool, strict: bool, json: bool) -> Result<(),
         println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
         return if decode_fail.is_empty() && (dangling.is_empty() || !strict) { Ok(()) } else { Err("自检未通过".into()) };
     }
-    println!("对象 {} 个，可解码 {checked} 个", map.len());
+    // 这里统计的是 segment 数（ident_map 一行对应一个 segment），不是对象总数；
+    // 大文件里两者会差几个（实战项目管理V4：段 4660 / 对象 4670），别混用（2026-12-04）。
+    println!("段 {} 个，可解码 {checked} 个", map.len());
     if !decode_fail.is_empty() {
         println!("解码失败 {} 个：", decode_fail.len());
         let lim = if verbose { decode_fail.len() } else { 20 };

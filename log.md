@@ -4159,3 +4159,11 @@ segments=4660 objects=4670          # 对象真实数 4670
 `audit` 也报「对象：4670」。所以 `check` 把 **segments 数**当成「对象数」打印，
 比真实对象数少 10。属于文案/口径问题（不影响检查结果），下一轮改：
 check 输出改为「段 4660 / 对象 4670」，或直接用 objects 计数。
+
+## 2026-12-04 15:40 · 修正 check 的对象计数文案
+
+`kn check` 打印的「对象 N 个」实际是 **segment 数**（`ident_map` 一行一个 segment）。
+改为「段 N 个，可解码 M 个」，与 `verify` 的 segments/objects 口径对齐。
+
+验证：实战项目管理V4 → `段 4660 个，可解码 4414 个`（verify 的 objects=4670 另报）；
+`--test check` 3 个用例全过。JSON 输出未动（避免破坏下游脚本）。
