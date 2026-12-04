@@ -1324,3 +1324,9 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 **对比**：
 - `set-text` 用**页码 + title/body**（适合改占位符）
 - `text-set` 用**对象路径**（`slide:1/title`，更通用）
+
+## 2026-12-05 07:05 · insert-shape 验证成功
+
+`kn insert-shape … 1 300 300 400 300` → 「第 1 页现有 3 个形状」，refs 数 +1，check OK
+
+**用法**：`insert-shape <src> <dst> <页> <x> <y> <宽> <高>`——七个参数，需要 Keynote 在前。
