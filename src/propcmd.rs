@@ -151,7 +151,12 @@ pub fn set_raw(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<
     let ident = resolve_ident(&map, ref_str)?;
     let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到对象")?;
     let mut bytes = docs[di].segs[si].objs[oi].clone();
+    let mut all = false;
     for pair in pairs {
+        if pair.trim() == "--all" {
+            all = true;
+            continue;
+        }
         let (path, value) = pair
             .split_once('=')
             .ok_or_else(|| format!("参数应为 路径=值：{pair}"))?;
@@ -162,19 +167,19 @@ pub fn set_raw(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<
         if fields.is_empty() {
             return Err("字段路径为空".into());
         }
-        bytes = set_node_path(&bytes, &fields, value.trim())?;
+        bytes = set_node_path(&bytes, &fields, value.trim(), all)?;
     }
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &bytes)?;
     println!("已写出 {dst}（{ref_str} 的原始字段已更新）");
     Ok(())
 }
 
-fn set_node_path(buf: &[u8], path: &[u64], value: &str) -> Result<Vec<u8>, String> {
+fn set_node_path(buf: &[u8], path: &[u64], value: &str, all: bool) -> Result<Vec<u8>, String> {
     let nodes = crate::iwa::pb_parse_nodes(buf)?;
     let mut out = Vec::with_capacity(nodes.len());
-    let mut hit = false;
+    let mut hit = 0usize;
     for mut n in nodes {
-        if n.field == path[0] {
+        if n.field == path[0] && (all || hit == 0) {
             if path.len() == 1 {
                 if value.contains('.') || value.contains('e') || value.contains('E') {
                     // 小数视为 f32（颜色分量、透明度等），只改写已存在的 f32 字段
@@ -188,15 +193,17 @@ fn set_node_path(buf: &[u8], path: &[u64], value: &str) -> Result<Vec<u8>, Strin
                     };
                     n.value = crate::iwa::NodeValue::Varint(v);
                 }
-                hit = true;
+                hit += 1;
             } else if let crate::iwa::NodeValue::Bytes(z) = &n.value {
-                n.value = crate::iwa::NodeValue::Bytes(set_node_path(z, &path[1..], value)?);
-                hit = true;
+                if let Ok(inner) = set_node_path(z, &path[1..], value, all) {
+                    n.value = crate::iwa::NodeValue::Bytes(inner);
+                    hit += 1;
+                }
             }
         }
         out.push(n);
     }
-    if !hit {
+    if hit == 0 {
         return Err(format!("字段路径不存在：f{}", path[0]));
     }
     Ok(crate::iwa::pb_serialize_nodes(&out))

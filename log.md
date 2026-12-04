@@ -4025,3 +4025,20 @@ f10000.f2 指向的段落样式**以外**的字符样式决定；也可以用「
 3. 路径解析改用「深度 + 兄弟出现次数」双计数。
 
 **结论**：legend-color 定位需要先升级工具，本轮不强行继续，阻塞点已记清。
+
+## 2026-12-04 13:10 · set-raw 加 --all；环境出现 rustc shim 故障
+
+**`kn set-raw --all`**：同一字段号匹配到的所有节点都改，默认仍只改第一个。
+实测 `set-raw … --all 10000.12.1.3=1.0` 写入成功。这解决了「ChartStyleArchive 里
+6 组同构样式、路径撞车」的问题，下轮可以直接做 legend-color 的全改实验。
+
+**环境故障**：`cargo build` 报
+`the 'rustc' binary … is not applicable to the 'stable-aarch64-apple-darwin' toolchain`，
+直接跑 `~/.rustup/toolchains/.../bin/rustc -vV` 正常（1.100.1），`rustup show` 也正常。
+绕过办法：
+
+```bash
+RUSTC="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustc" cargo build --release
+```
+
+（后续可试 `rustup component add rustc --toolchain stable-aarch64-apple-darwin` 修复 shim。）
