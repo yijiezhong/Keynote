@@ -603,6 +603,24 @@ pub fn export_pdf(src: &str, dst: &str) -> Result<(), String> {
         std::env::current_dir().map_err(|e| e.to_string())?.join(dst)
     };
     run(EXPORT_PDF, &[abs_src.to_string_lossy().to_string(), abs_dst.to_string_lossy().to_string()])?;
+
+    // 防御（2026-12-04）：EXPORT_PDF 用 `export document 1`，只要 Keynote 里已经有
+    // 别的文档打开，就可能把「那份旧文档」导出来，命令却成功返回。
+    // 这里核对页数：导出的 PDF 页数必须等于源 .key 的幻灯片数，不等就直接报错，
+    // 不让错误的渲染静默污染验证结论（当时两个完全不同的样本导出了同一张 PNG）。
+    if let Ok(docs) = crate::write::load_docs(src) {
+        let map = crate::write::ident_map(&docs);
+        let expected = crate::write::slides(&map).len();
+        if expected > 0 {
+            let actual = Command::new("pdfinfo")
+                .arg(&abs_dst)
+                .output()
+                .ok()
+                .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
+                .and_then(|t| parse_pdf_pages(&t));
+            guard_pages(expected, actual)?;
+        }
+    }
     Ok(())
 }
 
@@ -806,5 +824,59 @@ pub fn resolve_position(pos: &str, w: i32, h: i32) -> (i32, i32) {
         "bottom-left" => (60, sh - h - 60),
         "bottom-right" => (sw - w - 60, sh - h - 60),
         _ => (100, 100),
+    }
+}
+
+/// 从 `pdfinfo` 输出里取页数。
+fn parse_pdf_pages(text: &str) -> Option<usize> {
+    text.lines()
+        .find(|l| l.starts_with("Pages:"))
+        .and_then(|l| l.trim_start_matches("Pages:").trim().parse().ok())
+}
+
+/// 核对导出的 PDF 页数与源 .key 的幻灯片数。
+///
+/// Keynote 的 `export document 1` 在已有其它文档打开时会导出错文件，
+/// 命令却成功返回。页数不一致就直接失败，避免错误的渲染静默污染验证结论。
+fn guard_pages(expected: usize, actual: Option<usize>) -> Result<(), String> {
+    match actual {
+        Some(a) if a == expected => Ok(()),
+        Some(a) => Err(format!(
+            "导出的 PDF 页数 {a} 与源文件幻灯片数 {expected} 不一致——Keynote 很可能\
+             导出了当前打开的另一份文档。请先关闭 Keynote 里的其它文档后重试。"
+        )),
+        None => Err("无法读取导出 PDF 的页数（pdfinfo 失败）".to_string()),
+    }
+}
+
+#[cfg(test)]
+mod export_guard_tests {
+    use super::{guard_pages, parse_pdf_pages};
+
+    #[test]
+    fn parse_pages_line() {
+        let info = "Producer:          Keynote\nPages:           12\nEncrypted:       no\n";
+        assert_eq!(parse_pdf_pages(info), Some(12));
+    }
+
+    #[test]
+    fn parse_pages_missing() {
+        assert_eq!(parse_pdf_pages("Producer: Keynote\n"), None);
+    }
+
+    #[test]
+    fn guard_accepts_match() {
+        assert!(guard_pages(12, Some(12)).is_ok());
+    }
+
+    #[test]
+    fn guard_rejects_mismatch() {
+        let e = guard_pages(12, Some(1)).unwrap_err();
+        assert!(e.contains("12") && e.contains("1"), "{e}");
+    }
+
+    #[test]
+    fn guard_rejects_unknown() {
+        assert!(guard_pages(3, None).is_err());
     }
 }

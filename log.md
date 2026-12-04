@@ -3701,3 +3701,43 @@ image 8 个），这些 ref 统一显示为 `object:<ident>`，与页上对象�
 `object:7031029`（TableModel），正好印证「读模型用 7031029、删除用 7031026」的旧结论。
 
 **测试**：`tests/media_refs.rs` 2 个用例（refs 兜底 + media 写入读回）。
+
+## 2026-12-04 08:30 · 重大发现：export-png 会导出「另一份文档」
+
+**症状**：两个内容完全不同的样本，导出 PNG 的 md5 **完全相同**：
+
+```
+md5 tests/samples/图片验证样本.key = 1be0b26a…（471 KB，1 页 4 个对象）
+md5 tests/samples/图表标签样本.key = 73393435…（502 KB）
+导出 PNG 两者都是 7ed7733c42bc699111877d2c67ab6221
+```
+
+`图片验证样本.key` 渲染出来竟是「标准验证样本」的图表页——**导出的是 Keynote 当前打开的那份文档**。
+
+**根因**（`src/apple.rs` 的 `EXPORT_PDF`）：
+
+```applescript
+open POSIX file inPath
+repeat with wait_i from 1 to 60      -- 等的是「有没有文档」
+    set n to count documents
+end repeat
+export document 1 to POSIX file outPath as PDF
+```
+
+只要 Keynote 里本来就开着别的文档，`count documents > 0` 立刻成立，`document 1` 拿到的是旧文档。
+`open` 是否真的打开了目标文件、目标文档是不是第 1 个，都没校验。
+
+**影响范围**：所有依赖 `kn export-png` 目检的结论都可能被污染，包括本项目之前记录的
+`labels=on/off`、`legend=on/off`、`chart-style --fill`、`style-color` 等「写入成功但渲染不变」。
+**这些结论需要在修好导出后重做。**
+
+**本轮处置**：
+1. 没有直接把 AppleScript 改成 `set d to open …`（实测在 Keynote 状态异常时会 -1712 超时，
+   环境无法端到端验证），避免提交未验证的改动；
+2. 给 `export_pdf` 加**页数防御**：导出后读 `pdfinfo` 的 `Pages`，与源 `.key` 的幻灯片数比对，
+   不一致直接报错，把「静默导出错文档」变成「明确失败」；
+3. 抽成 `parse_pdf_pages` / `guard_pages` 两个纯函数，新增 5 个单元测试（`cargo test --lib` 6 个全过）；
+4. 把这条限制写进 `docs/verification-status.zh-CN.md` 的「重要限制」第 0 条。
+
+**下一步**：等 Keynote 环境恢复，重做 labels/legend/fill/style-color 的视觉验证——
+现在有了页数防御，错文档会直接报错，不会再骗人。

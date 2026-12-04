@@ -68,6 +68,13 @@
 
 ## 重要限制（别踩）
 
+0. **`export-png` 可能导出「当前打开的另一份文档」**（2026-12-04 定位）：
+   `EXPORT_PDF` 的 AppleScript 用 `export document 1`，只要 Keynote 里已有别的文档，
+   就会导出那份旧文档，而命令成功返回。实测两个完全不同的样本导出了同一张 PNG
+   （md5 相同），这让此前多条「渲染不变」的结论不可信。
+   现在 `export_pdf` 会核对「PDF 页数 vs 源 .key 幻灯片数」，不一致直接报错。
+   **做视觉验证前，先关闭 Keynote 里其它文档**，看到页数不符的报错就重开。
+
 1. **公式不计算**：`table-formula` 写进去但单元格显示原值
 2. **条件高亮不重算**：`table-cond-rule` 改了规则但背景不变
 3. **图表文字样式的索引需要试**：改 `ChartArchive.paragraph_styles` 无效，必须改 `chart.preset` 指向的 `ChartStylePreset.paragraph_styles`；索引与元素的对应关系未建表（idx 0-4 实测影响数据标签）
