@@ -804,3 +804,11 @@ header-text-*/fill/header-fill），ref 用 **`object:<ident>`**。
 |---|---|
 | `texts <deck>` | ✅ 列出所有文本（文件名 + 内容，含母版里的「演示文稿标题」「正文级别 1-5」等） |
 | `text-get <deck> slide:1/title` | ✅ 读回「标准验证样本」 |
+
+## 2026-12-05 16:00 · para 验证
+
+`kn para … slide:1/body --align center` → 「新段落样式 ident=1223288」，check OK
+
+**用法**：`para <src> <dst> <ref> [--align] [--line-spacing] [--line-mode] [--space-before] [--space-after]
+[--left-indent] [--right-indent] [--first-line-indent] [--keep-together] [--substr]`
+——段落级样式（对比 `text-style` 是字符级）。
