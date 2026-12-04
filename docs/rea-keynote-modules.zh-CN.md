@@ -463,3 +463,40 @@ Keynote 的样式解析是「子样式优先、无则父样式」，改父样式
 | TSCharts | 71,931 | `TSCharts-funcs.txt` |
 | TSDrawables | 67,777 | `TSDrawables-funcs.txt` |
 | **合计** | **201,723** | 全部在 `tools/rea/out/` |
+
+## 附七、TSTables 反编译成功（2026-12-05，Ghidra 12.2 + Java 25 突破）
+
+### 7.1 突破过程
+
+| 尝试 | 工具链 | 结果 |
+|---|---|---|
+| 1 | Ghidra 12.1.4 + JDK21 | ❌ 3.5 小时后卡死（CPU 降到 1.1%） |
+| 2 | **Ghidra 12.2 + JDK25** | ✅ **成功** |
+
+- 框架：`TSTables.framework`（54 MB → lipo 切片 arm64 = **25 MB**）
+- 结果：**119,122 个函数**（目前最大的一个）
+- 清单：`tools/rea/out/TSTables-funcs.txt`（**4.0 MB**）
+- 复现：`GHIDRA_VER=12.2 ./run_headless.sh TSTables`
+
+### 7.2 条件高亮相关符号（对应 `kn table-cond`）
+
+| 符号 | 用途 |
+|---|---|
+| `conditionalStyleSetAtBaseCellCoord:` | 按单元格取条件样式集 |
+| `conditionalStyleFormulaOwner` / `setConditionalStyleFormulaOwner:` | 条件样式的公式归属 |
+| `conditionalStyleFormulaOwnerUID` | UID |
+| `getAggregateType:` / `suggestPivotAggregateTypeForColumn:` | 聚合类型（透视表） |
+
+**这组符号解释了 `table-cond` 的存储位置**——条件高亮不是简单标记，而是「条件样式集 +
+公式归属」的组合。当前 kn 的 `table-cond` 写的位置与读取端（`table-cond-rules`）不一致，
+可以从这些符号继续定位。
+
+### 7.3 四框架累计
+
+| 框架 | 函数数 | 清单大小 |
+|---|---|---|
+| TSText | 62,015 | 2.1 MB |
+| TSCharts | 71,931 | 2.2 MB |
+| TSDrawables | 67,777 | 2.2 MB |
+| **TSTables** | **119,122** | **4.0 MB** |
+| **合计** | **320,845** | 10.5 MB |
