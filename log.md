@@ -5601,3 +5601,14 @@ text-style → style_text → 建 CharacterStyleArchive → 写进 ShapeInfoArch
 - 修法：段落样式 + char_properties，或 run 覆盖机制
 - 现状：`insert-text` 的文本框改样式**不可用**；body 完全正常
 - 全部诊断记录：`ffcf9d7` / `957ac0d` / `b9daf5d` / `bbd761c` / `ef4eafc` / `86e50b0` / 本条
+
+## 2026-12-04 20:41 · 今日提交统计
+
+- 仓库总提交：**847**
+- 今日（2026-12-04）提交：**375**
+
+今日工作量集中在：chart 参数逆向（labels/legend/label-color/legend-font/size/opacity）、
+三处「复制样式」渲染修复（shape/slide/table）、新增 insert-text 与 move-slide、
+`-609` 的 7 条诊断记录、以及大量实机验证与文档同步。
+
+**待用户方向**：图例颜色等需要对照样本；`-609` 修复需重写 run 覆盖机制（>1 小时）。
