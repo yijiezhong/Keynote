@@ -237,3 +237,21 @@ fn unequal_columns() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn text_props_accept_placeholder_ref() {
+    // 2026-12-04 修：placeholder 的样式写回路径是 super.super.style（不是 style）
+    let deck = "tests/samples/标准验证样本.key";
+    let dir = common::temp_dir("text-placeholder-ref");
+    for (cmd, args, want) in [
+        ("columns", vec!["slide:1/body", "2"], "分栏"),
+        ("dropcap", vec!["slide:1/body", "on", "2"], "首字下沉"),
+    ] {
+        let dst = dir.join(format!("{cmd}.key"));
+        let mut argv = vec![cmd, deck, dst.to_str().unwrap()];
+        argv.extend(args);
+        let (code, out, err) = common::run_kn(&argv);
+        assert_eq!(code, 0, "{cmd} 失败：{err}\n{out}");
+        assert!(out.contains(want), "{cmd} 输出缺少「{want}」：{out}");
+    }
+}
