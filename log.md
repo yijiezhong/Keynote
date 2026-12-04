@@ -5019,3 +5019,13 @@ stacked-area / scatter / mixed / two-axis / column3d / bar3d 等。
 `super.super.style` 那条对 body 有效、对 title 无效。**标记为已知限制**（标题改色暂不可用）。
 
 **下一步**：看 title 的样式引用链（`kn raw slide:1/title`），可能样式在 slide 级而不是 shape 级。
+
+## 2026-12-04 19:50 · del-slide 验证
+
+`del-slide 实战项目管理V4.key out.key 100` → 123 页变 **122 页**，`check` 引用完整性 OK。
+
+删页后 `kn slides` 正确显示 122 页，对象数也相应减少（4642 段）。
+
+**title 颜色限制的补充分析**：title 和 body 的引用结构相同（`f2`/`f4` → StorageArchive），
+但 title 的样式解析（`super.super.style`）拿不到 ShapeStyleArchive（`shape-props` 报「没有样式引用」），
+说明标题的样式挂在 slide 级而非 shape 级——这就是改色无效的原因。**标记待办**，不再深挖。
