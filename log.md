@@ -775,3 +775,25 @@ ident 用**纯数字**。
 
 **用法**：`table-style <src> <dst> <ref> k=v...`（text-size/text-color/text-bold/text-font/
 header-text-*/fill/header-fill），ref 用 **`object:<ident>`**。
+
+## 2026-12-05 14:32 · table-deps / table-cond-rule 验证
+
+| 命令 | 结果 |
+|---|---|
+| `table-deps … object:7031029` | ✅ 依赖块 #7031679（row_begin=0 col_begin=0 记录 4 条，R1C1-R1C3…） |
+| `table-cond-rule … 50 ">"` | 用法：`<src> <dst> <阈值> <运算符>` |
+
+## 2026-12-05 14:36 · table-cond-rule 印证了反编译结论
+
+`kn table-cond-rule 表格样本1.key out.key 50 ">"` →
+**「找不到条件高亮规则（样本里没有 ConditionalStyleSetArchive）」**
+
+**完美印证**（2026-12-05 04:36 的反编译结论）：
+- 表格条件高亮 = **`ConditionalStyleSetArchive`**（按 cellID 存的条件→样式规则集）
+- 样本里没有这个 archive，所以 `table-cond-rule` 和 `table-cond-rules` 都无内容可操作
+- `table-cond` 写入的是**别的位置**（所以 rules 读不到）
+
+**这是「反编译定位 → 实际命令验证」的完整闭环**：反编译说「条件高亮在 ConditionalStyleSet」，
+命令行工具说「找不到 ConditionalStyleSetArchive」——两者一致。
+
+**要修**：`table-cond` / `table-cond-rules` 都该改成操作 `ConditionalStyleSetArchive`（需要对照样本）。
