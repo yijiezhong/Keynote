@@ -595,13 +595,17 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                             if let Some(sz) = legend_size {
                                 let _ = crate::reflect::set_path(&mut msg, "char_properties.font_size", &sz.to_string());
                             }
+                            let mut new_bytes = prost::Message::encode_to_vec(&msg);
                             if let Some(c) = &legend_color {
+                                // font_color 在 ParagraphStyleArchive.f11.f7（29 字节颜色块）的
+                                // f3/f4/f5。走 reflect 的 font_color.* 在 descriptor 里不存在，
+                                // set_path 静默失败（2026-12-04 定位），这里直接按节点写。
                                 let rgb = crate::textcmd::rgb(c)?;
-                                let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.r", &rgb.0.to_string());
-                                let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.g", &rgb.1.to_string());
-                                let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.b", &rgb.2.to_string());
+                                if let Ok(upd) = set_para_color(&new_bytes, rgb) {
+                                    new_bytes = upd;
+                                }
                             }
-                            docs[sdi].segs[ssi].objs[ssoi] = prost::Message::encode_to_vec(&msg);
+                            docs[sdi].segs[ssi].objs[ssoi] = new_bytes;
                             label_changed = true;
                         }
                     }
@@ -1088,4 +1092,39 @@ fn set_existing_varint(buf: &[u8], path: &[u64], v: u64) -> Result<Vec<u8>, Stri
         return Err(format!("f{} 不是子消息", path[0]));
     }
     Ok(iwa::pb_serialize_nodes(&nodes))
+}
+
+/// 改段落样式里字体颜色（ParagraphStyleArchive.f11.f7 的 f3/f4/f5，f6=alpha）。
+fn set_para_color(buf: &[u8], rgb: (f32, f32, f32)) -> Result<Vec<u8>, String> {
+    fn down(buf: &[u8], path: &[u64], rgb: (f32, f32, f32)) -> Result<Vec<u8>, String> {
+        let mut nodes = iwa::pb_parse_nodes(buf)?;
+        let i = nodes
+            .iter()
+            .position(|n| n.field == path[0])
+            .ok_or_else(|| format!("缺少字段 f{}", path[0]))?;
+        if path.len() == 1 {
+            let NodeValue::Bytes(z) = &nodes[i].value else {
+                return Err("不是子消息".into());
+            };
+            let mut col = iwa::pb_parse_nodes(z)?;
+            for c in col.iter_mut() {
+                let v = match c.field {
+                    3 => rgb.0,
+                    4 => rgb.1,
+                    5 => rgb.2,
+                    6 => 1.0,
+                    _ => continue,
+                };
+                c.value = NodeValue::F32(v.to_le_bytes());
+            }
+            nodes[i].value = NodeValue::Bytes(iwa::pb_serialize_nodes(&col));
+        } else if let NodeValue::Bytes(z) = &nodes[i].value {
+            let inner = down(z, &path[1..], rgb)?;
+            nodes[i].value = NodeValue::Bytes(inner);
+        } else {
+            return Err("不是子消息".into());
+        }
+        Ok(iwa::pb_serialize_nodes(&nodes))
+    }
+    down(buf, &[11, 7], rgb)
 }

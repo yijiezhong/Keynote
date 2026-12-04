@@ -26,7 +26,7 @@
 | `chart … title=on/off` | off 后标题消失 |
 | `chart … legend-font` | ✅ 2026-12-04 干净导出复核：`legend-font=5` 写回 `LegendStyleArchive.f10000.f2`（14→5），图例文字明显变粗变大，md5 `0762a1cc`→`a97dc60e`。旧实现只读不写，曾「无效」 |
 | `chart … legend-size` | ✅ 2026-12-04 干净导出复核：`legend-size=96` 后图例文字明显变大，md5 `0762a1cc`→`eed704e7` |
-| `chart … legend-color` | ❌ 2026-12-04 干净导出复核：`legend-color="#FF0000"` 后 md5 与基线相同（0762a1cc），图例颜色未变；写入路径 `preset.paragraph_styles[idx].char_properties.font_color` 静默失败或被覆盖 |
+| `chart … legend-color` | ❌ 2026-12-04 干净导出复核：写入已确认落盘（段落样式 `f11.f7` 变红 RGB=1,0,0），但导出 md5 仍是基线 `0762a1cc` → 图例颜色不读该段落样式；真正位置待查（候选：`LegendStyleArchive.f10000.f5` 的颜色块） |
 | `chart … legend-x/y` | 图例从顶部移到右侧 |
 | `gallery-remove` | 画廊显示从第 1 张变第 2 张 |
 | `layout-add` | 新版式出现在 layouts 列表、Keynote 打开正常 |

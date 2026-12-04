@@ -3941,6 +3941,20 @@ $ open -b com.apple.Keynote out2.key && kn export-png out2.key ...
 但 `set_path` 的返回值被 `let _` 忽略，路径不存在时会静默失败。
 下轮先 `raw` 看该段落样式的 `char_properties.font_color` 是否存在、写入前后是否变化。
 
+## 2026-12-04 11:35 · legend-color 仍无效（但写入路径已确认）
+
+**诊断**：`ChartStylePreset.paragraph_styles[14]`（`object:2651505`）的结构是
+`f11`（CharStyleProperties）→ `f7`（29 字节颜色块：f3/f4/f5=RGB、f6=alpha）。
+
+**修法**：legend-color 改为按节点直接写 `f11.f7` 的 f3/f4/f5（原 `font_color.*` 路径在
+descriptor 里不存在，`set_path` 静默失败）。
+
+**验证**：`raw` 读回确实变红（f3=1, f4=0, f5=0），但导出 md5 **仍是 `0762a1cc`**。
+
+**结论**：图例文字颜色不读这个段落样式对象。候选位置：
+`LegendStyleArchive.f10000.f5`（86 字节复合结构，首个子节点是颜色块）。
+下轮直接改它做单字段实验。
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`
