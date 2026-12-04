@@ -215,8 +215,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     other => return Err(format!("未知参数：{other}").into()),
                 }
             }
-            let id = textcmd::style_text(&args[1], &args[2], &args[3], &o, substr.as_deref()).map_err(|e| e.to_string())?;
-            println!("已写出 {}（新字符样式 ident={id}）", args[2]);
+            // 若 ref 是 slide:N/title|body，走「新建段落样式 + f46」的新实现（Keynote 只认这条）
+            let mut routed = false;
+            if let Some((page_s, which)) = args[3].split_once('/') {
+                if let Some(num) = page_s.strip_prefix("slide:") {
+                    if (which == "title" || which == "body") && o.font.is_none() && o.underline.is_none()
+                        && o.strikethru.is_none() && o.baseline.is_none() && o.tracking.is_none()
+                        && o.caps.is_none() && o.outline.is_none() && o.shadow.is_none()
+                        && o.emphasis.is_none() && o.highlight.is_none() && o.language.is_none()
+                        && o.direction.is_none() && o.underline_color.is_none() && o.strike_color.is_none()
+                    {
+                        if let Ok(page) = num.parse::<usize>() {
+                            textstyle::apply(&args[1], &args[2], page, which, o.size, o.bold, o.italic, o.color, substr.as_deref())
+                                .map_err(|e| e.to_string())?;
+                            routed = true;
+                        }
+                    }
+                }
+            }
+            if !routed {
+                let id = textcmd::style_text(&args[1], &args[2], &args[3], &o, substr.as_deref()).map_err(|e| e.to_string())?;
+                println!("已写出 {}（新字符样式 ident={id}）", args[2]);
+            }
             Ok(())
         }
         Some("para") => {

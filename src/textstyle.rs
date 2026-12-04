@@ -118,24 +118,47 @@ pub fn apply(
     //   ③ 在样式表里加「原样式 → 新样式」的映射（f5 = {f1, f2}）
     //   ④ storage 的 table_para_style 指向新样式
     // 只建 CharacterStyleArchive 写 run 覆盖是无效的（Keynote 不采用）。
+    // 严格按对照样本（渲染成功的那份）构造：**不设名字**、parent 指向原段落样式
     let mut sup = tss::StyleArchive::default();
-    sup.name = Some(format!("自定义格式 {}#{:02X}{:02X}{:02X}", new_id, (color.map(|c| c.0).unwrap_or(0.0) * 255.0) as u8, (color.map(|c| c.1).unwrap_or(0.0) * 255.0) as u8, (color.map(|c| c.2).unwrap_or(0.0) * 255.0) as u8));
     sup.parent = Some(tsp::Reference { identifier: para_id, ..Default::default() });
     sup.is_variation = Some(true);
     sup.stylesheet = stylesheet.map(|id| tsp::Reference { identifier: id, ..Default::default() });
     let mut ps_new = tswp::ParagraphStyleArchive { super_: sup, override_count: Some(1), ..Default::default() };
     // 对照样本实测：新段落样式的 char_properties 只放改动的属性（颜色），
     // 塞入合并后的全部属性会让 Keynote 拒绝渲染
+    // 对照样本实测：char_properties 里只有 f7（颜色）+ f46（同一颜色的副本）
     let mut cp_min = tswp::CharacterStylePropertiesArchive::default();
     if let Some(c) = cp.font_color.clone() { cp_min.font_color = Some(c); }
     if let Some(v) = cp.font_size { cp_min.font_size = Some(v); }
     if let Some(v) = cp.bold { cp_min.bold = Some(v); }
     if let Some(v) = cp.italic { cp_min.italic = Some(v); }
-    if cp_min.font_color.is_none() && cp_min.font_size.is_none() && cp_min.bold.is_none() && cp_min.italic.is_none() {
-        cp_min.font_color = cp.font_color.clone();
-    }
     ps_new.char_properties = Some(cp_min);
-    let ps_blob = ps_new.encode_to_vec();
+    let mut ps_blob = ps_new.encode_to_vec();
+    // 补 f11.f46：与 f7 相同的颜色块（对照样本有，缺了 Keynote 不认）
+    if let Some((r0, g0, b0)) = color {
+        if let Ok(mut nodes) = crate::iwa::pb_parse_nodes(&ps_blob) {
+            for n in nodes.iter_mut() {
+                if n.field != 11 { continue }
+                let NodeValue::Bytes(v) = &n.value else { continue };
+                let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
+                if sub.iter().any(|x| x.field == 46) { break }
+                let color_block = vec![
+                    Node { field: 1, value: NodeValue::Varint(1) },
+                    Node { field: 3, value: NodeValue::F32(r0.to_le_bytes()) },
+                    Node { field: 4, value: NodeValue::F32(g0.to_le_bytes()) },
+                    Node { field: 5, value: NodeValue::F32(b0.to_le_bytes()) },
+                    Node { field: 6, value: NodeValue::F32(1.0f32.to_le_bytes()) },
+                    Node { field: 12, value: NodeValue::Varint(1) },
+                    Node { field: 13, value: NodeValue::F32(1.0f32.to_le_bytes()) },
+                ];
+                let f46 = vec![Node { field: 1, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) }];
+                sub.push(Node { field: 46, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&f46)) });
+                n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+                break;
+            }
+            ps_blob = crate::iwa::pb_serialize_nodes(&nodes);
+        }
+    }
 
     // 样式表里加映射：f5 = { f1: 原样式, f2: 新样式 }
     if let Some(ss) = stylesheet {
