@@ -4110,3 +4110,9 @@ kn set-raw in.key out.key object:2651479 10000.2.2[1].1=0.5
 
 命令实现：解析 chart.f10000.f11 找到 LegendStyleArchive，写 f10000.f3（f32）。
 保存条件已加 `legend_opacity.is_some()`。
+
+## 2026-12-04 14:30 · refs --kind note 可用（兜底寻址的附带收益）
+
+`kn refs 实战项目管理V4.key --kind note` 列出 **123 个** note 对象（与 123 页一一对应），
+`kn notes` 能正常读出内容。备注对象同样不在 slide.owned_drawables 里，
+是 `refs` 兜底逻辑（按类型扫全量）顺带覆盖到的。
