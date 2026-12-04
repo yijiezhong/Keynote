@@ -4289,3 +4289,26 @@ TSWP.ShapeInfoArchive
 1. `kn props 标准验证样本.key slide:1/body` 看 reflect 能否取到 `super.super.style`
 2. 若不能，改用原始节点树解析（`iwa::pb_parse_nodes` 走 f1.f1.f2 取引用 ident）
 3. 或在 `shape_of()` 里直接返回 ShapeArchive 层（而不是 placeholder 自身）
+
+## 2026-12-04 16:55 · columns 调试结果：路径都对，错误在 set_path 之后
+
+加临时 eprintln 后跑 `kn columns … slide:1/body 2`：
+
+```
+DEBUG columns: shape_type=KN.PlaceholderArchive style_id=1221435
+DEBUG columns: style_type=TSWP.ShapeStyleArchive
+Error: 字段不存在：style
+```
+
+**结论**：
+- `shape_of` / `style_ref_of` / `decode_ident` 全部正确（style_id 1221435 = ShapeStyleArchive）
+- 错误发生在拿到 style_msg **之后**的 `reflect::set_path(&mut style_msg, "shape_properties.columns_null", "false")`
+- 同样的路径用 `kn set … object:1221435 "shape_properties.columns_null=false"` **能写成功**
+
+所以 `set_path` 与 `kn set` 走的是不同实现（`kn set` → `propcmd::set` 用 DynamicMessage 直接 set_field；
+`set_path` 在 reflect.rs 里逐段解析，疑似对嵌套消息的字段查找有差异）。
+
+**下一轮**：把 `columns` 里的 `set_path` 换成与 `kn set` 相同的写法（`set_field_by_name` 链），
+或在 reflect.rs 的 `field_of` 加调试。
+
+调试 eprintln 暂时保留，定位后删。

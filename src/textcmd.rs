@@ -662,7 +662,9 @@ pub fn set_columns(src: &str, dst: &str, ref_str: &str, count: u32, gap: Option<
 
     // 取样式引用（形状或占位符的父级链）
     let style_id = style_ref_of(&shape_msg, &shape_type)?;
+    eprintln!("DEBUG columns: shape_type={shape_type} style_id={style_id}");
     let (style_type, mut style_msg) = reflect::decode_ident(&map, style_id)?;
+    eprintln!("DEBUG columns: style_type={style_type}");
     if !style_type.starts_with("TSWP.ShapeStyle") {
         return Err(format!("{style_type} 不支持分栏"));
     }
