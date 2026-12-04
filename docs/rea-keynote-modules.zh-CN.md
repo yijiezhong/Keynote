@@ -281,3 +281,41 @@ llvm-objdump --macho --objc-meta-data TSCharts-arm64 > /tmp/objc-meta.txt
 | `tools/rea/thin/TSCharts-arm64` | TSCharts 的 arm64 切片（15 MB，可重复使用） |
 | `tools/rea/thin/` | 其他框架切片放这里（按 `<Name>-arm64` 命名） |
 | 本文档 | 流程、成果、待办 |
+
+## 附二、Keynote 框架清单（2026-12-05 实测，42 个框架）
+
+位置：`/Applications/Keynote Creator Studio.app/Contents/Frameworks/`
+
+**按二进制大小排序（前 15）**：
+
+| 框架 | 大小 | 对 kn 的价值 |
+|---|---|---|
+| Keynote.framework | 68 MB | 主逻辑（文档/页/放映） |
+| TSTables.framework | 54 MB | **表格模型**（单元格/合并/条件高亮） |
+| TSApplication.framework | 42 MB | 应用层（文档管理） |
+| **TSCharts.framework** | 32 MB | **图表模型**（系列/轴/图例/标签） |
+| UnifiedMessagingKit2P | 29 MB | 无关（共享组件） |
+| **TSText.framework** | 26 MB | **文本模型**（段落/字符样式） |
+| **TSDrawables.framework** | 26 MB | **形状/绘制**（填充/描边/阴影） |
+| TSContentLanguage | 17 MB | 文本语言（方向/断行） |
+| TSUtility | 14 MB | 工具 |
+| **TSPersistence.framework** | 11 MB | **IWA/protobuf 编解码**（已成功反编译） |
+| Equinox | 11 MB | UI 框架 |
+| TSCalculationEngine | — | 表格公式计算 |
+| KNAnimation | — | 动画 |
+
+**已反编译成功**：
+- `TSPersistence`（11 MB，23,686 函数）—— 见「二、反编译工作区」
+
+**卡住**：
+- `TSCharts`（32 MB）—— Ghidra 12.1.4 / 12.2 都在导入阶段卡死（RSS 1-2 MB 不动），
+  两种 Ghidra 版本 + REA + Hopper + llvm-objdump 全试过
+
+**未尝试（优先顺序）**：
+1. `TSText`（26 MB）：段落/字符样式的确切字段语义——`f46` 的作用就是从这里能查清
+2. `TSTables`（54 MB）：单元格样式与条件高亮
+3. `TSDrawables`（26 MB）：`f6.f1` 为什么必须是 1
+4. `Keynote`（68 MB）：页/版式/放映
+
+**注意**：这些框架都是 arm64e 的 fat binary，**先 lipo 切片再反编译**能显著降低内存占用
+（TSCharts 的切片就是 15 MB 而不是 32 MB）。
