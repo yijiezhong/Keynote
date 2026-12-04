@@ -5393,3 +5393,26 @@ StorageArchive 当 ShapeStyleArchive 改了）。
 
 **影响**：使用指南第九章的「改文本框样式」这一步**暂不可用**，需要先修这个 bug。
 目前的可行做法：**插入文本框时颜色用默认黑**，需要彩色标题时只能在 Keynote 里手动设。
+
+## 2026-12-04 20:36 · 核心 bug：reflect::set_path 对 super.xxx 路径写到浅层字段
+
+**最小复现**：
+
+```
+kn set /tmp/knv-h2.key out.key slide:1/shape/3 "super.style.identifier=1611265"
+→ 期望改 f1（super=ShapeArchive）里的 f2（style）
+→ 实际改的是 ShapeInfoArchive 自己的 f2（deprecated_storage）
+```
+
+**后果**：
+1. `text-style` 改 insert-text 创建的文本框 → 把 StorageArchive 字段写成样式引用 → Keynote -609 打不开
+2. **title 改色无效很可能是同一个 bug**——写 `super.super.style.identifier` 时也落到浅层，
+   所以 title 的样式引用从未真正被改
+
+**根因猜测**：`set_inner` 里 `m.set_field(&f, Value::Message(child))` 对「required message」
+可能没有真正替换（prost-reflect 对 required 字段的处理差异），或 `field_of` 匹配到了同名字段。
+
+**修法方向**：写成节点级（像 `set_color_nodes`），或确认 prost-reflect 的 required 字段写入语义。
+
+**影响面**：所有用 `set_path` 写 `super.*` 样式的命令（text-style / shape / slide / image 等）。
+这是本轮最重要的发现，优先级最高。
