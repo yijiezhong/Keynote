@@ -299,3 +299,16 @@ kn table 表格样本1.key out.key object:7031029 header-rows=1 row-height=64 ba
 | `kn tabs … slide:1/body "1.0:left,2.5:right:dot"` | ✅ 制表位写入成功（新段落样式 1223288），`check` 引用完整性 OK |
 
 （`tabs` 只支持写入，读取请用 `kn raw`）
+
+## 2026-12-05 05:10 · TSTables 反编译卡住（25 MB 太大）
+
+**过程**：`lipo -thin arm64 TSTables`（25 MB）→ Ghidra 12.1.4 跑了 **3.5 小时**，
+CPU 从 100% 降到 **1.1%**，日志停在反编译 WARN——**卡死**。
+
+**结论**：25 MB 的 mach-o 超出本机 Ghidra 12.1.4 的舒适范围（之前成功的：12 MB TSText、
+15 MB TSCharts、12 MB TSDrawables 都在 1-1.5 小时内完成）。TSTables 需要：
+- 分块处理（按函数区间分多次 `-process`）
+- 或换 Ghidra 12.2 + Java 24（支持更好的大文件分析）
+- 或只对特定函数用 `DumpDecomp`（需要先导入成功）
+
+**不影响已完成的三个框架**（TSText / TSCharts / TSDrawables = 201,723 函数）。
