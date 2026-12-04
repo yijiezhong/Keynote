@@ -394,7 +394,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("columns") => {
-            if args.len() < 6 { eprintln!("用法: kn columns <src> <dst> <ref> <列数> [间距] [--widths 3,1,1]"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn columns <src> <dst> <ref> <列数> [间距] [--widths 3,1,1]"); std::process::exit(2); }
             let count: u32 = args[4].parse().map_err(|_| "列数不是整数")?;
             let gap: Option<f32> = args.get(5).and_then(|v| v.parse().ok());
             let mut widths: Option<Vec<f32>> = None;

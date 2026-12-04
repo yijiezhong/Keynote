@@ -4220,3 +4220,15 @@ check 输出改为「段 4660 / 对象 4670」，或直接用 objects 计数。
 | `doc-props 实战项目管理V4.key` | 输出文档设置 JSON（autoplay_build_delay 2.0、autoplay_transition_delay 5.0、idle_timer 900、loop_presentation false…） |
 | `slide-props … slide:3` | 显示样式 `KN.SlideStyleArchive#1611286`、override_count 1、slide_properties（fill 等） |
 | `doc … loop=on` | 写入后 `doc-props` 读回 `"loop_presentation": true` |
+
+## 2026-12-04 16:15 · columns 参数检查 bug 修复 + 目标类型限制
+
+**bug**：`kn columns <src> <dst> <ref> <列数>`（不传间距）也会报用法错误——检查写的是
+`args.len() < 6`，但间距是可选参数。改为 `< 5`。
+
+**另一个限制**：`kn columns … slide:1/body 2` 现在能过参数检查，但报「该对象没有样式引用」。
+原因是 `slide:1/body` 解析到的是 **PlaceholderArchive**，而 columns 需要文本对象
+（ShapeInfoArchive）的 ref。用法应传文本对象（如 `object:<文本ident>` 或 `slide:1/shape/N`）。
+
+**待办**：让 columns/list/tabs/dropcap 这类「文本属性」命令对 placeholder ref 自动下钻到
+super 文本对象，或给出明确提示（现在是「没有样式引用」，对用户不友好）。
