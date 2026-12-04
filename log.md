@@ -506,3 +506,15 @@ TSUtility/TSCalculationEngine 反编译失败。
 | `check` | ✅ 引用完整性 OK |
 
 **用法**：ref 用**对象路径**（`slide:1/title`），不是数字（数字会报「无法解析 ref」）。
+
+## 2026-12-05 08:34 · gallery 命令的限制
+
+| 命令 | 结果 |
+|---|---|
+| `gallery <deck>` | ✅ 读取正常（「文档里没有图片画廊」） |
+| `gallery-add <src> <dst> <画廊ident> <图片ident>` | ⚠️ 需要**已存在的画廊 ident** |
+
+**限制**：`kn` **没有创建画廊的命令**（`insert-gallery` 不存在），所以 `gallery-add`
+只能往**已有画廊**里加图片。要新建画廊得在 Keynote 里手工做。
+
+**这是命令覆盖的空白**（用户场景：往 wiki 式图片墙里加图，得先有用 Keynote 建好的画廊）。
