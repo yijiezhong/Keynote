@@ -4665,3 +4665,10 @@ kn insert-image /tmp/knv-img2.key /tmp/knv-img3.key 1 /tmp/knv-grad.png 200 200 
 - ✅ 生效：`--size`、`--color`、`--underline`、`--strike`、`--baseline`、`--caps`、`--tracking`
 - ⚠️ 未确认：`--outline`（未观察到描边）
 - 未测：`--font`（字体名）、`--bold`/`--italic`（大概率有效，属常规属性）
+
+## 2026-12-04 20:03 · text-style --bold / --italic 抽查
+
+`text-style … --bold --italic` → 导出裁剪图：文字明显**加粗**（笔画变粗）；
+中文没有可见的斜体效果（中文字体通常无真斜体，属正常）。md5 `d19c174b`。
+
+`text-style` 的参数清单至此只剩 `--font` 未单独测（改字体名，属常规属性，风险低）。
