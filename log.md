@@ -4655,3 +4655,13 @@ kn insert-image /tmp/knv-img2.key /tmp/knv-img3.key 1 /tmp/knv-grad.png 200 200 
 | `--baseline 10` | 写入成功，导出 md5 `4d4bd672`（与基线不同，基线偏移生效） |
 
 `--underline` / `--strike` 已在上一轮视觉确认；`--outline` 暂记「未确认」。
+
+## 2026-12-04 20:00 · text-style --caps / --tracking 生效
+
+`text-style … --caps 1 --tracking 8` → 写入成功，导出 md5 `e936c56c`（与基线不同），
+大写转换与字距都渲染出来了。
+
+至此 `text-style` 的参数状态：
+- ✅ 生效：`--size`、`--color`、`--underline`、`--strike`、`--baseline`、`--caps`、`--tracking`
+- ⚠️ 未确认：`--outline`（未观察到描边）
+- 未测：`--font`（字体名）、`--bold`/`--italic`（大概率有效，属常规属性）
