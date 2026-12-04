@@ -30,7 +30,8 @@
 | `chart-axis --color` | ✅ | `.f1` 内部 f3/f4/f5（29 字节） |
 | `chart-axis --width` / `--opacity` | ✅ | `.f5` / `.f2` |
 | `chart-data` | ✅ | `行:列=值`（0 基） |
-| `labels` / `legend` / `style-color` / `chart-style --fill` | ❌ | 需对照样本 |
+| `legend` | ✅ 2026-12-04 干净导出重测：`on` 出现图例、`off` 消失（`ChartNonStyleArchive.f10000.f20`） |
+| `labels` / `style-color` / `chart-style --fill` | ❌ | 干净导出重测仍无效，需对照样本 |
 
 **新增命令（7 个）**：`shapes` / `slides` / `del-image` / `del-chart` / `del-table` / `replace-text`（含 `--regex`）/ `dup-image` / `dup-chart`
 
@@ -89,8 +90,9 @@
 | `build-order … N` | `diff` 只动 1 个 `KN.BuildChunkArchive`，`index` 读回 2 |
 | `transition … effect/duration/direction` | `kn get` 三字段逐一致 |
 
-**③ 推翻一条 A 档记录**：`chart … labels=on/off` 与 `legend=on/off` 生成的五份 PNG **md5 全同**（像素零差异）——
-写入生效、渲染不生效。已把 `docs/verification-status.zh-CN.md` 的 A 档记录改成 ⚠️，并在 `WAITING.md` 说明样本是实验残骸、需要干净对照样本。
+**③ 发现 `export-png` 会导出「当前打开的另一份文档」**：两个完全不同的样本导出同一张 PNG。
+根因是 `EXPORT_PDF` 用 `export document 1`。已给 `export_pdf` 加页数防御（PDF 页数 ≠ 源幻灯片数就报错）。
+修好后重测：`legend=on/off` **有效**（之前的 ❌ 是假象）；`labels=off` / `style-color` / `chart-style --fill` 仍无效。
 
 ## 三、磁盘空间问题（已解决）
 
