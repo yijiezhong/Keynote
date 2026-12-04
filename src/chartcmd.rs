@@ -644,6 +644,22 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                 if let Ok(upd) = set_para_color(&new_bytes, rgb) {
                                     new_bytes = upd;
                                 }
+                                // 对照样本实测（2026-12-05）：改预设样式不渲染，
+                                // Keynote 只认「新建段落样式 + 样式表 f5 映射 + preset 指向新样式」。
+                                if let Ok(new_id) = clone_para_style_with_color(&mut docs, pref.identifier, rgb) {
+                                    docs[sdi].segs[ssi].objs[ssoi] = new_bytes.clone();
+                                    // 更新 preset：paragraph_styles[idx] → new_id
+                                    if let Some((pdi, psi, psoi)) = write::find_object(&docs, preset_id, "") {
+                                        let pb2 = docs[pdi].segs[psi].objs[psoi].clone();
+                                        if let Ok(mut p) = <tsch::ChartStylePreset as prost::Message>::decode(pb2.as_slice()) {
+                                            if let Some(slot) = p.paragraph_styles.get_mut(idx) {
+                                                slot.identifier = new_id;
+                                                docs[pdi].segs[psi].objs[psoi] = prost::Message::encode_to_vec(&p);
+                                            }
+                                        }
+                                    }
+                                    label_changed = true;
+                                }
                             }
                             docs[sdi].segs[ssi].objs[ssoi] = new_bytes;
                             label_changed = true;
@@ -1168,6 +1184,71 @@ fn set_para_color(buf: &[u8], rgb: (f32, f32, f32)) -> Result<Vec<u8>, String> {
     }
     let updated = down(buf, &[11, 7], rgb)?;
     add_char_color_copy(&updated, rgb)
+}
+
+/// 复刻一个段落样式：新建 ParagraphStyleArchive（parent = 原样式、不带名字）+ f7/f46 颜色，
+/// 并在样式表里加 f5 映射（{f1:原}, {f2:新}）。返回新样式 ident。
+/// 对照样本实测（2026-12-05）：Keynote 改文字颜色只认「新建样式」这条路。
+fn clone_para_style_with_color(
+    docs: &mut [crate::write::Doc],
+    orig_id: u64,
+    rgb: (f32, f32, f32),
+) -> Result<u64, String> {
+    use crate::iwa::{Node, NodeValue};
+    let map = crate::write::ident_map(docs);
+    let (_, ob) = crate::reflect::decode_ident(&map, orig_id)?;
+    let mut ps: crate::tswp::ParagraphStyleArchive = prost::Message::decode(ob.encode_to_vec().as_slice()).map_err(|e| e.to_string())?;
+    let stylesheet_id = ps.super_.stylesheet.as_ref().map(|r| r.identifier);
+    ps.super_.parent = Some(crate::tsp::Reference { identifier: orig_id, ..Default::default() });
+    ps.super_.name = None;
+    ps.super_.is_variation = Some(true);
+    let new_id = crate::textcmd::max_ident(docs) + 1;
+    let mut blob = ps.encode_to_vec();
+    // 节点级写 f11.f7 与 f11.f46（两个颜色块都要有）
+    let color_block = vec![
+        Node { field: 1, value: NodeValue::Varint(1) },
+        Node { field: 3, value: NodeValue::F32(rgb.0.to_le_bytes()) },
+        Node { field: 4, value: NodeValue::F32(rgb.1.to_le_bytes()) },
+        Node { field: 5, value: NodeValue::F32(rgb.2.to_le_bytes()) },
+        Node { field: 6, value: NodeValue::F32(1.0f32.to_le_bytes()) },
+        Node { field: 12, value: NodeValue::Varint(1) },
+        Node { field: 13, value: NodeValue::F32(1.0f32.to_le_bytes()) },
+    ];
+    if let Ok(mut nodes) = crate::iwa::pb_parse_nodes(&blob) {
+        if let Some(pos) = nodes.iter().position(|n| n.field == 11) {
+            if let NodeValue::Bytes(v) = &nodes[pos].value {
+                if let Ok(mut cp) = crate::iwa::pb_parse_nodes(v) {
+                    cp.retain(|x| x.field != 7 && x.field != 46);
+                    cp.push(Node { field: 7, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) });
+                    let f46 = vec![Node { field: 1, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) }];
+                    cp.push(Node { field: 46, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&f46)) });
+                    nodes[pos].value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&cp));
+                }
+            }
+        }
+        blob = crate::iwa::pb_serialize_nodes(&nodes);
+    }
+    let type_id = schema::type_id("TSWP.ParagraphStyleArchive").ok_or("registry 缺 ParagraphStyleArchive")?;
+    let tpl = crate::write::find_object(docs, orig_id, "").map(|(d, s, _)| (d, s));
+    let tpl_obj = tpl.and_then(|(d, s)| docs.get(d).and_then(|x| x.segs.get(s)).cloned());
+    crate::textcmd::append_object(docs, tpl.map(|(d, _)| d).unwrap_or(0), type_id, blob, new_id, tpl_obj.as_ref());
+    // 样式表 f5 映射
+    if let Some(ss) = stylesheet_id {
+        if let Some((edi, esi, eoi)) = crate::write::find_object(docs, ss, "") {
+            let sb = docs[edi].segs[esi].objs[eoi].clone();
+            if let Ok(mut nodes) = crate::iwa::pb_parse_nodes(&sb) {
+                let old_ref = vec![Node { field: 1, value: NodeValue::Varint(orig_id) }];
+                let new_ref = vec![Node { field: 1, value: NodeValue::Varint(new_id) }];
+                let entry = vec![
+                    Node { field: 1, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&old_ref)) },
+                    Node { field: 2, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&new_ref)) },
+                ];
+                nodes.push(Node { field: 5, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&entry)) });
+                docs[edi].segs[esi].objs[eoi] = crate::iwa::pb_serialize_nodes(&nodes);
+            }
+        }
+    }
+    Ok(new_id)
 }
 
 /// 补 char_properties.f46（与 f7 相同的颜色块）。
