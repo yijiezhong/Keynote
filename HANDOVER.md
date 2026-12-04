@@ -241,6 +241,30 @@
 **反编译项目**：见「四·八」；结论是大二进制（TSCharts 15 MB）本机分析不了，
 TSPersistence（5.2 MB）可完整反编译（23686 函数）。
 
+#### 四·十、round 81-100 增量（含重大修复）
+
+**重大修复：`shape fill` 渲染**
+- **症状**：`kn shape … fill=#E63946` 写入后形状**完全消失**（不是变红）
+- **根因**：`shape` 默认「复制原样式 → 新 ident → 更新引用」，Keynote **不认新建的样式**
+  （节点结构、形状引用、样式表三处注册、样式名全部对齐后仍渲染成「无填充」）
+- **修法**：默认改为**原地改原样式**（`--inplace` 语义），需要保留原样式时加 `--copy-style`；
+  颜色改为**节点级写色块**（按 fill/stroke 区分第 1/2 个颜色块），不再被 `set_path` 压平结构
+- **验证**：`fill=#E63946` 导出红色矩形（md5 `5768a7df`）；`opacity=0.5` 红变灰蓝半透明
+
+**未解决：`shape stroke`**
+- 颜色与宽度都不渲染；`f5` 已排除；需要「有描边的形状」做对照样本才能定位真实字段
+
+**其他验证**
+- `object` 的 `lock` / `caption-hidden` / `accessibility`（键名注意：不是 `caption`/`access`）
+- `table-cond` 的行列级 on/off（`<行> <列>` 必须指定）
+- `text-style` 参数全查：size/color/bold/underline/strike/baseline/caps/tracking 生效；
+  `outline` 未观察到效果；中文 `italic` 无可见效果
+- `image` 的 exposure/contrast 写入到 `f14.f1` 但不渲染（需额外生成调整后图像数据）
+- 定向测试：shapes(5)/text(17)/object(3)/insertshape(1)/condrule(5) 共 31 例全过
+
+**反编译结论**：TSPersistence（5.2 MB）可完整分析（23686 函数）；
+TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存档。
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
