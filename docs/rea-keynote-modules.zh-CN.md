@@ -203,6 +203,20 @@ TSPCopyArchiver / TSPDeepCopyArchiver / TSPAlternateArchiver
 TSPersistence 定义了**字段路径如何分配**。读懂它可以把「试错」变成「查表」，
 甚至自动生成「属性 → 字段号」的映射表。
 
+## 五·六、llvm-objdump 路线（2026-12-04 补充）
+
+`llvm-objdump` 有 `--macho --objc-meta-data` 选项，理论上能直接列方法表（含 IMP 地址）：
+
+```bash
+llvm-objdump --macho --objc-meta-data TSCharts-arm64 > /tmp/objc-meta.txt
+```
+
+**实测**：15 MB 二进制只输出 94 KB（classlist 开头就断了），不可用。
+`otool -ov` / `otool -oV` 同样在 90-120 秒内无有效输出。
+
+**结论**：ObjC 元数据解析这条路在 15 MB 二进制上都走不通，
+要么用 Ghidra（慢但完整），要么只看 `nm`/`strings`（够回答「谁负责、方法叫什么」）。
+
 ## 六、其他待分析的框架（按 kn 优先级）
 
 | 框架 | 要回答的问题 |
