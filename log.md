@@ -579,3 +579,13 @@ kn batch /tmp/batch-test /tmp/batch-out audit
 
 **用法**：`batch <输入目录> <输出目录> <子命令> [子命令参数...]`
 ——对目录里每个 `.key` 跑指定子命令，逐个报结果，最后汇总成功/失败数。
+
+## 2026-12-05 09:51 · schema / registry 验证
+
+| 命令 | 结果 |
+|---|---|
+| `schema` | ✅ descriptor 15 个 package（KN 61 messages/510 fields、TSA 38/153、TSCE 151/582…） |
+| `registry` | ✅ 类型 id 表（1=KN.DocumentArchive、2=KN.ShowArchive、3=KN.UIStateArchive、4=KN.SlideNodeArchive、5=KN.SlideArchive…） |
+
+**用途**：`schema` 查 protobuf 描述符（配合 `raw`/`set-raw` 找字段）；`registry` 查类型 id ↔ 名称映射。
+两个都是**逆向主力工具**。
