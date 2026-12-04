@@ -541,6 +541,41 @@ if (fill == nil || fill == NSNull) {
 - 12-15 MB 是舒适区（1-1.5 小时）
 - 三个已完成的框架合计 **201,723 函数**
 
+#### 四·二十三、round 231-240：五框架逆向全部完成（486,434 函数）
+
+**一、五框架全部反编译成功**
+
+| 框架 | 切片 | 函数数 | 工具链 |
+|---|---|---|---|
+| TSText | 12 MB | 62,015 | 12.1.4 + JDK21 |
+| TSCharts | 15 MB | 71,931 | 12.1.4 + JDK21 |
+| TSDrawables | 12 MB | 67,777 | 12.1.4 + JDK21 |
+| TSTables | 25 MB | 119,122 | **12.2 + JDK25** |
+| **Keynote** | **31 MB** | **165,589** | **12.2 + JDK25** |
+| **合计** | — | **486,434** | — |
+
+清单全部在 `tools/rea/out/*.txt`（约 15 MB 文本），可用 grep 检索任意函数名。
+
+**二、用清单解决了两个"位置不明"的问题**
+
+1. **图表标题**：`TSCHChartMainTitleLayoutItem::titleTextForModel:` → `objectValueForProperty(chartInfo, 0x464)`
+   - 标题文字是**属性 0x464**，不是 `ChartNonStyleArchive` 的字段
+   - `ChartNonStyleArchive.f10000.f21` 只是可见性开关
+   - 这解释了 `kn chart … title="销售数据"` 为什么无效（只写了可见性）
+
+2. **表格条件高亮**：`TSTTableModel::conditionalStyleSetAtBaseCellCoord:` →
+   `TSTTableInfo::conditionalStyleSetAtCellID:` → dataStore 的**条件样式集表**
+   - 不是「打标记」，是「按 cellID 存一组条件→样式规则」（`condFormat` 系列函数印证）
+   - 这解释了 `table-cond-rules` 读不到
+
+**三、工具链矩阵（实测）**
+| Ghidra | JDK | 适用 |
+|---|---|---|
+| 12.1.4 | 21 | ≤15 MB |
+| 12.2 | 25 | ≥25 MB（12.1.4 会卡死） |
+
+**注意**：12.1.4 建的项目不能用 12.2 打开（反之亦然），换版本必须重新导入。
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
