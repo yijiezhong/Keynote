@@ -4245,3 +4245,18 @@ super 文本对象，或给出明确提示（现在是「没有样式引用」�
 
 影响 columns / list / tabs / dropcap 等所有走 `style_ref_of` 的文本属性命令。
 真正「placeholder 自动下钻」留待后续（需要理清 PlaceholderArchive 与 ShapeInfoArchive 的引用关系）。
+
+## 2026-12-04 16:30 · placeholder 的引用结构（为下钻做准备）
+
+`kn raw 标准验证样本.key slide:1/body`（PlaceholderArchive，220 字节）的引用：
+
+| 字段 | ident | 类型 |
+|---|---|---|
+| f1.f1.f1.f2 | 1221862 | `KN.SlideArchive`（父页） |
+| f1.f1.f1.f10 | 1221896 | `TSD.StandinCaptionArchive` |
+| f1.f1.f1.f11 | 1221900 | `TSD.StandinCaptionArchive` |
+| f1.f1.f2 | 1221435 | **`TSWP.ShapeStyleArchive`**（样式） |
+
+**没有文本对象引用**——placeholder 的文本由 SlideArchive 的占位符字段配合 `owned_storage` 逻辑
+在 `text-set` 里解析（该命令能正常改字）。所以「columns 下钻」不该在 PlaceholderArchive 里找文本对象，
+而应复用 text 命令已有的解析路径。
