@@ -481,3 +481,18 @@ TSUtility/TSCalculationEngine 反编译失败。
 | **`kn set-transition … 1 fade 1.0`** | ✅ **生效**（读回 `effect=fade duration=1`，check 引用完整性 OK） |
 
 **结论**：转场的读写闭环可用。构建动画（`set-build`）未测（需要具体对象）。
+
+## 2026-12-05 08:06 · set-link / links 读写不一致
+
+| 操作 | 结果 |
+|---|---|
+| `set-link … 1222514 "https://example.com"` | ✅ 写入（「超链接 1222514 → 」（DrawableArchive.hyperlink_url）） |
+| `links …` | ❌ **「共 0 个超链接」** |
+| `check` | ✅ 引用完整性 OK |
+| `set-link … slide:1/title` | ❌ 「KN.PlaceholderArchive 不支持超链接（只支持图片/形状/表格/媒体）」 |
+
+**结论**：`set-link` 写的位置（`DrawableArchive.hyperlink_url`）与 `links` 读取的位置不一致，
+与 `table-cond` 是同一类问题（写端与读端路径不同）。
+
+**约束**：`set-link` 的 ident 要**纯数字**（不带路径/前缀），且**只支持图片/形状/表格/媒体**
+（占位符不行）。
