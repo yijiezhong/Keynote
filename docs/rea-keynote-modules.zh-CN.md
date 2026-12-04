@@ -368,3 +368,36 @@ Keynote 的样式解析是「子样式优先、无则父样式」，改父样式
 1. `f46` 的确切 property ID（反编译 `boxedValueForProperty:` 的调用点）
 2. 为什么图例「只补 f46」不生效（可能图例走的是另一套解析）
 3. `TSWPPropertyKind` 枚举值表（从二进制里找字符串常量）
+
+## 附四、TSCharts 反编译成果（2026-12-05，首次成功）
+
+### 4.1 反编译信息
+
+- 框架：`TSCharts.framework`（32 MB → lipo 切片 arm64 = 15 MB）
+- 工具：Ghidra 12.1.4 headless + JDK 21（**与之前卡死的环境相同，这次成功**）
+- 结果：**71,931 个函数**，约 1.5 小时
+- 清单：`tools/rea/out/TSCharts-funcs.txt`（2.2 MB）
+- 复现：`tools/rea/run_headless.sh TSCharts`
+
+**之前的判断要修正**：2026-12-04 记录「TSCharts 在 Ghidra 12.1.4/12.2 都卡死」——
+这次用**同一版本**成功，差别是：
+1. 用 `lipo -thin arm64` 切了 15 MB 单架构（而不是直接 import 32 MB fat binary）
+2. 先 `mkdir -p` 输出目录（否则 `Directory not found` 直接报错）
+3. 有**足够的等待时间**（约 1.5 小时）
+
+### 4.2 图例相关关键符号
+
+| 符号 | 含义 |
+|---|---|
+| `legendFillForSeries:` | 图例填充 → `objectValueForProperty(series, 0x488)` |
+| `legendStrokeForSeries:` | 图例描边 |
+| `initWithContext:chartStyle:legendStyle:valueAxisStyles:categoryAxisStyles:seriesStyles:paragraphStyles:refLineStyle:uuid:` | **图例样式初始化，带 `paragraphStyles:` 参数** ← 印证图例文字颜色来自段落样式 |
+| `p_textEditingInLegend` | 图例内文字编辑 |
+| `populateGSSPChartLegendStylePropertyChangeSet:withEncodeContext:` | 图例样式的 GSSP 编码 |
+| `shouldRenderLegendIntoSeparateLayer` | 图例分层渲染 |
+
+### 4.3 下一步可查
+
+1. `initWithContext:...paragraphStyles:` 的实现（看 paragraphStyles 如何绑定到图例文字）
+2. 图例文字颜色的属性 ID（类似字符填充的 `0xbb`）
+3. `populateGSSPChartLegendStylePropertyChangeSet:` —— 图例样式编码进 IWA 的路径
