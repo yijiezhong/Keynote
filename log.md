@@ -728,3 +728,11 @@ kn ungroup /tmp/knv-grp.key out.key 1 group/3
 
 **用途**：查文档里所有样式（改样式前先 `styles` 看 ident 和名称）。
 `kn style` 是帮助别名（不是命令）。
+
+## 2026-12-05 13:01 · skip / path 验证
+
+| 命令 | 结果 |
+|---|---|
+| `skip <src> <dst> 1` | ✅ 「共处理 1 页：[1]」 |
+| `skip-many` | 用法同上（别名） |
+| `path <src> <dst> <ref> <点序号> [x=..] [y=..]` | 改路径形状的锚点坐标 |
