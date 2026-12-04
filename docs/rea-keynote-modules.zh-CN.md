@@ -605,3 +605,46 @@ TSTTableModel::conditionalStyleSetAtBaseCellCoord:   ← 按坐标取
 
 **近 60 万个函数符号**，全部存成可 grep 的文本清单（约 20 MB）。
 这覆盖了 Keynote 的文本、图表、形状、表格、文档管理、应用层六大模块。
+
+## 附十二、图例样式为什么难改（GSSP 编码，2026-12-05 反编译定位）
+
+### 12.1 反编译证据
+
+`TSCHChartLegendStylePropertyChangeSet::saveChartLegendStylePropertyChangeSetToArchive:archiver:`：
+
+```objc
+// 默认填充
+if (self->_definedDefaultFill == 1) {
+    SpecFillArchive *fill = [archive defaultFill];
+    [TSDSpecFill saveObject:fill toArchive:...];
+}
+// 默认标签段落样式索引
+if (self->_definedDefaultLabelParagraphStyleIndex == 1) {
+    TSSSpecIntegerArchive *idx = [archive defaultLabelParagraphStyleIndex];
+    ...
+}
+```
+
+**关键概念：GSSP（Generic Style Specification Property）**——
+图例样式存的是「**每项都带 `_definedXxx` 标志位 + 值**」的属性变更集，
+而不是直接写 IWA 字段。
+
+### 12.2 这解释了图例颜色的困境
+
+| 尝试 | 结果 | 原因 |
+|---|---|---|
+| 改 `LegendStyleArchive.f10000.f5.f1` | 不渲染 | 那是旧格式字段，Keynote 用 GSSP |
+| 只补 `f46` | 不渲染 | f46 是段落样式机制的，图例走 GSSP |
+| 新建段落样式 + f5 映射 + preset 更新 | 不渲染 | 图例的 `defaultLabelParagraphStyleIndex` 是 GSSP 的 SpecInteger，不是简单引用 |
+
+### 12.3 正确修法（下一步）
+
+需要在 `ChartLegendStylePropertyChangeSet` 对应的 IWA 结构里：
+1. 找到 `_definedDefaultLabelParagraphStyleIndex` 对应的字段（GSSP 的 defined 标志）
+2. 设 `defaultLabelParagraphStyleIndex` 指向新建的段落样式
+3. 或者改 `SpecFill`（图例背景填充，含颜色）
+
+**关键符号**：
+- `saveChartLegendStylePropertyChangeSetToArchive:archiver:`（存）
+- `initChartLegendStylePropertyChangeSetWithArchive:unarchiver:`（读）
+- `populateGSSPChartLegendStylePropertyChangeSet:withEncodeContext:`（GSSP 编码）
