@@ -4260,3 +4260,20 @@ super 文本对象，或给出明确提示（现在是「没有样式引用」�
 **没有文本对象引用**——placeholder 的文本由 SlideArchive 的占位符字段配合 `owned_storage` 逻辑
 在 `text-set` 里解析（该命令能正常改字）。所以「columns 下钻」不该在 PlaceholderArchive 里找文本对象，
 而应复用 text 命令已有的解析路径。
+
+## 2026-12-04 16:40 · placeholder 样式路径找到了：super.super.style
+
+`kn schema` 解开了谜：
+
+```
+KN.PlaceholderArchive
+  1  super   TSWP.ShapeInfoArchive     ← 第一层
+TSWP.ShapeInfoArchive
+  1  super   TSD.ShapeArchive          ← 第二层（样式在这里）
+```
+
+之前 `style_ref_of` 对 PlaceholderArchive 试的是 `super.style.identifier`（**少了一层**），
+所以永远找不到样式。正确路径是 **`super.super.style.identifier`**。
+
+12:00 后只需在 `style_ref_of` 的 PlaceholderArchive 候选里加这一条，
+`columns` / `list` / `tabs` / `dropcap` 对 `slide:N/body` 就能直接用了。
