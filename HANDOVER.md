@@ -647,6 +647,36 @@ kn append-note … 1 "内容依据：…
 | 关键修复 | 文字颜色（f7+f46）、形状描边（f6.f1=1）、背景三件套 |
 | 机制定位 | 4 个（颜色解析 0xbb/0x30、图表标题 0x464、图例 GSSP、条件高亮 cellID） |
 
+#### 四·二十六、round 261-270：夜班最终状态（可交付）
+
+**一、代码与测试**
+- 工作区干净，HEAD `3f61b22`
+- 定向测试全过（shapes 5 / text 17 / table 17 / link 2 = 41 个）
+- `kn doctor` 六项全绿；`kn verify` 正常
+
+**二、git 上游修正（重要）**
+- 发现 `main` 跟踪的是 `origin/main`（GitHub），而规则只准推 NAS
+- 已改：`git branch --set-upstream-to=nas/main main`
+- 现在 `git push` 默认推 NAS
+
+**三、这一夜新增的文档（31 份中的关键）**
+| 文档 | 内容 |
+|---|---|
+| `docs/夜班简报-20261205.zh-CN.md` | 给用户看的一页总结（四件事状态 + 三个修复 + 逆向 + 未完成） |
+| `docs/rea-summary-20261205.zh-CN.md` | 逆向完整总结（10 框架、4 个定位、7 条踩坑、5 个待查） |
+| `docs/kn-ref-formats.zh-CN.md` | **ref/ident 格式速查表**（5 种格式 × 命令归类 × 5 个坑 × 4 个读写不一致） |
+| `docs/kn-field-map.zh-CN.md` | 新增第六/七章（文字颜色 f7+f46、形状描边 f6.f1=1） |
+
+**四、诚实记录的失败**
+- 图例颜色：机制 8 成清楚（GSSP + defaultLabelParagraphStyleIndex），实现后仍不渲染
+- set-link 读写不一致：两次修复尝试均失败（已回滚），定位到写的是 `f1.f4` 但遍历层数不对
+- TSUtility / TSCalculationEngine 反编译失败（纯 Swift，Ghidra 识别不出函数边界）
+
+**五、下一步（用户决定）**
+1. 图例颜色：需要一份「Keynote 手工改图例色」的对照样本，或继续反编译 GSSP 的索引语义
+2. 表格条件高亮：需要一份「Keynote 手工设条件高亮」的表格样本
+3. set-link：逐层打印 `f1` 结构，精确定位 hyperlink_url 的层数
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
