@@ -4312,3 +4312,20 @@ Error: 字段不存在：style
 或在 reflect.rs 的 `field_of` 加调试。
 
 调试 eprintln 暂时保留，定位后删。
+
+## 2026-12-04 17:00 · columns 错误缩小到两处 set_path
+
+`textcmd.rs` 里简单分支（无 widths）会依次调用：
+
+```
+671: set_path(&mut style_msg, "shape_properties.columns_null", "false")?;
+744: set_path(&mut style_msg, "shape_properties.columns.equal_columns.count", &count)?;
+746: set_path(&mut style_msg, "shape_properties.columns.equal_columns.gap", &g)?;
+```
+
+但 `kn set … "shape_properties.columns_null=false"` 是**成功**的（同一个 set_path 实现）。
+说明报错「字段不存在：style」不是 671 行，可能在 744/746（`equal_columns.count` 字段名不对），
+或更早的 `shape_of` 内部。
+
+**下一步（12:00）**：在 671/744/746 前各加一个 eprintln("step1/2/3")，一次跑出哪一步挂。
+这是 1 分钟的定位，别再无依据地猜字段名。
