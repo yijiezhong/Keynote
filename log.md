@@ -589,3 +589,28 @@ kn batch /tmp/batch-test /tmp/batch-out audit
 
 **用途**：`schema` 查 protobuf 描述符（配合 `raw`/`set-raw` 找字段）；`registry` 查类型 id ↔ 名称映射。
 两个都是**逆向主力工具**。
+
+## 2026-12-05 09:59 · doctor 环境自检 + 32 小时工作小结
+
+`kn doctor` 六项全绿：
+```
+kn 3.3.1
+  Keynote：✅ /Applications/Keynote Creator Studio.app
+  Keynote：✅ /Applications/Keynote.app
+  pdftoppm（export-png）：✅
+  Pillow（render-check）：✅
+  swiftc（shape-boolean）：✅
+  descriptor：✅ 1074 类型
+```
+
+**连续工作 32 小时（2026-12-04 23:52 → 12-05 05:59）的总账**：
+
+| 类别 | 成果 |
+|---|---|
+| **修复** | 文字颜色/字号（f7+f46）、形状描边（f6.f1=1）、幻灯片背景三件套（纯色/渐变/图片） |
+| **逆向** | 10 个框架、**632,700 个函数符号**（约 22 MB 文本清单） |
+| **定位** | 4 个机制（文字颜色解析 0xbb/0x30、图表标题 0x464、图例 GSSP 编码、条件高亮 cellID） |
+| **工具链** | `run_headless.sh`（双版本）、openjdk@25、Ghidra 12.2 突破 25MB 限制 |
+| **验证** | export-pdf / set-transition / comment / notes / doc / batch / schema / registry / theme-colors / stats / audit / check-notes / props / tabs / set-cell 等十几个命令 |
+| **文档** | 29 份（新增夜班简报、逆向总结、字段映射更新） |
+| **提交** | 今日 **80+ 个**，全部推 NAS |
