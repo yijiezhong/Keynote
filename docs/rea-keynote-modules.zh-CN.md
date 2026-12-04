@@ -97,6 +97,35 @@ strings -a TSCharts-arm64 | grep -E '^-\[(TSCHLegend|GSSPChartLegend)' | sort -u
 
 ---
 
+## 四·五、REA 两条路的实测结论（2026-12-04）
+
+| 路径 | 结果 |
+|---|---|
+| `open_binary provider=ghidra` | ✅ 能打开 arm64 切片，但 `binary_overview` **三次超时**（15 MB 二进制，MCP 客户端先放弃） |
+| `open_binary provider=hopper` | ❌ macOS 拒绝给 Hopper 发 Apple Events（REA 缺 automation entitlement），无法使用 |
+| `otool -oV` / `otool -ov` | 对 15 MB 的 ObjC 二进制 90-120 秒内无输出，不可用 |
+| **Ghidra headless**（本轮启用） | 后台跑 `analyzeHeadless`，不受 MCP 超时限制 |
+
+**Ghidra headless 启动命令**（可复现）：
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@25
+~/ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless /tmp/kn-ghidra-project KnCharts \
+  -import tools/rea/thin/TSCharts-arm64 -analysisTimeoutPerFile 3600
+```
+
+产物：`/tmp/kn-ghidra-project/KnCharts.gpr`（Ghidra 项目，之后可用 GUI 或 headless 查询）。
+
+分析 15 MB 约需 10-30 分钟；需要持久化时把项目目录放到 `tools/rea/ghidra-project/`。
+
+**静态分析（不依赖 Ghidra，随时可用）**：
+
+```bash
+nm -gU TSCharts-arm64 | wc -l                                                    # 10380
+nm -gU TSCharts-arm64 | grep -o '_OBJC_CLASS_\$_[A-Za-z0-9_]*' | sed 's/_OBJC_CLASS_\$_//' | sort -u | wc -l   # 1435
+strings -a TSCharts-arm64 | grep -E '^-\[(TSCHLegend|GSSPChartLegend)' | sort -u
+```
+
 ## 五、TSCharts 分析成果（第一批）
 
 ### 5.1 规模
