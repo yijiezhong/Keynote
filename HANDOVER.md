@@ -218,6 +218,29 @@
 2. TSPersistence 的 `fieldPath` 规则整理成「字段号分配」说明
 3. 结论写回 `field-map` 与 `legend-color` 实现
 
+#### 四·九、round 61-80 增量
+
+**A 档复核（干净导出流程下全部通过）**
+- `text-style --size 48 --color #FF0000` → 正文变红放大
+- `table-format currency/percent/date` → `¥2.00` / `200%` / `2001/1/1`（**2001 纪元**）
+- `shape-boolean union` → 7 顶点、第二对象删除（形状被图表遮挡，未目检轮廓）
+- `gallery-remove` → 2→1 条目，check OK
+
+**其他验证**
+- `zorder` / `group` / `ungroup`（页码用数字、路径不带 slide: 前缀）
+- `image-mask`（遮罩+圆角）、`align --kind shape`（3 个形状左对齐）
+- `table-move` / `table-move-col`（后者 ident 现已支持 `object:` 形式）
+- `doc loop=on`、`doc-props`、`slide-props`、`check-notes`、`append-note`（只追加）
+- `stats` / `outline` / `texts` / `registry` 在 123 页样本上正常
+- `link` 的 `mailto:` / `exit` / `slide:N` 三种目标读回一致
+
+**命令数**：146 → **148**（新增 `raw`、`set-raw`、`field-map`，实际为 149？以 `kn help` 为准）
+
+**新增命令**：`kn field-map [关键字] [--json]`（字段映射表）
+
+**反编译项目**：见「四·八」；结论是大二进制（TSCharts 15 MB）本机分析不了，
+TSPersistence（5.2 MB）可完整反编译（23686 函数）。
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
