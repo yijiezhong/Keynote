@@ -1209,3 +1209,15 @@ kn edit 标准验证样本.key out.key - "标准验证样本" "编辑测试样�
 - `kn images` 列的是**图片数据** ident（`data=`）
 - `kn refs` 列的是**drawable**（页面上的图片对象）ident
 - **`del-image` 要 drawable ident**
+
+## 2026-12-05 07:04 · del-chart 验证成功
+
+```
+kn del-chart 图表标签样本.key out.key 1 2655295
+→ 第 1 页已移除图表 2655295
+→ charts 仍显示该图表数据（drawable 移除，但图表数据对象还在）
+→ check：引用完整性 OK
+```
+
+**注意**：`del-chart` 移除的是**页面上的 drawable 引用**，图表的数据/样式对象仍留在文档里
+（`charts` 还能列出来，但 `kn refs` 不再显示它）。
