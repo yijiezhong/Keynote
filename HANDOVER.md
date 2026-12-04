@@ -9,7 +9,7 @@
 | 项 | 值 |
 |---|---|
 | 版本 | 3.3.0 |
-| 命令 | 148 条（新增 raw / set-raw） |
+| 命令 | 149 条（新增 raw / set-raw / field-map） |
 | 测试 | 65 个测试组 / 194 个用例全过，0 失败（最近一次全量） |
 | 工作区 | 干净 |
 | 最新提交 | 以 `git log -1` 为准（round 1-8 共 20+ 次提交） |
@@ -234,7 +234,7 @@
 - `stats` / `outline` / `texts` / `registry` 在 123 页样本上正常
 - `link` 的 `mailto:` / `exit` / `slide:N` 三种目标读回一致
 
-**命令数**：146 → **148**（新增 `raw`、`set-raw`、`field-map`，实际为 149？以 `kn help` 为准）
+**命令数**：146 → **149**（新增 `raw`、`set-raw`、`field-map`；以 `kn help` 去重计数为准）
 
 **新增命令**：`kn field-map [关键字] [--json]`（字段映射表）
 
