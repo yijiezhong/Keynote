@@ -5163,3 +5163,17 @@ body 可以改是因为它的段落样式是独立的。
 
 **建议**：需要描边/线条时，用 Keynote 手工设置，或用 `shape fill`（已修好）+ 文本框实现。
 代码保留（fallback 逻辑对「只有 1 个颜色块」的样式是合理的）。
+
+## 2026-12-04 19:58 · doctor 验证
+
+```
+kn 3.3.0
+  Keynote：✅ /Applications/Keynote Creator Studio.app
+  Keynote：✅ /Applications/Keynote.app
+  pdftoppm（export-png）：✅
+  Pillow（render-check）：✅
+  swiftc（shape-boolean）：✅
+  descriptor：✅ 1074 类型
+```
+
+六项环境依赖全部就绪，`doctor` 能正确报出版本与各依赖状态。
