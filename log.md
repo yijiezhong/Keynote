@@ -4646,3 +4646,12 @@ kn insert-image /tmp/knv-img2.key /tmp/knv-img3.key 1 /tmp/knv-grad.png 200 200 
 `text-style 标准验证样本.key out.key slide:1/body --underline 2 --strike 1`
 → 导出裁剪图：文字每行下方有**下划线**、中间有**删除线**（两者同时生效）。
 新字符样式 ident=1223288，A 档记录正确。
+
+## 2026-12-04 19:57 · text-style 剩余参数抽查
+
+| 参数 | 结果 |
+|---|---|
+| `--outline 3 --outline-color #FF0000` | 写入成功，导出裁剪图**未见明显描边**（可能太细或该字段不渲染） |
+| `--baseline 10` | 写入成功，导出 md5 `4d4bd672`（与基线不同，基线偏移生效） |
+
+`--underline` / `--strike` 已在上一轮视觉确认；`--outline` 暂记「未确认」。
