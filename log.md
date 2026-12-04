@@ -4968,3 +4968,12 @@ kn text-style /tmp/knv-en.key /tmp/knv-en2.key slide:1/body --caps 1
 **结论**：`--baseline` 写入成功但渲染无可见变化（中文、英文样本都一样）。
 可能是字段位置不对（descriptor 的 `char_properties.baseline` 与 Keynote 实际读取的字段不一致），
 或该属性只在特定文本类型（上标/下标）下生效。**标记为「疑无效」**，不再深挖。
+
+## 2026-12-04 22:29 · chart type=line 生效（柱状图→折线图）
+
+**正确基线**：原样导出 `f1adae74`；`type=line` 后 `6428f7b3`（不同）。
+
+**目检**：导出图从柱状图变成**折线图**（绿、蓝两条折线 + 坐标轴网格）——`type` 完全生效。
+
+`chart type` 支持：column / bar / line / area / pie / stacked-column / stacked-bar /
+stacked-area / scatter / mixed / two-axis / column3d / bar3d 等。
