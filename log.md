@@ -4201,3 +4201,20 @@ f10000 (97 字节, 4 子节点)
 - `-609` 修复只影响「shape 的 style 引用」，与 body 路径无关；`--test text` 17 例也一直全过
 
 **已恢复修复代码**（`/tmp/textcmd-with-fix.rs` 覆盖回去），编译 0 错误，`kn doctor` 报 3.3.1。
+
+## 2026-12-04 23:52 · -609 修复恢复并复验通过
+
+**踩到的坑**：为诊断 body 改色是否回归，我跑了 `git checkout 24f8e91 -- src/textcmd.rs`
+（只改工作区），随后几个 docs 提交没带上这个文件——导致 **HEAD 里一度丢了修复代码**。
+
+**已修正**：把修复代码提交回仓库（`efbb7b4`），`git show HEAD:src/textcmd.rs | grep -c para_for_shape` = 3。
+
+**复验**（干净样本全链路）：
+
+```
+kn new → insert-text → text-style --size 48 --color #E63946
+→ Keynote 打开 ✅（不再 -609）
+→ 导出 PNG ✅
+```
+
+编译 0 错误；`--test text` 17 passed、`--test inserttext` 1 passed；`kn doctor` 报 3.3.1。
