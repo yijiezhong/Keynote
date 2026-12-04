@@ -655,3 +655,15 @@ kn 3.3.1
 
 **关键**：路径里的编号是**实际的对象序号**（dup 后是 `image/3` 和 `image/4`，
 不是 `image/1`）——用 `kn refs` 查准后再传。
+
+## 2026-12-05 11:13 · group 成组验证成功
+
+```
+kn group /tmp/knv-dup.key out.key 1 image/3,image/4
+→ 第 1 页：已把 2 个形状打成组 1222562
+→ refs：slide:1/group/3（新组）、slide:1/image/3/0、slide:1/image/3/1（组内成员）
+→ check：引用完整性 OK
+```
+
+**用法**：`group <src> <dst> <页> <路径1,路径2,...>`——页码和路径**分开**，
+路径用**不带 `slide:` 前缀**的相对路径（`image/3,image/4`）。
