@@ -4947,3 +4947,16 @@ kn zorder … slide:1/shape/3 front  → 层级已调整
 **判断**：`--baseline` 是「字符相对基线」的偏移（上/下标那种），
 中文在 15 的情况下变化细微，或被 Keynote 忽略。与 `--tracking`（值大时立刻变形）不同。
 **不判定为无效**（只是肉眼不可见），需要英文样本或更大值才能确认。
+
+## 2026-12-04 22:21 · text-style --caps 对英文生效（中文样本看不到）
+
+**英文样本**（中文没有大小写，所以之前中文样本看不到效果）：
+
+```bash
+kn new /tmp/knv-en.key --title "CAPS test" --body "hello world, this is a test"
+kn text-style /tmp/knv-en.key /tmp/knv-en2.key slide:1/body --caps 1
+→ 导出：HELLO WORLD, THIS IS A TEST（全大写）
+```
+
+`--caps` 确认生效。**方法沉淀**：验证大小写/基线这类英文字符属性，要先用
+`kn new` + 英文 body 造样本，中文样本看不出来。
