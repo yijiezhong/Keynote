@@ -667,3 +667,14 @@ kn group /tmp/knv-dup.key out.key 1 image/3,image/4
 
 **用法**：`group <src> <dst> <页> <路径1,路径2,...>`——页码和路径**分开**，
 路径用**不带 `slide:` 前缀**的相对路径（`image/3,image/4`）。
+
+## 2026-12-05 11:21 · ungroup 解组验证成功
+
+```
+kn ungroup /tmp/knv-grp.key out.key 1 group/3
+→ 第 1 页：已拆组 1222562，释放 2 个形状
+→ refs 里 group 数 = 0（已释放）
+→ check：引用完整性 OK
+```
+
+**用法**：`ungroup <src> <dst> <页> <group路径>`——同样页码与路径分开。
