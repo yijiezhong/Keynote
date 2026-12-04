@@ -716,3 +716,15 @@ kn ungroup /tmp/knv-grp.key out.key 1 group/3
 
 **用途**：`layouts` 查可用版式（`kn new`/`add-slide` 的 `--layout` 参数要用这里的名字）；
 `master` 查某个版式的占位符 ident（改母版样式时用）。
+
+## 2026-12-05 12:53 · styles 验证
+
+`kn styles 标准验证样本.key` → 列出样式表（ident + 类型 + 名称 + 样式键），例如：
+```
+1220760  列表   note-0-liststyle
+1222144  列表  中文大写数字－简体  text-0-liststyle-IdeographicFormalSimplifiedChineseDecimal
+1220767  列表  图像  text-2-liststyle-Image
+```
+
+**用途**：查文档里所有样式（改样式前先 `styles` 看 ident 和名称）。
+`kn style` 是帮助别名（不是命令）。
