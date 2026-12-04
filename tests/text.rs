@@ -43,7 +43,8 @@ fn char_style_creates_new_object() {
         "--size", "88", "--bold", "--color", "#FF0000",
     ]);
     assert_eq!(code, 0, "{err}\n{out}");
-    assert!(out.contains("字符样式"), "{out}");
+    // 2026-12-05 起 slide:N/title|body 走「新建段落样式 + f46」实现
+    assert!(out.contains("段落样式") || out.contains("字符样式"), "{out}");
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "写后 check 失败：{err}");
 }
