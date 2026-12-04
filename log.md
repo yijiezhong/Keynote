@@ -5470,3 +5470,19 @@ Keynote 判定为无效结构 → 打不开（-609）。
 
 **修法方向**：`text-style` 对 shape 应该改**已有的段落样式**（像 body 那样），
 而不是新建 CharacterStyleArchive。
+
+## 2026-12-04 20:27 · text-style 的 shape 分支修复留待（本轮止损）
+
+**根因已明确**（上一轮）：`text-style` 对 shape 新建 `CharacterStyleArchive`，
+而 Keynote 要求字符样式被段落样式引用，直接挂 shape 上判定无效 → -609。
+
+**正确修法**（下轮执行）：
+1. 对 shape，先找它的**段落样式**（`StorageArchive.f5` 的 `f2` = ParagraphStyleArchive）
+2. 改该段落样式的 `f11`（字符属性：字号/颜色/字体等）——与 body 改色走同一条路
+3. **不新建** CharacterStyleArchive
+
+**本轮止损原因**：完整重构 `text-style` 的 shape 分支需要重写样式解析链路，
+预计 30+ 分钟，先把结论固定下来，避免半成品。
+
+**现状**：`insert-text` 插入的文本框**默认黑色**，要改样式目前只能在 Keynote 里手工做。
+`text-style` 对**正文（body）**完全正常（走段落样式那条路）。
