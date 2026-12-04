@@ -471,3 +471,13 @@ TSUtility/TSCalculationEngine 反编译失败。
 3. 或换 IDA（有专门的 Swift 插件，但 IDA 未配置）
 
 **结论**：TSUtility 暂时放弃，不影响已完成的 9 个框架（632,700 函数）。
+
+## 2026-12-05 07:48 · 动画命令验证
+
+| 命令 | 结果 |
+|---|---|
+| `kn builds` | ✅ 读取（「共 0 个构建动画」） |
+| `kn transitions` | ✅ 读取（「第 1 页：effect=none duration=1」） |
+| **`kn set-transition … 1 fade 1.0`** | ✅ **生效**（读回 `effect=fade duration=1`，check 引用完整性 OK） |
+
+**结论**：转场的读写闭环可用。构建动画（`set-build`）未测（需要具体对象）。
