@@ -576,6 +576,38 @@ if (fill == nil || fill == NSNull) {
 
 **注意**：12.1.4 建的项目不能用 12.2 打开（反之亦然），换版本必须重新导入。
 
+#### 四·二十四、round 241-250：十框架 632,700 函数 + 逆向总结定稿
+
+**一、逆向成果（十框架）**
+
+| 框架 | 函数数 | 清单 |
+|---|---|---|
+| Keynote（主） | 165,589 | `Keynote-funcs.txt` |
+| TSTables | 119,122 | `TSTables-funcs.txt` |
+| TSApplication | 108,694 | `TSApplication-funcs.txt` |
+| TSCharts | 71,931 | `TSCharts-funcs.txt` |
+| TSDrawables | 67,777 | `TSDrawables-funcs.txt` |
+| TSText | 62,015 | `TSText-funcs.txt` |
+| TSCollaborationKit | 26,824 | `TSCollaborationKit-funcs.txt` |
+| TSStyles | 6,666 | `TSStyles-funcs.txt` |
+| EquationKit | 3,166 | `EquationKit-funcs.txt` |
+| TSAccessibility | 916 | `TSAccessibility-funcs.txt` |
+| **合计** | **632,700** | 约 22 MB 文本 |
+
+**二、逆向总结定稿**
+`docs/rea-summary-20261205.zh-CN.md`——给用户看的完整总结：
+7 个定位结论、工具链踩坑、5 个待查方向。
+
+**三、用成果定位的 4 个行为（详见 rea-summary）**
+1. 文字颜色 f7+f46 的原因（字符属性 0xbb 优先、回退段落样式 0x30）
+2. 图表标题是属性 0x464
+3. 图例样式走 GSSP 编码（defined 标志 + SpecFill/SpecInteger）
+4. 表格条件高亮是「按 cellID 的条件样式集」
+
+**四、未完成**
+- TSUtility / TSCalculationEngine 导入失败（各只有 1 个函数）
+- 图例颜色/表格条件高亮的**实现**还没写进 kn（机制已清楚）
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
