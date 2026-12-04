@@ -454,3 +454,20 @@ TSUtility/TSCalculationEngine 反编译失败。
 
 **结论**：`export-pdf` 依赖 Keynote 的 AppleEvent 通道，**需要 Keynote 真正就绪**
 （打开后等 10 秒以上）。冷启动时的第一次调用容易 -1712，重试即可。
+
+## 2026-12-05 07:35 · TSUtility 反编译仍失败
+
+- 切片：6.8 MB（arm64）
+- 工具：Ghidra 12.2 + JDK25
+- **结果：只识别出 1 个函数**（正常应该是几万个）
+
+**可能原因**：TSUtility 是**纯 Swift 库**（没有 ObjC 方法表），Ghidra 的
+`AARCH64:LE:64:AppleSilicon:default` 无法识别 Swift 的符号与函数边界。
+（Keynote 主框架能成功是因为它有大量 ObjC 符号可锚定。）
+
+**要让 Swift 库可反编译**，需要：
+1. Ghidra 的 Swift demangler 扩展（12.2 内置部分支持，但对纯 Swift 库不够）
+2. 或先用 `swift-demangle` 把 `__TtC`/`$s` 符号还原，再喂给 Ghidra
+3. 或换 IDA（有专门的 Swift 插件，但 IDA 未配置）
+
+**结论**：TSUtility 暂时放弃，不影响已完成的 9 个框架（632,700 函数）。
