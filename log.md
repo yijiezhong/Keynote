@@ -1030,3 +1030,9 @@ kn insert-text … 1 100 500 600 200 "新插入的文本框"
 `kn layout-add … "我的版式"` → 「新版式「我的版式」已创建，节点 ident=1223289」
 
 **用法**：`layout-add <src> <dst> <版式名> [--from 源版式]`——可复制现有版式。
+
+## 2026-12-05 21:32 · image-mask 验证成功
+
+`kn image-mask … slide:1/image/3 50 50 200 150` → 「图像遮罩已设置」，check OK
+
+**用法**：`image-mask <src> <dst> <ref> <x> <y> <w> <h> [圆角]`——ref 用**对象路径**。
