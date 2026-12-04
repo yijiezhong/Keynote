@@ -790,7 +790,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 3 { eprintln!("用法: kn master <deck.key> <母版名，如 master:标题项目符号>"); std::process::exit(2); }
             let docs = write::load_docs(&args[1]).map_err(|e| e.to_string())?;
             let map = write::ident_map(&docs);
-            let o = object::resolve(&map, &args[2]).map_err(|e| e.to_string())?;
+            // 允许省略 master: 前缀（`kn master deck "标题与项目符号"` 也能用）
+            let ref_str = if args[2].starts_with("master:") {
+                args[2].clone()
+            } else {
+                format!("master:{}", args[2])
+            };
+            let o = object::resolve(&map, &ref_str).map_err(|e| e.to_string())?;
             let (tn, msg) = reflect::decode_ident(&map, o.ident).map_err(|e| e.to_string())?;
             println!("{tn}  ident={}", o.ident);
             // 列出母版里的占位符（方便用 text-style 改样式）
