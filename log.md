@@ -976,3 +976,14 @@ kn insert-text … 1 100 500 600 200 "新插入的文本框"
 ```
 
 **用法**：`insert-text <src> <dst> <页> <x> <y> <宽> <高> <文字>`——八参数。
+
+## 2026-12-05 20:16 · insert-image 验证成功
+
+| 尝试 | 结果 |
+|---|---|
+| 用 `/System/Library/Desktop Pictures/Solid Colors/Red.png` | ❌ AppleScript `-10006`（该文件不存在，路径错） |
+| 用 `Blue Violet.png`（确认存在） | ✅ 「第 1 页现有 1 张图片」，check OK |
+
+**结论**：`insert-image` 本身可用；**失败原因是图片路径不存在**（报错信息看不出这点，
+只是 `不能将 «class sipo» of missing value 设置为 {100.0, 100.0}`）。
+**踩坑提示**：用绝对路径、先 `ls` 确认文件存在。
