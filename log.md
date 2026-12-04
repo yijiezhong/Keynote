@@ -5225,3 +5225,16 @@ Keynote **不认**这种新建的幻灯片样式。
 
 **结论**：`image` 的 exposure/contrast 属于「需要生成调整后图像数据」的范畴，
 不是复制样式能解决的。`--test image` 4 个用例恢复全过。
+
+## 2026-12-04 20:05 · 第三次同类修复：表格斑马纹（banded-fill）
+
+**问题**：`kn table … banded-rows=on banded-fill="#FFE0E0"` 写入成功但导出**没有浅红条纹**。
+
+**根因**：`tablecmd::copy_table_style` 同样是「复制样式 + 新 ident」——Keynote 不认。
+
+**修复**：改为**原地改原表格样式**（不复制、不注册、不改引用）。
+
+**验证**：导出图里出现**浅粉色条纹**（#FFE0E0），斑马纹生效。
+
+**这是同一规律的第三次修复**：`shape fill` → `slide bg` → `table banded-*`。
+凡改样式必原地改，复制出来的样式 Keynote 不认。

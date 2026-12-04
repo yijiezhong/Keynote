@@ -47,25 +47,15 @@ fn copy_table_style(
         .ok()
         .and_then(|v| v.as_u64())
         .ok_or("表格没有样式引用")?;
-    let (style_type, mut style_msg) = reflect::decode_ident(map, style_id)?;
+    let (_style_type, mut style_msg) = reflect::decode_ident(map, style_id)?;
     mutate(&mut style_msg)?;
-    let new_id = crate::textcmd::max_ident(docs) + 1;
-    let type_id = schema::type_id(&style_type).ok_or("registry 缺表格样式")?;
+    // 原地改原样式：复制样式（新 ident）Keynote 不认，斑马纹/表头样式改不动
+    // （与 shape fill / slide bg 同类问题，2026-12-04 实测确认）
     let blob = style_msg.encode_to_vec();
-    let (di, si, _oi) = write::find_object(docs, style_id, "").ok_or("找不到表格样式")?;
-    let tpl = docs[di].segs[si].clone();
-    crate::textcmd::append_object(docs, di, type_id, blob, new_id, Some(&tpl));
-    if let Some(ss) = reflect::get_path(&style_msg, "super.stylesheet.identifier").ok().and_then(|v| v.as_u64()) {
-        let (sdi, ssi, soi) = write::find_object(docs, ss, "").ok_or("找不到样式表")?;
-        let mut sheet = <crate::tss::StylesheetArchive as Message>::decode(docs[sdi].segs[ssi].objs[soi].as_slice())
-            .map_err(|e| e.to_string())?;
-        if !sheet.styles.iter().any(|r| r.identifier == new_id) {
-            sheet.styles.push(crate::tsp::Reference { identifier: new_id, ..Default::default() });
-        }
-        docs[sdi].segs[ssi].objs[soi] = sheet.encode_to_vec();
-    }
-    reflect::set_path(model, "table_style.identifier", &new_id.to_string())?;
-    Ok(new_id)
+    let (di, si, oi) = write::find_object(docs, style_id, "").ok_or("找不到表格样式")?;
+    docs[di].segs[si].objs[oi] = blob;
+    let _ = model;
+    Ok(style_id)
 }
 
 pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u64, String> {
