@@ -4064,3 +4064,16 @@ objective 的①（验证与修复）②（渲染）④（节点）⑤（不响�
 
 **入口**：`bin/kn`（205B 的 wrapper，指向 `target/release/kn`）。
 **用户先读**：`docs/objective-status.zh-CN.md`（五项完成度 + 能做什么）。
+
+## 2026-12-04 21:04 · 核心冒烟测试
+
+用户指南里的三条：
+
+| 命令 | 结果 |
+|---|---|
+| `kn new` | 标题与项目符号（1 页） |
+| `kn outline` | 共 1 页 |
+| `kn verify` | entries=53 iwa=25、segments=999 objects=1005 |
+| `kn check` | 引用完整性 OK |
+
+**结论**：新建 → 读大纲 → 结构校验 这条核心链路完全正常，当前代码可交付。
