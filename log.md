@@ -5347,3 +5347,24 @@ IWA 文档：62 个
 支持 `--page N`（单页）与 `--all`（全部对象）。
 
 结构化导出正常，可用于程序化读取 deck 内容。
+
+## 2026-12-04 20:26 · 新增命令 insert-text（文本框插入）
+
+**背景**：用户做 slide 常用文本框，但 kn 只有 `insert-shape`（矩形形状），没有文本框。
+
+**实现**（`apple.rs::insert_text` + main.rs 注册，AppleScript 驱动 Keynote）：
+
+```bash
+kn insert-text <src> <dst> <页> <x> <y> <宽> <高> <文字>
+```
+
+**验证**：
+
+```
+kn insert-text /tmp/knv-v9.key /tmp/knv-tx.key 1 400 600 700 150 "这是插入的文本框"
+→ 第 1 页已插入文本框（refs 显示 slide:1/shape/3，内容正确）
+→ 导出图中「这是插入的文本框」正常渲染在 (400,600)
+```
+
+**意义**：补上做 slide 的基本能力；文本框可后续用 `text-style` 改样式、用 `shape` 改位置，
+也**绕开了 title 占位符不能改色的限制**（用文本框代替标题即可任意改色）。
