@@ -429,6 +429,28 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 - 日志归档：2026-12-03 部分移到 `log-archive.md`（log.md 5705→4053 行）
 - 最终健康检查：build 成功、field_map(3)/inserttext(1) 全过、工作区干净
 
+#### 四·十九、round 191-200：文字颜色与描边双双修好（今日最大突破）
+
+**一、文字颜色/字号（body + title）**
+- 根因：Keynote 只认「**新建段落样式**」这一条路，且 `char_properties` 必须**同时写 `f7` 和 `f46`**（两个颜色块）
+- 完整机制：新建 ParagraphStyleArchive（parent=原样式、**不设名字**）+ `f11.f7` + `f11.f46` + 样式表 **`f5` 映射**（`{f1:{f1:旧}, f2:{f1:新}}`）+ storage 的 `table_para_style` 指向新样式
+- 验证：body 红 721 像素、title 红 264 像素、字号 60pt 加粗目检通过
+- 实现：`textstyle.rs::apply` 重写；`main.rs` 的 `text-style` 对 `slide:N/title|body` 路由到新实现
+
+**二、形状描边**
+- 字段：`ShapeStyleArchive.f1.f11.f2`（f1=颜色块 f3/f4/f5/f6、f2=宽度、f5=线型、f6=虚线）
+- **关键：`f6.f1` 必须是 1**，否则 Keynote 不渲染（`set_stroke_width_nodes` 会把它改成 2）
+- 实现：加 `fix_stroke_dash_flag`，在保存前统一修正
+- 验证：红描边 20pt 渲染成功（红 13580 像素）
+
+**三、单元格红字（P2，未做）**
+- 样本分析：差异在 `DocumentStylesheet`，机制同 body/title
+
+**四、逆向工作（进行中）**
+- 摸清 Keynote 42 个框架与大小（见 `docs/rea-keynote-modules.zh-CN.md` 附二）
+- 正在用 headless Ghidra 12.1.4 + openjdk21 反编译 **TSText**（26MB → 切片 12MB）
+- 踩坑：Ghidra 12.2 要 Java 24+（openjdk21 报 `UseCompactObjectHeaders` 不支持）；12.1.4 可用
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
