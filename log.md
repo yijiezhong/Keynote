@@ -3914,6 +3914,21 @@ $ open -b com.apple.Keynote out2.key && kn export-png out2.key ...
 
 **下一步**：把「写 LegendStyleArchive.f10000.f2 = idx」补上，再验 legend-size/color。
 
+## 2026-12-04 11:05 · legend-font 修好并验证
+
+**修法**：在 `legend-font` 处理开头，先解析 chart 的 `f10000.f11`（LegendStyleArchive 引用），
+把 `LegendStyleArchive.f10000.f2` 写成传入的索引 N。
+
+**验证**：
+- `raw` 读回：`f2` 从 14 → **5**
+- 导出：图例文字明显变粗变大，md5 `0762a1cc` → **`a97dc60e`**
+
+**结论**：`legend-font=<N>` 现在有效（N 是 `ChartStylePreset.paragraph_styles` 的索引）。
+传字体名仍不支持（样式表里没有字体名字样），会提示用数字索引。
+
+**待办**：`legend-size` / `legend-color` 走的是同一个段落样式对象，逻辑未变，
+可以沿用 `legend-font` 的索引路径复核。
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`

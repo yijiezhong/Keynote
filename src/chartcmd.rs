@@ -406,6 +406,42 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
 
     // legend-font=<样式索引> → ChartStyleArchive.f11 → LegendStyleArchive.f2（段落样式索引）
     if let Some(fs) = &legend_font {
+        // 先把图例的「段落样式索引」写回 LegendStyleArchive.f10000.f2——
+        // 旧实现只读不写，legend-font=<N> 实际没有任何效果（2026-12-04 修）。
+        if let Ok(n) = fs.parse::<u64>() {
+            let mut ls_ref: Option<u64> = None;
+            if let Ok(nodes) = iwa::pb_parse_nodes(new_bytes.as_slice()) {
+                for node in nodes.iter() {
+                    if node.field != 10000 { continue }
+                    if let NodeValue::Bytes(v) = &node.value {
+                        if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                            for x in inner.iter() {
+                                if x.field == 11 {
+                                    if let NodeValue::Bytes(r) = &x.value {
+                                        if let Ok(rn) = iwa::pb_parse_nodes(r.as_slice()) {
+                                            for y in rn.iter() {
+                                                if y.field == 1 {
+                                                    if let NodeValue::Varint(id) = &y.value { ls_ref = Some(*id); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if let Some(ls_id) = ls_ref {
+                if let Some((ldi, lsi, loi)) = write::find_object(&docs, ls_id, "") {
+                    let ob = docs[ldi].segs[lsi].objs[loi].clone();
+                    if let Ok(updated) = set_existing_varint(&ob, &[10000, 2], n) {
+                        docs[ldi].segs[lsi].objs[loi] = updated;
+                        label_changed = true;
+                    }
+                }
+            }
+        }
         // 支持数字索引或字体名（字体名需在样式表里找匹配的段落样式）
         let idx: u64 = match fs.parse::<u64>() {
             Ok(n) => n,
