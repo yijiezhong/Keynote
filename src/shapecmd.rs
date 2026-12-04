@@ -710,11 +710,20 @@ fn set_color_nodes(
     g: f32,
     b: f32,
 ) -> Result<(), String> {
+    // fill 改第 1 个颜色块（f11.f1.f1），stroke 改第 2 个（f11.f2.f1），
+    // shadow-color 改第 3 个；否则两个块会被写成同一个颜色（整块变描边色）。
+    let want_index: usize = match key {
+        "fill" => 0,
+        "stroke" => 1,
+        "shadow-color" => 2,
+        _ => 0,
+    };
+    let mut seen = 0usize;
     use crate::iwa::{Node, NodeValue};
     let blob = style_msg.encode_to_vec();
     let mut nodes = crate::iwa::pb_parse_nodes(&blob).map_err(|e| e.to_string())?;
     let mut changed = false;
-    fn walk(nodes: &mut Vec<Node>, depth: usize, r: f32, g: f32, b: f32, changed: &mut bool) {
+    fn walk(nodes: &mut Vec<Node>, depth: usize, r: f32, g: f32, b: f32, changed: &mut bool, want: &usize, seen: &mut usize) {
         for n in nodes.iter_mut() {
             if let NodeValue::Bytes(v) = &n.value {
                 if let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) {
@@ -723,25 +732,27 @@ fn set_color_nodes(
                         && sub.iter().any(|x| x.field == 4 && matches!(x.value, NodeValue::F32(_)))
                         && sub.iter().any(|x| x.field == 5 && matches!(x.value, NodeValue::F32(_)));
                     if has_rgb && depth >= 2 {
-                        for x in sub.iter_mut() {
-                            match x.field {
-                                3 => x.value = NodeValue::F32(r.to_le_bytes()),
-                                4 => x.value = NodeValue::F32(g.to_le_bytes()),
-                                5 => x.value = NodeValue::F32(b.to_le_bytes()),
-                                _ => {}
+                        if *seen == *want {
+                            for x in sub.iter_mut() {
+                                match x.field {
+                                    3 => x.value = NodeValue::F32(r.to_le_bytes()),
+                                    4 => x.value = NodeValue::F32(g.to_le_bytes()),
+                                    5 => x.value = NodeValue::F32(b.to_le_bytes()),
+                                    _ => {}
+                                }
                             }
+                            *changed = true;
                         }
-                        *changed = true;
+                        *seen += 1;
                     }
-                    walk(&mut sub, depth + 1, r, g, b, changed);
+                    walk(&mut sub, depth + 1, r, g, b, changed, want, seen);
                     n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
                 }
             }
         }
     }
     // 只对 fill/stroke/shadow-color 生效：深度从 0 起，颜色块通常在 3-4 层
-    walk(&mut nodes, 0, r, g, b, &mut changed);
-    let _ = key;
+    walk(&mut nodes, 0, r, g, b, &mut changed, &want_index, &mut seen);
     if !changed { return Err("样式里没找到颜色块".into()) }
     let new_blob = crate::iwa::pb_serialize_nodes(&nodes);
     let mut new_msg = style_msg.clone();
