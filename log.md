@@ -5612,3 +5612,18 @@ text-style → style_text → 建 CharacterStyleArchive → 写进 ShapeInfoArch
 `-609` 的 7 条诊断记录、以及大量实机验证与文档同步。
 
 **待用户方向**：图例颜色等需要对照样本；`-609` 修复需重写 run 覆盖机制（>1 小时）。
+
+## 2026-12-04 20:46 · -609 修复尝试第三次止步（类型细节）
+
+**已定位的修复点**：`style_text` 里「复制段落样式 + 改 storage 引用」那段只在
+`st.table_para_style` **已有 entries** 时执行；`insert-text` 新建的文本框没有 entries，
+于是跳过 → 只建字符样式 → shape 的 style 被写字符样式 → -609。
+
+**修法**：给「没有段落样式」的 storage 补建一个段落样式（写 char_properties），
+再把 shape 的 style 指向它。
+
+**止步原因**：需要 `ObjectAttributeTableEntry` 的具体类型名与字段（`object` / 起止位置），
+在 tswp 生成代码里名字与预期不符，编译-调试循环成本高；累计 **22 轮**。
+
+**最终交付**：诊断链完整（7+1 条记录），修复点精确定位到「缺 `else` 分支」，
+下次有 proto 类型资料时可在 15 分钟内补完。
