@@ -614,3 +614,11 @@ kn 3.3.1
 | **验证** | export-pdf / set-transition / comment / notes / doc / batch / schema / registry / theme-colors / stats / audit / check-notes / props / tabs / set-cell 等十几个命令 |
 | **文档** | 29 份（新增夜班简报、逆向总结、字段映射更新） |
 | **提交** | 今日 **80+ 个**，全部推 NAS |
+
+## 2026-12-05 10:07 · export-png 多页验证
+
+`kn export-png /tmp/knv-v9b.key /tmp/exp-test 100`（2 页 deck，无 --pages）
+→ **导出 2 张**（slide-1.png、slide-2.png）
+
+**用法**：`export-png <src.key> <out-dir> [dpi] [--pages N-M]`，
+不传 `--pages` 就是全部页。
