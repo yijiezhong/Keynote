@@ -48,5 +48,5 @@ fn stroke_dash_flag_is_one() {
     // 用 raw 检查 f6.f1 = 1
     let (code2, raw, _e) = common::run_kn(&["raw", dst.to_str().unwrap(), &shape_ref]);
     if code2 != 0 { return }
-    assert!(raw.contains("shape"), "{raw}");
+    assert!(raw.contains("f6") || raw.contains("Shape"), "raw 里应有描边字段 f6 或 ShapeInfo：{raw}");
 }
