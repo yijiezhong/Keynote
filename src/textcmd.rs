@@ -775,7 +775,13 @@ pub fn set_columns(src: &str, dst: &str, ref_str: &str, count: u32, gap: Option<
 fn style_ref_of(msg: &prost_reflect::DynamicMessage, type_name: &str) -> Result<u64, String> {
     let candidates = match type_name {
         "TSWP.ShapeInfoArchive" => vec!["super.style.identifier"],
-        "KN.PlaceholderArchive" => vec!["super.style.identifier", "style.identifier"],
+        // PlaceholderArchive.super 是 TSWP.ShapeInfoArchive，样式再往下一层在
+        // TSD.ShapeArchive 上：super.super.style.identifier（2026-12-04 用 schema 确认）。
+        "KN.PlaceholderArchive" => vec![
+            "super.super.style.identifier",
+            "super.style.identifier",
+            "style.identifier",
+        ],
         _ => vec!["style.identifier"],
     };
     for p in candidates {

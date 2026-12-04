@@ -4277,3 +4277,15 @@ TSWP.ShapeInfoArchive
 
 12:00 后只需在 `style_ref_of` 的 PlaceholderArchive 候选里加这一条，
 `columns` / `list` / `tabs` / `dropcap` 对 `slide:N/body` 就能直接用了。
+
+## 2026-12-04 16:45 · placeholder 样式修复未完成（留待 12:00）
+
+加了 `super.super.style.identifier` 候选后，`columns … slide:1/body 2` 的报错从
+「该对象没有样式引用」变成「字段不存在：style」——说明路径遍历在第二层 super 之后
+撞到了 reflect 的字段解析问题（TSD.ShapeArchive.style 是 f2/TSP.Reference，
+理论上可解析）。
+
+**12:00 后的调试步骤**：
+1. `kn props 标准验证样本.key slide:1/body` 看 reflect 能否取到 `super.super.style`
+2. 若不能，改用原始节点树解析（`iwa::pb_parse_nodes` 走 f1.f1.f2 取引用 ident）
+3. 或在 `shape_of()` 里直接返回 ShapeArchive 层（而不是 placeholder 自身）
