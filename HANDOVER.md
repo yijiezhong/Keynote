@@ -279,13 +279,17 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 - ⚠️ `width/height` 未实现（帮助已改为 `legend-width/height`）
 - ⚠️ `style-font` 的参数是**样式池索引**（数字），不是字体名
 
-**已知限制（四条，2026-12-04 定稿）**
+**已知限制（五条，2026-12-04 定稿）**
 1. **`shape stroke`（累计 7 轮，停止深挖）**：普通形状写入后描边不显示；
    线条写入成功后线条反而消失。`fill` 已完全可用（默认原地改），主体功能不受影响。
    需要描边时请用 Keynote 手工设置。
 2. `title placeholder` 的文字颜色改不了（`set-text-color` 与 `text-style --color` 都无效；
    title 的样式挂在 slide 级，body 的挂在 shape 级——body 可以）
 3. `image` 的 exposure/contrast 写入 `f14.f1` 但不渲染（需额外生成调整后图像数据）
+4. **`insert-text` 的文本框改样式会坏文件**（累计 9 轮）：`text-style` 写在它上面后
+   kn 能读（check/verify 过）但 **Keynote 打不开（-609）**。
+   根因线索：`style_para` 应建段落样式，产物却是 `CharacterStyleArchive`（矛盾未解）。
+   绕法：文本框颜色在 Keynote 里手工设；`text-style` 对 body 完全正常
 
 **新增验证**
 - 页操作：`del-slide`（123→122）、`dup-slide`（1→2）、`skip`（跳过标记）、
