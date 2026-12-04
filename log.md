@@ -1298,3 +1298,13 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 | `transitions <deck>` | ✅ 转场列表 |
 | `version` | ✅ `kn 3.3.1（descriptor 1074 类型）` |
 | `types <文件>` | 需要文件参数 |
+
+## 2026-12-05 07:19 · shape-props / slide-props / table-cell 验证
+
+| 命令 | ref 格式 | 结果 |
+|---|---|---|
+| `shape-props <deck> <ref>` | 对象路径 `slide:1/shape/1` | ✅ 样式 ident + override_count |
+| `slide-props <deck> <slide:N>` | **`slide:N`** | ✅ 样式 ident + override_count |
+| `table-cell <deck> <ref> <行> <列>` | **`object:<ident>`** | ✅ `R1C1 = 2（36 字节）` |
+
+**注意**：`slide-props` 要 `slide:N`（不是页码 `1`）；`table-cell` 要 `object:<ident>`（不是纯数字）。
