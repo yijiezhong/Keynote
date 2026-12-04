@@ -706,3 +706,13 @@ kn ungroup /tmp/knv-grp.key out.key 1 group/3
 | `columns … slide:1/body 2` | ✅ 分栏已设置（新样式 1223288） |
 | `dropcap … slide:1/body on 3` | ✅ 首字下沉已开启（对象 1223288） |
 | `check` | ✅ 引用完整性 OK |
+
+## 2026-12-05 12:45 · layouts / master 验证
+
+| 命令 | 结果 |
+|---|---|
+| `layouts <deck>` | ✅ 列出 4 个版式（master:标题、标题与照片、标题与照片（备选）、标题与项目符号）+ ident |
+| `master <deck> "master:标题与项目符号"` | ✅ 显示母版幻灯片（ident=1221512）+ 占位符（正文 1221521、标题 1221516）+ JSON 样式 |
+
+**用途**：`layouts` 查可用版式（`kn new`/`add-slide` 的 `--layout` 参数要用这里的名字）；
+`master` 查某个版式的占位符 ident（改母版样式时用）。
