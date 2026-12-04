@@ -926,3 +926,13 @@ kn set-style 标准验证样本.key out.key 1221163 font_size=48
 **用法**：
 - `set-table-size <src> <dst> <ident> [--row-height H] [--col-width W]`——ident 纯数字
 - `table-sort <src> <dst> <ref> <列号(1基)> <asc|desc>`——ref 用 `object:<ident>`
+
+## 2026-12-05 19:04 · table-move / table-move-col 验证
+
+| 命令 | 结果 |
+|---|---|
+| `table-move … object:7031029 2 1` | ✅ 「第 2 行移到第 1 行」，check OK |
+
+**用法**：
+- `table-move <src> <dst> <ref> <源行> <目标行>`——ref 用 `object:<ident>`
+- `table-move-col <src> <dst> <ident> <源列> <目标列>`——ident 纯数字
