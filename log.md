@@ -4507,3 +4507,28 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@25 GHIDRA_HEADLESS_MAXMEM=6G
 ~/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless /tmp/kn-charts3 KnCharts \
   -import tools/rea/thin/TSCharts-arm64 -analysisTimeoutPerFile 1200
 ```
+
+## 2026-12-04 19:10 · TSCharts 分析受阻的结论与替代路径
+
+**本机工具链对 15 MB 的 TSCharts 都不行**：
+
+| 工具 | 结果 |
+|---|---|
+| Ghidra 12.2 headless | RSS 1-2 MB 卡死（独立目录、8G 堆都一样） |
+| Ghidra 12.1.4 headless | 同样卡 |
+| REA Ghidra provider | `binary_overview` 超时 |
+| REA Hopper provider | macOS Automation 未授权 |
+| llvm-objdump `--objc-meta-data` | 只输出 classlist（2831 行），不展开方法 |
+
+**对照**：TSPersistence（5.2 MB）同一套命令 356 秒完成，说明是规模问题而非配置。
+
+**可用替代**（本轮验证）：
+1. `nm` / `strings`：类名、方法名、常量（够定位「谁负责」）
+2. **TSPersistence 的 headless 分析**（已完成）：23686 个函数可反编译
+3. 逐函数反编译用 `DumpDecomp.java`（已入库）
+
+**结论**：TSCharts 的完整反编译需要更强的机器或 IDA（未配置），
+但**图例/标签的类与方法已经通过 strings 找到**，够指导 kn 的实现；
+真正缺的是「字段号」这种细节，而它只能靠黑盒实验 + 对照样本。
+
+**下一步**：把精力放回「等样本 + 黑盒验证」，反编译作为辅助手段存档。
