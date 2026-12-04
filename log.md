@@ -1408,3 +1408,31 @@ cargo test --test link --test shapes → 2 + 5 全过
 
 **注意**：两次失败的原因——第一次是循环变量 `_t` 未改成 `t` 导致编译错，第二次是遍历层数
 写错（现在完全照抄 `set_link` 的 depth 逻辑：Image/Shape/Movie=1，ShapeInfo/TableInfo=3）。
+
+## 2026-12-05 09:38 · C 项进展：单元格文字样式的机制（比 body/title 多一层间接）
+
+**反编译定位**（TSTables）：
+```
+TSTLayoutEngine::p_resolvedTextStyleForCell:atCellID:...
+  → textStyle(单元格自己的) 优先
+  → 没有则 defaultTextStyleForCellID:useSoftDefault:outSource:
+  → TSTTableInfo::defaultTextStyleForCellID: 转给 _translator
+  → TSTCategoryTranslator::defaultTextStyleForCellID:...
+```
+
+**结论**：
+1. 单元格文字样式**同样是「自己的优先、默认兜底」**（与 body/title 一个思路）
+2. 但多了 `_translator` 一层（TSTTableInfo → TSTCategoryTranslator）
+3. **颜色存在哪里仍未定**——需要继续反编译 `TSTCategoryTranslator::defaultTextStyleForCellID:` 的下游
+
+**下一步**（C 项继续）：
+- 反编译 `TSTCategoryTranslator::defaultTextStyleForCellID:` 的具体实现（找 char_properties）
+- 或在 TSCharts 里找（图表标签也走 cell 机制）
+
+**同类符号**（`tools/rea/out/TSTables-funcs.txt`）：
+| 符号 | 用途 |
+|---|---|
+| `textStyleForCellWithEmptyStyleAtBaseCellCoord:isDefault:` | 按坐标取单元格文字样式 |
+| `defaultTextStyleForCellID:` | 默认文字样式 |
+| `cellTextStyle:` | 单元格文字样式 |
+| `p_resolvedTextStyleForCell:...` | 解析后的文字样式（上面这条链） |
