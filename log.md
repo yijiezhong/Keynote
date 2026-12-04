@@ -5077,3 +5077,8 @@ kn move-slide /tmp/knv-as.key out.key 2 1
 ```
 
 补上了之前记为缺口的 `move-slide`。
+
+## 2026-12-04 20:03 · move-slide 回归测试
+
+`tests/slides.rs` 加 `move_slide_reorders_pages`（样本页数 ≥2 时才跑）：
+调 `move-slide` 后校验输出含「移到」，再 `check` 引用完整性。`--test slides` 5 个用例全过。

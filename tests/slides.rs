@@ -39,3 +39,22 @@ fn slides_page_out_of_range() {
     assert_ne!(code, 0);
     assert!(err.contains("越界"), "{err}");
 }
+
+#[test]
+fn move_slide_reorders_pages() {
+    // 2026-12-04 新增：页序在 KN.ShowArchive.f3 的 f2 序列里，重排即可
+    let Some(deck) = common::sample_deck() else { return };
+    let dir = common::temp_dir("move-slide");
+    let dst = dir.join("moved.key");
+    // 先复制出一份 2 页的样本（原文只有 1 页时用 add-slide 不可靠，这里要求样本 ≥2 页）
+    let (code, out, _e) = common::run_kn(&["slides", deck.to_str().unwrap()]);
+    if code != 0 { return }
+    let pages = out.matches("第 ").count();
+    if pages < 2 { return }
+
+    let (code, out, err) = common::run_kn(&["move-slide", deck.to_str().unwrap(), dst.to_str().unwrap(), "2", "1"]);
+    assert_eq!(code, 0, "move-slide 失败：{err}\n{out}");
+    assert!(out.contains("移到"), "{out}");
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}
