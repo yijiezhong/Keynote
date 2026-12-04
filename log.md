@@ -1050,3 +1050,13 @@ kn append-note deck.key out.key 1 "内容依据：标准验证样本.key
 
 **结论**：`check-notes` 不是 bug，是**设计规范合规检查器**（《Keynote 设计规范》要求备注写依据）。
 写齐三项即通过——这也是每页生成后应该自动做的事。
+
+## 2026-12-05 22:16 · 补充验证（chart-props / charts / del-col / add-col）
+
+| 命令 | 结果 |
+|---|---|
+| `chart-props … chart:2655295` | ✅ 读图表属性（类型、系列方向等） |
+| `charts …` | ✅ 列出图表（2 行 × 4 列，行列标签） |
+| `del-col … 7031029 2` | ✅ 「已写出」 |
+| `add-col … 7031029 2` | ✅ 「已写出」 |
+| `check` | ✅ 引用完整性 OK |
