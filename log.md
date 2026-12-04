@@ -4365,3 +4365,16 @@ let path = match shape_type.as_str() {
 
 （`http(s)://` 之前在 annot.rs 测试里已覆盖。）四种目标类型都正常，`normalize_link`
 的非法值拒绝逻辑也已在测试里覆盖。
+
+## 2026-12-04 18:15 · legend-color 排除第 7 组：ChartStyleArchive 全部样式组
+
+把 `ChartStyleArchive.f10000.f2`~`f7` 六组样式的 Fill Center 颜色（`10000.{n}.2.2.{1,2,3}`）
+全改成红色，导出 md5 **仍是 `0762a1cc`**（与 legend=on 基线相同）。
+
+**结论**：`ChartStyleArchive` 里没有任何颜色块控制图例文字色。
+`legend-color` 累计排除 7 组候选（段落样式 f11.f7、LegendStyle f5.f1、ChartStyle f12.f1、
+各样式组 Fill Center、f18/f21/f30/f31 枚举、f3 透明度）。
+
+**最终判断**：图例文字颜色大概率由**图表主题/文字样式主题**决定，不是单点字段，
+需要在 `LegendStyleArchive.f10000.f3` 附近（透明度那层）或主题色板里找——已超出单点试验的范围，
+标记为「需对照样本」，转做其他缺口。
