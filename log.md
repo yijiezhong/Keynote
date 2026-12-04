@@ -1330,3 +1330,9 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 `kn insert-shape … 1 300 300 400 300` → 「第 1 页现有 3 个形状」，refs 数 +1，check OK
 
 **用法**：`insert-shape <src> <dst> <页> <x> <y> <宽> <高>`——七个参数，需要 Keynote 在前。
+
+## 2026-12-05 07:19 · table-cells 验证
+
+`kn table-cells <deck> <ref>` → 列出所有单元格（R1C1 = 2（36 字节）…），ref 用 **`object:<ident>`**。
+
+至此 **151 条命令全部走了一遍**（部分因样本/环境限制只能确认用法，已在 log 里逐条标注）。
