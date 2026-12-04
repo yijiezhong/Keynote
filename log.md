@@ -915,3 +915,14 @@ kn set-style 标准验证样本.key out.key 1221163 font_size=48
 **用法**：
 - `set-table-border <src> <dst> <ident> [color=#RRGGBB width=4]`——ident **纯数字**
 - `set-table-fill <src> <dst> <ident> [--body C] [--header C] [--footer C] [--header-col C] [--band C] [--header-rows N]`
+
+## 2026-12-05 18:56 · set-table-size / table-sort 验证成功
+
+| 命令 | 结果 |
+|---|---|
+| `set-table-size … 7031029 --row-height 64 --col-width 200` | ✅ 「已写出」，check OK |
+| `table-sort … object:7031029 1 asc` | ✅ 「表格按第 1 列升序排序，共 5 行」 |
+
+**用法**：
+- `set-table-size <src> <dst> <ident> [--row-height H] [--col-width W]`——ident 纯数字
+- `table-sort <src> <dst> <ref> <列号(1基)> <asc|desc>`——ref 用 `object:<ident>`
