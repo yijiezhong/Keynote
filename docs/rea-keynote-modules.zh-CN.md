@@ -648,3 +648,26 @@ if (self->_definedDefaultLabelParagraphStyleIndex == 1) {
 - `saveChartLegendStylePropertyChangeSetToArchive:archiver:`（存）
 - `initChartLegendStylePropertyChangeSetWithArchive:unarchiver:`（读）
 - `populateGSSPChartLegendStylePropertyChangeSet:withEncodeContext:`（GSSP 编码）
+
+## 附十三、TSCollaborationKit 反编译成功 + 七框架总表
+
+- 框架：`TSCollaborationKit.framework`（11 MB → 切片 arm64 = **5.3 MB**）
+- 工具链：Ghidra 12.1.4 + JDK21
+- 结果：**26,824 个函数**
+- 清单：`tools/rea/out/TSCollaborationKit-funcs.txt`
+
+### 七框架全部完成（累计 621,952 函数）
+
+| # | 框架 | 切片 | 函数数 | 工具链 |
+|---|---|---|---|---|
+| 1 | TSText | 12 MB | 62,015 | 12.1.4 + JDK21 |
+| 2 | TSCharts | 15 MB | 71,931 | 12.1.4 + JDK21 |
+| 3 | TSDrawables | 12 MB | 67,777 | 12.1.4 + JDK21 |
+| 4 | TSTables | 25 MB | 119,122 | 12.2 + JDK25 |
+| 5 | **Keynote**（主框架） | 31 MB | **165,589** | 12.2 + JDK25 |
+| 6 | TSApplication | 19 MB | 108,694 | 12.2 + JDK25 |
+| 7 | TSCollaborationKit | 5.3 MB | 26,824 | 12.1.4 + JDK21 |
+| | **合计** | — | **621,952** | — |
+
+**这是本机对 Keynote 逆向的完整成果**：62 万个函数符号（约 22 MB 文本），
+覆盖文本、图表、形状、表格、文档管理、应用层、协作七大模块，全部可用 grep 检索。
