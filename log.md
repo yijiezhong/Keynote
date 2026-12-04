@@ -4606,3 +4606,22 @@ union 的视觉轮廓确认无误。A 档这条记录从「结构验证」升级
 
 **方法沉淀**：以后需要「形状在空白区」的样本，用 `kn new` + `insert-shape` 自造，
 不必等用户提供。
+
+## 2026-12-04 19:43 · image 的 exposure/contrast 无效（自造样本）
+
+**自造图片样本**：
+```bash
+python3 -c "...生成 1200x800 渐变+四色块的 PNG..."
+kn new /tmp/knv-img2.key --title "图片测试" --body ""
+kn insert-image /tmp/knv-img2.key /tmp/knv-img3.key 1 /tmp/knv-grad.png 200 200 800
+```
+
+**实验**（同一基线 `c160b6a4`）：
+- `image … exposure=2.0` → 导出 md5 **相同**
+- `image … contrast=2.0` → 导出 md5 **相同**
+
+**结论**：`image` 的调整参数（exposure/contrast/saturation…）写入成功但**渲染不生效**。
+与 `chart-style --fill` 早期的情况类似——可能写入的字段不是渲染读的那个，
+或 Keynote 的「图像调整」需要新建 `TSD.ImageAdjustmentsArchive` 对象而不是改现有字段。
+
+**样本可复用**：`/tmp/knv-img3.key`（渐变+色块，适合任何图像调整实验）。
