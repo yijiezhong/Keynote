@@ -4491,3 +4491,19 @@ IWA 里的 `f39` / `f20` / `f10000` 都是 Keynote 自己分配的字段号，�
 
 **TSCharts 状态**：两次 headless 都卡在 RSS 2MB；已把 `GHIDRA_HEADLESS_MAXMEM` 提到 8G
 用独立目录重跑（`/tmp/kn-charts2`），观察中。
+
+## 2026-12-04 19:00 · TSCharts 在 Ghidra 12.2 上卡死，换 12.1.4
+
+**现象**：`-import` TSCharts（15 MB）后进程 RSS 长期 1-2 MB、`.rep` 停在 16K，
+40 分钟无进展；改用独立项目目录、把 `GHIDRA_HEADLESS_MAXMEM` 提到 8G 都一样。
+
+**对照**：TSPersistence（5.2 MB）同一套命令 356 秒完成——不是配置问题，
+是 12.2 对 TSCharts 的某个分析器（疑 ObjC Message Analyzer）死循环。
+
+**对策**：换本机另一份 Ghidra（12.1.4）重跑：
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@25 GHIDRA_HEADLESS_MAXMEM=6G
+~/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless /tmp/kn-charts3 KnCharts \
+  -import tools/rea/thin/TSCharts-arm64 -analysisTimeoutPerFile 1200
+```
