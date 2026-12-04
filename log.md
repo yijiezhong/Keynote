@@ -5115,3 +5115,20 @@ kn get /tmp/knv-en.key slide:1/body  "super.super.style.identifier"  → 1221435
 （可能藏在 `SlideStyleArchive` 的 title placeholder 配置，或 `KN.PlaceholderArchive.f2` 的 kind 分支）。
 
 **现状**：title 改色仍不可用，标记为已知限制（body 完全正常）。
+
+## 2026-12-04 20:26 · title 改色：段落样式也无效，结论是「主题默认色」
+
+**试过的全部路径**（都写入成功、渲染不变）：
+
+| 路径 | 对象 | 结果 |
+|---|---|---|
+| `set-text-color`（走 shape 样式） | 1221435 | 像素不变 |
+| `text-style --color` | 1221435 | 像素不变 |
+| title 的 StorageArchive 里 f5 指向的段落样式 `f11.f7` | **1220771** | 改 RGB=1,0,0 后像素**仍不变** |
+
+**结论**：title 的文字颜色由**主题的默认文字样式**决定（Basic White 主题 = 黑色），
+`.key` 里没有单点字段能覆盖它（或者覆盖字段在 slide 模板/master 的更深层）。
+body 可以改是因为它的段落样式是独立的。
+
+**决定**：title 改色标记为**不可用**（不是 bug，是 Keynote 的样式继承结构使然）。
+用户需要标题变色时，做法是**改主题**或**用文本框代替 title 占位符**。
