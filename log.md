@@ -797,3 +797,10 @@ header-text-*/fill/header-fill），ref 用 **`object:<ident>`**。
 命令行工具说「找不到 ConditionalStyleSetArchive」——两者一致。
 
 **要修**：`table-cond` / `table-cond-rules` 都该改成操作 `ConditionalStyleSetArchive`（需要对照样本）。
+
+## 2026-12-05 15:52 · texts / text-get 验证
+
+| 命令 | 结果 |
+|---|---|
+| `texts <deck>` | ✅ 列出所有文本（文件名 + 内容，含母版里的「演示文稿标题」「正文级别 1-5」等） |
+| `text-get <deck> slide:1/title` | ✅ 读回「标准验证样本」 |
