@@ -1164,3 +1164,16 @@ kn edit 标准验证样本.key out.key - "标准验证样本" "编辑测试样�
 
 **用法**：`insert-image-paste <src> <dst> <页码> <图片>`——走**剪贴板粘贴**路径
 （与 `insert-image` 不同：paste 版能保留图片的原始尺寸信息）。
+
+## 2026-12-05 23:56 · set-link 修复尝试失败（已回滚）
+
+**尝试**：给 `inspect2::links` 加「读 `DrawableArchive.hyperlink_url`」的路径 2，
+想让 `set-link` 写入的链接能被 `links` 读出。
+
+**结果**：改完编译通过，但 `links` 仍然输出「共 0 个超链接」——说明
+**`set-link` 实际写入的位置既不是 `HyperlinkFieldArchive`，也不是 `DrawableArchive.hyperlink_url`**
+（或者写进去了但解码时 super 层数不对）。
+
+**已回滚**（`git checkout -- src/inspect2.rs`），不留不完整代码。
+
+**下一步要查**：用 `kn raw` 对比「set-link 前后」的字段差异，精确定位它写了哪。
