@@ -861,3 +861,16 @@ kn check → 引用完整性 OK
 
 **说明**：图片的位置/尺寸用 `kn image`（`x= y= w= h=`），不要用 `set-shape-geometry`
 （那个只支持形状）。
+
+## 2026-12-05 17:20 · set-style 验证
+
+```
+kn set-style 标准验证样本.key out.key 1221163 font_size=48
+→ 样式 1221163「」：font_size → 48
+→ kn styles 读回 size=48
+→ check：引用完整性 OK
+```
+
+**用法**：`set-style <src> <dst> <样式ident> <font_size=48|bold=true|font_color=#RRGGBB>`
+——ident 是**样式表里的 ident**（从 `kn styles` 查，如 1221163），不是对象 ident。
+**限制**：只对**有 char_properties 的样式**有效（列表样式会报「该样式没有 char_properties」）。
