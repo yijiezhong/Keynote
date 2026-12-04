@@ -1126,3 +1126,9 @@ sa.owned_drawables.retain(|r| r.identifier != ident);
 
 **建议**：`del-image` / `del-chart` 也应该加同样的自动转换（把 TableModel/ChartDrawable
 的 ident 归一到实际被引用的那个），否则用户很难用对。
+
+## 2026-12-05 22:48 · comment-set 验证
+
+`kn comment-set … slide:1/title "改过的批注"` → 写入成功，`comment-get` 读回「改过的批注」
+
+**用法**：`comment-set <src> <dst> <ref> <文本>`——ref 用**对象路径**（与 comment-add 一致）。
