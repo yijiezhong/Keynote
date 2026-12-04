@@ -5252,3 +5252,16 @@ Keynote **不认**这种新建的幻灯片样式。
 - **样式类**（fill/bg/banded）→ 复制后 Keynote 不认，必须原地改
 - **调整类**（exposure）→ 复制无妨，但需生成新数据
 - **image 的样式类**（opacity/border）→ 复制也能生效（特殊性待查，可能媒体样式的池化方式不同）
+
+## 2026-12-04 20:06 · 三次修复后的测试回归
+
+| 测试 | 结果 |
+|---|---|
+| `--test shapes` | 4 passed |
+| `--test slides` | 5 passed |
+| `--test table` | 5 passed |
+| `--test image` | 17 passed |
+| `--test text` | 17 passed |
+
+**合计 48 例全过**。`shape fill` / `slide bg` / `table banded-*` 三处「默认原地改」的改动
+没有破坏任何既有行为。
