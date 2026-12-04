@@ -4977,3 +4977,16 @@ kn text-style /tmp/knv-en.key /tmp/knv-en2.key slide:1/body --caps 1
 
 `chart type` 支持：column / bar / line / area / pie / stacked-column / stacked-bar /
 stacked-area / scatter / mixed / two-axis / column3d / bar3d 等。
+
+## 2026-12-04 22:33 · chart style-size 确认未生效；style-font 是索引不是字体名
+
+**style-size=30**（正确基线 `f1adae74`）→ 导出 md5 **仍是 `f1adae74`**——**确认未生效**。
+上一轮的纠正结论正确。
+
+**style-font 的语义**：参数是**样式池索引**（数字），不是字体名：
+传 `"PingFang SC"` 会报「style-font 需要索引」。要换字体得指定池下标（如 `style-font=0`）。
+
+**chart 参数状态汇总**：
+- ✅ 生效：`type`（柱状→折线）、`title`、`legend`、`labels`（系列级）、`label-color`、
+  `legend-font`、`legend-size`、`legend-opacity`、`legend-x/y`、`legend-width/height`
+- ❌ 未生效：`style-size`（确认）、`series-direction`（待重验）、`width/height`（未实现，帮助已修）
