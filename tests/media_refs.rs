@@ -33,3 +33,31 @@ fn media_apply_on_fallback_ref() {
     assert_eq!(c3, 0, "media-props 失败：{e3}");
     assert!(out3.contains("0.5"), "读回音量不符：{out3}");
 }
+
+#[test]
+fn media_all_properties_roundtrip() {
+    let deck = "tests/samples/图片验证样本.key";
+    let dir = common::temp_dir("media-all");
+    let dst = dir.join("all.key");
+    let (code, _o, err) = common::run_kn(&[
+        "media",
+        deck,
+        dst.to_str().unwrap(),
+        "object:1221608",
+        "start-time=1.5",
+        "end-time=8",
+        "poster-time=2",
+        "autoplay=on",
+        "plays-across-slides=on",
+        "audio-only=off",
+        "loop=back-and-forth",
+        "volume=0.3",
+    ]);
+    assert_eq!(code, 0, "media 批量写入失败：{err}");
+
+    let (code2, out, err2) = common::run_kn(&["media-props", dst.to_str().unwrap(), "object:1221608"]);
+    assert_eq!(code2, 0, "media-props 失败：{err2}");
+    for want in ["Some(1.5)", "Some(8.0)", "Some(2.0)", "Some(2)", "Some(0.3)", "Some(true)", "Some(false)"] {
+        assert!(out.contains(want), "缺少 {want}：\n{out}");
+    }
+}

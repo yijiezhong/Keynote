@@ -53,7 +53,7 @@
 | `chart … legend=on/off` | ⚠️ 2026-12-04 修了一个真 bug：保存条件漏了 `chart_legend`，导致改动只进内存不落盘（`chart-props` 读回「显示」不变）。修后读回正确，但**渲染仍不变**；进一步实测「写 0」与「删字段」都不改变渲染 → `f20` 只是覆盖位，不是开关 |
 | `kn raw <deck> <ref>` | ✅ 新增（2026-12-04）：打印对象原始 protobuf 字段树，能直接看 `f10000` 等 descriptor 未覆盖的扩展字段；`tests/raw.rs` 2 个用例 |
 | `refs --kind movie`（兜底寻址） | ✅ 2026-12-04：影片/音频不在 slide 的可寻址图里，`refs` 现在按类型扫全量对象、补 `object:<ident>` ref；`图片验证样本.key` 列出 2 个 |
-| `media` / `media-props`（音量/循环） | ✅ 写入 `volume=0.5 loop=repeat` 后读回 `Some(0.5)` / `Some(1)`，`check` 引用完整性 OK；`tests/media_refs.rs` 2 个用例 |
+| `media` / `media-props` | ✅ 全属性一次写入并读回一致：`start-time=1.5` / `end-time=8` / `poster-time=2` / `autoplay=on` / `plays-across-slides=on` / `audio-only=off` / `loop=back-and-forth` / `volume=0.3`，`check` 引用完整性 OK；`tests/media_refs.rs` 3 个用例（未看放映渲染，B 档） |
 
 ## C 档：未验证
 
