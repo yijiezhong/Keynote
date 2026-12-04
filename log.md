@@ -4122,3 +4122,15 @@ kn set-raw in.key out.key object:2651479 10000.2.2[1].1=0.5
 跑 `rustup component add rustc --toolchain stable-aarch64-apple-darwin`（输出 up to date），
 随后 `rustc -vV` 正常（1.100.1），`cargo build --release` 直接可用（0.08s）。
 round 10 记的 `RUSTC=…` 绕过方式仍作为备选保留。
+
+## 2026-12-04 15:00 · legend-y 复核：图例被移出画布
+
+`chart … legend=on legend-y=600` → 导出 md5 为 `f1adae74`（与**原始无图例**相同），
+而不是 legend=on 的 `0762a1cc`。
+
+**解释**：`legend-y` 写 `chart.legend_frame.origin.y`，600 把图例移出画布可视区，
+所以导出图上「看不到图例」——不是命令失效，是位置超界。该参数需要配合合理的
+画布坐标系使用（默认图例框 y≈-440，画布高度约 1500）。
+
+**教训**：复核位置类参数时，先看 `chart.legend_frame` 的当前值，再给一个
+「仍在画布内」的偏移（如 -200），否则会误判成「命令不生效」。
