@@ -555,3 +555,31 @@ return [chartInfo objectValueForProperty: 0x464];   // 0x464 = 1124
 
 **`objectValueForProperty:` 的字段映射**需要从 `TSCHChartInfo` 的属性表反推（属性 ID → protobuf 字段号），
 是下一步的工作。
+
+## 附十、表格条件高亮的真实机制（2026-12-05 反编译定位）
+
+### 10.1 调用链
+
+```
+TSTTableModel::conditionalStyleSetAtBaseCellCoord:   ← 按坐标取
+  → TSTTableInfo::conditionalStyleSetAtCellID:       ← 按 cellID 取（真正实现）
+  → dataStore 内部的条件样式集表
+```
+
+### 10.2 结论
+
+条件高亮（`kn table-cond`）**不是「给单元格打个标记」**，而是
+**「按 cellID 存储的条件样式集（ConditionalStyleSet）」**——每个单元格可以挂一组
+「条件 → 样式」的规则（`condFormat` 系列函数印证：AboveAvg/StdDev/ComplexFormula/ContainsErrors/Expr/…）。
+
+**这解释了 `table-cond-rules` 读不到的原因**：当前 kn 写的是别的字段（疑似 TableStyleArchive
+或 model 上的自定义字段），而不是 `dataStore` 里的条件样式集表。
+
+### 10.3 修复方向
+
+1. 用 Keynote 手工给某单元格设一个条件高亮（格式 → 条件高亮）
+2. 对比 `.key` 的 diff，找到条件样式集表所在的字段（可能在 `TST.TableModelArchive` 的某个
+   `TST.ConditionalStyleSetArchive` 列表里）
+3. 按 `ConditionalStyleSet` 的 protobuf 结构写
+
+**需要的对照样本**：一个「Keynote 里手工设了条件高亮」的表格（`WAITING.md` 可加一项）。
