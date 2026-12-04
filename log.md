@@ -4960,3 +4960,11 @@ kn text-style /tmp/knv-en.key /tmp/knv-en2.key slide:1/body --caps 1
 
 `--caps` 确认生效。**方法沉淀**：验证大小写/基线这类英文字符属性，要先用
 `kn new` + 英文 body 造样本，中文样本看不出来。
+
+## 2026-12-04 22:24 · text-style --baseline 对英文也无可见变化
+
+`--baseline 30`（英文样本）→ 导出文字位置**不变**（正常行内，没有上下移）。
+
+**结论**：`--baseline` 写入成功但渲染无可见变化（中文、英文样本都一样）。
+可能是字段位置不对（descriptor 的 `char_properties.baseline` 与 Keynote 实际读取的字段不一致），
+或该属性只在特定文本类型（上标/下标）下生效。**标记为「疑无效」**，不再深挖。
