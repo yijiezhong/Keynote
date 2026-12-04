@@ -4990,3 +4990,16 @@ stacked-area / scatter / mixed / two-axis / column3d / bar3d 等。
 - ✅ 生效：`type`（柱状→折线）、`title`、`legend`、`labels`（系列级）、`label-color`、
   `legend-font`、`legend-size`、`legend-opacity`、`legend-x/y`、`legend-width/height`
 - ❌ 未生效：`style-size`（确认）、`series-direction`（待重验）、`width/height`（未实现，帮助已修）
+
+## 2026-12-04 19:43 · chart series-direction 确认未生效（正确基线）
+
+`series-direction=row`（正确基线 `f1adae74`）→ 导出 md5 **仍是 `f1adae74`**——**确认未生效**。
+
+至此 `chart` 的参数全部有结论：
+
+| 状态 | 参数 |
+|---|---|
+| ✅ 生效 | `type`、`title`、`legend`、`labels`（系列级）、`label-color`、`legend-font`、`legend-size`、`legend-opacity`、`legend-x/y`、`legend-width/height` |
+| ❌ 未生效 | `style-size`、`series-direction` |
+| ⚠️ 未实现 | `width/height`（帮助已改为 legend-width/height） |
+| 语义注意 | `style-font` 是**样式池索引**（数字），不是字体名 |
