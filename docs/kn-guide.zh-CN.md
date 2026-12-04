@@ -274,6 +274,31 @@ cargo build --release
 
 
 
+## 八、V9 交付流程（2026-12-04 端到端验证）
+
+做交付 slide 时用自建主题 **V9**（`kn new` 不带 `--theme` 时是 Basic White）：
+
+```bash
+# 1. 新建（V9 + 默认内容版式）
+kn new deck.key --theme V9 --layout "标题项目符号" --title "标题" --body "正文"
+
+# 2. 加页（版式名用 V9 的，不是 Basic 的「标题与项目符号」）
+kn add-slide deck.key deck2.key "标题项目符号" --title "第二页" --body "正文"
+
+# 3. 插表格 / 图表
+kn insert-table deck2.key deck3.key 1 3 3 400 400 600 300
+kn insert-chart deck3.key deck4.key 1 1100 400 600 400
+
+# 4. 导出验证（只看改动的页）
+kn export-png deck4.key /tmp/out 100 --pages 1
+```
+
+**页脚与页码由 V9 主题自动处理**（左下「© 钟义杰 版权所有」+ 底部居中页码，页码自动递增），
+不用手写、也**不要**再手动加。
+
+**注意**：V9 的版式名是 `标题项目符号`（无「与」），Basic White 的是 `标题与项目符号`——
+传错会报「找不到版式」并列出当前主题的全部版式名。
+
 ## ⚠️ 危险操作黑名单（实测确认，会破坏画面）
 
 这几种操作**数据层面正常**（`check` 通过、字段能读回），但**渲染会坏**。用之前务必先备份。
