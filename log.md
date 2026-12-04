@@ -1286,3 +1286,15 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 - `media-set <src> <dst> <媒体ident> <新文件>`——替换媒体文件
 
 **结论**：这两个命令需要「带视频/音频的 deck」才能测。**留给用户下次给样本时验**。
+
+## 2026-12-05 07:07 · 批量验证读取类命令
+
+| 命令 | 结果 |
+|---|---|
+| `outline <deck>` | ✅ 共 1 页 + 每页标题/备注 |
+| `shapes <deck>` | ✅ 共 12 个形状（ident/类型/位置尺寸） |
+| `slides <deck>` | ✅ 共 1 页（6 对象/备注） |
+| `tables <deck>` | ✅ 共 1 个表格（ident/行列/名称） |
+| `transitions <deck>` | ✅ 转场列表 |
+| `version` | ✅ `kn 3.3.1（descriptor 1074 类型）` |
+| `types <文件>` | 需要文件参数 |
