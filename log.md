@@ -987,3 +987,13 @@ kn insert-text … 1 100 500 600 200 "新插入的文本框"
 **结论**：`insert-image` 本身可用；**失败原因是图片路径不存在**（报错信息看不出这点，
 只是 `不能将 «class sipo» of missing value 设置为 {100.0, 100.0}`）。
 **踩坑提示**：用绝对路径、先 `ls` 确认文件存在。
+
+## 2026-12-05 20:28 · dup-slide / del-slide 验证成功
+
+| 命令 | 结果 |
+|---|---|
+| `dup-slide … 1` | ✅ 「共 2 页」（复制成功） |
+| `del-slide … 2` | ✅ 「共 1 页」，check OK |
+
+**用法**：`dup-slide <src> <dst> <页码>` / `del-slide <src> <dst> <页码>`
+——**页码是整数**。
