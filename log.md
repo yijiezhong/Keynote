@@ -1221,3 +1221,19 @@ kn del-chart 图表标签样本.key out.key 1 2655295
 
 **注意**：`del-chart` 移除的是**页面上的 drawable 引用**，图表的数据/样式对象仍留在文档里
 （`charts` 还能列出来，但 `kn refs` 不再显示它）。
+
+## 2026-12-05 07:28 · 修正 git 上游跟踪（origin → nas）
+
+**发现**：`git branch -vv` 显示 `main [origin/main: ahead 967]`——上游跟踪的是 **GitHub**（origin），
+但规则是「**只推 NAS，不推 GitHub**」。`git push` 不带参数时会推到 GitHub，**有误推风险**。
+
+**已修正**：
+```bash
+git branch --set-upstream-to=nas/main main
+→ branch 'main' set up to track 'nas/main'
+```
+
+**现在**：`main [nas/main]`，`git push` 默认推 NAS（ssh://gitcommiter@nas/volume2/gitrepos/Keynote.git）。
+
+**注意**：`origin` 这个 remote 仍然存在（GitHub），只是不再是上游。要彻底防误推可以
+`git remote remove origin`（但保留它做只读镜像也有价值，所以暂时留着）。
