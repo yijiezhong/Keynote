@@ -401,3 +401,40 @@ Keynote 的样式解析是「子样式优先、无则父样式」，改父样式
 1. `initWithContext:...paragraphStyles:` 的实现（看 paragraphStyles 如何绑定到图例文字）
 2. 图例文字颜色的属性 ID（类似字符填充的 `0xbb`）
 3. `populateGSSPChartLegendStylePropertyChangeSet:` —— 图例样式编码进 IWA 的路径
+
+## 附五、逆向成果汇总与可复用资产（2026-12-05）
+
+### 5.1 可复用脚本
+
+| 脚本 | 用途 |
+|---|---|
+| `tools/rea/run_headless.sh <框架名>` | 一键：定位框架 → lipo 切片 → Ghidra 12.1.4 headless 反编译（DumpFuncs） |
+| `tools/rea/ghidra_scripts/DumpFuncs.java` | 导出全部函数（地址 + 符号名） |
+| `tools/rea/ghidra_scripts/DumpDecomp.java <输出> <关键字> [数量]` | 按关键字反编译匹配函数的伪代码 |
+
+### 5.2 已完成的框架
+
+| 框架 | 大小（切片后） | 函数数 | 耗时 | 清单 |
+|---|---|---|---|---|
+| TSText | 12 MB | **62,015** | 879 秒 | `tools/rea/out/TSText-funcs.txt` |
+| TSCharts | 15 MB | **71,931** | ~1.5 小时 | `tools/rea/out/TSCharts-funcs.txt` |
+| TSPersistence | 5.2 MB | 23,686 | 356 秒 | （早期记录） |
+
+### 5.3 关键机制（从反编译得到、已用样本验证）
+
+| 机制 | 结论 | 证据 |
+|---|---|---|
+| **文字颜色解析** | 字符属性（属性 ID `0xbb`）优先，没有则回退段落样式（`0x30`） | `p_characterFillByResolvingWithParagraphStyle:` 反编译 |
+| **f7 + f46 都要写** | f7 = 字符属性颜色，f46 = 段落样式回退值；两者都有才渲染 | 样本实测 + 上述解析逻辑 |
+| **改预设样式无效** | 样式解析「子样式优先」，改父样式不影响已引用子样式的文本 | 同上 |
+| **形状描边** | `ShapeStyleArchive.f1.f11.f2`；`f6.f1` 必须是 1 | 样本 + set-raw 像素验证 |
+| **图例样式** | `TSCHChartStylePreset` 带 `paragraphStyles` 参数；图例文字颜色来自段落样式数组 | `initWithContext:...paragraphStyles:` 反编译 |
+
+### 5.4 踩坑清单（省下次的时间）
+
+1. **Ghidra 12.2 要 Java 24+**：用 openjdk21 会报 `Unrecognized VM option 'UseCompactObjectHeaders'` → 用 **12.1.4**
+2. **输出目录必须先建**：`mkdir -p` 否则 `Directory not found` 直接失败
+3. **必须先 lipo 切片**：直接 import fat binary 内存和时间都翻倍
+4. **大框架要耐心**：TSCharts 15 MB 约 1.5 小时，中途有 `VarnodeContext: out of address spaces` 错误但不影响最终结果
+5. **REA MCP 会超时**：`binary_overview`/`analyze_function` 对 12 MB+ 目标经常超时 → 用 headless 脚本
+6. **`-process` 跳分析**：程序已导入后，用 `-process <name> -noanalysis` 直接跑脚本（秒级）
