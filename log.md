@@ -290,3 +290,12 @@ kn table 表格样本1.key out.key object:7031029 header-rows=1 row-height=64 ba
 
 **待查**：标题文字的存储位置。**影响**：给图表设标题文字这个功能实际不可用
 （只能开关，不能设内容）。**不是回归**，是此前的实现就没有（参数名误导）。
+
+## 2026-12-05 04:52 · 补充验证（props / tabs）
+
+| 命令 | 结果 |
+|---|---|
+| `kn props 标准验证样本.key slide:1/title` | ✅ 结构化输出完整的字段树 |
+| `kn tabs … slide:1/body "1.0:left,2.5:right:dot"` | ✅ 制表位写入成功（新段落样式 1223288），`check` 引用完整性 OK |
+
+（`tabs` 只支持写入，读取请用 `kn raw`）
