@@ -5177,3 +5177,12 @@ kn 3.3.0
 ```
 
 六项环境依赖全部就绪，`doctor` 能正确报出版本与各依赖状态。
+
+## 2026-12-04 20:02 · chart-axis 生效（网格线变红）
+
+`chart-axis 图表标签样本.key out.key chart:2655295 value --color "#E63946" --width 3`
+→ 导出 md5 `f1adae74` → **`8dcaff31`**，目检：**水平网格线（75/50/25）变成红色**，
+x 轴日期标签保持黑色。
+
+**用法**：`kn chart-axis <src> <dst> <ref> <value|category> [--color] [--width] [--opacity]`。
+`value` 改数值轴（水平网格线），`category` 改分类轴。
