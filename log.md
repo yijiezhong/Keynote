@@ -5217,3 +5217,11 @@ Keynote **不认**这种新建的幻灯片样式。
 **结论**：`image` 的 exposure/contrast **不是「复制样式」的问题**——确认需要额外生成
 「调整后的图像数据」（`adjustedImageData`），仅改参数不触发。`--inplace` 保留
 （对 opacity/border/shadow 等纯样式属性有益），exposure 系列仍列为已知限制。
+
+## 2026-12-04 20:40 · image 的 inplace 已回退（无收益且破坏测试）
+
+加了 inplace 后 `--test image` 失败（`调整字段缺失`），而 exposure 仍不生效——
+**回退**，保持原实现（复制样式）。
+
+**结论**：`image` 的 exposure/contrast 属于「需要生成调整后图像数据」的范畴，
+不是复制样式能解决的。`--test image` 4 个用例恢复全过。

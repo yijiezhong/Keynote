@@ -67,7 +67,7 @@ fn register_in_stylesheet(docs: &mut [write::Doc], stylesheet_id: u64, new_id: u
     Ok(())
 }
 
-pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: bool) -> Result<u64, String> {
+pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u64, String> {
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
@@ -113,14 +113,6 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
         return Err(format!("未知图像属性：{key}"));
     }
 
-    if style_changed && inplace {
-        // 原地改原样式（复制出来的新样式 Keynote 不认——与 shape fill / slide 同类）
-        let blob = style_msg.encode_to_vec();
-        let (sdi, ssi, soi) = write::find_object(&docs, style_ident, "").ok_or("找不到媒体样式")?;
-        docs[sdi].segs[ssi].objs[soi] = blob;
-        write::save_docs(src, dst, &docs)?;
-        return Ok(style_ident);
-    }
     if style_changed {
         let new_id = crate::textcmd::max_ident(&docs) + 1;
         let type_id = schema::type_id(&style_type).ok_or("registry 缺媒体样式")?;
