@@ -4913,3 +4913,22 @@ kn zorder … slide:1/shape/3 front  → 层级已调整
 
 `chart … style-size=28` → 导出 md5 `f1adae74`（基线 `0762a1cc`），图表文字字号变化生效。
 `style-font` 同理（同一组样式字段）。
+
+## 2026-12-04 22:10 · 纠正：chart 的 style-size / series-direction 都没生效
+
+**上一轮误判**：我用 `0762a1cc` 当基线，但那其实是 **legend=on 版本**的导出。
+原样导出（`图表标签样本.key`）的真实基线是 **`f1adae74`**。
+
+**正确对照**：
+
+| 导出 | md5 |
+|---|---|
+| 原样 | `f1adae74` |
+| `style-size=28` | `f1adae74` |
+| `series-direction=row` | `f1adae74` |
+
+三者**完全相同**（像素内容一致），说明 `style-size` 与 `series-direction`
+**写入成功但渲染不生效**——和 `labels` / `legend-color` 是同一类问题。
+
+**教训**：做 md5 对比时，基线必须是「同一份文件、不加任何参数」的导出，
+不能用带其它参数的版本当基线。这条已写进验证规则。
