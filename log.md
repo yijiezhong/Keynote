@@ -895,3 +895,12 @@ kn set-style 标准验证样本.key out.key 1221163 font_size=48
 **用法**：
 - `chart-data <src> <dst> <ref> "行列:列=值,..."`（ref 用 `chart:<ident>`）
 - `chart-axis <src> <dst> <ref> <value|category> [--color] [--width] [--opacity]`
+
+## 2026-12-05 18:32 · chart-styles / chart-style 验证成功
+
+| 命令 | 结果 |
+|---|---|
+| `chart-styles … chart:2655295` | ✅ 列出样式预设 #2651517 的 **25 条段落样式**（字体/字号/颜色） |
+| `chart-style … chart:2655295 0 --fill "#FF0000"` | ✅ 「系列 1 样式已修改」，check OK |
+
+**用法**：`chart-style <src> <dst> <ref> <系列序号(0基)> [--fill] [--stroke] [--opacity]`
