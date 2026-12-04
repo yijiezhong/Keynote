@@ -821,3 +821,9 @@ header-text-*/fill/header-fill），ref 用 **`object:<ident>`**。
 ## 2026-12-05 16:16 · text-set 验证
 
 `kn text-set … slide:1/title "新标题"` → 「文字已更新」，`text-get` 读回「新标题」，check OK
+
+## 2026-12-05 16:24 · append-note 验证
+
+`kn append-note … 1 "追加的内容"` → 「已写出」，`notes` 读回「追加的内容」，check 通过
+
+**注意**：`append-note` 的 help 文本写的是 `set-note`（措辞未改），实际行为是追加。
