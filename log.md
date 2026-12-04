@@ -678,3 +678,13 @@ kn ungroup /tmp/knv-grp.key out.key 1 group/3
 ```
 
 **用法**：`ungroup <src> <dst> <页> <group路径>`——同样页码与路径分开。
+
+## 2026-12-05 11:33 · image-info / link-get 验证
+
+| 命令 | 结果 |
+|---|---|
+| `image-info <deck> <数字ident>` | ✅ `image 1222514: data=4600 bytes=213` |
+| `link-get <deck> <ref>` | ✅ 空（该对象无链接，预期） |
+
+**用法**：`image-info` 的 ident 要**纯数字**（传路径会报「ident 不是整数」）；
+`link-get` 的 ref 用**对象路径**（`slide:1/title`）。
