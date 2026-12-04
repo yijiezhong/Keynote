@@ -4378,3 +4378,16 @@ let path = match shape_type.as_str() {
 **最终判断**：图例文字颜色大概率由**图表主题/文字样式主题**决定，不是单点字段，
 需要在 `LegendStyleArchive.f10000.f3` 附近（透明度那层）或主题色板里找——已超出单点试验的范围，
 标记为「需对照样本」，转做其他缺口。
+
+## 2026-12-04 18:25 · gallery-add 支持图片 ident（自动建 GalleryItem）
+
+**旧限制**：`gallery-add` 只接受已有的 `TSA.GalleryItem` ident，但样本里没有独立条目可传，
+C 档记录「样本里没有可加的 GalleryItem」。
+
+**改法**（`src/gallery.rs`）：`item_id` 是 `TSD.ImageArchive` 时，复制画廊第一个条目作模板，
+把 `image_data`（f3）/`thumbnail_image_data`（f4）换成该图片的 `data`（f11）/`thumbnailData`（f12），
+新建 GalleryItem（`max_ident+1` + `append_object`），再在**同一份内存 docs** 上重写条目列表
+（新增 `rewrite_items_in_docs`，避免「重新 load src 丢失新建对象」）。
+
+**验证**：`gallery-add 画廊样本.key out.key 2655892 2652149` → 2→3 条目（新 #2655957），
+`check` 引用完整性 OK；`--test gallery` 3 个用例全过。

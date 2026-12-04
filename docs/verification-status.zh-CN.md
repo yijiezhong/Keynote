@@ -43,7 +43,7 @@
 | `table-cond-rules` | 能读出规则（ruleCount=1、样式引用、谓词节点数） |
 | `table-cond-rule` | 结构生效（ruleCount 1→2），**但渲染不重算** |
 | `registry` | 能按模块/片段过滤列出映射 |
-| `gallery-add` | 结构写入了，但样本里没有可加的 GalleryItem |
+| `gallery-add` | ✅ 2026-12-04：支持传**图片 ident**（自动复制模板建 GalleryItem，换 data/thumbnail），画廊 2→3 条目，`check` 引用完整性 OK；`--test gallery` 3 个用例 |
 | `chart-styles` | 能列出预设的 25 条段落样式 |
 | `chart … style-*` | ✅ 改预设 idx 0-4 后数据标签变大（干净环境重验） |
 | `diff --type/--page` | 输出正确，但没有多页样本可对照 |
