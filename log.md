@@ -746,3 +746,11 @@ kn ungroup /tmp/knv-grp.key out.key 1 group/3
 
 **限制**：`set-build` 要的是「构建块」（`KN.BuildArchive` 之类）的 ident，
 样本里没有构建动画，所以无法直接测。要用得先在 Keynote 里手工建一个构建块。
+
+## 2026-12-05 14:00 · merge-cells 验证
+
+`kn merge-cells 表格样本1.key out.key 7031029 1 1 1 2`（合并 R1C1 到 R1C2）
+→ 「已写出」，check 引用完整性 OK
+
+**用法**：`merge-cells <src> <dst> <表格ident> <r1> <c1> <r2> <c2>`，
+ident 用**纯数字**。
