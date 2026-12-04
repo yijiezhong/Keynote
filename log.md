@@ -5098,3 +5098,20 @@ kn move-slide /tmp/knv-as.key out.key 2 1
 title placeholder 的 `super.super.style` 解析到的是 **StorageArchive**（1221885，文本存储）
 而不是 ShapeStyleArchive——这就是改色无效的直接原因。修复需要改 `style_ref_of`
 对 PlaceholderArchive 的解析（找真正的 ShapeStyleArchive），成本较高，暂列待办。
+
+## 2026-12-04 20:15 · title 样式的关键发现：与 body 共享同一个 ShapeStyleArchive
+
+```
+kn get /tmp/knv-en.key slide:1/title "super.super.style.identifier"  → 1221435
+kn get /tmp/knv-en.key slide:1/body  "super.super.style.identifier"  → 1221435
+```
+
+**两者是同一个样式对象**（1221435）！但改 `f11.f7`（字符颜色）后，body 变红、title 不变。
+
+**结论**：title 的文字颜色**不是从这个共享 ShapeStyleArchive 读的**，而是由
+**标题的段落样式（slide 模板级）** 或某个 title 专属覆盖决定。
+
+**待办**：要改 title 颜色，得先找到 title 专属的段落样式引用
+（可能藏在 `SlideStyleArchive` 的 title placeholder 配置，或 `KN.PlaceholderArchive.f2` 的 kind 分支）。
+
+**现状**：title 改色仍不可用，标记为已知限制（body 完全正常）。
