@@ -1177,3 +1177,18 @@ kn edit 标准验证样本.key out.key - "标准验证样本" "编辑测试样�
 **已回滚**（`git checkout -- src/inspect2.rs`），不留不完整代码。
 
 **下一步要查**：用 `kn raw` 对比「set-link 前后」的字段差异，精确定位它写了哪。
+
+## 2026-12-05 06:36 · set-link 修复第二次尝试仍失败（已回滚）
+
+**定位到了**（raw 对比）：`set-link` 写的是 `TSD.ImageArchive.f1`（super）里的 **`f4`**
+（`< f4 = bytes[19] "https://example.com"`）。
+
+**但**按这个位置改 `links` 后仍输出「共 0 个超链接」——说明：
+- 要么 `f1` 的深层遍历层数不对（`TSD.ImageArchive` 的 super 可能是 2 层而非 1 层）
+- 要么 `f4` 不在第一层 super 里
+
+**已回滚**。**教训**：`links` 的读取路径与 `set-link` 的写入路径确实不同，
+但**精确定位需要逐层打印 `f1` 的结构**（`kn raw` 只显示一层）。
+
+**这个问题的价值**：它是「写端/读端路径不一致」的典型例子，已在
+`docs/kn-ref-formats.zh-CN.md` 第五节记录。
