@@ -4625,3 +4625,18 @@ kn insert-image /tmp/knv-img2.key /tmp/knv-img3.key 1 /tmp/knv-grad.png 200 200 
 或 Keynote 的「图像调整」需要新建 `TSD.ImageAdjustmentsArchive` 对象而不是改现有字段。
 
 **样本可复用**：`/tmp/knv-img3.key`（渐变+色块，适合任何图像调整实验）。
+
+## 2026-12-04 19:48 · image exposure 写入位置确认（f14），渲染仍不生效
+
+**写入验证**：
+- 原样本 `slide:1/image/3` **没有 f14**（无 imageAdjustments）
+- `image … exposure=2.0` 后：`f14 = <5 字节，子节点 1> { f1 = f32 2 }`
+
+所以写入路径是对的：`TSD.ImageArchive.f14 = TSD.ImageAdjustmentsArchive{f1 = exposure}`。
+
+**但渲染不变**（md5 相同）。合理推测：Keynote 渲染读的是**调整后的图像数据**
+（schema 里 `adjustedImageData` / `thumbnailAdjustedImageData` 等字段），
+仅写 exposure 参数不会触发生成；或者还需要 `f18`/`f19` 等标志位。
+
+**结论**：`image` 的调整参数需要「写入 + 生成调整后图像数据」两步，
+与 chart 的「改字段就渲染」不同。标记为「需深挖」，优先度低（用户场景里图像调整不常用）。
