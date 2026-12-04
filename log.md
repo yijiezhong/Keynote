@@ -5416,3 +5416,15 @@ kn set /tmp/knv-h2.key out.key slide:1/shape/3 "super.style.identifier=1611265"
 
 **影响面**：所有用 `set_path` 写 `super.*` 样式的命令（text-style / shape / slide / image 等）。
 这是本轮最重要的发现，优先级最高。
+
+## 2026-12-04 20:56 · 修复尝试未成功，已回退
+
+**尝试**：把 text-style 的样式引用写入改成节点级（`set_style_ref_nodes`，只改 `f1.super.f2.style`）。
+
+**结果**：写入后顶层 `f2`（deprecated_storage）**仍然被改**成样式引用 → Keynote 仍 -609。
+
+**说明**：除了 text-style，还有别的代码路径在改顶层 f2（或 `set_style_ref_nodes` 的遍历逻辑有误）。
+
+**决定**：回退 text-style 的改动（保持现有行为），bug 记录保留（`ffcf9d7`）。
+后续修这个 bug 需要先确认「谁在改顶层 f2」——可以用二分法：只跑 decode+encode（不改任何字段）
+看 f2 是否变化。`--test text` 与 `--test inserttext` 回退后全过。
