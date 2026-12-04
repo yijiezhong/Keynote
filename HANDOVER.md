@@ -318,6 +318,26 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 - 验证英文字符属性（caps/基线）要用英文样本
 - 做「样式改造」类命令时，**复制样式**会让 Keynote 不认（`shape` 因此改为默认原地改）
 
+#### 四·十三、round 131-140 增量（三次同类修复 + V9 端到端）
+
+**核心规律：改样式默认必须原地改**
+- `shape fill` → 形状消失 → 改原地改（已验证红矩形）
+- `slide bg` → 背景不变 → 改原地改（已验证像素 245,245,247）
+- `table banded-*` → 条纹不出现 → 改原地改（已验证浅粉条纹）
+- 三次都加 `--copy-style` 保留旧行为；测试全绿（48 例）
+
+**规律修正（不是所有命令都该原地改）**
+- `image` 的 `opacity` **复制样式也生效**（媒体样式池化方式不同）
+- `image` 的 `exposure/contrast` 不生效是**缺 adjustedImageData**，与复制样式无关
+- 结论：`image` 保持原实现
+
+**V9 主题端到端验证（交付场景）**
+- `kn new --theme V9 --layout "标题项目符号"` → 标题居中 + 页脚「© 钟义杰 版权所有」+ 页码
+- `add-slide` 加第二页 → 页码自动递增到 2
+- `insert-table` / `insert-chart` → 表格与图表都正常渲染
+
+**测试**：shapes/slides/table/image/text 共 48 例全过
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
