@@ -1060,3 +1060,11 @@ kn append-note deck.key out.key 1 "内容依据：标准验证样本.key
 | `del-col … 7031029 2` | ✅ 「已写出」 |
 | `add-col … 7031029 2` | ✅ 「已写出」 |
 | `check` | ✅ 引用完整性 OK |
+
+## 2026-12-05 22:30 · field-map / object 验证
+
+| 命令 | 结果 |
+|---|---|
+| `field-map` | ✅ 显示字段映射表（如 `[chart] title → ChartNonStyleArchive.f10000.f21`） |
+| `object <src> <dst> <ref> k=v...` | ✅ 写入（lock/aspect-locked/accessibility/title-hidden/caption-hidden/flip-h/flip-v），**ref 要对象路径** |
+| `dump <文件>` | 用法：`dump <文件>`（不是目录） |
