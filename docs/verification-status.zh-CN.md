@@ -15,12 +15,12 @@
 
 | 命令 / 能力 | 验证内容 |
 |---|---|
-| `text-style`（字号/字体/颜色/高亮/阴影/下划线） | 浅黄底高亮、文字阴影、红下划线、强调点 |
-| `table-format currency` | 单元格显示 `¥1234.00` |
-| `table-format percent` | 显示 `56%` |
-| `table-format date` | 显示 `2026/4/5 00:00`（与用户样本渲染一致） |
+| `text-style`（字号/字体/颜色/高亮/阴影/下划线） | 浅黄底高亮、文字阴影、红下划线、强调点；✅ 2026-12-04 干净导出复核：`--size 48 --color #FF0000` 后正文变红放大 |
+| `table-format currency` | 单元格显示 `¥1234.00`；✅ 2026-12-04 复核：`2` → `¥2.00` |
+| `table-format percent` | 显示 `56%`；✅ 2026-12-04 复核：`2` → `200%` |
+| `table-format date` | 显示 `2026/4/5 00:00`；✅ 2026-12-04 复核：数值 `2` → `2001/1/1`（**2001 纪元**，非 Unix） |
 | `table-cond on/off` | 橙色背景消失 / 恢复（44↔36 字节） |
-| `shape-boolean`（union / intersect） | 顶点数正确、形状合并后形状可见 |
+| `shape-boolean`（union / intersect） | 顶点数正确、形状合并后形状可见；✅ 2026-12-04 复核：union 得 7 顶点、第二对象删除、md5 变化（样本形状被图表遮挡，未目检轮廓） |
 | `shape … head-arrow/tail-arrow --inplace` | none 去箭头、换 `filled circle` 右端变圆点 |
 | ~~`chart … labels=on/off`~~ | ⚠️ **2026-12-04 复验推翻**：原样 / `labels=on` / `labels=off` 三份 PNG md5 全同，像素零差异 → 写入生效、渲染不生效，降回 B 档 |
 | `chart … title=on/off` | off 后标题消失 |
@@ -29,7 +29,7 @@
 | `chart … legend-size` | ✅ 2026-12-04 干净导出复核：`legend-size=96` 后图例文字明显变大，md5 `0762a1cc`→`eed704e7` |
 | `chart … legend-color` | ❌ 2026-12-04 干净导出复核：写入已确认落盘（段落样式 `f11.f7` 变红 RGB=1,0,0），但导出 md5 仍是基线 `0762a1cc` → 图例颜色不读该段落样式；真正位置待查（候选：`LegendStyleArchive.f10000.f5` 的颜色块） |
 | `chart … legend-x/y` | 图例从顶部移到右侧 |
-| `gallery-remove` | 画廊显示从第 1 张变第 2 张 |
+| `gallery-remove` | 画廊显示从第 1 张变第 2 张；✅ 2026-12-04 复核：2→1 条目（剩 #2655933），check OK |
 | `layout-add` | 新版式出现在 layouts 列表、Keynote 打开正常 |
 | `export-png` / `export-pdf` | 154 页大文件成功导出 154 张 PNG |
 
