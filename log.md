@@ -396,3 +396,13 @@ TSUtility/TSCalculationEngine 反编译失败。
 
 **结论**：`set-cell` 的 ident **要纯数字**（不带 `object:` 前缀），值**只支持数字**；
 文本要用 `table-text`。这两个约束在 help 里没写清，值得补文档。
+
+## 2026-12-05 06:20 · table-text 读不到数字单元格
+
+`kn table-text 表格样本1.key` → **「文档里没有表格文字」**（`--json` 同样）。
+
+但该表格明明有 2/2/5/6/4… 这些**数字**。**推断**：`table-text` 只读「文本类」单元格，
+数字单元格走 `table-cells`（那个能列出 `R1C1 = 2（36 字节）`）。
+
+**结论**：读取表格内容用 `table-cells`（含数字），`table-text` 只覆盖文本格。
+两个命令的分工在 help 里没写清。
