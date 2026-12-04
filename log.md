@@ -4684,3 +4684,21 @@ kn insert-image /tmp/knv-img2.key /tmp/knv-img3.key 1 /tmp/knv-grad.png 200 200 
 
 **结论**：`shape` 的 fill/stroke 需要更仔细的对照（改前后各导一次，逐对象截图），
 本轮未完成视觉确认，标记为待办。
+
+## 2026-12-04 20:17 · shape fill 会破坏形状（形状消失）
+
+**单形状样本复现**（干净、无遮挡）：
+
+```
+kn new → insert-shape 1 300 250 500 300      # 基线导出：黑方块
+kn shape … slide:1/shape/3 fill=#E63946      # md5 a703e89f → 39e5dcb4
+```
+
+**结果**：改 fill 后导出图里**形状完全消失**（不是变红，是不可见）。
+新样式 ident=1222546。
+
+**结论**：`shape fill` 的写入方式破坏了填充结构（大概率把 fill 类型/颜色写成了无效组合，
+Keynote 渲染为「无填充」）。
+
+**待办**：`shape fill` 需要按节点结构重写（参考 `chart-style --fill` 成功用的
+`f13.1.{3,4,5}` 那种「类型 + RGB」组合），不能只改颜色字段。
