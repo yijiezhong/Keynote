@@ -1111,3 +1111,18 @@ sa.owned_drawables.retain(|r| r.identifier != ident);
 **这是正确设计**，不是忽略参数。
 
 **给用户的价值**：`del-table` 可以两种 ident 都传（TableModel 或 TableInfo），会自动归一。
+
+## 2026-12-05 22:40 · del-image / del-chart 与 del-table 的差异
+
+| 命令 | 是否自动转换 ident 类型 | 实际要传什么 |
+|---|---|---|
+| `del-table` | ✅ **有**（TableModel → TableInfo，源码 tablecmd.rs:981-992） | TableModel 或 TableInfo 都行 |
+| `del-chart` | ❌ 无（chartcmd.rs:1098） | 要传**正确的** ident |
+| `del-image` | ❌ 无（imagecmd.rs:263） | 要传**正确的** ident |
+
+**这意味着**：
+- `del-table` 宽容（两种 ident 都接受，自动归一到 TableInfo）
+- `del-image` / `del-chart` 严格（传错类型会「删不到东西但不报错」或删错）
+
+**建议**：`del-image` / `del-chart` 也应该加同样的自动转换（把 TableModel/ChartDrawable
+的 ident 归一到实际被引用的那个），否则用户很难用对。
