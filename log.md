@@ -4824,3 +4824,12 @@ Keynote 对这个「新 ident 的样式」在某处仍不认（可能是版本�
 （自造样本 `insert-shape` 默认无描边）。
 
 **stroke 状态**：fill 已修好（上一轮），stroke 颜色与宽度都未渲染，标记待办。
+
+## 2026-12-04 21:22 · object 的 lock / caption-hidden / accessibility 验证
+
+```
+kn object … slide:1/shape/3 lock=true caption-hidden=true accessibility="测试说明"
+→ object-props 读回：locked=true、caption_hidden=true、accessibility_description="测试说明"
+```
+
+**键名注意**：是 `caption-hidden`（不是 `caption`）、`accessibility`（不是 `access`）。
