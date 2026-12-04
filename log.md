@@ -1006,3 +1006,13 @@ kn insert-text … 1 100 500 600 200 "新插入的文本框"
 | `add-slide <src> <dst> <版式> [--title T] [--body B] [--after N] [--replace N]` | 需要 Keynote + 版式名（用 `kn layouts` 查） |
 
 **用法**：`move-slide <src> <dst> <原页码> <目标页码>`——页码整数。
+
+## 2026-12-05 20:40 · set-image / image-mask 验证
+
+| 命令 | 结果 |
+|---|---|
+| `set-image … 1222514 "Cyan.png"` | ✅ 「新尺寸 128x128，已同步 naturalSize/originalSize」，check OK |
+| `image-mask <src> <dst> <ref> <x> <y> <w> <h> [圆角]` | 用法确认（未实测裁剪） |
+
+**用法**：`set-image <src> <dst> <图片ident> <新图片>`——ident 纯数字；
+`image-mask` 用**对象路径** + 裁剪框（x/y/w/h）+ 可选圆角。
