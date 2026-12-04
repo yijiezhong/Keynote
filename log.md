@@ -4218,3 +4218,17 @@ kn new → insert-text → text-style --size 48 --color #E63946
 ```
 
 编译 0 错误；`--test text` 17 passed、`--test inserttext` 1 passed；`kn doctor` 报 3.3.1。
+
+## 2026-12-05 00:04 · body 改色失效的补充确认（V9 主题同样失效）
+
+| 主题 | `text-style … slide:1/body --color "#E63946"` | 导出红色像素 |
+|---|---|---|
+| Basic White（`kn new` 默认） | 写入成功 | **0** |
+| **V9**（`kn new --theme V9`） | 写入成功 | **0** |
+
+**结构观察**：body 是 `KN.PlaceholderArchive`，其引用为
+`7030281`（样式）、`7030304`/`7030306`（空 StandinCaption）、`1610902`（ShapeStyleArchive）——
+**没有独立的 StorageArchive 可直接写 `table_para_style`**，文字样式嵌在 PlaceholderArchive 内部结构中。
+
+**结论**：body 改色需要改 PlaceholderArchive 内部的段落样式（不是 storage 表的 run 覆盖），
+这是一条独立于 `-609` 的路径，需要专门的逆向工作。已记录在 `verification-status`。
