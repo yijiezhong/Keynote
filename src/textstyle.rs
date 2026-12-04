@@ -124,7 +124,17 @@ pub fn apply(
     sup.is_variation = Some(true);
     sup.stylesheet = stylesheet.map(|id| tsp::Reference { identifier: id, ..Default::default() });
     let mut ps_new = tswp::ParagraphStyleArchive { super_: sup, override_count: Some(1), ..Default::default() };
-    ps_new.char_properties = Some(cp.clone());
+    // 对照样本实测：新段落样式的 char_properties 只放改动的属性（颜色），
+    // 塞入合并后的全部属性会让 Keynote 拒绝渲染
+    let mut cp_min = tswp::CharacterStylePropertiesArchive::default();
+    if let Some(c) = cp.font_color.clone() { cp_min.font_color = Some(c); }
+    if let Some(v) = cp.font_size { cp_min.font_size = Some(v); }
+    if let Some(v) = cp.bold { cp_min.bold = Some(v); }
+    if let Some(v) = cp.italic { cp_min.italic = Some(v); }
+    if cp_min.font_color.is_none() && cp_min.font_size.is_none() && cp_min.bold.is_none() && cp_min.italic.is_none() {
+        cp_min.font_color = cp.font_color.clone();
+    }
+    ps_new.char_properties = Some(cp_min);
     let ps_blob = ps_new.encode_to_vec();
 
     // 样式表里加映射：f5 = { f1: 原样式, f2: 新样式 }

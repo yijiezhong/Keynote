@@ -4352,3 +4352,17 @@ char_properties 写颜色）+ **样式表加 `f5` 映射** + storage 指向新�
 f2 = 宽度、f5 = 线型、f6 = 虚线结构）。`set-raw` 改 `1.11.2.1.3/4/5` 从红变蓝
 **像素验证成功**（蓝 8616、红 0）。但用 `kn shape stroke` 新建的结构虽与样本逐字段一致，
 Keynote 仍不显示——同样差最后一步。
+
+## 2026-12-05 01:15 · char_properties 精简后仍不生效（排除「字段太多」这个假设）
+
+把新段落样式的 `char_properties` 精简为**只含被改动的属性**（颜色），重建后仍：
+`set-text-color … body "#E63946"` → 导出 **正文红色像素 0**。
+
+**所以「字段太多导致 Keynote 拒绝」这个假设不成立**。剩余候选原因：
+1. 新段落样式缺 `f46`（对照样本的 `f11.f46` 是另一个颜色相关结构）
+2. 或 `override_count` 的值不对（对照样本是 1，我也是 1）
+3. 或 `table_para_style` 的 `character_index` 需要覆盖整个文本范围
+4. 或 body 的文字实际渲染用的是**嵌套在 PlaceholderArchive 内部**的样式（不是 storage 的 `table_para_style`）
+
+**本轮到此为止**。机制已完全搞清（四步：新建段落样式 → f11.f7 → 样式表 f5 映射 → storage 指向），
+四步都实现了，但 Keynote 仍不认——剩最后一环需要下一轮逐个排除。
