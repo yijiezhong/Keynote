@@ -4438,3 +4438,17 @@ shadow: {...}
 | `ungroup … 1 "group/1"` | 组路径 | 拆组后恢复为独立 `shape/1`、`shape/2`，`check` OK |
 
 **用法注意**：`group`/`ungroup` 的页码参数是**数字**（不是 `slide:N`），路径也不带 `slide:` 前缀。
+
+## 2026-12-04 18:53 · table header-rows/header-cols 验证
+
+```
+$ kn table 表格样本1.key out.key object:7031029 header-rows=2 header-cols=1
+已写出 out.key（表格模型 ident=7031029）
+$ kn check out.key
+引用完整性：OK
+$ kn table-cells out.key object:7031029
+R1C1 = 2 …（单元格值仍可正常读取）
+```
+
+**技巧**：传 `object:7031026`（TableInfo）也能用——命令内部会转到 TableModel 7031029 上。
+`kn tables` 输出的 ident 即 TableModel，直接传 `object:<该 ident>` 即可。
