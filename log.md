@@ -5207,3 +5207,13 @@ Keynote **不认**这种新建的幻灯片样式。
 
 **这是第二次踩同一个坑**（第一次是 shape fill）。规律：**凡是改样式的命令，
 默认必须原地改；复制出来的样式 Keynote 不认**。
+
+## 2026-12-04 20:33 · image 也加了 inplace，但 exposure 仍不生效
+
+**已做**：`imagecmd` 加 `--inplace`（默认原地改原样式），与 shape/slide 统一。
+
+**验证**：`image … exposure=2.0`（默认 inplace）→ 导出平均亮度 **182 = 182**（完全没变）。
+
+**结论**：`image` 的 exposure/contrast **不是「复制样式」的问题**——确认需要额外生成
+「调整后的图像数据」（`adjustedImageData`），仅改参数不触发。`--inplace` 保留
+（对 opacity/border/shadow 等纯样式属性有益），exposure 系列仍列为已知限制。

@@ -264,7 +264,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("image") => {
             if args.len() < 5 { eprintln!("用法: kn image <src> <dst> <ref> key=value...（x/y/w/h/angle/opacity/border/shadow-*/reflection/exposure/contrast/saturation/…）"); std::process::exit(2); }
-            let id = imagecmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            // 默认原地改原样式（复制样式 Keynote 不认，曝光/对比度改不动）
+            let inplace = !args.iter().any(|a| a == "--copy-style");
+            let pairs: Vec<String> = args[4..].iter().filter(|a| !a.starts_with("--")).cloned().collect();
+            let id = imagecmd::apply(&args[1], &args[2], &args[3], &pairs, inplace).map_err(|e| e.to_string())?;
             println!("已写出 {}（图像属性已更新{}）", args[2], if id > 0 { format!("，新样式 ident={id}") } else { String::new() });
             Ok(())
         }
