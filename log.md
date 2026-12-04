@@ -4589,3 +4589,20 @@ A 档记录正确，`currency` 与 `percent` 两条都在干净导出下复核�
 
 导出 PNG 也成功（md5 230aa5db）；原样样本这次导出失败（Keynote 状态问题），
 但结构层（条目数、剩余 ident、check）已确认命令生效。
+
+## 2026-12-04 19:35 · shape-boolean union 视觉确认（自造样本）
+
+**自造样本**（无需用户提供）：
+
+```bash
+kn new /tmp/knv-bs.key --title "形状测试" --body ""
+kn insert-shape /tmp/knv-bs.key /tmp/knv-bs2.key 1 200 200 300 200
+kn insert-shape /tmp/knv-bs2.key /tmp/knv-bs3.key 1 400 300 300 200
+kn shape-boolean /tmp/knv-bs3.key /tmp/knv-bs4.key slide:1/shape/3 slide:1/shape/4 union
+```
+
+导出图：两个矩形合并成一个 **L 形**（4 个顶点），重叠区域合成整体——
+union 的视觉轮廓确认无误。A 档这条记录从「结构验证」升级为「视觉验证」。
+
+**方法沉淀**：以后需要「形状在空白区」的样本，用 `kn new` + `insert-shape` 自造，
+不必等用户提供。
