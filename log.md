@@ -1436,3 +1436,21 @@ TSTLayoutEngine::p_resolvedTextStyleForCell:atCellID:...
 | `defaultTextStyleForCellID:` | 默认文字样式 |
 | `cellTextStyle:` | 单元格文字样式 |
 | `p_resolvedTextStyleForCell:...` | 解析后的文字样式（上面这条链） |
+
+## 2026-12-05 09:58 · C 项：单元格字色机制比预期深（4 层间接 + block 回调）
+
+**继续反编译 `TSTCategoryTranslator::defaultTextStyleForCellID:`**（178 行输出），发现它调用的是：
+
+```objc
+p_applyViewCellCoord_toSummaryUsingBlock_toLabelUsingBlock_toCategoryColumnUsingBlock_toBaseUsingBlock_(...)
+```
+
+**这是一组 4 个 block 回调**（summary / label / categoryColumn / base），分别处理不同类型的单元格。
+
+**结论**：
+- 单元格字色的**颜色存储位置**没有一个是「一个字段」——它由多套样式表（summary/label/column/base）叠加，
+  再按单元格类型选择
+- **比 body/title（新建样式 + f5 映射）复杂得多**
+- 要精确实现单元格字色，需要逐一反编译这 4 个 block，工作量 2-3 小时
+
+**决策**：C 项**暂缓**（投入产出比低），优先做用户能直接验收的事。
