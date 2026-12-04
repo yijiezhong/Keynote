@@ -361,6 +361,25 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 - `insert-text` 回归测试（9.39s）
 - `e2e` 3 passed（2 个 GUI 用例忽略）、`audit`（内容体检+结构检查）、`dump`（结构化 JSON）
 
+#### 四·十五、round 151-160 增量（-609 的完整诊断）
+
+**`insert-text` 文本框改样式会坏文件（-609）——9 轮诊断的完整链条**
+
+1. 首次发现：`kn slide title-visible=off` + `insert-text` + `text-style` 后 Keynote 打不开（-609）
+2. 最小复现：`kn set … "super.style.identifier=1611265"` 把 **ShapeInfoArchive 的 f2** 改成样式引用
+3. 一度怀疑 `reflect::set_path` 对 `super.xxx` 路径写错，尝试节点级写入——**仍失败**（顶层 f2 还是被改）
+4. **诊断修正**：干净样本显示 `ShapeInfoArchive.f2` **本来就是样式引用**
+   （descriptor 说的 `deprecated_storage` 与实际不符）——所以改 f2 是对的
+5. **新矛盾**：`style_para` 代码里明确建 `ParagraphStyleArchive`，
+   但产物 7031179 是 `CharacterStyleArchive`（来源不明）
+6. **结论**：字符样式必须被段落样式引用才能生效，单独挂 shape 上 Keynote 判定无效
+
+**文档更新**
+- `docs/kn-guide.zh-CN.md` 第九章：标题变色的替代方案（含 -609 警示）
+- HANDOVER 已知限制扩到**五条**（新增 insert-text 文本框改样式）
+
+**测试**：insert-text 回归、text(17)/audit(1)/check(3) 全过
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
