@@ -1192,3 +1192,8 @@ kn edit 标准验证样本.key out.key - "标准验证样本" "编辑测试样�
 
 **这个问题的价值**：它是「写端/读端路径不一致」的典型例子，已在
 `docs/kn-ref-formats.zh-CN.md` 第五节记录。
+
+## 2026-12-05 06:48 · gallery-remove 用法
+
+`gallery-remove <src> <dst> <画廊ident> <索引>`——需要已有画廊（同 gallery-add）。
+样本里没有画廊，无法实测。
