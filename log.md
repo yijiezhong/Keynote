@@ -4640,3 +4640,9 @@ kn insert-image /tmp/knv-img2.key /tmp/knv-img3.key 1 /tmp/knv-grad.png 200 200 
 
 **结论**：`image` 的调整参数需要「写入 + 生成调整后图像数据」两步，
 与 chart 的「改字段就渲染」不同。标记为「需深挖」，优先度低（用户场景里图像调整不常用）。
+
+## 2026-12-04 19:53 · text-style --underline / --strike 复核有效
+
+`text-style 标准验证样本.key out.key slide:1/body --underline 2 --strike 1`
+→ 导出裁剪图：文字每行下方有**下划线**、中间有**删除线**（两者同时生效）。
+新字符样式 ident=1223288，A 档记录正确。
