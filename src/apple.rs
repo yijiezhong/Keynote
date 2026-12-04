@@ -577,6 +577,9 @@ on run argv
 		delay 0.5
 		open POSIX file inPath
 		-- 大文件打开慢，轮询等待文档出现（最多 60 秒）
+		-- 注意：这里只等「有文档」，不保证是目标文档；多文档时会导出
+		-- `document 1`（可能是旧的）。Rust 侧 export_pdf 用页数防御兜底。
+		-- 按路径定位的尝试（3 种写法）在本机 GUI 环境下都匹配不到，见 log。
 		set n to 0
 		repeat with wait_i from 1 to 60
 			delay 1

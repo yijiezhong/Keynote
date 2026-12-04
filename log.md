@@ -3741,3 +3741,29 @@ export document 1 to POSIX file outPath as PDF
 
 **下一步**：等 Keynote 环境恢复，重做 labels/legend/fill/style-color 的视觉验证——
 现在有了页数防御，错文档会直接报错，不会再骗人。
+
+## 2026-12-04 09:00 · 干净导出重测：legend 有效、labels 无效
+
+**环境修好后（先把目标文件用 `open -b com.apple.Keynote` 打开、确认 Keynote 里只有它），重做两次导出：**
+
+| 版本 | 渲染结果 | 结论 |
+|---|---|---|
+| 原始 `图表标签样本.key` | 标签显示、无标题、无图例 | 基线 |
+| `legend=on` | **顶部出现图例「区域 1 / 区域 2」** | ✅ `legend` 有效 |
+| `labels=off` | 标签照旧显示，sha256 与基线**完全相同** | ❌ `labels` 无效 |
+
+**结论修正**：
+1. `chart … legend=on/off` 从「无效」改为 **有效**（f20 就是开关）；
+   之前的假象来自导出错文档——黑块版 PNG 根本不是这个样本的渲染。
+2. `chart … labels=on/off` 仍无效：`f30` 不是标签开关，位置待定。
+3. 「黑块」是另一份文档（标准验证样本）的渲染，不是图表标签样本；样本描述需要更正。
+
+**导出流程（本机可用写法）**：
+
+```bash
+open -b com.apple.Keynote /path/to/x.key   # 先打开，等 5-6 秒
+kn export-png /path/to/x.key /tmp/out 100 --pages 1
+```
+
+AppleScript 的 `open` 在 Keynote 无文档时经常 60 秒超时；有文档时旧逻辑可能导错。
+页数防御 + 先打开目标文件，两者结合才不会骗人。

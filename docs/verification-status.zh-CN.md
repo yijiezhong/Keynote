@@ -49,8 +49,8 @@
 | `build`（effect / duration） | 改后 `builds --json` 读回一致（`apple:dissolve` + 2.5）；`check` 与原始文件同（2 处悬空引用为原始文件固有，非本次引入）；Keynote 打开正常（123 页） |
 | `build-order` | `diff` 只列出 1 个 `KN.BuildChunkArchive`（79→81 字节）；`kn get … index` 读回 2（原始 0）；Keynote 打开正常 |
 | `transition`（k=v：effect/duration/direction/automatic） | `kn get` 逐字段读回一致（`apple:wipe` / 2.0 / 4）；`transitions --json` 只显示 effect+duration，不含 direction |
-| `chart … labels=on/off` | ⚠️ 写入 `ChartNonStyleArchive.f10000.f30` 且 `chart-props` 读回「显示/隐藏」，但渲染不变；**两个样本（标签样本、图例字体8）的 f30 都不存在**，说明 f30 不是标签开关，位置仍未确定 |
-| `chart … legend=on/off` | ⚠️ 2026-12-04 修了一个真 bug：保存条件漏了 `chart_legend`，导致改动只进内存不落盘（`chart-props` 读回「显示」不变）。修后读回正确，但**渲染仍不变**；进一步实测「写 0」与「删字段」都不改变渲染 → `f20` 只是覆盖位，不是开关 |
+| `chart … labels=on/off` | ❌ **无效**（2026-12-04 干净导出重测）：`labels=off` 后数据标签仍然显示，渲染与原始逐像素相同（sha256 一致）。`f30` 不是标签开关，位置仍未确定 |
+| `chart … legend=on/off` | ✅ **有效**（2026-12-04 重测）：`legend=on` 后图例从无到有（顶部「区域 1 / 区域 2」色块）。之前的「无效」是导出错文档造成的假象；同时修了保存条件漏 `chart_legend` 的真 bug |
 | `kn raw <deck> <ref>` | ✅ 新增（2026-12-04）：打印对象原始 protobuf 字段树，能直接看 `f10000` 等 descriptor 未覆盖的扩展字段；`tests/raw.rs` 2 个用例 |
 | `refs --kind movie`（兜底寻址） | ✅ 2026-12-04：影片/音频不在 slide 的可寻址图里，`refs` 现在按类型扫全量对象、补 `object:<ident>` ref；`图片验证样本.key` 列出 2 个 |
 | `media` / `media-props` | ✅ 全属性一次写入并读回一致：`start-time=1.5` / `end-time=8` / `poster-time=2` / `autoplay=on` / `plays-across-slides=on` / `audio-only=off` / `loop=back-and-forth` / `volume=0.3`，`check` 引用完整性 OK；`tests/media_refs.rs` 3 个用例（未看放映渲染，B 档） |
@@ -73,7 +73,10 @@
    就会导出那份旧文档，而命令成功返回。实测两个完全不同的样本导出了同一张 PNG
    （md5 相同），这让此前多条「渲染不变」的结论不可信。
    现在 `export_pdf` 会核对「PDF 页数 vs 源 .key 幻灯片数」，不一致直接报错。
-   **做视觉验证前，先关闭 Keynote 里其它文档**，看到页数不符的报错就重开。
+   **做视觉验证的正确流程**：先用 shell 打开目标文件
+   （`open -b com.apple.Keynote 文件.key`），确认 Keynote 里只开着它，
+   再跑 `kn export-png`。AppleScript 的 `open` 在本机经常 60 秒超时打不开；
+   页数不符会直接报错，这是唯一可靠的护栏。
 
 1. **公式不计算**：`table-formula` 写进去但单元格显示原值
 2. **条件高亮不重算**：`table-cond-rule` 改了规则但背景不变
