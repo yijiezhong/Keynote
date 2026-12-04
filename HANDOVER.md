@@ -265,6 +265,35 @@ TSPersistence（5.2 MB）可完整反编译（23686 函数）。
 **反编译结论**：TSPersistence（5.2 MB）可完整分析（23686 函数）；
 TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存档。
 
+#### 四·十一、round 101-120 增量
+
+**重要教训：md5 基线的选法**
+- 做「改参数前后对比」时，基线必须是**同一份文件、不加任何参数**的导出
+- 曾误把 `legend=on` 的导出当基线，导致把 `style-size` / `series-direction` 误判成生效；
+  后来用正确基线（`f1adae74`）重验，确认两者**都不生效**
+
+**chart 参数最终结论**
+- ✅ 生效：`type`（柱状→折线，13 种类型）、`title`、`legend`、`labels`、`label-color`、
+  `legend-font/size/opacity/x/y/width/height`
+- ❌ 未生效：`style-size`、`series-direction`
+- ⚠️ `width/height` 未实现（帮助已改为 `legend-width/height`）
+- ⚠️ `style-font` 的参数是**样式池索引**（数字），不是字体名
+
+**已知限制（三条）**
+1. `shape stroke`：宽度写入 `f1.f11.f2.f2` 正确，但 Keynote 不渲染描边
+2. `title placeholder` 的文字颜色改不了（`set-text-color` 与 `text-style --color` 都无效；
+   title 的样式挂在 slide 级，body 的挂在 shape 级——body 可以）
+3. `image` 的 exposure/contrast 写入 `f14.f1` 但不渲染（需额外生成调整后图像数据）
+
+**新增验证**
+- 页操作：`del-slide`（123→122）、`dup-slide`（1→2）、`skip`（跳过标记）、
+  `add-slide`（1→2，版式名按主题取）、`change-layout`（3→0 对象）、`layout-add`
+- `zorder` back/front 双向、`object` 的 lock/caption-hidden/accessibility
+- `table-cond` 行列级 on/off、`table-format` currency/percent/date（2001 纪元）
+- `text-style` 参数全查（caps 需英文样本、tracking 生效、baseline 疑无效）
+
+**缺口**：`move-slide` 不存在（页序调整需 del+add；实现要改 slideTree，成本高于收益）
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
