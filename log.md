@@ -1487,3 +1487,34 @@ p_applyViewCellCoord_toSummaryUsingBlock_toLabelUsingBlock_toCategoryColumnUsing
 
 **这是一个悖论**：f2 没变、preset 没变、但样式表多了 2 个样式和 2 个 f5 映射。
 **最可能**：f5 映射把「样式 N」重定向到新样式，而 f2 指的「样式 N」正好被映射覆盖了。
+
+## 2026-12-05 11:06 · 🎯 D 项重大突破：图例颜色的机制完全清楚了
+
+**看对照样本（对照-图例红字.key）的 f5 映射**：
+```
+f5 = { f1: 2651163 } → { f2: 2651762 }    ← 某个样式重定向
+f5 = { f1: 2651480 } → { f2: 2655903 }    ← ★ LegendStyleArchive(2651480) → 新段落样式(2655903)
+f5 = { f1: 2651505 } → { f2: 2655902 }    ← 原段落样式(2651505) → 新段落样式(2655902)
+```
+
+**关键**：`2651480` 是 **`LegendStyleArchive` 的 ident**（图例样式对象），
+`2655903` 是**新段落样式**（带红字）。
+
+**所以 Keynote 改图例文字颜色的做法是**：
+1. 新建段落样式（`char_properties.f7` + `f46` 红字）
+2. 在样式表加 **f5 映射：`LegendStyleArchive.ident` → 新段落样式.ident**
+
+**这解决了之前的悖论**：f2（索引）没变、preset 没变，但 `LegendStyleArchive` **被 f5 映射重定向**
+到了新样式——所以图例渲染时用的是新样式的颜色。
+
+**与 body/title 的差异**：
+| | body/title | 图例 |
+|---|---|---|
+| f5 映射的**源** | 原段落样式 ident | **LegendStyleArchive ident** |
+| f5 映射的**目标** | 新段落样式 ident | 新段落样式 ident |
+| 数量 | 1 条 | **2 条**（LegendStyle + 原段落样式都映射） |
+
+**实现方向**（下一步）：
+1. 新建段落样式（f7+f46 红字）——已有 `textstyle.rs` 的代码可复用
+2. 在样式表加 f5：`{f1: LegendStyleArchive.ident} → {f2: 新样式.ident}`
+3. 同时保留 `{f1: 原段落样式} → {f2: 另一个新样式}`（对照样本有 2 条）
