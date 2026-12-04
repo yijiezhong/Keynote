@@ -4833,3 +4833,15 @@ kn object … slide:1/shape/3 lock=true caption-hidden=true accessibility="测�
 ```
 
 **键名注意**：是 `caption-hidden`（不是 `caption`）、`accessibility`（不是 `access`）。
+
+## 2026-12-04 21:27 · 定向测试确认（shape 默认行为改动后）
+
+| 测试 | 结果 |
+|---|---|
+| `--test shapes` | 5 passed |
+| `--test text` | 17 passed |
+| `--test object` | 3 passed |
+| `--test insertshape` | 1 passed（9.55s） |
+| `--test condrule` | 5 passed |
+
+合计 31 个用例全过。`shape` 默认改 inplace 的改动没有破坏既有行为。
