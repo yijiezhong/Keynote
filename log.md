@@ -946,3 +946,14 @@ kn set-style 标准验证样本.key out.key 1221163 font_size=48
 
 **用法**：`add-row <src> <dst> <ident> <源行> [--at N]` / `del-row <src> <dst> <ident> <行>`
 ——ident 纯数字。`add-col` / `del-col` 同理。
+
+## 2026-12-05 19:28 · insert-table 验证成功
+
+```
+kn insert-table 标准验证样本.key out.key 1 3 2 200 400 500 300
+→ 第 1 页现有 2 个表格（新建 ident=1223496，3 行 × 2 列）
+→ check：引用完整性 OK
+```
+
+**用法**：`insert-table <src> <dst> <页> <行> <列> <x> <y> <宽> <高>`
+——**九个参数**（容易漏），需要 Keynote 在前面（AppleScript 内部调用）。
