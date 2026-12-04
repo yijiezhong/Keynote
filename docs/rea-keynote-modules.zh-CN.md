@@ -671,3 +671,27 @@ if (self->_definedDefaultLabelParagraphStyleIndex == 1) {
 
 **这是本机对 Keynote 逆向的完整成果**：62 万个函数符号（约 22 MB 文本），
 覆盖文本、图表、形状、表格、文档管理、应用层、协作七大模块，全部可用 grep 检索。
+
+## 附十四、图例样式的五个属性（2026-12-05 反编译定稿）
+
+`TSCHChartLegendStylePropertyChangeSet::populateGSSPChartLegendStylePropertyChangeSet:withEncodeContext:`
+揭示了图例样式的完整属性集：
+
+| 属性 | 含义 | 对应 kn 参数 |
+|---|---|---|
+| `_defaultFill` | 图例**框**的填充（不是文字色） | — |
+| **`_defaultLabelParagraphStyleIndex`** | **图例文字用的段落样式索引** | `legend-font`（改 f10000.f2） |
+| `_defaultOpacity` | 透明度 | `legend-opacity` |
+| `_defaultShadow` | 阴影 | — |
+| `_defaultStroke` | 描边 | — |
+
+**这解释了图例颜色为什么难改**：
+- 图例**文字颜色**由 `defaultLabelParagraphStyleIndex` 指向的**段落样式**的 `char_properties.f7` 决定
+- 而 `defaultLabelParagraphStyleIndex` 是 **GSSP 的 SpecInteger**（带 `_defined` 标志），
+  在 IWA 里是 `LegendStyleArchive.f10000.f2`（当前值 = 14）
+- **改预设 `paragraph_styles[14]` 的 f7 无效**（Keynote 缓存了 GSSP 的解析结果）
+- 正确做法：**新建段落样式（f7+f46）+ 把 f10000.f2 改指向它**（如果 f2 是索引而非引用，
+  需要同时重建 preset 的 paragraph_styles 列表）
+
+**下一步验证**：用 `set-raw` 把 `LegendStyleArchive.f10000.f2` 改成一个**新建样式的索引**，
+看是否渲染。需要先确定 f2 是「preset 数组的下标」还是「全局 id」。
