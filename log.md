@@ -4898,3 +4898,13 @@ kn zorder … slide:1/shape/3 front  → 层级已调整
 ```
 
 `zorder` 两个方向都正常（front 之前验过，back 本轮补齐）。
+
+## 2026-12-04 22:00 · chart 帮助文本修正 + legend-width/height 验证
+
+**问题**：`kn chart` 的帮助里写了 `width/height`，但实现里没有（会报「未知图表属性」）。
+实际支持的是 `legend-width` / `legend-height`（图例框尺寸）。
+
+**修法**：帮助文本改为 `legend-width/legend-height`。
+
+**验证**：`chart … legend=on legend-width=300 legend-height=60` → 导出 md5 `e43bda3f`
+（基线 `0762a1cc`），图例框尺寸变化生效。

@@ -284,7 +284,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("chart") => {
-            if args.len() < 5 { eprintln!("用法: kn chart <src> <dst> <ref> key=value...（type/series-direction/title/labels/legend/label-color/legend-font/legend-size/legend-opacity/legend-x/y/width/height/style-font/style-size）"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn chart <src> <dst> <ref> key=value...（type/series-direction/title/labels/legend/label-color/legend-font/legend-size/legend-opacity/legend-x/y/legend-width/legend-height/style-font/style-size）"); std::process::exit(2); }
             chartcmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（图表属性已更新）", args[2]);
             Ok(())
