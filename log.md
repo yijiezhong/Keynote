@@ -4042,3 +4042,22 @@ RUSTC="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustc" cargo bui
 ```
 
 （后续可试 `rustup component add rustc --toolchain stable-aarch64-apple-darwin` 修复 shim。）
+
+## 2026-12-04 13:25 · legend-color：Fill Center 颜色块也排除
+
+用 `set-raw --all` 把 `ChartStyleArchive.f10000.f2~f7` 六组样式里
+「Fill Center」的颜色块（路径 `10000.{n}.2.2.{1,2,3}`）全部改红，导出 md5
+**仍是 `0762a1cc`**（与 legend=on 基线相同）。
+
+**结论**：图表样式库的 Fill Center 颜色不控制图例文字色，也不控制柱子（柱子色在
+series style 的 f13，已确认）。`legend-color` 的候选已排除 4 组：
+
+1. 段落样式 `f11.f7`
+2. `LegendStyleArchive.f10000.f5.f1`
+3. `ChartStyleArchive.f10000.f12.f1`（实为轴线色）
+4. `ChartStyleArchive.f10000.f2~f7` 的 Fill Center 颜色
+
+**下一步候选**：图例文字可能走「图表主题的文本颜色」（`ChartStyleArchive.f10000.f18/f20/f21`
+这些枚举像主题索引），或需要在 `LegendStyleArchive.f10000.f3`（f32 1）附近找。
+也可以直接问：`legend-color` 是否本来就只是「预设段落样式的文字色」，而 Keynote
+渲染图例时优先用主题色——若是后者，这个参数就不该按「改样式」实现。
