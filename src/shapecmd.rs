@@ -170,6 +170,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
             clear_message_field(&mut style_msg, &path)?;
         } else if none {
             return Err(format!("{key} 不接受 none"));
+        } else if key == "stroke-width" {
+            // 描边宽度在节点树 f1.f11.f2.f2（descriptor 的 stroke.width 路径不可靠）
+            let w: f32 = value.parse().map_err(|_| "stroke-width 不是数字")?;
+            set_stroke_width_nodes(&mut style_msg, w)?;
         } else if matches!(key, "fill" | "stroke" | "shadow-color") {
             // 节点级写颜色：set_path 会把 TSP.Color 的层压平（丢 f13 等子节点），
             // 导致 Keynote 判定「无填充」（形状消失）。这里只在原节点上换 RGB 三个 f32。
@@ -797,4 +801,67 @@ fn orig_style_name(style_msg: &prost_reflect::DynamicMessage) -> String {
     let mut out = None;
     if let Ok(nodes) = crate::iwa::pb_parse_nodes(&blob) { scan(&nodes, 0, &mut out) }
     out.unwrap_or_else(|| "shape-0-shapestyle".to_string())
+}
+
+/// 按节点树写描边宽度：`f1.f11.f2.f2`（描边消息的 width）。
+fn set_stroke_width_nodes(style_msg: &mut prost_reflect::DynamicMessage, w: f32) -> Result<(), String> {
+    use crate::iwa::NodeValue;
+    let blob = style_msg.encode_to_vec();
+    let mut nodes = crate::iwa::pb_parse_nodes(&blob).map_err(|e| e.to_string())?;
+    fn find_mut<'a>(nodes: &'a mut Vec<crate::iwa::Node>, path: &[u64]) -> Option<&'a mut crate::iwa::Node> {
+        let (head, rest) = path.split_first()?;
+        if rest.is_empty() {
+            return nodes.iter_mut().find(|n| n.field == *head);
+        }
+        for n in nodes.iter_mut() {
+            if n.field != *head { continue }
+            if let NodeValue::Bytes(v) = &mut n.value {
+                if let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) {
+                    if let Some(hit) = find_mut(&mut sub, rest) {
+                        let _ = hit;
+                        // 需要把 sub 写回才能返回引用，改用递归返回值 + 回写
+                        let mut sub2 = sub.clone();
+                        if find_mut(&mut sub2, rest).is_some() {
+                            n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub2));
+                            return None; // 由外层重新解析
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+    // 简化路径：手动两层下钻
+    let mut ok = false;
+    for n1 in nodes.iter_mut() {
+        if n1.field != 1 { continue }
+        let NodeValue::Bytes(v1) = &n1.value else { continue };
+        let mut l1 = match crate::iwa::pb_parse_nodes(v1) { Ok(x) => x, Err(_) => continue };
+        for n2 in l1.iter_mut() {
+            if n2.field != 11 { continue }
+            let NodeValue::Bytes(v2) = &n2.value else { continue };
+            let mut l2 = match crate::iwa::pb_parse_nodes(v2) { Ok(x) => x, Err(_) => continue };
+            for n3 in l2.iter_mut() {
+                if n3.field != 2 { continue }
+                let NodeValue::Bytes(v3) = &n3.value else { continue };
+                let mut l3 = match crate::iwa::pb_parse_nodes(v3) { Ok(x) => x, Err(_) => continue };
+                for n4 in l3.iter_mut() {
+                    if n4.field == 2 {
+                        n4.value = NodeValue::F32(w.to_le_bytes());
+                        ok = true;
+                    }
+                }
+                n3.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&l3));
+            }
+            n2.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&l2));
+        }
+        n1.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&l1));
+    }
+    let _ = find_mut(&mut vec![], &[]);
+    if !ok { return Err("样式里没找到描边宽度字段".into()) }
+    let new_blob = crate::iwa::pb_serialize_nodes(&nodes);
+    let new_msg = prost_reflect::DynamicMessage::decode(style_msg.descriptor().clone(), new_blob.as_slice())
+        .map_err(|e| e.to_string())?;
+    *style_msg = new_msg;
+    Ok(())
 }
