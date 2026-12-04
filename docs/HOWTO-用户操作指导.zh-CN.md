@@ -91,7 +91,7 @@ brew install --cask hopper-disassembler
 
 ### 背景
 
-`kn slide … bg-gradient="#FF6B6B,#4ECDC4"` 现在**文件安全但渐变不渲染**——写进去的渐变数据 Keynote 不认。
+`kn slide … bg-gradient="#FF6B6B,#4ECDC4"` **2026-12-05 已修复**：渐变现在正常渲染（左上 `(254,108,108)` 红 → 左下 `(79,204,195)` 青，像素级确认）。修复原因：`slide` 命令改为默认**原地改原样式**（此前复制样式 Keynote 不认）。
 
 需要一份「Keynote 自己设的渐变背景」做对照，看它到底把渐变数据存在哪。
 
@@ -148,7 +148,7 @@ brew install --cask hopper-disassembler
 | `anglegradient.gradientangle` | 4.712（270°） | 缺 | ✅ 补上了 |
 | `color.rgbspace` | `srgb` | 缺 | ✅ 补上了（枚举值 1） |
 
-**但补完后渐变仍然不渲染**——还有别的差异没找到。
+**2026-12-05 已修复**：答案不在补字段，而在「复制样式 Keynote 不认」——`slide` 改为原地改原样式后渐变正常渲染。
 
 **下一步**：
 - 对比 stops 的完整结构（颜色值、fraction）
