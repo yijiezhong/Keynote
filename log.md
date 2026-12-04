@@ -5038,3 +5038,14 @@ stacked-area / scatter / mixed / two-axis / column3d / bar3d 等。
 | `skip … 1 on` | 共处理 1 页 [1]，`check` 引用完整性 OK |
 
 `dup-slide` 复制页正常；`skip` 标记放映跳过正常（读取需用 `slide-props`，没有 `skip-get` 命令）。
+
+## 2026-12-04 19:50 · add-slide 验证（版式名要按主题取）
+
+```
+kn add-slide /tmp/knv-en.key /tmp/knv-as.key "标题与项目符号" --title "新页标题" --body "新页正文"
+→ 共 2 页，第 2 页备注「新页标题」，check 引用完整性 OK
+```
+
+**版式名注意**：`kn new` 建的是 Basic White 主题，版式叫「标题与项目符号」；
+V9 主题的版式才叫「标题项目符号」。传错会报「找不到版式」并列出当前主题的全部版式名
+（这次列了 21 个，正好当成 Basic 主题的版式清单存档）。
