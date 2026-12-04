@@ -1370,3 +1370,16 @@ kn text-style out1.key out2.key slide:1/body --size 50 --color "#007AFF" → 新
 | 对象不存在 | ✅ 显示用法（参数数量不够时优先提示用法） |
 
 **结论**：错误处理清晰（不吞错、给出可操作的提示）。
+
+## 2026-12-05 07:39 · verify 验证（补记，最后一条）
+
+```
+kn verify 标准验证样本.key
+→ segments=1076 objects=1082
+→ document.iwa raw=8165 unwrapped=14904
+→ show_slides=1
+```
+
+**用途**：验证 `.key` 的内部结构（IWA 段数、对象数、document.iwa 的压缩前后大小、页数）。
+
+**至此 151 条命令全部在 log 里有记录。**
