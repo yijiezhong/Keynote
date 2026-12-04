@@ -451,6 +451,40 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 - 正在用 headless Ghidra 12.1.4 + openjdk21 反编译 **TSText**（26MB → 切片 12MB）
 - 踩坑：Ghidra 12.2 要 Java 24+（openjdk21 报 `UseCompactObjectHeaders` 不支持）；12.1.4 可用
 
+#### 四·二十、round 201-210：逆向 Keynote 框架（TSText 成功）
+
+**一、反编译工具链打通（可复用）**
+- `tools/rea/run_headless.sh <框架名>`：一键切片 + Ghidra 12.1.4 + JDK21 反编译
+- 踩坑记录：Ghidra 12.2 要 Java 24+（openjdk21 报 `UseCompactObjectHeaders`）；12.1.4 可用
+- 必须先 `mkdir -p` 输出目录（否则 `Directory not found`）
+
+**二、TSText 反编译成功**
+- 26 MB → lipo 切片 arm64 12 MB
+- **62,015 个函数**，879 秒
+- 清单入库：`tools/rea/out/TSText-funcs.txt`（2.1 MB）
+- 复现：`tools/rea/run_headless.sh TSText`
+
+**三、关键发现：颜色解析逻辑（解释 f7 + f46）**
+
+反编译 `p_characterFillByResolvingWithParagraphStyle:`（TSWPListStyle）：
+
+```objc
+id fill = [self boxedValueForProperty: 0xbb];   // 字符属性优先
+if (fill == nil || fill == NSNull) {
+    fill = [paragraphStyle boxedValueForProperty: 0x30];  // 回退段落样式
+}
+```
+
+- `f7` = 字符属性里的颜色（第一优先级）
+- `f46` = 段落样式回退值
+- **Keynote 要求两者都有合法值**，否则退化到默认色
+- 这也解释了「改预设样式无效」：样式解析是「子样式优先」，改父样式不影响已引用子样式的文本
+
+**四、图例颜色（P1，未完成）**
+- 已实现「新建段落样式 + f5 映射 + preset 更新」，仍不渲染
+- 已加 `add_char_color_copy`（补 f46，必要但不充分）
+- 下一步：反编译图例相关的 color 解析路径（可能不走 `p_characterFillByResolvingWithParagraphStyle`）
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
