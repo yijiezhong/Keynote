@@ -1390,3 +1390,21 @@ kn verify 标准验证样本.key
 |---|---|
 | `types <deck>` | ✅ 对象总数 1082（TSWP.ParagraphStyleArchive 258、TSD.StandinCaptionArchive 152、TST.CellStyleArchive 102、TSWP.StorageArchive 84…） |
 | `text <deck>` | ✅ 按 IWA 文件列出内嵌字符串（`Index/Document.iwa (111 条)`） |
+
+## 2026-12-05 07:50 · A 项完成：set-link 读写不一致修好了
+
+**问题**：`set-link` 写 `DrawableArchive.f1.f4`（super 层的 f4），但 `links` 只读
+`TSWP.HyperlinkFieldArchive`（独立对象）——两个位置完全不同。
+
+**修法**：`inspect2::links` 加**路径 2**——按对象类型算 depth（与 `set_link` 完全相同的 match），
+走 depth 层 `f1`，再读 `f4` 字符串，若是 URL 就记录。
+
+**验证**：
+```
+kn links /tmp/knv-lk2.key → 1222514  URL  https://example.com  共 1 个超链接  ✅
+kn links 图片验证样本.key → 共 0 个超链接（无链接的样本不误报）✅
+cargo test --test link --test shapes → 2 + 5 全过
+```
+
+**注意**：两次失败的原因——第一次是循环变量 `_t` 未改成 `t` 导致编译错，第二次是遍历层数
+写错（现在完全照抄 `set_link` 的 depth 逻辑：Image/Shape/Movie=1，ShapeInfo/TableInfo=3）。

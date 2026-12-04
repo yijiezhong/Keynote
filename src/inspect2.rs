@@ -9,23 +9,50 @@ pub fn links(path: &str, json: bool) -> Result<(), String> {
     let map = write::ident_map(&docs);
     let mut n = 0usize;
     let mut rows = Vec::new();
-    for (id, (_t, b)) in &map {
+    for (id, (t, b)) in &map {
+        // 路径 1：TSWP.HyperlinkFieldArchive（独立链接对象）
         if let Ok(m) = <tswp::HyperlinkFieldArchive as Message>::decode(b.as_slice()) {
             let url = m.url_ref.clone().unwrap_or_default();
-            let ok = url.starts_with("http://")
-                || url.starts_with("https://")
-                || url.starts_with("mailto:")
-                || url.starts_with("?slideid=");
-            if !ok {
+            if is_link_url(&url) {
+                record_link(*id, &url, json, &mut rows, &mut n);
                 continue;
             }
-            let kind = if url.starts_with("?slideid=") { "页内跳转" } else { "URL" };
-            if json {
-                rows.push(serde_json::json!({ "ident": id, "kind": kind, "url": url }));
-            } else {
-                println!("{id:>10}  {kind}  {url}");
+        }
+        // 路径 2：DrawableArchive.hyperlink_url —— set-link 写的就是这里
+        // 2026-12-05 修复：此前 links 只读 HyperlinkFieldArchive，导致 set-link 写入后读不到
+        let name = crate::schema::type_name(*t).unwrap_or("");
+        let depth = match name {
+            "TSD.ImageArchive" | "TSD.ShapeArchive" | "TSD.MovieArchive" => 1usize,
+            "TSWP.ShapeInfoArchive" | "TST.TableInfoArchive" => 3usize,
+            _ => 0usize,
+        };
+        if depth == 0 { continue }
+        let mut cur = b.clone();
+        let mut ok = true;
+        for _ in 0..depth {
+            let Ok(nodes) = crate::iwa::pb_parse_nodes(cur.as_slice()) else { ok = false; break };
+            let mut next = None;
+            for nd in nodes.iter() {
+                if nd.field == 1 {
+                    if let crate::iwa::NodeValue::Bytes(v) = &nd.value { next = Some(v.clone()); break; }
+                }
             }
-            n += 1;
+            match next { Some(v) => cur = v, None => { ok = false; break } }
+        }
+        if !ok { continue }
+        if let Ok(nodes) = crate::iwa::pb_parse_nodes(cur.as_slice()) {
+            for nd in nodes.iter() {
+                if nd.field == 4 {
+                    if let crate::iwa::NodeValue::Bytes(v) = &nd.value {
+                        if let Ok(s) = std::str::from_utf8(v.as_slice()) {
+                            if is_link_url(s) {
+                                record_link(*id, s, json, &mut rows, &mut n);
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
         }
     }
     if json {
@@ -34,6 +61,20 @@ pub fn links(path: &str, json: bool) -> Result<(), String> {
         println!("共 {n} 个超链接");
     }
     Ok(())
+}
+
+fn is_link_url(s: &str) -> bool {
+    s.starts_with("http://") || s.starts_with("https://") || s.starts_with("mailto:") || s.starts_with("?slideid=")
+}
+
+fn record_link(id: u64, url: &str, json: bool, rows: &mut Vec<serde_json::Value>, n: &mut usize) {
+    let kind = if url.starts_with("?slideid=") { "页内跳转" } else { "URL" };
+    if json {
+        rows.push(serde_json::json!({ "ident": id, "kind": kind, "url": url }));
+    } else {
+        println!("{id:>10}  {kind}  {url}");
+    }
+    *n += 1;
 }
 
 pub fn transitions(path: &str, json: bool) -> Result<(), String> {
