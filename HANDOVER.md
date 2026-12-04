@@ -380,6 +380,25 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 
 **测试**：insert-text 回归、text(17)/audit(1)/check(3) 全过
 
+#### 四·十六、round 161-170 增量
+
+**-609 的诊断完结（累计 22 轮，8 条记录）**
+- 修复点精确定位：`style_text` 里「复制段落样式」那段只在 `st.table_para_style` 已有 entries 时执行，
+  `insert-text` 的新文本框没有 entries → 跳过 → 只建字符样式 → shape 的 style 被写字符样式 → -609
+- 修法：给那段 `if let` 补一个 `else` 分支（补建段落样式 + 写 char_properties）
+- 止步原因：需要 `ObjectAttributeTableEntry` 的具体类型名与字段，tswp 生成代码里名字与预期不符
+- 记录链：`ffcf9d7` → `957ac0d` → `b9daf5d` → `bbd761c` → `ef4eafc` → `86e50b0` → `20b6903` → `2b37df6`
+
+**V9 版式覆盖**
+- `金句` / `空白有页码` / `标题 - 居中` 都能用 `kn new --theme V9 --layout` 正确创建
+- 加上之前的 `标题项目符号`（内容页）、`add-slide` 加页、`insert-table`/`insert-chart`，
+  V9 交付流程已覆盖常用页型
+
+**测试覆盖**
+- 81 例定向测试全过：chart(16)/text(17)/image(17)/shapes(4)/slides(5)/table(5)/
+  diff(4)/dump(3)/outline(1)/registry(4)/check(3)/audit(1)/inserttext(1)
+- 今日提交 375 个（仓库总 847）
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
