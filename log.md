@@ -1244,3 +1244,14 @@ git branch --set-upstream-to=nas/main main
 
 **用法**：`set-chart <src> <dst> <图表ident> <行> <列> <新值>`——ident **纯数字**，
 与 `chart-data`（用 `chart:<ident>`）不同。
+
+## 2026-12-05 08:00 · shape-boolean 验证成功
+
+```
+kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 union
+→ 布尔结果 7 个顶点，第二个对象已合并删除
+→ check：引用完整性 OK
+```
+
+**用法**：`shape-boolean <src> <dst> <ref1> <ref2> <union|intersect|subtract|subtract_reverse>`
+——两个 ref 都用**对象路径**（`slide:1/shape/N`）。内部用 swiftc 编译几何运算。
