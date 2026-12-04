@@ -179,6 +179,23 @@
 **环境**
 - rustc shim 故障已恢复（`rustup component add rustc` 后 `cargo build` 直接可用）
 
+#### 四·七、round 54-60 增量
+
+**功能修复**
+- **placeholder 支持**：`columns` / `list` / `tabs` / `dropcap` 现在都接受 `slide:N/body`
+  这类占位符 ref。根因是写回样式引用时对 `KN.PlaceholderArchive` 误用 `style.identifier`，
+  改为 `super.super.style.identifier`（回归测试 `--test text` 17 个）
+- **`gallery-add` 支持图片 ident**：传 `TSD.ImageArchive` 时自动复制模板建 GalleryItem
+  （换 image_data/thumbnail），画廊 2→3 条目，`check` 通过
+
+**验证过的命令**
+- `link` 的 `mailto:` / `exit` / `slide:N` 三种目标读回一致
+- `batch` 批量命令（2 个样本 set-bg 全成功）
+- `image-mask`（遮罩+圆角）、`align --kind shape`（3 个形状左对齐，check 通过）
+
+**legend-color 最终结论**：累计排除 7 组候选，判定由主题色决定，标记「需对照样本」，
+见 `WAITING.md` 第 0 项；不再投入单点试验。
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
