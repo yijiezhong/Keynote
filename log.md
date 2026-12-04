@@ -5082,3 +5082,19 @@ kn move-slide /tmp/knv-as.key out.key 2 1
 
 `tests/slides.rs` 加 `move_slide_reorders_pages`（样本页数 ≥2 时才跑）：
 调 `move-slide` 后校验输出含「移到」，再 `check` 引用完整性。`--test slides` 5 个用例全过。
+
+## 2026-12-04 20:07 · 关键测试复核（move-slide 与 shape 改动后）
+
+| 测试 | 结果 |
+|---|---|
+| `--test chart` | 16 passed（56s，含导出验证） |
+| `--test doc` | 4 passed |
+| `--test slides` | 5 passed（含新增 move-slide） |
+| `--test shapes` | 5 passed |
+
+合计 30 例全过，整体健康。
+
+**title 颜色限制的补充观察**：`slide-props` 显示 slide 样式（1221514）只有背景填充，
+title placeholder 的 `super.super.style` 解析到的是 **StorageArchive**（1221885，文本存储）
+而不是 ShapeStyleArchive——这就是改色无效的直接原因。修复需要改 `style_ref_of`
+对 PlaceholderArchive 的解析（找真正的 ShapeStyleArchive），成本较高，暂列待办。
