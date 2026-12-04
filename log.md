@@ -1276,3 +1276,13 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 
 **要设置任意填充**用 `shape … fill=#RRGGBB`（但它要求「样式里已有颜色块」）。
 两者都不行时，只能 `set-raw` 手动建结构，或在 Keynote 里手工设。
+
+## 2026-12-05 06:55 · media-props / media-set 无法实测（样本无媒体）
+
+**现状**：`tests/samples/` 里 20 个 `.key` 都是图片/表格/图表，**没有视频/音频**。
+
+**用法已确认**：
+- `media-props <deck.key> <ref>`——读媒体属性
+- `media-set <src> <dst> <媒体ident> <新文件>`——替换媒体文件
+
+**结论**：这两个命令需要「带视频/音频的 deck」才能测。**留给用户下次给样本时验**。
