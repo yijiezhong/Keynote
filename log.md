@@ -844,3 +844,13 @@ kn check → 引用完整性 OK
 
 **坑**：`set-color` 的序号**从 1 开始**，`theme-colors` 的输出**从 0 开始**——差 1，
 容易搞错（写 `1` 其实改的是第 0 个颜色）。
+
+## 2026-12-05 16:56 · set-shape-geometry 的适用限制
+
+| 尝试 | 结果 |
+|---|---|
+| `set-shape-geometry … slide:1/image/3 x=200` | ❌ 「页码不是整数」（ref 要是整数页码） |
+| `set-shape-geometry … 1 image/3 x=200` | ❌ 「**暂不支持的形状类型：TSD.ImageArchive**」（只支持形状，不支持图片） |
+
+**用法**：`set-shape-geometry <src> <dst> <页> <路径> [x= y= w= h= angle=]`
+——页码是整数、路径不带前缀，但**只对形状有效**（图片用 `image … x= y=` 那个命令）。
