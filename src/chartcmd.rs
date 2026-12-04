@@ -236,8 +236,25 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
 
-    // labels=on/off → f30；legend=on/off → f20（都是 ChartNonStyleArchive.f10000 的字段）
-    if chart_labels.is_some() || chart_legend.is_some() {
+    // labels=on/off → 每个 ChartSeriesNonStyleArchive 的 f10000.f39（2026-12-04 单字段实验确认：
+    // f39=0 后导出图里数据标签全部消失）。旧 f30 位置无效，已弃用。
+    if let Some(on) = chart_labels {
+        let mut refs: Vec<u64> = Vec::new();
+        collect_refs(new_bytes.as_slice(), &mut refs);
+        for id in refs {
+            let Some((t, _)) = map.get(&id) else { continue };
+            if schema::type_name(*t) != Some("TSCH.ChartSeriesNonStyleArchive") {
+                continue;
+            }
+            let Some((di2, si2, oi2)) = write::find_object(&docs, id, "") else { continue };
+            let orig = docs[di2].segs[si2].objs[oi2].clone();
+            if let Ok(updated) = set_existing_varint(&orig, &[10000, 39], if on { 1 } else { 0 }) {
+                docs[di2].segs[si2].objs[oi2] = updated;
+            }
+        }
+    }
+    // legend=on/off → f20（ChartNonStyleArchive.f10000，已验证有效）
+    if chart_legend.is_some() {
         let nodes = iwa::pb_parse_nodes(new_bytes.as_slice()).unwrap_or_default();
         let mut non_style_ref: Option<u64> = None;
         for n in nodes.iter() {
@@ -270,10 +287,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                 let mut rebuilt = Vec::with_capacity(v.len());
                                 let mut found = false;
                                 for x in inner.iter() {
-                                    if x.field == 30 && chart_labels.is_some() {
-                                        iwa::uvarint_encode(&mut rebuilt, (30 << 3) | 0);
-                                        iwa::uvarint_encode(&mut rebuilt, if chart_labels.unwrap() { 1 } else { 0 });
-                                        found = true;
+                                    if false {
                                     } else if x.field == 20 && chart_legend.is_some() {
                                         // f20 只是「图例覆盖位」，不是渲染开关：
                                         // 写 0、删字段两次实测渲染都不变（2026-12-04）。
@@ -288,10 +302,6 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                             _ => {}
                                         }
                                     }
-                                }
-                                if !found && chart_labels.is_some() {
-                                    iwa::uvarint_encode(&mut rebuilt, (30 << 3) | 0);
-                                    iwa::uvarint_encode(&mut rebuilt, if chart_labels.unwrap() { 1 } else { 0 });
                                 }
                                 // 原来缺失时 legend=on 什么也不做；补上「显式加 f20=1」
                                 if !found && chart_legend == Some(true) {
@@ -1013,4 +1023,40 @@ pub fn delete_chart(src: &str, dst: &str, page: usize, ident: u64) -> Result<(),
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &prost::Message::encode_to_vec(&sa))?;
     println!("第 {page} 页已移除图表 {ident}");
     Ok(())
+}
+
+/// 收集对象字节里所有「5 字节、单节点 f1=ident」的引用，递归。
+fn collect_refs(buf: &[u8], out: &mut Vec<u64>) {
+    let Ok(nodes) = iwa::pb_parse_nodes(buf) else { return };
+    for n in nodes {
+        if let NodeValue::Bytes(z) = &n.value {
+            if let Ok(inner) = iwa::pb_parse_nodes(z) {
+                if inner.len() == 1 && inner[0].field == 1 {
+                    if let NodeValue::Varint(id) = inner[0].value {
+                        out.push(id);
+                    }
+                    continue;
+                }
+            }
+            collect_refs(z, out);
+        }
+    }
+}
+
+/// 改写**已存在**的 varint 字段（路径如 [10000, 39]）。字段不存在时返回 Err。
+fn set_existing_varint(buf: &[u8], path: &[u64], v: u64) -> Result<Vec<u8>, String> {
+    let mut nodes = iwa::pb_parse_nodes(buf)?;
+    let idx = nodes
+        .iter()
+        .position(|n| n.field == path[0])
+        .ok_or_else(|| format!("缺少字段 f{}", path[0]))?;
+    if path.len() == 1 {
+        nodes[idx].value = NodeValue::Varint(v);
+    } else if let NodeValue::Bytes(z) = &nodes[idx].value {
+        let inner = set_existing_varint(z, &path[1..], v)?;
+        nodes[idx].value = NodeValue::Bytes(inner);
+    } else {
+        return Err(format!("f{} 不是子消息", path[0]));
+    }
+    Ok(iwa::pb_serialize_nodes(&nodes))
 }

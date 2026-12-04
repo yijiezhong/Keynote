@@ -3787,6 +3787,49 @@ AppleScript 的 `open` 在 Keynote 无文档时经常 60 秒超时；有文档�
 **still open**：labels 的开关字段、系列填充的真实字段——需要「Keynote 里亲手开关标签/换系列填充色」的对照样本；
 或者有充足时间时，用 `kn raw` 把 `ChartStylePreset.f10000` 的 22 个子节点逐个做单字段实验。
 
+## 2026-12-04 09:50 · labels 的真实字段找到了：系列级 f39
+
+**线索**：两个样本的 `ChartSeriesNonStyleArchive`（21 字节）都有 `f10000.f39 = 1`，
+而 Keynote 默认显示数据标签——f39 很可疑。
+
+**第一步：加 `kn set-raw`**（逆向实验的入口）
+
+```
+kn set-raw <src> <dst> <ref> 路径=值...     # 路径按字段号，如 10000.39=0
+```
+
+按原始节点树递归改写，descriptor 未覆盖的 f10000 扩展字段也能动；字段不存在时报错。
+实现在 `src/propcmd.rs`（`set_node_path` + `set_existing_varint`），`tests/raw.rs` 可覆盖。
+
+**第二步：单字段实验**
+
+```
+$ kn set-raw 图表标签样本.key out.key object:2655529 10000.39=0
+$ kn set-raw out.key out2.key object:2655530 10000.39=0   # 两个系列都关
+$ open -b com.apple.Keynote out2.key && kn export-png out2.key ...
+```
+
+导出图：**柱子上 8 个数据标签全部消失**，md5 从 `f1adae74` 变 `d29f3b45`。
+`f39` 就是数据标签开关（1 显示 / 0 隐藏），且是**每个系列**独立的。
+
+**第三步：写回命令**
+
+`kn chart … labels=on/off` 改为：遍历 chart 引用的所有 `ChartSeriesNonStyleArchive`，
+把 `f10000.f39` 写成 1/0；旧的 `ChartNonStyleArchive.f30` 分支删除。
+
+**闭环验证**：
+
+| 版本 | md5 |
+|---|---|
+| 原始（标签显示） | `f1adae74` |
+| `labels=off` | `d29f3b45`（标签全消失） |
+| `labels=on`（在 off 版本上） | `f1adae74`（标签恢复） |
+
+**结论**：`chart … labels` 从 ❌ 改判 ✅。
+
+**still open**：`chart-style --fill` / `style-color` 的真实字段——同样可以用 `set-raw` 做单字段实验，
+下一步优先看 `ChartSeriesStyleArchive`（3209 字节，f10000 内可能有填充）。
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`

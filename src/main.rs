@@ -82,6 +82,7 @@ fn usage() {
   kn refs   <deck.key> [--kind K] [--page N] [--json]  列出可寻址对象
   kn props  <deck.key> <ref> [--all]        对象全部字段（JSON）
   kn raw    <deck.key> <ref>                对象原始 protobuf 字段树（逆向用）
+  kn set-raw <src> <dst> <ref> 路径=值...     按原始字段树写（如 10000.39=0，逆向实验用）
   kn get    <deck.key> <ref> <path>        读单个字段
   kn set    <src> <dst> <ref> <path=值>... 写字段（自动自检）
   kn check  <deck.key> [-v] [--strict] [--json]  对象可解码性 + 引用完整性
@@ -888,6 +889,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let p = args.get(1).ok_or("缺少文件")?;
             let r = args.get(2).ok_or("缺少对象 ref")?;
             propcmd::raw(p, r).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("set-raw") => {
+            if args.len() < 5 {
+                eprintln!("用法: kn set-raw <src> <dst> <ref> <字段路径>=值...（如 10000.39=0）");
+                std::process::exit(2);
+            }
+            propcmd::set_raw(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("get") => {

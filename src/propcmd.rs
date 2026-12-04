@@ -141,3 +141,57 @@ fn dump_nodes(buf: &[u8], depth: usize) {
         }
     }
 }
+
+/// `kn set-raw <src> <dst> <ref> <字段路径>=值...`
+///
+/// 按原始节点树写任意字段（如 `10000.39=0`），descriptor 未覆盖的 f10000
+/// 扩展字段也能改——这是逆向时做单字段实验的入口。
+pub fn set_raw(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<(), String> {
+    let (docs, map) = open(src)?;
+    let ident = resolve_ident(&map, ref_str)?;
+    let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到对象")?;
+    let mut bytes = docs[di].segs[si].objs[oi].clone();
+    for pair in pairs {
+        let (path, value) = pair
+            .split_once('=')
+            .ok_or_else(|| format!("参数应为 路径=值：{pair}"))?;
+        let fields: Vec<u64> = path
+            .split('.')
+            .map(|s| s.trim().parse::<u64>().map_err(|_| format!("路径段不是字段号：{s}")))
+            .collect::<Result<_, _>>()?;
+        if fields.is_empty() {
+            return Err("字段路径为空".into());
+        }
+        bytes = set_node_path(&bytes, &fields, value.trim())?;
+    }
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &bytes)?;
+    println!("已写出 {dst}（{ref_str} 的原始字段已更新）");
+    Ok(())
+}
+
+fn set_node_path(buf: &[u8], path: &[u64], value: &str) -> Result<Vec<u8>, String> {
+    let nodes = crate::iwa::pb_parse_nodes(buf)?;
+    let mut out = Vec::with_capacity(nodes.len());
+    let mut hit = false;
+    for mut n in nodes {
+        if n.field == path[0] {
+            if path.len() == 1 {
+                let v: u64 = match value {
+                    "true" => 1,
+                    "false" => 0,
+                    other => other.parse().map_err(|_| format!("值不是数字：{other}"))?,
+                };
+                n.value = crate::iwa::NodeValue::Varint(v);
+                hit = true;
+            } else if let crate::iwa::NodeValue::Bytes(z) = &n.value {
+                n.value = crate::iwa::NodeValue::Bytes(set_node_path(z, &path[1..], value)?);
+                hit = true;
+            }
+        }
+        out.push(n);
+    }
+    if !hit {
+        return Err(format!("字段路径不存在：f{}", path[0]));
+    }
+    Ok(crate::iwa::pb_serialize_nodes(&out))
+}
