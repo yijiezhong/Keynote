@@ -143,6 +143,17 @@
   round 19 跑 `rustup component add rustc` 后恢复正常，`cargo build --release` 直接可用。
   若复现，临时绕过：`RUSTC="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustc" cargo build --release`
 
+#### 四·五、验证规则（用户 2026-12-04 明确要求）
+
+**不要跑全量测试**（`cargo test --release` 整套）。改动后只跑与改动相关的定向用例：
+
+- 改 chart → `cargo test --release --test chart`
+- 改 raw/set-raw → `--test raw`
+- 改 refs/media → `--test media_refs`
+- 纯文档改动 → 不跑测试
+
+需要确认整体状态时，看 `git log` 与最近的定向测试结果即可，不要为「全绿」跑全量。
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
