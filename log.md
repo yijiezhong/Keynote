@@ -4145,3 +4145,17 @@ round 10 记的 `RUSTC=…` 绕过方式仍作为备选保留。
 
 注意 `slide` 的显隐写在新建的 SlideStyleArchive 上（ident 会变），不是 SlideArchive 本身；
 读回要用命令输出的新 ident。
+
+## 2026-12-04 15:30 · 发现 check 与 verify 的对象计数口径不一致
+
+```
+$ kn check 实战项目管理V4.key
+对象 4660 个，可解码 4414 个        # 4660 其实是 segment 数
+
+$ kn verify 实战项目管理V4.key
+segments=4660 objects=4670          # 对象真实数 4670
+```
+
+`audit` 也报「对象：4670」。所以 `check` 把 **segments 数**当成「对象数」打印，
+比真实对象数少 10。属于文案/口径问题（不影响检查结果），下一轮改：
+check 输出改为「段 4660 / 对象 4670」，或直接用 objects 计数。
