@@ -485,6 +485,35 @@ if (fill == nil || fill == NSNull) {
 - 已加 `add_char_color_copy`（补 f46，必要但不充分）
 - 下一步：反编译图例相关的 color 解析路径（可能不走 `p_characterFillByResolvingWithParagraphStyle`）
 
+#### 四·二十一、round 211-220：背景三件套验证 + 文档清理
+
+**一、幻灯片背景全部验证通过**
+| 命令 | 结果 |
+|---|---|
+| `slide … bg` | ✅ 像素 `(245,245,247)` |
+| `slide … bg-gradient` | ✅ 左上 `(254,108,108)` → 左下 `(79,204,195)` |
+| `slide … bg-image` | ✅ 整页蓝 `(70,130,200)`，文字正常 |
+
+**根因**：`slide` 改「原地改原样式」后三种背景全通（此前「渐变不渲染」是同一个坑）。
+
+**二、表格与文字验证**
+- `table … header-rows/row-height/banded-rows/banded-fill` 全生效（斑马纹 41,384 像素）
+- V9 上 `set-text-color`（标题红 3,425）+ `text-style`（正文蓝 44pt，20,188 像素）都生效
+
+**三、新发现的两个问题（已记录，未修）**
+1. **`chart … title` 只支持开关不能设文字**：`title=on/off` 改 `ChartNonStyleArchive.f10000.f21`（可见性），
+   而 `title="销售数据"` 被当成 bool 解析成 false；`ChartNonStyleArchive` 里**没有标题文字字段**，位置待查
+2. **`table-cond-rules` 读不到 `table-cond` 写入的规则**：写入端与读取端存储位置不一致
+
+**四、逆向进展**
+- TSDrawables 反编译成功：**67,777 函数**（累计三框架 201,723）
+- TSTables（25 MB 切片）正在分析中
+
+**五、文档清理**
+- 删掉 `verification-status` 里 stroke 的矛盾旧记录
+- 更新 `HOWTO`/`verification-status` 的渐变结论（从"不渲染"改为"已修复"）
+- `AppleKeynoteFormatReport.md` 补充：字符样式方案**仍然有效**（1730 品红像素实测）
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
