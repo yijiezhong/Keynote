@@ -115,3 +115,17 @@ if (self->_definedDefaultLabelParagraphStyleIndex == 1) { ... TSSSpecIntegerArch
 
 **方法**：在清单里 grep 关键字 → 找到函数地址 → 用 `DumpDecomp.java` 反编译那 1-2 个函数 → 读伪代码。
 单次操作 2-3 分钟（程序已导入的情况下）。
+
+## 六、补充：小框架批量逆向（2026-12-05 追加）
+
+| 框架 | 大小 | 函数数 | 状态 |
+|---|---|---|---|
+| **TSStyles** | 2.5 MB | **6,666** | ✅ |
+| **EquationKit** | 2.4 MB | **3,166** | ✅ |
+| **TSAccessibility** | 462 KB | **916** | ✅ |
+| TSCalculationEngine | 117 KB | 1 | ❌ 导入失败（待查） |
+| TSUtility | 14 MB | 1 | ❌ 导入失败（待查） |
+
+**十个框架累计：632,700 个函数符号**
+
+（TSCalculationEngine / TSUtility 的失败原因未查——可能是 fat binary 结构差异或需要不同架构切片）
