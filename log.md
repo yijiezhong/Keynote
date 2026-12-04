@@ -688,3 +688,13 @@ kn ungroup /tmp/knv-grp.key out.key 1 group/3
 
 **用法**：`image-info` 的 ident 要**纯数字**（传路径会报「ident 不是整数」）；
 `link-get` 的 ref 用**对象路径**（`slide:1/title`）。
+
+## 2026-12-05 11:41 · image-props / object-props 验证
+
+| 命令 | 结果 |
+|---|---|
+| `image-props <deck> slide:1/image/3` | ✅ 结构化 JSON（`data.identifier=4600`…） |
+| `object-props <deck> slide:1/title` | ✅ 对象属性（用**对象路径**，数字 ident 会报「无法解析 ref」） |
+
+**注意**：`image-props` 用**路径**，`object-props` 也用**路径**，
+但 `image-info` 要**数字 ident**——三个命令的 ref 格式不一致，容易踩。
