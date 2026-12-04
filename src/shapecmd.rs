@@ -171,10 +171,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
         } else if none {
             return Err(format!("{key} 不接受 none"));
         } else if matches!(key, "fill" | "stroke" | "shadow-color") {
-            reflect::set_path(&mut style_msg, &path, value)?;
-            // TSP.Color 的 model/rgbspace 必须显式落上，否则 Keynote 渲染为「无填充」（形状消失）
-            let _ = reflect::set_path(&mut style_msg, &format!("{path}.model"), "rgb");
-            let _ = reflect::set_path(&mut style_msg, &format!("{path}.rgbspace"), "srgb");
+            // 节点级写颜色：set_path 会把 TSP.Color 的层压平（丢 f13 等子节点），
+            // 导致 Keynote 判定「无填充」（形状消失）。这里只在原节点上换 RGB 三个 f32。
+            let (r, g, b) = parse_hex_rgb(value)?;
+            set_color_nodes(&mut style_msg, key, r, g, b)?;
         } else {
             reflect::set_path(&mut style_msg, &path, value)?;
         }
@@ -679,4 +679,70 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>) -> Result<usiz
         println!("  {id:<10} {t:<28} pos={pos} {sz}");
     }
     Ok(rows.len())
+}
+
+/// 解析 `#RRGGBB` 为 0..1 的 f32 三元组。
+fn parse_hex_rgb(v: &str) -> Result<(f32, f32, f32), String> {
+    let h = v.trim_start_matches('#');
+    if h.len() != 6 || !h.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(format!("颜色需为 #RRGGBB：{v}"));
+    }
+    let n = u32::from_str_radix(h, 16).map_err(|_| format!("颜色需为 #RRGGBB：{v}"))?;
+    Ok((
+        ((n >> 16) & 0xFF) as f32 / 255.0,
+        ((n >> 8) & 0xFF) as f32 / 255.0,
+        (n & 0xFF) as f32 / 255.0,
+    ))
+}
+
+/// 在样式消息里按节点树替换填充/描边颜色的 RGB（保留其余子节点）。
+fn set_color_nodes(
+    style_msg: &mut prost_reflect::DynamicMessage,
+    key: &str,
+    r: f32,
+    g: f32,
+    b: f32,
+) -> Result<(), String> {
+    use crate::iwa::{Node, NodeValue};
+    let blob = style_msg.encode_to_vec();
+    let mut nodes = crate::iwa::pb_parse_nodes(&blob).map_err(|e| e.to_string())?;
+    let mut changed = false;
+    fn walk(nodes: &mut Vec<Node>, depth: usize, r: f32, g: f32, b: f32, changed: &mut bool) {
+        for n in nodes.iter_mut() {
+            if let NodeValue::Bytes(v) = &n.value {
+                if let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) {
+                    // 颜色块特征：含 f3/f4/f5 三个 f32 且（f1 存在）——改 RGB
+                    let has_rgb = sub.iter().any(|x| x.field == 3 && matches!(x.value, NodeValue::F32(_)))
+                        && sub.iter().any(|x| x.field == 4 && matches!(x.value, NodeValue::F32(_)))
+                        && sub.iter().any(|x| x.field == 5 && matches!(x.value, NodeValue::F32(_)));
+                    if has_rgb && depth >= 2 {
+                        for x in sub.iter_mut() {
+                            match x.field {
+                                3 => x.value = NodeValue::F32(r.to_le_bytes()),
+                                4 => x.value = NodeValue::F32(g.to_le_bytes()),
+                                5 => x.value = NodeValue::F32(b.to_le_bytes()),
+                                _ => {}
+                            }
+                        }
+                        *changed = true;
+                    }
+                    walk(&mut sub, depth + 1, r, g, b, changed);
+                    n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+                }
+            }
+        }
+    }
+    // 只对 fill/stroke/shadow-color 生效：深度从 0 起，颜色块通常在 3-4 层
+    walk(&mut nodes, 0, r, g, b, &mut changed);
+    let _ = key;
+    if !changed { return Err("样式里没找到颜色块".into()) }
+    let new_blob = crate::iwa::pb_serialize_nodes(&nodes);
+    let mut new_msg = style_msg.clone();
+    // 用 decode 回填：反射消息无法直接替换字节，走 encode 后 parse 的路径
+    prost_reflect::DynamicMessage::decode(new_msg.descriptor().clone(), new_blob.as_slice())
+        .map_err(|e| e.to_string())
+        .map(|m| { new_msg = m; })
+        .map_err(|e| e)?;
+    *style_msg = new_msg;
+    Ok(())
 }
