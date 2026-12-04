@@ -5448,3 +5448,25 @@ slide:1/shape/3 顶层 f2 = {f1: 1220814}
 
 **下一步**：查 text-style 创建新样式对象的方式（`append_object` 的类型 id、blob 结构），
 对照一个**Keynote 自己创建的**字符样式看差异。**不要再怀疑 set_path**（那条路是对的）。
+
+## 2026-12-04 20:26 · -609 的根因：text-style 创建的是「字符样式」而非「段落样式」
+
+**对照**：
+
+```
+新样式（text-style 创建）：TSWP.CharacterStyleArchive  82 字节
+  f1 (41) = { f1: "kn ... 7031179", f3: {f1: 1611307}, f4: 1, f5: {f1: 3843} }
+  f11 (35) = { f1: 1, f3: f32 60（字号）, f6: 0, f7: 颜色块... }
+
+干净的段落样式（Keynote 自己的）：TSWP.ShapeStyleArchive（不是同一个东西）
+  f1 (167) = { f1: {f2: "shape-0-shapestyle", f5: {f1: 1222101}}, f10: 14, f11: ... }
+```
+
+**结论**：`text-style` 给文本框创建的是 **CharacterStyleArchive**（字符样式）。
+字符样式必须被某个**段落样式**引用才能生效；单独挂在 shape 的 style 字段上，
+Keynote 判定为无效结构 → 打不开（-609）。
+
+（body 改色之所以能工作，是走 `ParagraphStyleArchive` 的 `f11` 字符属性那条路，不是创建字符样式。）
+
+**修法方向**：`text-style` 对 shape 应该改**已有的段落样式**（像 body 那样），
+而不是新建 CharacterStyleArchive。
