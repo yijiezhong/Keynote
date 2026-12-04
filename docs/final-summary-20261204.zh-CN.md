@@ -158,3 +158,46 @@ kn export-png deck4.key /tmp/out 100 --pages 1
 
 shapes/slides/table/image/text 共 48 例全过；e2e 3 passed（2 个 GUI 用例忽略）。
 
+
+
+## 第四阶段：2026-12-05 凌晨（文字颜色与描边双双修复 + 逆向突破）
+
+### 一、文字颜色/字号（body + title）——多年悬案的答案
+
+**根因**：Keynote 只认「**新建段落样式**」，且 `char_properties` 必须**同时写 `f7` 和 `f46`**。
+
+完整机制：
+1. 新建 `TSWP.ParagraphStyleArchive`（parent = 原样式、**不设名字**）
+2. `f11.f7` = 颜色块；`f11.f46` = **同一颜色的副本**（缺了不渲染）
+3. 样式表加 `f5` 映射：`{f1: {f1:旧}, f2: {f1:新}}`
+4. storage 的 `table_para_style` 指向新样式
+
+**验证**：body 红 721 像素、title 红 264 像素、正文 60pt 加粗目检通过。
+
+**反编译印证**（TSText）：`p_characterFillByResolvingWithParagraphStyle:` 显示
+「字符属性（0xbb）优先，回退段落样式（0x30）」——所以两个颜色块都要有值。
+
+### 二、形状描边
+
+**字段**：`ShapeStyleArchive.f1.f11.f2`（f1 = 颜色块、f2 = 宽度、f5 = 线型、f6 = 虚线）。
+**关键**：`f6.f1` 必须是 **1**（`set_stroke_width_nodes` 会改成 2，导致不渲染）。
+
+**验证**：红描边 20pt（红 13,580 像素）。
+
+### 三、逆向突破
+
+| 框架 | 函数数 | 耗时 | 清单 |
+|---|---|---|---|
+| TSText（12 MB 切片） | **62,015** | 879 秒 | `tools/rea/out/TSText-funcs.txt` |
+| TSCharts（15 MB 切片） | **71,931** | ~1.5 小时 | `tools/rea/out/TSCharts-funcs.txt` |
+
+**工具链**：`tools/rea/run_headless.sh <框架名>` 一键反编译（Ghidra 12.1.4 + JDK 21）。
+
+**推翻的旧结论**：
+- ❌ 「title 颜色由主题决定，改不了」→ ✅ 可以改（新建段落样式）
+- ❌ 「TSCharts 卡死无法反编译」→ ✅ 可以（同版本，关键是 lipo 切片 + 等待）
+
+### 四、仍未完成
+
+- 图例文字颜色：机制确认（preset 的 paragraphStyles + 新建样式），实现后仍不渲染待查
+- 表格单元格字色：机制同 body/title（差异在 DocumentStylesheet），实现待做
