@@ -196,6 +196,28 @@
 **legend-color 最终结论**：累计排除 7 组候选，判定由主题色决定，标记「需对照样本」，
 见 `WAITING.md` 第 0 项；不再投入单点试验。
 
+#### 四·八、反编译项目（2026-12-04 起）
+
+**目标**：反编译 Keynote 各子模块，用真实语义替代黑盒试错。
+
+**进展**
+- 建立工作区 `docs/rea-keynote-modules.zh-CN.md`（框架清单、流程、成果）
+- 提取切片：`tools/rea/thin/TSCharts-arm64`（15 MB）、`TSPersistence-arm64`（5.2 MB）
+- REA 两条路不通：Ghidra 的 `binary_overview` 在 15 MB 上超时；Hopper 缺 Automation 授权
+- **Ghidra headless 打通**：TSPersistence 分析 **356 秒**完成，导出 **23686 个函数**，
+  按名字反编译输出可读 C++
+- 可复用脚本：`tools/rea/ghidra_scripts/DumpFuncs.java` / `DumpDecomp.java`（Ghidra 自动编译）
+- 新增命令 `kn field-map`：字段映射表做成命令（`docs/kn-field-map.zh-CN.md` 的机读版）
+
+**问题记录**
+- TSCharts（15 MB）首次 headless 分析卡住（RSS 2 MB 不增长），已改用独立项目目录重跑
+- 内置脚本不能用于 headless（`askFile`/`askChoice` 需要 GUI）
+
+**下一步**
+1. TSCharts 分析完成后反编译 `p_paragraphStyleWithShadow`、`TSCHLegendNonStyle loadFromUnarchiver:`
+2. TSPersistence 的 `fieldPath` 规则整理成「字段号分配」说明
+3. 结论写回 `field-map` 与 `legend-color` 实现
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
