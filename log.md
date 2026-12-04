@@ -5638,3 +5638,28 @@ text-style → style_text → 建 CharacterStyleArchive → 写进 ShapeInfoArch
 
 说明 V9 的版式名与 `kn new --layout` 的匹配逻辑正确，交付流程可覆盖金句页、
 空白页（带页码）、居中标题页等常用页型。
+
+## 2026-12-04 21:03 · -609 修复：类型已找到，但 prost/reflect 混用让改动反复失败
+
+**关键类型找到了**（`target/.../tswp.rs`）：
+
+```rust
+pub struct ObjectAttribute {
+    pub character_index: u32,   // required, tag 1
+    pub object: Option<tsp::Reference>,  // optional, tag 2
+}
+// 挂在 ObjectAttributeTable.entries
+```
+
+**但修复代码卡在两处**：
+1. `ParagraphStyleArchive` 是 prost 类型，`reflect::set_path` 只接受 `DynamicMessage`——
+   要先 `DynamicMessage::new(descriptor)` 写完再 decode 回去
+2. 我的两处 `old` 匹配都命中了 `style_para`（它的结尾与 `style_text` 相同），
+   导致 `para_for_shape` 出现在错误作用域
+
+**已回退**（`git checkout src/textcmd.rs`），编译干净。
+
+**下一步（15 分钟可完成）**：
+1. 用 `prost_reflect::DynamicMessage::new(ParagraphStyleArchive::default().descriptor())`
+2. 反射写 char_properties → encode → `ParagraphStyleArchive::decode`
+3. 在 `style_text` 里用**唯一上下文**定位插入点（如 `apply_range(tbl, start, end, new_id, text_len);` 之后）
