@@ -4391,3 +4391,18 @@ C 档记录「样本里没有可加的 GalleryItem」。
 
 **验证**：`gallery-add 画廊样本.key out.key 2655892 2652149` → 2→3 条目（新 #2655957），
 `check` 引用完整性 OK；`--test gallery` 3 个用例全过。
+
+## 2026-12-04 18:32 · batch 批量命令验证
+
+```
+$ kn batch /tmp/knv-bi /tmp/knv-bo set-bg 1 "#EEEEEE"
+第 1 页背景样式 1221514 → #EEEEEE
+✅ 标准验证样本.key
+第 1 页背景样式 2652159 → #EEEEEE
+✅ 画廊样本.key
+
+共 2 个文件：成功 2，失败 0
+```
+
+`kn batch` 对目录里每个 `.key` 执行 `<子命令> <src> <dst> <参数…>`，逐文件报成功/失败，
+最后汇总。适合批量改背景、跳过页、改转场等。
