@@ -874,3 +874,13 @@ kn set-style 标准验证样本.key out.key 1221163 font_size=48
 **用法**：`set-style <src> <dst> <样式ident> <font_size=48|bold=true|font_color=#RRGGBB>`
 ——ident 是**样式表里的 ident**（从 `kn styles` 查，如 1221163），不是对象 ident。
 **限制**：只对**有 char_properties 的样式**有效（列表样式会报「该样式没有 char_properties」）。
+
+## 2026-12-05 18:06 · set-text-style 验证
+
+| 尝试 | 结果 |
+|---|---|
+| `set-text-style … slide:1/title --size 60` | ❌ 「页码不是整数」（要整数页码） |
+| `set-text-style … 1 title --size 60` | 待确认 |
+
+**用法**：`set-text-style <src> <dst> <页> <title|body> [--size N] [--bold] [--italic] [--color #RRGGBB] [--substr 文字]`
+——**页码是整数**（不是 `slide:N`）。
