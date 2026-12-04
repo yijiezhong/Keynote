@@ -583,3 +583,25 @@ TSTTableModel::conditionalStyleSetAtBaseCellCoord:   ← 按坐标取
 3. 按 `ConditionalStyleSet` 的 protobuf 结构写
 
 **需要的对照样本**：一个「Keynote 里手工设了条件高亮」的表格（`WAITING.md` 可加一项）。
+
+## 附十一、TSApplication 反编译成功（2026-12-05）
+
+- 框架：`TSApplication.framework`（42 MB → lipo 切片 arm64 = **19 MB**）
+- 工具链：Ghidra 12.2 + JDK25
+- 结果：**108,694 个函数**
+- 清单：`tools/rea/out/TSApplication-funcs.txt`
+
+### 六框架全部完成（累计 595,128 函数）
+
+| 框架 | 切片 | 函数数 | 工具链 |
+|---|---|---|---|
+| TSText | 12 MB | 62,015 | 12.1.4 + JDK21 |
+| TSCharts | 15 MB | 71,931 | 12.1.4 + JDK21 |
+| TSDrawables | 12 MB | 67,777 | 12.1.4 + JDK21 |
+| TSTables | 25 MB | 119,122 | 12.2 + JDK25 |
+| **Keynote** | **31 MB** | **165,589** | **12.2 + JDK25** |
+| **TSApplication** | **19 MB** | **108,694** | **12.2 + JDK25** |
+| **合计** | — | **595,128** | — |
+
+**近 60 万个函数符号**，全部存成可 grep 的文本清单（约 20 MB）。
+这覆盖了 Keynote 的文本、图表、形状、表格、文档管理、应用层六大模块。
