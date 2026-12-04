@@ -514,6 +514,33 @@ if (fill == nil || fill == NSNull) {
 - 更新 `HOWTO`/`verification-status` 的渐变结论（从"不渲染"改为"已修复"）
 - `AppleKeynoteFormatReport.md` 补充：字符样式方案**仍然有效**（1730 品红像素实测）
 
+#### 四·二十二、round 221-230：工具链升级（Java 25 + Ghidra 12.2）
+
+**一、装了 openjdk@25**
+- 位置：`/opt/homebrew/opt/openjdk@25`
+- 原因：**Ghidra 12.2 需要 Java 24+**（用 openjdk21 会报 `UseCompactObjectHeaders`）
+- 命令：`brew install openjdk@25`（用户长期授权，直接装）
+
+**二、Ghidra 版本矩阵（已实测）**
+| Ghidra | JDK | 状态 |
+|---|---|---|
+| 12.1.4 | 21 | ✅ 稳定（TSText 62K / TSCharts 72K / TSDrawables 68K 都是它跑的） |
+| 12.2 | 21 | ❌ `UseCompactObjectHeaders` |
+| **12.2** | **25** | ✅ 可用（正在跑 25 MB 的 TSTables） |
+
+**三、`run_headless.sh` 升级**
+- 默认仍用 12.1.4 + JDK21（稳）
+- `GHIDRA_VER=12.2 ./run_headless.sh TSTables` → 用 12.2 + JDK25（大文件）
+
+**四、TSTables 状态**
+- 12.1.4 + JDK21 跑到 3.5 小时卡死（CPU 降到 1.1%）
+- 12.2 + JDK25 重跑中
+
+**五、已知的逆向边界**
+- 25 MB 以上 mach-o 在 12.1.4 上不可靠（3.5 小时卡死）
+- 12-15 MB 是舒适区（1-1.5 小时）
+- 三个已完成的框架合计 **201,723 函数**
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
