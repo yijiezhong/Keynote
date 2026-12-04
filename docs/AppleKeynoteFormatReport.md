@@ -638,6 +638,17 @@ TSWP.ShapeInfoArchive
 | 写 `character_index == len(text)` 的闭合项 | 整条 char_style 被丢弃 | 只写 `{0, 样式}`，让区间延续到末尾 |
 | 只复制本层 `char_properties` | 文本框不渲染（段落样式常常只带 `font_size`，字体/颜色在父样式） | 沿 `super.parent` 链合并整条继承链的属性再覆盖颜色 |
 
+> **2026-12-05 补充**：上面这套**字符样式方案仍然有效**（实测 1730 品红像素）。
+> 当前 `kn` 的 `text-style` / `set-text-color` 走的是**另一条路**——新建**段落样式**
+> （parent=原样式、`char_properties` 写 `f7` **+ `f46`**）+ 样式表 `f5` 映射 + storage 指向，
+> 实测 body 红 721、title 红 264 像素。两条路都能生效，区别：
+> - 字符样式方案：精细控制到「某段文字」（需 `super.name` + 登记 `styles` + 闭合项处理）
+> - 段落样式方案：整个段落统一（当前 kn 主用），无需字符区间管理
+>
+> **关键补充**：段落样式方案的 `char_properties` 必须**同时写 `f7` 和 `f46`**（两个颜色块），
+> 从 TSText 反编译的 `p_characterFillByResolvingWithParagraphStyle:` 可见：
+> 字符属性（`0xbb`）优先、回退段落样式（`0x30`），两者都有值才渲染。
+
 **文本框（text item）同样支持**：`which` 除了 `title`/`body`，还可以写 drawable 路径
 （`2`、群组内 `3/1`）。真实文件里 53 处带色字符样式**全部挂在 ShapeInfo（文本框）上**，
 说明字符级颜色本来就是给文本框用的：
