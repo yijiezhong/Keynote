@@ -3982,6 +3982,14 @@ md5 `f1adae74` → `e2200229`。字段 `ChartSeriesStyleArchive.f10000.f19`，**
 f10000.f2 指向的段落样式**以外**的字符样式决定；也可以用「大范围改色 + 二分」法：
 把 ChartStyleArchive.f10000 下所有 29 字节颜色块一次改红，看哪个影响图例。
 
+## 2026-12-04 12:20 · chart-axis --color 复核有效
+
+`chart-axis 图表标签样本.key out.key chart:2655295 value --color "#FF0000"`
+→ 导出图里水平网格线（100/75/50/25）**变红**，md5 `f1adae74` → `08054b79`。
+
+写入位置是 `ChartAxisStyleArchive.f10000` 里的颜色块（f17/f23…，每块 86 字节、首子节点是 29 字节颜色）。
+这条之前的 A 档记录是**对的**（这次在干净导出流程下复核通过）。
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`
