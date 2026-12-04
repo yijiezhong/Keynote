@@ -4889,3 +4889,12 @@ kn table-cond … object:7031029 1 1 off   → R1C1 条件高亮标记 = off，c
 
 **决定**：stroke 停止深挖（5 轮成本已高），列为已知限制。代码保留（宽度写入结构正确，
 将来找到渲染条件时可直接用）。**fill 已完全修好**，不影响主要用例。
+
+## 2026-12-04 21:50 · zorder back/front 验证
+
+```
+kn zorder … slide:1/shape/3 back   → 层级已调整，check 引用完整性 OK
+kn zorder … slide:1/shape/3 front  → 层级已调整
+```
+
+`zorder` 两个方向都正常（front 之前验过，back 本轮补齐）。
