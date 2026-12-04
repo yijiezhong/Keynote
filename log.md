@@ -4561,3 +4561,14 @@ TSPersistence（5.2 MB）是上限附近。大二进制的反编译需要更强�
 
 `table-format … 1 1 percent` → 导出裁剪图里 R1C1 显示 **`200%`**（原值 2）。
 A 档记录正确，`currency` 与 `percent` 两条都在干净导出下复核通过。
+
+## 2026-12-04 19:11 · table-format date 复核有效（含纪元说明）
+
+- `table-format … 1 1 date`（文本格「项目」）→ 写入成功但显示不变（文本不转日期）
+- `table-format … 2 2 date --date-format y/M/d`（数值格 2）→ 显示 **`2001/1/1`**
+
+**关键**：Keynote 的日期以 **2001-01-01 为纪元**（Apple 的 CFAbsoluteTime），
+单元格数值 2 显示为 2001/1/1。写日期格式时数值会被解释成「2001 纪元秒」，
+不是 Unix 纪元——这点容易搞错。
+
+`currency` / `percent` / `date` 三种格式都在干净导出下复核通过。
