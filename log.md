@@ -1093,3 +1093,21 @@ kn del-table 表格样本1.key out.key 1 7031029
 **影响**：多表格页面会删错表格。**需要修**（或至少在文档里标注）。
 
 **同类命令 `del-image` / `del-chart` 需单独验证是否也有此问题。**
+
+## 2026-12-05 22:32 · 修正：del-table 不是 bug（TableModel → TableInfo 自动转换）
+
+**上一段记录（22:46）是误判**。看源码 `tablecmd::delete_table`（977-1002 行）：
+
+```rust
+// 若传的是 TableModelArchive 的 ident，自动换成引用它的 TableInfoArchive
+let ident = if type_name(ident) == "TST.TableModelArchive" {
+    // 找引用该 model 的 TableInfoArchive
+} else { ident };
+...
+sa.owned_drawables.retain(|r| r.identifier != ident);
+```
+
+**所以**：传 `7031029`（TableModel）→ 自动换成 `7031026`（TableInfo）→ 删除 TableInfo 的引用。
+**这是正确设计**，不是忽略参数。
+
+**给用户的价值**：`del-table` 可以两种 ident 都传（TableModel 或 TableInfo），会自动归一。
