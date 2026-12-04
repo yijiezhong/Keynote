@@ -5049,3 +5049,10 @@ kn add-slide /tmp/knv-en.key /tmp/knv-as.key "标题与项目符号" --title "�
 **版式名注意**：`kn new` 建的是 Basic White 主题，版式叫「标题与项目符号」；
 V9 主题的版式才叫「标题项目符号」。传错会报「找不到版式」并列出当前主题的全部版式名
 （这次列了 21 个，正好当成 Basic 主题的版式清单存档）。
+
+## 2026-12-04 19:48 · change-layout 验证
+
+`change-layout /tmp/knv-as.key out.key 2 "空白"` → 第 2 页换成「空白」版式，
+文本已迁移，对象数 3 → **0**（空白版式无占位符），`check` 引用完整性 OK。
+
+**注意**：`kn` 没有 `move-slide`（页序调整需 del+add 组合）。
