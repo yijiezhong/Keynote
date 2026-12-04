@@ -8,7 +8,7 @@ use crate::{object, reflect, schema, write};
 pub fn build_apply(src: &str, dst: &str, build_id: u64, pairs: &[String]) -> Result<(), String> {
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
-    let (t, b) = map.get(&build_id).ok_or("找不到构建块")?;
+    let (t, _b) = map.get(&build_id).ok_or("找不到构建块")?;
     if schema::type_name(*t) != Some("KN.BuildArchive") {
         return Err("该 ident 不是构建块".into());
     }

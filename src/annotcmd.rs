@@ -1,6 +1,5 @@
 //! 链接与批注：对象超链接、批注文字读取/修改。
 use prost::Message;
-use prost_reflect::DynamicMessage;
 
 use crate::{object, reflect, schema, tsd, tswp, write};
 

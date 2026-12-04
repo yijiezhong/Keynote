@@ -16,7 +16,7 @@ use std::collections::HashMap;
 
 use prost::Message;
 
-use crate::{kn, schema, tsp, tsd, tsch, tst, tswp, write};
+use crate::{kn, schema, tsd, tswp, write};
 
 /// 一个可寻址对象。
 #[derive(Debug, Clone)]

@@ -1,5 +1,4 @@
 //! 主题：颜色板读取与修改。
-use prost::Message;
 
 use crate::{reflect, schema, write};
 

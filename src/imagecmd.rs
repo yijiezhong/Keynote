@@ -2,7 +2,7 @@
 //!
 //! 与形状一样复制样式对象后修改，避免污染共享样式。
 use prost::Message;
-use prost_reflect::{DynamicMessage, ReflectMessage};
+use prost_reflect::ReflectMessage;
 
 use crate::{object, reflect, schema, write};
 
@@ -234,7 +234,7 @@ fn apply_json(msg: &mut prost_reflect::DynamicMessage, text: &str) -> Result<(),
         let obj = v.as_object().ok_or("JSON 应为对象")?;
         for (k, val) in obj {
             if val.is_null() { continue }
-            if let Some(o) = val.as_object() {
+            if let Some(_o) = val.as_object() {
                 let f = msg.descriptor().get_field_by_name(k).ok_or_else(|| format!("字段不存在：{k}"))?;
                 let md = match f.kind() {
                     prost_reflect::Kind::Message(md) => md.clone(),

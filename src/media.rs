@@ -63,7 +63,7 @@ pub fn set_movie(src: &str, dst: &str, ident: u64, media: &str) -> Result<(), St
     if crate::schema::type_name(type_id) != Some("TSD.MovieArchive") {
         return Err("该 ident 不是影片/音频对象".into());
     }
-    let mut m = <tsd::MovieArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice())
+    let m = <tsd::MovieArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice())
         .map_err(|e| e.to_string())?;
     let data_ref = m.movie_data.as_ref().map(|d| d.identifier)
         .or_else(|| m.database_movie_data.as_ref().map(|r| r.identifier))

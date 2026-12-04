@@ -469,7 +469,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                         }
                     }
                 }
-                let cs_id = cs_ref.ok_or("找不到图表样式")?;
+                let _cs_id = cs_ref.ok_or("找不到图表样式")?;
                 // 遍历该样式下所有 TSWP.ParagraphStyleArchive，找 font_name 匹配
                 let mut found: Option<u64> = None;
                 let mut cnt = 0u64;

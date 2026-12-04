@@ -1,5 +1,4 @@
 //! 结构化导出与差异：`kn dump` / `kn diff`。
-use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 

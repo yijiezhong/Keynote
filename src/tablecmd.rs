@@ -135,7 +135,7 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let model_id = resolve_model(&map, ref_str)?;
-    let (_t, mut model) = reflect::decode_ident(&map, model_id)?;
+    let (_t, model) = reflect::decode_ident(&map, model_id)?;
 
     // 分组参数
     let mut body_text: Vec<(String, String)> = Vec::new();

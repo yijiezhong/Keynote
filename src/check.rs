@@ -19,7 +19,7 @@ fn check_impl(path: &str, verbose: bool, strict: bool, json: bool) -> Result<(),
     let mut checked = 0usize;
 
     let prefixes = ["KN.", "TSD.", "TST.", "TSCH.", "TSWP.", "TSS.", "TSK."];
-    for (ident, (t, b)) in &map {
+    for (ident, (t, _b)) in &map {
         let Some(name) = schema::type_name(*t) else { continue };
         if !prefixes.iter().any(|p| name.starts_with(p)) {
             continue;
