@@ -4415,3 +4415,16 @@ $ kn batch /tmp/knv-bi /tmp/knv-bo set-bg 1 "#EEEEEE"
 | `align … slide:2 left --kind shape`（实战项目管理V4） | 3 个形状已左对齐，`check` 只剩原文件固有的 2 处悬空引用 |
 
 `align` 的「对整页生效」提示属实，但 `--kind shape` 限定后只动形状，未波及其它对象。
+
+## 2026-12-04 18:42 · shape 的 opacity/shadow/reflection 验证
+
+```
+$ kn shape 标准验证样本.key out.key slide:1/shape/1 opacity=0.5 shadow=on reflection=0.3
+已写出 out.key（形状属性已更新，新样式 ident=1223288）
+$ kn shape-props out.key slide:1/shape/1
+opacity: 0.5
+reflection.opacity: 0.3
+shadow: {...}
+```
+
+三个属性都写入并读回一致。
