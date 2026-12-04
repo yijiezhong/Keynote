@@ -160,7 +160,10 @@
 - `check` 计数文案： 「对象 N 个」→「段 N 个」（原值是 segment 数，与 verify 的 objects 差 10）
 - `master <deck> <母版名>`：自动补 `master:` 前缀（原来漏前缀报「无法解析 ref」）
 - `columns <src> <dst> <ref> <列数>`：不传间距也能用（参数检查 6→5）
-- 文本属性命令（columns/list/tabs/dropcap）对 placeholder 报错时，给出「请用文本对象 ref」的可操作提示
+- 文本属性命令（columns/list/tabs/dropcap）现已**支持 placeholder ref**：
+  根因是写回样式引用时对 `KN.PlaceholderArchive` 误用 `style.identifier`（该类型无此字段），
+  改为 `super.super.style.identifier`（Placeholder→ShapeInfo→Shape.style）。
+  四个命令对 `slide:N/body` 均验证通过（check 引用完整性 OK）
 
 **验证过的命令（结构层）**
 - `transition … automatic=on` → `database_is_automatic=true`
