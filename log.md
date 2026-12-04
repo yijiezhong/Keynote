@@ -827,3 +827,9 @@ header-text-*/fill/header-fill），ref 用 **`object:<ident>`**。
 `kn append-note … 1 "追加的内容"` → 「已写出」，`notes` 读回「追加的内容」，check 通过
 
 **注意**：`append-note` 的 help 文本写的是 `set-note`（措辞未改），实际行为是追加。
+
+## 2026-12-05 16:32 · set-bg 验证
+
+`kn set-bg … 1 "#F5F5F7"` → 「第 1 页背景样式 1221514 → #F5F5F7」，check OK
+
+**注意**：`set-bg` 是简化的背景色命令（等价于 `slide … bg=#F5F5F7` 但用**页码**而不是 `slide:N`）。
