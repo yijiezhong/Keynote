@@ -5368,3 +5368,10 @@ kn insert-text /tmp/knv-v9.key /tmp/knv-tx.key 1 400 600 700 150 "这是插入�
 
 **意义**：补上做 slide 的基本能力；文本框可后续用 `text-style` 改样式、用 `shape` 改位置，
 也**绕开了 title 占位符不能改色的限制**（用文本框代替标题即可任意改色）。
+
+## 2026-12-04 20:14 · insert-text 测试
+
+`tests/inserttext.rs` 用例：调 `insert-text` 插入文本框 → 校验输出含「文本框」、
+`refs` 出现新 shape、`check` 引用完整性通过；失败时只要求报错清晰（兼容无 Keynote 环境）。
+
+`--test inserttext` 1 passed（9.39s，AppleScript 驱动）。
