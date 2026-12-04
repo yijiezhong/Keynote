@@ -108,7 +108,7 @@ fn set_gradient(msg: &mut DynamicMessage, hexes: &str, angle: Option<f32>) -> Re
     Ok(())
 }
 
-pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u64, String> {
+pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: bool) -> Result<u64, String> {
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let slide_ident = object::resolve(&map, ref_str)?.ident;
@@ -156,6 +156,15 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
 
     // Keynote 的幻灯片覆盖样式标记为 variation；缺了它渐变不渲染
     let _ = reflect::set_path(&mut style_msg, "super.is_variation", "true");
+    if inplace {
+        // 原地改原样式（复制出来的新样式 Keynote 不认，背景改不动——与 shape fill 同类问题）
+        let blob0 = style_msg.encode_to_vec();
+        let blob = crate::iwa::append_bytes_at_path(&blob0, &[11, 1, 2, 2, 1], &[0x6d, 0x00, 0x00, 0x80, 0x3f]);
+        let (sdi, ssi, soi) = write::find_object(&docs, style_ident, "").ok_or("找不到幻灯片样式")?;
+        docs[sdi].segs[ssi].objs[soi] = blob;
+        write::save_docs(src, dst, &docs)?;
+        return Ok(style_ident);
+    }
     let new_id = crate::textcmd::max_ident(&docs) + 1;
     let type_id = schema::type_id(&style_type).ok_or("registry 缺幻灯片样式")?;
     let blob0 = style_msg.encode_to_vec();

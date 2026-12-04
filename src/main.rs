@@ -133,7 +133,7 @@ fn usage() {
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
   kn chart-style <src> <dst> <ref> <序号> [--fill HEX] [--stroke HEX] [--opacity F] 图表系列样式
   kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] 图表轴/网格线
-  kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/占位符显隐
+  kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/显隐（默认原地改，--copy-style 才复制）
   kn slide-props <deck.key> <slide:N>       查看幻灯片样式
   kn doc      <src> <dst> k=v... [--scale]  文档尺寸/页码/循环/自动播放/语言（--scale 等比缩放对象）
   kn doc-props <deck.key>                   查看演示设置
@@ -297,7 +297,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("slide") => {
             if args.len() < 5 { eprintln!("用法: kn slide <src> <dst> <slide:N> key=value...（bg/bg-gradient/title-visible/body-visible/number-visible/object-visible）"); std::process::exit(2); }
-            let id = slidecmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            // 默认原地改原样式：复制样式（新 ident）Keynote 不认，背景/渐变改不动（与 shape fill 同类）
+            let inplace = !args.iter().any(|a| a == "--copy-style");
+            let pairs: Vec<String> = args[4..].iter().filter(|a| !a.starts_with("--")).cloned().collect();
+            let id = slidecmd::apply(&args[1], &args[2], &args[3], &pairs, inplace).map_err(|e| e.to_string())?;
             println!("已写出 {}（幻灯片背景/显隐已更新，新样式 ident={id}）", args[2]);
             Ok(())
         }
