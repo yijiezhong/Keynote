@@ -483,6 +483,9 @@ pub fn style_text(
 
     // 标题等占位符的文字样式实际在 table_para_style 里；Keynote 的做法是「新建段落样式 + 改引用」
     // 这里同步做一次：复制现有段落样式、改字号、改 storage 的引用
+    // 若 storage 没有段落样式引用（如 insert-text 的新文本框），下面走 else 补建一个；
+    // 否则 shape 的 style 会被写成字符样式，Keynote 判定无效、打不开（-609）
+    let mut para_for_shape: Option<u64> = None;
     if let Some(para_ref) = st
         .table_para_style
         .as_ref()
@@ -517,6 +520,41 @@ pub fn style_text(
                 }
             }
         }
+    } else {
+        // 没有段落样式：补建一个（把字号/字体/颜色写进 char_properties），
+        // 让 shape 的 style 指向它而不是字符样式（-609 修复）
+        let pid = max_ident(&docs) + 2;
+        let mut pstyle = tswp::ParagraphStyleArchive::default();
+        pstyle.super_ = tss::StyleArchive {
+            name: Some(format!("kn 形状段落 {pid}")),
+            ..Default::default()
+        };
+        let mut cp = tswp::CharacterStylePropertiesArchive::default();
+        cp.font_size = opts.size;
+        cp.bold = opts.bold;
+        cp.italic = opts.italic;
+        if let Some(f) = &opts.font {
+            cp.font_name = Some(f.clone());
+        }
+        if let Some((r, g, b)) = opts.color {
+            cp.font_color = Some(tsp::Color {
+                model: 0,
+                r: Some(r),
+                g: Some(g),
+                b: Some(b),
+                ..Default::default()
+            });
+        }
+        pstyle.char_properties = Some(cp);
+        if let Some(tid) = schema::type_id("TSWP.ParagraphStyleArchive") {
+            append_object(&mut docs, di, tid, pstyle.encode_to_vec(), pid, None);
+            let tbl2 = st.table_para_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+            tbl2.entries.push(tswp::object_attribute_table::ObjectAttribute {
+                character_index: 0,
+                object: Some(tsp::Reference { identifier: pid, ..Default::default() }),
+            });
+            para_for_shape = Some(pid);
+        }
     }
     docs[di].segs[si].objs[oi] = st.encode_to_vec();
 
@@ -525,7 +563,8 @@ pub fn style_text(
     let tpl = template.and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
     append_object(&mut docs, di, type_id, blob, new_id, tpl.as_ref());
     write::save_docs(src, dst, &docs)?;
-    Ok(new_id)
+    // 有补建的段落样式时返回它（shape 的 style 必须指向段落/形状样式，-609 修复）
+    Ok(para_for_shape.unwrap_or(new_id))
 }
 
 /// 段落属性选项。
