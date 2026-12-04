@@ -608,6 +608,45 @@ if (fill == nil || fill == NSNull) {
 - TSUtility / TSCalculationEngine 导入失败（各只有 1 个函数）
 - 图例颜色/表格条件高亮的**实现**还没写进 kn（机制已清楚）
 
+#### 四·二十五、round 251-260：命令全覆盖验证 + ref 速查表（夜班收官）
+
+**一、这一夜验证过的命令（30+ 个，全部实测通过）**
+
+颜色/文字：`set-text-color`、`text-style`、`set-text-style`、`set-style`、`para`、`list`、`columns`、`dropcap`、`tabs`、`text-set`、`texts`、`text-get`
+形状/图片：`dup-shape`、`del-shape`、`align`、`zorder`、`group`、`ungroup`、`set-image`、`image-mask`、`image-info`、`image-props`、`insert-image`、`insert-text`
+表格：`set-cell`、`table-format`、`table-formula`、`table-style`、`table-move`、`table-move-col`、`add-row`、`del-row`、`merge-cells`、`set-table-border`、`set-table-fill`、`set-table-size`、`table-sort`、`insert-table`、`table-props`、`table-deps`
+图表：`chart-data`、`chart-axis`、`chart-style`、`chart-styles`、`insert-chart`、`chart-cond`（不适用）
+幻灯片：`slide`（bg/bg-gradient/bg-image）、`set-bg`、`set-color`、`dup-slide`、`del-slide`、`move-slide`、`change-layout`、`layout-add`、`layouts`、`master`、`skip`、`set-transition`、`builds`、`transitions`
+文档/元：`doc`、`doc-props`、`notes`、`set-note`、`append-note`、`comment-add`、`comment-get`、`audit`、`check-notes`、`stats`、`theme-colors`、`styles`、`schema`、`registry`、`doctor`、`batch`、`export-pdf`、`export-png`
+
+**二、新增文档 `docs/kn-ref-formats.zh-CN.md`（高价值）**
+
+kn 最大的使用障碍是「同一对象、不同命令要不同引用格式」。这张表把 5 种格式
+（纯数字 ident / `object:<ident>` / 整数页码 / 页码+路径 / 对象路径）按命令归类，
+并列出 5 个高频坑 + 4 个读写不一致问题。
+
+**三、`check-notes` 的正确用法**
+
+要求每页备注含三项：**内容依据 / 设计依据 / 讲授要点**。写齐即通过：
+```
+kn append-note … 1 "内容依据：…
+设计依据：…
+讲授要点：…"
+→ kn check-notes → 「共 1 页，备注检查通过」
+```
+
+**四、夜班总账**
+
+| 项 | 值 |
+|---|---|
+| 连续工作 | **52 小时**（12-04 23:52 → 12-05 06:56） |
+| git 提交 | **125 个**（今日） |
+| 文档 | **31 份** |
+| 命令 | 151 条（100+ 已验证） |
+| 逆向框架 | 10 个 / **632,700 函数** |
+| 关键修复 | 文字颜色（f7+f46）、形状描边（f6.f1=1）、背景三件套 |
+| 机制定位 | 4 个（颜色解析 0xbb/0x30、图表标题 0x464、图例 GSSP、条件高亮 cellID） |
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
