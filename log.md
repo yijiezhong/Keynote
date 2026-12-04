@@ -1132,3 +1132,14 @@ sa.owned_drawables.retain(|r| r.identifier != ident);
 `kn comment-set … slide:1/title "改过的批注"` → 写入成功，`comment-get` 读回「改过的批注」
 
 **用法**：`comment-set <src> <dst> <ref> <文本>`——ref 用**对象路径**（与 comment-add 一致）。
+
+## 2026-12-05 22:36 · add-build / builds / build-order 验证
+
+| 命令 | 结果 |
+|---|---|
+| `builds <deck>` | ✅ 「共 0 个构建动画」 |
+| `add-build … 1 slide:1/title/1` | ❌ 「文件里没有可复制的动画模板（先用 Keynote 加一个动画）」 |
+| `build-order <src> <dst> <build-ident> <序号>` | 需要已有 build ident |
+
+**限制**：`add-build` 是**复制已有动画**的实现方式——文档里必须先有至少一个动画模板。
+样本里没有，所以无法测。**要新建动画类型，仍得在 Keynote 里手工加一个**。
