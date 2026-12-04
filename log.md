@@ -5003,3 +5003,19 @@ stacked-area / scatter / mixed / two-axis / column3d / bar3d 等。
 | ❌ 未生效 | `style-size`、`series-direction` |
 | ⚠️ 未实现 | `width/height`（帮助已改为 legend-width/height） |
 | 语义注意 | `style-font` 是**样式池索引**（数字），不是字体名 |
+
+## 2026-12-04 19:47 · 标题（title placeholder）的文字颜色改不了
+
+**两种方式都无效**（英文样本 `knv-en.key`，标题 "CAPS test"）：
+
+| 命令 | 结果 |
+|---|---|
+| `set-text-color … 1 title "#E63946"` | 写入成功（新字符样式 1222296），导出**标题仍是黑色**（像素完全相同） |
+| `text-style … slide:1/title --color "#E63946"` | 同样，导出像素相同 |
+
+**对比**：同样的 `text-style --color` 在**正文（body）**上是生效的（round 73 验证过红字）。
+
+**结论**：标题占位符（title placeholder）的文字颜色走的是**不同的样式路径**，
+`super.super.style` 那条对 body 有效、对 title 无效。**标记为已知限制**（标题改色暂不可用）。
+
+**下一步**：看 title 的样式引用链（`kn raw slide:1/title`），可能样式在 slide 级而不是 shape 级。
