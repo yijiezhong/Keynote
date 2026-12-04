@@ -817,3 +817,7 @@ header-text-*/fill/header-fill），ref 用 **`object:<ident>`**。
 
 `kn list … slide:1/body 1222144`（列表样式 ident 从 `kn styles` 查）→
 「新段落样式 ident=1223288，列表样式 1222144」，check OK
+
+## 2026-12-05 16:16 · text-set 验证
+
+`kn text-set … slide:1/title "新标题"` → 「文字已更新」，`text-get` 读回「新标题」，check OK
