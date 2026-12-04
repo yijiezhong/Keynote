@@ -1,0 +1,163 @@
+# Keynote 模块反编译工作区（REA + Ghidra）
+
+> 建立：2026-12-04
+> 目标：反编译 Keynote 各子模块，确定 .key 文件字段的真实语义，反哺 kn 命令行工具
+> 状态：TSCharts 已提取切片并登记，Ghidra 分析超时（见第四节）
+
+---
+
+## 一、为什么做这件事
+
+kn 的很多参数靠「改字段 → 导出 PNG → 看渲染」的黑盒方式定位，走了大量弯路：
+
+- `legend-color` 排除了 7 组候选仍未找到
+- `labels` 的开关是碰巧撞到系列级 `f39`
+- 图例字体/字号/透明度是在多个对象间反复试出来的
+
+Keynote 本体（TSCharts.framework）里有这些字段的**语义定义**。读它比猜快一个量级。
+
+---
+
+## 二、Keynote 的模块结构（2026-12-04 实测）
+
+应用：`/Applications/Keynote Creator Studio.app`
+主二进制只有 572 KB，真正的逻辑在 42 个 Frameworks 里。
+
+按大小排序（前 15）：
+
+| 框架 | 大小 | 对 kn 的价值 |
+|---|---:|---|
+| Keynote.framework | 68 MB | 应用主逻辑（文档/控制器） |
+| TSTables.framework | 54 MB | 表格 |
+| TSApplication.framework | 42 MB | 应用层 |
+| **TSCharts.framework** | **32 MB** | **图表**（legend/labels/axis/series） |
+| TSText.framework | 26 MB | 文字 |
+| TSDrawables.framework | 26 MB | 形状/图片 |
+| AppsGen.framework | 17 MB | — |
+| TSContentLanguage.framework | 17 MB | — |
+| Jet2P.framework | 14 MB | — |
+| TSUtility.framework | 14 MB | — |
+| AppContentHub.framework | 13 MB | — |
+| TSCollaborationKit.framework | 11 MB | — |
+| **TSPersistence.framework** | **11 MB** | **IWA 持久化格式** |
+| Equinox.framework | 11 MB | — |
+
+---
+
+## 三、可复现流程
+
+### 3.1 提取 arm64 切片（Ghidra 只接受 thin Mach-O）
+
+```bash
+mkdir -p tools/rea/thin
+cd "/Applications/Keynote Creator Studio.app/Contents/Frameworks/TSCharts.framework/Versions/A"
+lipo -thin arm64 -output "$OLDPWD/tools/rea/thin/TSCharts-arm64" TSCharts
+```
+
+产物：`tools/rea/thin/TSCharts-arm64`（15 MB，arm64 thin）。
+
+### 3.2 REA 设置（超时尽量长）
+
+```json
+{"ghidra.startup_timeout_ms": 1800000, "ghidra.decompile_timeout_seconds": 600}
+```
+
+用 `update_analysis_settings` 写入（runtime 生效）。
+
+### 3.3 打开
+
+```
+open_binary(path="tools/rea/thin/TSCharts-arm64", provider_id="ghidra")
+→ 成功：sha256 fa720c5c…，arm64，mach-o
+```
+
+### 3.4 静态侦察（不需要 Ghidra，秒级）
+
+```bash
+cd tools/rea/thin
+nm -gU TSCharts-arm64 | wc -l                                    # 10380 个导出符号
+nm -gU TSCharts-arm64 | grep -o '_OBJC_CLASS_\$_[A-Za-z0-9_]*' | sed 's/_OBJC_CLASS_\$_//' | sort -u | wc -l   # 1435 个 ObjC 类
+strings -a TSCharts-arm64 | grep -E '^-\[(TSCHLegend|GSSPChartLegend)' | sort -u   # 图例类的方法名
+```
+
+---
+
+## 四、已知问题：Ghidra 分析超时
+
+`binary_overview` 在 15 MB 的 TSCharts 上 **两次超时**（MCP 客户端先于 Ghidra 放弃）。
+这与 HANDOVER 的教训一致：**REA 调长内部超时无效，瓶颈在 MCP 宿主的调用期限**。
+
+对策（按优先级）：
+
+1. **让 Ghidra 在后台完成**——`open_binary` 已成功登记，分析进程独立于 MCP 请求；
+   隔一段时间重试 `binary_overview`，完成后查询会秒回。
+2. **Ghidra headless 命令行**——HANDOVER 记录过可行（导入成功，但自定义脚本需要 javac 预编译）。
+3. **静态分析为主**——`nm` / `strings` / `otool -tV` 足够回答「哪个类负责、方法叫什么」；
+   只有需要看具体字段号时才需要 Ghidra 反编译单函数。
+
+---
+
+## 五、TSCharts 分析成果（第一批）
+
+### 5.1 规模
+
+- 导出符号 **10380**
+- ObjC 类 **1435**
+- 分组：`TSCHChart*` 273、`GSSPChart*` 122、`TSCHLegend*` 25、`GSSPLegend*` 1、`GSSP*` 178
+
+### 5.2 图例相关的类
+
+```
+GSSPChartLegendModel / GSSPChartLegendNonStyle / GSSPChartLegendNonStyleProperties
+GSSPChartLegendNonStylePropertyChangeSet / GSSPChartLegendStyle
+GSSPChartLegendStyleProperties / GSSPChartLegendStylePropertyChangeSet
+GSSPLegendGenericPropertyMap
+GSSPCmdChartSetLegendFrame
+TSCHLegendModel / TSCHLegendModelCache / TSCHLegendNonStyle / TSCHLegendStyle
+TSCHLegendRenderer / TSCHLegendCellMetrics / TSCHLegendAreaLayoutItem
+TSCHChartLegendNonStylePropertyChangeSet
+TSCHChartLegendAccessibilityElement / TSCHChartLegendLabelAccessibilityElement
+```
+
+### 5.3 关键方法（strings 提取）
+
+```
+-[TSCHLegendNonStyle loadFromUnarchiver:]          # 图例非样式反序列化
+-[TSCHLegendStyle loadFromUnarchiver:]             # 图例样式反序列化
+-[TSCHLegendRenderer p_paragraphStyleWithShadow]   # 图例渲染取段落样式（!!!）
+-[TSCHLegendCellMetrics initWithParagraphStyle:]   # 图例单元用段落样式
+-[TSCHLegendModelCacheMap textCacheForStyleProvidingSource:]
+```
+
+**核心推断**：图例文字样式由 `p_paragraphStyleWithShadow` 从**图例样式对象**取，
+而不是从 `ChartStylePreset.paragraph_styles[idx]` 取。
+这解释了为什么 kn 改 `f11.f7`（段落样式的 font_color）对图例无效。
+
+### 5.4 下一步要确认的
+
+1. `p_paragraphStyleWithShadow` 的伪代码：它从 `LegendStyleArchive` 的哪个字段取段落样式？
+2. `TSCHLegendCellMetrics initWithParagraphStyle:` 之后如何设字号/颜色（是否走字体阴影的合成）？
+3. `LegendStyleArchive.f10000` 的 86 字节结构（f5）与这些方法的对应关系。
+
+得到答案后，`legend-color` 就能按真实语义实现，而不是猜字段。
+
+---
+
+## 六、其他待分析的框架（按 kn 优先级）
+
+| 框架 | 要回答的问题 |
+|---|---|
+| TSPersistence | IWA 格式的 archive 定义、字段号分配规则（为什么是 f10000） |
+| TSTables | 表格条件高亮（ConditionalStyleSetArchive）的渲染路径 |
+| TSCharts | 图例颜色、系列填充、axis 颜色、labels 开关 |
+| TSDrawables | 形状样式（填充/描边/阴影）字段映射 |
+
+---
+
+## 七、产物清单
+
+| 文件 | 说明 |
+|---|---|
+| `tools/rea/thin/TSCharts-arm64` | TSCharts 的 arm64 切片（15 MB，可重复使用） |
+| `tools/rea/thin/` | 其他框架切片放这里（按 `<Name>-arm64` 命名） |
+| 本文档 | 流程、成果、待办 |

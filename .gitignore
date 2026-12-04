@@ -16,3 +16,6 @@ venv/
 !docs/kn-guide.en.pdf
 
 target/
+
+# REA 反编译切片（可重新 lipo 生成，不入库）
+tools/rea/thin/*
