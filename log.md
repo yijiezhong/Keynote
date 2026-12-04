@@ -5029,3 +5029,12 @@ stacked-area / scatter / mixed / two-axis / column3d / bar3d 等。
 **title 颜色限制的补充分析**：title 和 body 的引用结构相同（`f2`/`f4` → StorageArchive），
 但 title 的样式解析（`super.super.style`）拿不到 ShapeStyleArchive（`shape-props` 报「没有样式引用」），
 说明标题的样式挂在 slide 级而非 shape 级——这就是改色无效的原因。**标记待办**，不再深挖。
+
+## 2026-12-04 19:48 · dup-slide / skip 验证
+
+| 命令 | 结果 |
+|---|---|
+| `dup-slide … 1` | 1 页 → **2 页**，`check` 引用完整性 OK |
+| `skip … 1 on` | 共处理 1 页 [1]，`check` 引用完整性 OK |
+
+`dup-slide` 复制页正常；`skip` 标记放映跳过正常（读取需用 `slide-props`，没有 `skip-get` 命令）。
