@@ -5238,3 +5238,17 @@ Keynote **不认**这种新建的幻灯片样式。
 
 **这是同一规律的第三次修复**：`shape fill` → `slide bg` → `table banded-*`。
 凡改样式必原地改，复制出来的样式 Keynote 不认。
+
+## 2026-12-04 20:06 · image 的样式复制没问题（opacity 生效）
+
+`image … opacity=0.4`（复制样式模式）→ 导出像素从 (76,76,76) 变 **(255,255,255)**——
+图片变透明露出白底，**opacity 完全生效**。
+
+**结论**：`image` 的「复制样式」**被 Keynote 认**（与 shape/slide/table 不同）。
+不生效的只有 exposure/contrast 这类**调整参数**（需要生成 `adjustedImageData`），
+与样式复制无关。**`image` 保持原实现，无需改 inplace**。
+
+**规律修正**：不是所有命令都该原地改——
+- **样式类**（fill/bg/banded）→ 复制后 Keynote 不认，必须原地改
+- **调整类**（exposure）→ 复制无妨，但需生成新数据
+- **image 的样式类**（opacity/border）→ 复制也能生效（特殊性待查，可能媒体样式的池化方式不同）
