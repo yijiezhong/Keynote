@@ -409,6 +409,26 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 
 **这份文档是给用户看的总账**，下次接手先读它，再读本 HANDOVER 的技术细节。
 
+#### 四·十八、round 171-180 增量
+
+**-609 修复彻底放弃（累计 25 轮）**
+- 三次尝试：节点级写样式引用 / style_text 补 else 分支（reflect）/ prost 字段直接构造
+- 三次都失败（前两次方向对但没解决、第三次 python 编辑破坏括号）
+- **诊断完整保留**：根因（字符样式写进 shape 的 style 字段）、修复点（`style_text` 缺 else 分支）、
+  所需类型（`ObjectAttribute { character_index, object }`、`tsp::Color { model, r, g, b }`、
+  `CharacterStylePropertiesArchive`）三者齐全——下次照抄即可
+- 已回退，编译干净
+
+**文档体系定稿**
+- 新增 `docs/objective-status.zh-CN.md`：objective 五项逐项对照 + 「现在能做什么」用户视角
+- `HANDOVER.md` 开头指向它；状态表更新（151 命令、66 测试文件、NAS 可达、今日 375 提交）
+- `WAITING.md` 补第 5 项（带描边的形状样本）与第 6 项（-609 实现协助）
+
+**其他**
+- 版本检查：保持 3.3.0，等用户要求再发版
+- 日志归档：2026-12-03 部分移到 `log-archive.md`（log.md 5705→4053 行）
+- 最终健康检查：build 成功、field_map(3)/inserttext(1) 全过、工作区干净
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
