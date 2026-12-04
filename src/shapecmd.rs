@@ -172,6 +172,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
             return Err(format!("{key} 不接受 none"));
         } else if matches!(key, "fill" | "stroke" | "shadow-color") {
             reflect::set_path(&mut style_msg, &path, value)?;
+            // TSP.Color 的 model/rgbspace 必须显式落上，否则 Keynote 渲染为「无填充」（形状消失）
+            let _ = reflect::set_path(&mut style_msg, &format!("{path}.model"), "rgb");
+            let _ = reflect::set_path(&mut style_msg, &format!("{path}.rgbspace"), "srgb");
         } else {
             reflect::set_path(&mut style_msg, &path, value)?;
         }
