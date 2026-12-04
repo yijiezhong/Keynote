@@ -5327,3 +5327,16 @@ kn insert-chart out.key out2.key 1 1100 400 600 400              → 第 1 页�
 `cargo test --release --test e2e` → **3 passed**，2 ignored（需 GUI/Keynote 的用例标记为忽略），0.29s。
 
 整体流程健康。
+
+## 2026-12-04 20:10 · audit 审计命令验证
+
+`kn audit /tmp/knv-v9c.key`（V9 + 表格 + 图表的 1 页 deck）：
+
+```
+内容体检：空标题 0 页，空正文 0 页，无备注 1 页
+IWA 文档：62 个
+段：1419，对象：1425，页面：1
+结构检查：通过（identifier 无重复）
+```
+
+`audit` 能正确统计内容完整性与结构一致性，空备注页也如实报出。
