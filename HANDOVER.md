@@ -1,6 +1,6 @@
 # 交接文档
 
-> 最后更新：2026-12-04 12:40（goal round 8）
+> 最后更新：2026-12-04 14:40（goal round 18）
 > 当前 goal：goal-17111aae（继续补齐 kn 缺口，按时段调度）
 > 当前时段：闲时（周五，9:00-12:00 / 14:00-18:00 为高峰，其余继续）
 
@@ -99,6 +99,54 @@
 **③ 发现 `export-png` 会导出「当前打开的另一份文档」**：两个完全不同的样本导出同一张 PNG。
 根因是 `EXPORT_PDF` 用 `export document 1`。已给 `export_pdf` 加页数防御（PDF 页数 ≠ 源幻灯片数就报错）。
 修好后重测：`legend=on/off` **有效**（之前的 ❌ 是假象）；`labels=off` / `style-color` / `chart-style --fill` 仍无效。
+
+### 2.5 goal-17111aae（round 1-18，2026-12-04 07:30 起）
+
+**目标**：补齐 kn 缺口（未验证命令、写入生效但渲染无效的参数、逆向字段），按时段调度。
+
+#### 一、重大发现：export-png 曾导出「另一份文档」
+
+`EXPORT_PDF` 用 `export document 1`：只要 Keynote 里有别的文档打开，导出的就是那份旧文档，
+命令却成功。**此前多条「渲染不变」的结论都被这个 bug 污染。**
+已加页数防御（`pdfinfo` Pages vs 源 `.key` 幻灯片数，不一致直接报错）+ 5 个单测。
+正确导出流程：`open -b com.apple.Keynote 目标.key` → 等 6 秒 → `kn export-png`。
+
+#### 二、定位并修复的 chart 参数
+
+| 参数 | 字段 | 状态 |
+|---|---|---|
+| `legend=on/off` | `ChartNonStyleArchive.f10000.f20` | ✅ |
+| `labels=on/off` | 系列级 `ChartSeriesNonStyleArchive.f10000.f39` | ✅（旧 f30 无效，已弃用） |
+| `chart-style --fill` | 系列级 `ChartSeriesStyleArchive.f10000.f13.1.{3,4,5}` | ✅（整套重写） |
+| `legend-font=<N>` | `LegendStyleArchive.f10000.f2` | ✅（旧实现只读不写，已修） |
+| `legend-size` | 段落样式 `char_properties.font_size` | ✅ |
+| `legend-opacity` | `LegendStyleArchive.f10000.f3`（f32） | ✅ **新增参数** |
+| `chart-axis --color` | 轴样式颜色块 | ✅ 复核 |
+| `label-color=black/white` | 系列级 `f19` | ✅ 复核 |
+| `legend-color` | 未找到（排除 6 组候选） | ❌ 等样本 |
+| `style-color` | 同 legend-color 路径 | ❌ 等样本 |
+
+#### 三、新增命令 / 能力
+
+- `kn raw <deck> <ref>`：打印对象原始 protobuf 字段树（f10000 扩展可读）
+- `kn set-raw <src> <dst> <ref> 路径=值`：按节点树写任意字段；支持 `--all`（全部匹配）、
+  `[n]`（第 n 个兄弟）、f32（值带小数点）
+- `refs --kind movie/note`：影片、备注对象兜底寻址（`object:<ident>` 形式）
+
+#### 四、工程修复
+
+- `temp_dir` 并行测试互删回归（只删 PID 已死或超 6 小时目录）
+- `set-build` 接受 build ident 并写回 BuildArchive 的 duration/is_automatic
+- `add-build` 实测 12→13 个构建、check 通过
+- cargo fix 清理 11 个 unused import（警告 31→20）
+- **环境**：`rustc` shim 报 `binary … not applicable`，编译需
+  `RUSTC="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rustc" cargo build --release`
+
+#### 五、下一步
+
+1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
+2. 转 `media` 放映验证、`animcmd` 剩余子命令
+3. 全量测试最近一次：194 用例 0 失败
 
 ## 三、磁盘空间问题（已解决）
 
