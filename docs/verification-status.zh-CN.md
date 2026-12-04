@@ -28,7 +28,6 @@
 | `chart … legend-font` | ✅ 2026-12-04 干净导出复核：`legend-font=5` 写回 `LegendStyleArchive.f10000.f2`（14→5），图例文字明显变粗变大，md5 `0762a1cc`→`a97dc60e`。旧实现只读不写，曾「无效」 |
 | `chart … legend-size` | ✅ 2026-12-04 干净导出复核：`legend-size=96` 后图例文字明显变大，md5 `0762a1cc`→`eed704e7` |
 | `shape … fill` | ✅ **2026-12-04 修复并验证**：旧实现「复制样式 + 新 ident」会让 Keynote 渲染成无填充（形状消失）；改为默认原地改原样式 + 节点级写色块后，`fill="#E63946"` 导出为红色矩形（md5 `5768a7df`）；`opacity=0.5` 也确认生效 |
-| `shape … stroke / stroke-width` | ⚠️ 未生效：颜色与宽度都没渲染出来；`f5` 已排除，需「有描边的形状」做对照样本才能定位真实字段 |
 | **`text-style --color/--size/--bold` 与 `set-text-color`（title/body）** | ✅ **2026-12-05 修复**：改为「新建段落样式（parent=原样式、不设名字）+ `char_properties.f7` + **`f46`**（同色副本）+ 样式表 `f5` 映射 + storage 指向」。像素验证：body 红 721、title 红 264、字号 60pt 加粗目检通过。**关键：只写 f7 不生效，f7+f46 才生效** |
 | **`shape … stroke` / `stroke-width`** | ✅ **2026-12-05 修复**：字段是 `ShapeStyleArchive.f1.f11.f2`（f1=颜色块 f3/f4/f5/f6、f2=宽度、f5=线型、f6=虚线），**`f6.f1` 必须是 1**（否则不渲染）。像素验证：红描边 20pt 渲染成功（红 13580 像素） |
 | `insert-text`（2026-12-04 新增） | ✅ 目检：插入的文本框在指定位置正常渲染（`refs` 出现新 shape、导出图可见文字）；**但后续用 `text-style` 改它会让 Keynote 打不开（-609），见已知限制** |
