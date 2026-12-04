@@ -4134,3 +4134,14 @@ round 10 记的 `RUSTC=…` 绕过方式仍作为备选保留。
 
 **教训**：复核位置类参数时，先看 `chart.legend_frame` 的当前值，再给一个
 「仍在画布内」的偏移（如 -200），否则会误判成「命令不生效」。
+
+## 2026-12-04 15:20 · 收尾前补三条结构验证
+
+| 命令 | 验证 | 结果 |
+|---|---|---|
+| `transition … automatic=on` | `get slide:3 transition.attributes.database_is_automatic` | **true**；effect=apple:wipe；check 只剩原有的 2 处悬空 |
+| `build … direction=2 delivery="By Paragraph"` | `builds --json` 读回 | delivery=**By Paragraph**；check 通过 |
+| `slide … title-visible=off` | 新样式对象 `object:7000904` 的 `slide_properties.titlePlaceholderVisibility` | **false**（会新建一个 SlideStyleArchive 承载显隐） |
+
+注意 `slide` 的显隐写在新建的 SlideStyleArchive 上（ident 会变），不是 SlideArchive 本身；
+读回要用命令输出的新 ident。
