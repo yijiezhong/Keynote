@@ -854,3 +854,10 @@ kn check → 引用完整性 OK
 
 **用法**：`set-shape-geometry <src> <dst> <页> <路径> [x= y= w= h= angle=]`
 ——页码是整数、路径不带前缀，但**只对形状有效**（图片用 `image … x= y=` 那个命令）。
+
+## 2026-12-05 17:04 · image 位置验证
+
+`kn image … slide:1/image/3 x=300 y=300` → 「图像属性已更新」，check OK
+
+**说明**：图片的位置/尺寸用 `kn image`（`x= y= w= h=`），不要用 `set-shape-geometry`
+（那个只支持形状）。
