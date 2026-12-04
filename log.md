@@ -5497,3 +5497,20 @@ Keynote 判定为无效结构 → 打不开（-609）。
 
 合计 21 例全过。`-609` 的根因与修法已记录（`957ac0d` / `b9daf5d`），
 属于 `insert-text` 的附带问题，不影响现有命令（`text-style` 对 body 完全正常）。
+
+## 2026-12-04 20:35 · 新矛盾：style_para 应建段落样式，但产物是字符样式
+
+**代码层面**：`textcmb::style_para`（text-style 的入口）里明确写着
+`schema::type_id("TSWP.ParagraphStyleArchive")` + `append_object(...)` —— 应该创建**段落样式**。
+
+**实测层面**：`text-style h2.key h4.key slide:1/shape/3 --size 60 --color ... --bold`
+产生的新样式 7031179 却是 **`TSWP.CharacterStyleArchive`**（82 字节）。
+
+**矛盾**：要么 `style_para` 里有未读到的分支（如对 shape 走字符样式），
+要么 h4 里的 7031179 不是这次命令产生的。
+
+**处置**：`-609` 已累计 9 轮，**停止深挖**。根因/修法/矛盾都已完整记录
+（`ffcf9d7` / `957ac0d` / `b9daf5d` / 本条），下次有整块时间再查。
+
+**影响面有限**：`text-style` 对 body 完全正常；只有 `insert-text` 新建的文本框改样式会坏。
+用户当前可用的绕法：文本框颜色在 Keynote 里手工设。
