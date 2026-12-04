@@ -4396,3 +4396,14 @@ Keynote 仍不显示——同样差最后一步。
 
 **这是本日最重要的成果**——body/title 的文字颜色和字号从「写入成功但不渲染」
 变成「真正渲染」，困扰多轮的问题彻底解决。
+
+## 2026-12-05 01:10 · 单元格红字样本分析（机制同 body/title，优先级 P2）
+
+- `对照-单元格红字.key` 与 `表格样本1.key` 的 ident 完全相同（同一文件副本）
+- 表格对象 `7031026` 的 raw **无差异**
+- **IWA 段级 diff 的差异段**：`CalculationEngine-3838` / `Document` / `DocumentMetadata` /
+  **`DocumentStylesheet-3843`** / `Metadata`
+
+**结论**：单元格文字颜色也走**样式表的新建样式**机制（与 body/title 同一套：
+新建段落样式 + f11 颜色块 + f5 映射），只是作用对象是表格 cell 的 storage。
+优先级 P2（表格字色不如正文/标题常用），实现时可复用 `textstyle.rs` 的 `apply` 逻辑。
