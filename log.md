@@ -312,3 +312,20 @@ CPU 从 100% 降到 **1.1%**，日志停在反编译 WARN——**卡死**。
 - 或只对特定函数用 `DumpDecomp`（需要先导入成功）
 
 **不影响已完成的三个框架**（TSText / TSCharts / TSDrawables = 201,723 函数）。
+
+## 2026-12-05 05:40 · 装 openjdk@25 + 用 Ghidra 12.2 重试 TSTables
+
+**装了**：`openjdk@25`（25.0.5.1，`/opt/homebrew/opt/openjdk@25`）——**Ghidra 12.2 需要 Java 24+**，
+之前用 openjdk21 跑 12.2 会报 `Unrecognized VM option 'UseCompactObjectHeaders'`。
+
+**重试**：`JAVA_HOME=...openjdk@25 ... /Users/yijiezhong/tools/ghidra_12.2_PUBLIC/support/analyzeHeadless`
+→ **启动成功**（CPU 105%），错误只是 Objective-C 类型签名的警告（不致命）。
+
+**工具链矩阵（更新）**：
+| Ghidra | JDK | 状态 |
+|---|---|---|
+| 12.1.4 | 21 | ✅ 可用（TSText/TSCharts/TSDrawables 都是用它） |
+| 12.2 | 21 | ❌ `UseCompactObjectHeaders` 不支持 |
+| **12.2** | **25** | ✅ **可用**（正在跑 TSTables） |
+
+`tools/rea/run_headless.sh` 里应加一个开关选这个组合（下次更新脚本）。
