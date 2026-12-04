@@ -4329,3 +4329,26 @@ Error: 字段不存在：style
 
 **下一步（12:00）**：在 671/744/746 前各加一个 eprintln("step1/2/3")，一次跑出哪一步挂。
 这是 1 分钟的定位，别再无依据地猜字段名。
+
+## 2026-12-04 17:35 · columns/list/dropcap 对 placeholder 修好了
+
+**根因**（774 行附近）：`set_columns` 写回形状样式引用时：
+
+```rust
+let path = match shape_type.as_str() {
+    "TSWP.ShapeInfoArchive" => "super.style.identifier",
+    _ => "style.identifier",          // ← PlaceholderArchive 走这里，但它没有 style 字段
+};
+```
+
+**修法**：加 `"KN.PlaceholderArchive" => "super.super.style.identifier"`。
+
+**验证**（标准验证样本，`slide:1/body` 是 PlaceholderArchive）：
+
+| 命令 | 结果 |
+|---|---|
+| `kn columns … slide:1/body 2` | 分栏已设置，新样式 ident=1223288，check 引用完整性 OK |
+| `kn dropcap … slide:1/body on 2` | 首字下沉开启，check OK |
+| `kn list … slide:1/body 1` | 新段落样式 ident=1223288 |
+
+`--test text` 16 个用例全过。调试 eprintln 已全部删除。
