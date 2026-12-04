@@ -4232,3 +4232,16 @@ check 输出改为「段 4660 / 对象 4670」，或直接用 objects 计数。
 
 **待办**：让 columns/list/tabs/dropcap 这类「文本属性」命令对 placeholder ref 自动下钻到
 super 文本对象，或给出明确提示（现在是「没有样式引用」，对用户不友好）。
+
+## 2026-12-04 16:20 · 文本命令错误提示改进
+
+`style_ref_of`（textcmd.rs）对 placeholder 找不到样式时报「该对象没有样式引用」，
+对用户没有任何指引。改为：
+
+```
+该对象没有样式引用（KN.PlaceholderArchive）。若是占位符（placeholder），
+请改用它内部的文本对象 ref，例如 `kn refs <deck>` 找到对应的 shape/text ident 后用 `object:<ident>`
+```
+
+影响 columns / list / tabs / dropcap 等所有走 `style_ref_of` 的文本属性命令。
+真正「placeholder 自动下钻」留待后续（需要理清 PlaceholderArchive 与 ShapeInfoArchive 的引用关系）。

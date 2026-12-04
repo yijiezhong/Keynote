@@ -785,7 +785,10 @@ fn style_ref_of(msg: &prost_reflect::DynamicMessage, type_name: &str) -> Result<
             }
         }
     }
-    Err("该对象没有样式引用".into())
+    Err(format!(
+        "该对象没有样式引用（{type_name}）。若是占位符（placeholder），请改用它内部的文本对象 ref，\
+         例如 `kn refs <deck>` 找到对应的 shape/text ident 后用 `object:<ident>`"
+    ))
 }
 
 /// 给文本段落套用已有列表样式。
