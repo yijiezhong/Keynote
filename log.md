@@ -4790,3 +4790,12 @@ Keynote 对这个「新 ident 的样式」在某处仍不认（可能是版本�
 
 **影响**：`shape` 的 fill/stroke/shadow-color/opacity 等属性现在都能真正渲染出来。
 `--copy-style` 模式仍保留（结构上可用，但已知渲染有问题）。
+
+## 2026-12-04 20:55 · shape 的 opacity 生效（stroke 待单独确认）
+
+`shape … fill="#E63946" stroke="#1D3557" stroke-width=12 opacity=0.5`（默认原地改）
+
+导出图：形状呈**灰蓝色**——红色被 50% 透明度与白底混合，`opacity` **确实生效**。
+描边在透明度下看不出明显边界，需单独用不透明参数再验一次。
+
+**修复后的 shape 能力**：fill / opacity 已视觉确认；stroke 结构写入正常、渲染待单独验证。
