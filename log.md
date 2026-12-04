@@ -812,3 +812,8 @@ header-text-*/fill/header-fill），ref 用 **`object:<ident>`**。
 **用法**：`para <src> <dst> <ref> [--align] [--line-spacing] [--line-mode] [--space-before] [--space-after]
 [--left-indent] [--right-indent] [--first-line-indent] [--keep-together] [--substr]`
 ——段落级样式（对比 `text-style` 是字符级）。
+
+## 2026-12-05 16:08 · list 验证
+
+`kn list … slide:1/body 1222144`（列表样式 ident 从 `kn styles` 查）→
+「新段落样式 ident=1223288，列表样式 1222144」，check OK
