@@ -5486,3 +5486,14 @@ Keynote 判定为无效结构 → 打不开（-609）。
 
 **现状**：`insert-text` 插入的文本框**默认黑色**，要改样式目前只能在 Keynote 里手工做。
 `text-style` 对**正文（body）**完全正常（走段落样式那条路）。
+
+## 2026-12-04 20:32 · 定向测试（text / audit / check）
+
+| 测试 | 结果 |
+|---|---|
+| `--test text` | 17 passed |
+| `--test audit` | 1 passed |
+| `--test check` | 3 passed |
+
+合计 21 例全过。`-609` 的根因与修法已记录（`957ac0d` / `b9daf5d`），
+属于 `insert-text` 的附带问题，不影响现有命令（`text-style` 对 body 完全正常）。
