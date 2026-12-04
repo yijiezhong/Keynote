@@ -1,5 +1,5 @@
 //! kn 命令入口。
-use kn::{animcmd, gallery, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, layoutcmd, legacy, media, mediacmd, object, objcmd, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, themecmd, write};
+use kn::{animcmd, fieldmap, gallery, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, layoutcmd, legacy, media, mediacmd, object, objcmd, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, themecmd, write};
 
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具");
@@ -82,6 +82,7 @@ fn usage() {
   kn refs   <deck.key> [--kind K] [--page N] [--json]  列出可寻址对象
   kn props  <deck.key> <ref> [--all]        对象全部字段（JSON）
   kn raw    <deck.key> <ref>                对象原始 protobuf 字段树（逆向用）
+  kn field-map [关键字] [--json]           .key 字段映射表（属性→对象→字段号）
   kn set-raw <src> <dst> <ref> 路径=值...     按原始字段树写（如 10000.39=0，逆向实验用）
   kn get    <deck.key> <ref> <path>        读单个字段
   kn set    <src> <dst> <ref> <path=值>... 写字段（自动自检）
@@ -587,7 +588,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("table-move-col") => {
             if args.len() < 6 { eprintln!("用法: kn table-move-col <src> <dst> <ident> <源列> <目标列>"); std::process::exit(2); }
-            let ident: u64 = args[3].parse().map_err(|_| "ident 不是整数")?;
+            // ident 支持纯数字或 object:<id> / table:<id>（与 table-move 一致）
+            let ident: u64 = match args[3].parse() {
+                Ok(n) => n,
+                Err(_) => {
+                    let docs = write::load_docs(&args[1]).map_err(|e| e.to_string())?;
+                    let map = write::ident_map(&docs);
+                    object::resolve(&map, &args[3]).map_err(|e| e.to_string())?.ident
+                }
+            };
             let from: u32 = args[4].parse().map_err(|_| "源列不是整数")?;
             let to: u32 = args[5].parse().map_err(|_| "目标列不是整数")?;
             table::move_col(&args[1], &args[2], ident, from, to).map_err(|e| e.to_string())?;
@@ -889,6 +898,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let r = args.get(2).ok_or("缺少对象 ref")?;
             let all = args.iter().any(|a| a == "--all");
             propcmd::props(p, r, all).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("field-map") => {
+            let filter = args.get(1).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
+            let json = args.iter().any(|a| a == "--json");
+            fieldmap::list(filter, json).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("raw") => {

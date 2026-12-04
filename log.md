@@ -4462,3 +4462,12 @@ R1C1 = 2 …（单元格值仍可正常读取）
 
 **用法不一致**：`table-move` 接受 `object:<id>`，`table-move-col` 只接受纯数字（报「ident 不是整数」）。
 可统一为都走 `object::resolve`，但属易用性改进，先记录。
+
+## 2026-12-04 18:53 · 新增 field-map 命令；Ghidra headless 首个分析成功
+
+**`kn field-map [关键字] [--json]`**：把 `docs/kn-field-map.zh-CN.md` 的映射表做成命令，
+以后查属性直接 `kn field-map labels`，不用翻文档。含「已排除位置」标注。
+
+**Ghidra headless 成功**：TSPersistence-arm64（5.2 MB）分析 **356 秒**完成，
+`Import succeeded`，项目保存在 `/tmp/kn-ghidra-project/KnPersistence.rep`。
+TSCharts（15 MB）仍在跑（预计更久）。这证明「MCP 超时 → headless」路线可行。
