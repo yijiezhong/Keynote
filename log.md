@@ -1237,3 +1237,10 @@ git branch --set-upstream-to=nas/main main
 
 **注意**：`origin` 这个 remote 仍然存在（GitHub），只是不再是上游。要彻底防误推可以
 `git remote remove origin`（但保留它做只读镜像也有价值，所以暂时留着）。
+
+## 2026-12-05 07:48 · set-chart 验证成功
+
+`kn set-chart … 2655295 1 1 42` → 「图表 2655295：[1,1] Some(43.0) → 42」，check OK
+
+**用法**：`set-chart <src> <dst> <图表ident> <行> <列> <新值>`——ident **纯数字**，
+与 `chart-data`（用 `chart:<ident>`）不同。
