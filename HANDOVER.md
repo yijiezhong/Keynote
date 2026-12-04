@@ -296,6 +296,28 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 
 **缺口**：`move-slide` 不存在（页序调整需 del+add；实现要改 slideTree，成本高于收益）
 
+#### 四·十二、round 121-130 增量
+
+**新增命令：`move-slide`**
+- 页序存在 `KN.ShowArchive.f3` 的 `f2` 子节点序列里（每个 f2 = `{f1: slideIdent}`）
+- `kn move-slide <src> <dst> <原页码> <目标页码>`，重排节点即可，不必改 slideTree
+- 已验证 + 加回归测试；命令数 150
+
+**两条已知限制定稿（详见「四·十一」）**
+- `stroke`：累计 7 轮，普通形状不显示、线条写入后消失 → 停止深挖
+- `title` 改色：5 条路径全试过（shape 样式 1221435、段落样式 1220771 的 f11.f7），
+  结论是**主题默认色**，单点字段改不了；需要标题变色请改主题或用文本框
+
+**新增验证**
+- `chart-axis value --color`：水平网格线变红（md5 `f1adae74`→`8dcaff31`）
+- `doctor`：六项依赖全就绪（Keynote×2 / pdftoppm / Pillow / swiftc / descriptor 1074 类型）
+- 关键测试复核：chart(16) / doc(4) / slides(5) / shapes(5) 共 30 例全过
+
+**教训沉淀**
+- md5 对比的基线必须用「同一文件、不加任何参数」的导出
+- 验证英文字符属性（caps/基线）要用英文样本
+- 做「样式改造」类命令时，**复制样式**会让 Keynote 不认（`shape` 因此改为默认原地改）
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
