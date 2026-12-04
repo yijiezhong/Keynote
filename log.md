@@ -833,3 +833,14 @@ header-text-*/fill/header-fill），ref 用 **`object:<ident>`**。
 `kn set-bg … 1 "#F5F5F7"` → 「第 1 页背景样式 1221514 → #F5F5F7」，check OK
 
 **注意**：`set-bg` 是简化的背景色命令（等价于 `slide … bg=#F5F5F7` 但用**页码**而不是 `slide:N`）。
+
+## 2026-12-05 16:44 · set-color 验证
+
+```
+kn set-color … 1 "#FF0000" → 颜色 #1 → #FF0000 a=1.000
+kn theme-colors → 0  #FF0000（序号 1 写入，读出来在索引 0）
+kn check → 引用完整性 OK
+```
+
+**坑**：`set-color` 的序号**从 1 开始**，`theme-colors` 的输出**从 0 开始**——差 1，
+容易搞错（写 `1` 其实改的是第 0 个颜色）。
