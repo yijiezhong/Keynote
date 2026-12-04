@@ -4672,3 +4672,15 @@ kn insert-image /tmp/knv-img2.key /tmp/knv-img3.key 1 /tmp/knv-grad.png 200 200 
 中文没有可见的斜体效果（中文字体通常无真斜体，属正常）。md5 `d19c174b`。
 
 `text-style` 的参数清单至此只剩 `--font` 未单独测（改字体名，属常规属性，风险低）。
+
+## 2026-12-04 20:11 · shape fill/stroke 写入成功但视觉未确认
+
+`shape … slide:1/shape/3 fill="#E63946" stroke="#1D3557" stroke-width=8`
+→ 写入成功（新样式 ident=1222837），但导出图里**只看到一个黑色方块**（shape/4），
+被改的 shape/3 在图上不可见（可能填充色没写对，或该形状在别的层级被遮住）。
+
+**注意**：`stroke-width=8` 必须是 `key=value` 形式（写 `stroke-width 8` 会报
+「参数应为 key=value」）。
+
+**结论**：`shape` 的 fill/stroke 需要更仔细的对照（改前后各导一次，逐对象截图），
+本轮未完成视觉确认，标记为待办。
