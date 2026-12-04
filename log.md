@@ -736,3 +736,13 @@ kn ungroup /tmp/knv-grp.key out.key 1 group/3
 | `skip <src> <dst> 1` | ✅ 「共处理 1 页：[1]」 |
 | `skip-many` | 用法同上（别名） |
 | `path <src> <dst> <ref> <点序号> [x=..] [y=..]` | 改路径形状的锚点坐标 |
+
+## 2026-12-05 13:09 · 构建动画命令
+
+| 命令 | 结果 |
+|---|---|
+| `builds-list <deck>` | ✅ 「共 0 个构建动画（0 页）」 |
+| `set-build <src> <dst> <块ident> [duration] [automatic]` | 需要**构建块 ident**（不是页/对象） |
+
+**限制**：`set-build` 要的是「构建块」（`KN.BuildArchive` 之类）的 ident，
+样本里没有构建动画，所以无法直接测。要用得先在 Keynote 里手工建一个构建块。
