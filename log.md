@@ -1157,3 +1157,10 @@ kn edit 标准验证样本.key out.key - "标准验证样本" "编辑测试样�
 - `<iwa名|->`：`-` 表示所有 IWA 文件（或指定某个，如 `Document.iwa`）
 - **不加 `--resize` 只允许等长替换**（长度不同会报错）
 - 这是**底层字符串替换**（危险但强大，用于批量改文案）
+
+## 2026-12-05 23:00 · insert-image-paste 验证成功
+
+`kn insert-image-paste … 1 "Cyan.png"` → 「本页图片 1 张」
+
+**用法**：`insert-image-paste <src> <dst> <页码> <图片>`——走**剪贴板粘贴**路径
+（与 `insert-image` 不同：paste 版能保留图片的原始尺寸信息）。
