@@ -5428,3 +5428,23 @@ kn set /tmp/knv-h2.key out.key slide:1/shape/3 "super.style.identifier=1611265"
 **决定**：回退 text-style 的改动（保持现有行为），bug 记录保留（`ffcf9d7`）。
 后续修这个 bug 需要先确认「谁在改顶层 f2」——可以用二分法：只跑 decode+encode（不改任何字段）
 看 f2 是否变化。`--test text` 与 `--test inserttext` 回退后全过。
+
+## 2026-12-04 20:32 · 诊断结论修正：f2 就是样式引用，-609 的锅在「新样式对象」
+
+**干净样本对照**（`kn new` + `insert-text`，未改样式）：
+
+```
+slide:1/shape/3 顶层 f2 = {f1: 1220814}
+1220814 的类型 = TSWP.ShapeStyleArchive（样式！）
+```
+
+**关键**：`ShapeInfoArchive` 的 **f2 实际就是「样式引用」**，而不是 descriptor 说的
+`deprecated_storage`（Keynote 的自定义字段编号与 descriptor 不符）。
+
+**修正上一轮结论**：
+- `text-style` 把 f2 写成新样式（1611265）**本身是对的**（更新样式引用）
+- `-609`（Keynote 打不开）的真正原因在**新建的样式对象本身无效**
+  ——很可能是把「字符样式」写成「段落样式」类型，或新样式缺 Keynote 需要的必填字段
+
+**下一步**：查 text-style 创建新样式对象的方式（`append_object` 的类型 id、blob 结构），
+对照一个**Keynote 自己创建的**字符样式看差异。**不要再怀疑 set_path**（那条路是对的）。
