@@ -1336,3 +1336,14 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 `kn table-cells <deck> <ref>` → 列出所有单元格（R1C1 = 2（36 字节）…），ref 用 **`object:<ident>`**。
 
 至此 **151 条命令全部走了一遍**（部分因样本/环境限制只能确认用法，已在 log 里逐条标注）。
+
+## 2026-12-05 07:12 · 最终修复确认（夜班收官验证）
+
+```
+kn set-text-color v9.key out1.key 1 title "#E63946"        → 新段落样式 7032051
+kn text-style out1.key out2.key slide:1/body --size 50 --color "#007AFF" → 新段落样式 7032052
+→ 导出 PNG：**标题红 3,425 像素、正文蓝 20,534 像素**
+```
+
+**结论**：文字颜色/字号修复在 V9 主题上**稳定有效**（这是 2026-12-04 之前反复失败的场景）。
+描边与背景三件套此前也已验证（红描边 13,580 像素、渐变两角不同、图片背景整页变蓝）。
