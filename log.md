@@ -1197,3 +1197,15 @@ kn edit 标准验证样本.key out.key - "标准验证样本" "编辑测试样�
 
 `gallery-remove <src> <dst> <画廊ident> <索引>`——需要已有画廊（同 gallery-add）。
 样本里没有画廊，无法实测。
+
+## 2026-12-05 06:56 · del-image 验证成功（要 drawable ident，不是 data ident）
+
+| 尝试 | 结果 |
+|---|---|
+| 用 `kn images` 输出的 ident（1221791 = **data** ident） | ❌ 「第 1 页没有 ident=1221791 的对象」 |
+| 用 `kn refs` 输出的 ident（1222514 = **drawable** ident） | ✅ 「第 1 页已移除图片 1222514」 |
+
+**关键区别**：
+- `kn images` 列的是**图片数据** ident（`data=`）
+- `kn refs` 列的是**drawable**（页面上的图片对象）ident
+- **`del-image` 要 drawable ident**
