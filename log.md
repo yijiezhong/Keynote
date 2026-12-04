@@ -1454,3 +1454,36 @@ p_applyViewCellCoord_toSummaryUsingBlock_toLabelUsingBlock_toCategoryColumnUsing
 - 要精确实现单元格字色，需要逐一反编译这 4 个 block，工作量 2-3 小时
 
 **决策**：C 项**暂缓**（投入产出比低），优先做用户能直接验收的事。
+
+## 2026-12-05 10:20 · D 项进展：图例索引是 GSSP 属性（不是 LegendStyleArchive 字段）
+
+**反编译**（TSCharts）：
+```objc
+// GSSPChartSeriesStyleProperties
+- (int)defaultLabelParagraphStyleIndex {
+    return *(int *)(self + mDefaultLabelParagraphStyleIndex);
+}
+- (void)setDefaultLabelParagraphStyleIndex:(int)idx {
+    *(char *)(self + mDefinedDefaultLabelParagraphStyleIndex) = 1;  // 置 defined 标志
+    *(int *)(self + mDefaultLabelParagraphStyleIndex) = idx;
+}
+- (bool)definedDefaultLabelParagraphStyleIndex {
+    return *(char *)(self + mDefinedDefaultLabelParagraphStyleIndex) == 1;
+}
+```
+
+**关键结论**：
+1. 图例的「标签段落样式索引」是 **GSSP 属性**（`GSSPChartSeriesStyleProperties` 类）
+2. 存储 = **int 值 + defined 标志**（两个独立字段）
+3. IWA 里的 `LegendStyleArchive.f10000.f2 = 14` 就是**这个 int 的编码**
+4. **`f2 = 15` 无效的原因**：可能 14 是「全局样式表的序号」而不是「preset 数组下标」——
+   改 f2 只改了序号数值，但 Keynote 解析时按**样式表里的实际顺序**取，序号变了指向的内容也变
+   （或者 GSSP 的 defined 标志与值不同步，导致回退默认）
+
+**下一步**（D 项）：
+- 确认 `mDefaultLabelParagraphStyleIndex = 14` 在 IWA 里对应的**完整 GSSP 结构**（不只是 f2）
+- 或用对照样本看「图例红字」的 `f2` 前后值（之前对比过：**都是 14**，说明改色**不是改索引**，
+  而是改索引指向的样式内容——但 preset 数组也没变！）
+
+**这是一个悖论**：f2 没变、preset 没变、但样式表多了 2 个样式和 2 个 f5 映射。
+**最可能**：f5 映射把「样式 N」重定向到新样式，而 f2 指的「样式 N」正好被映射覆盖了。
