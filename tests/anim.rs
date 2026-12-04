@@ -73,3 +73,42 @@ fn build_order() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+#[test]
+fn add_build_then_set_build_by_build_ident() {
+    let Some(deck) = deck() else { return };
+    let dir = common::temp_dir("anim-add");
+    let dst = dir.join("add.key");
+    // 第 2 页 shape/2 加一个构建动画
+    let (code, out, err) = common::run_kn(&[
+        "add-build", deck.to_str().unwrap(), dst.to_str().unwrap(), "2", "slide:2/shape/2", "apple:appear",
+    ]);
+    assert_eq!(code, 0, "add-build 失败：{err}\n{out}");
+    let new_id: String = out
+        .split("build=")
+        .nth(1)
+        .unwrap_or_default()
+        .chars()
+        .take_while(|c| c.is_ascii_digit())
+        .collect();
+    assert!(!new_id.is_empty(), "add-build 未输出 build ident：{out}");
+
+    // set-build 传 build ident（不是 chunk ident）应自动映射并改到 BuildArchive
+    let dst2 = dir.join("set.key");
+    let (c2, _o2, e2) = common::run_kn(&[
+        "set-build", dst.to_str().unwrap(), dst2.to_str().unwrap(), &new_id, "duration=2.0", "automatic=true",
+    ]);
+    assert_eq!(c2, 0, "set-build 失败：{e2}");
+
+    let (c3, out3, _e3) = common::run_kn(&["builds", dst2.to_str().unwrap(), "--json"]);
+    assert_eq!(c3, 0);
+    let rows: serde_json::Value = serde_json::from_str(&out3).expect("builds --json 不是合法 JSON");
+    let id_num: u64 = new_id.parse().unwrap();
+    let row = rows
+        .as_array()
+        .expect("builds --json 应为数组")
+        .iter()
+        .find(|r| r["ident"].as_u64() == Some(id_num))
+        .unwrap_or_else(|| panic!("builds --json 里找不到 build {new_id}：{out3}"));
+    assert_eq!(row["duration"].as_f64(), Some(2.0), "时长未落到 BuildArchive：{row}");
+}

@@ -267,12 +267,52 @@ pub fn set_transition(src: &str, dst: &str, page: usize, effect: &str, duration:
 
 pub fn set_build(src: &str, dst: &str, ident: u64, duration: Option<f64>, automatic: Option<bool>) -> Result<(), String> {
     let docs = write::load_docs(src)?;
-    let (di, si, oi) = write::find_object(&docs, ident, "buildchunk").ok_or("找不到 BuildChunkArchive")?;
+    let map = write::ident_map(&docs);
+    // 用户从 `kn builds` 拿到的是 BuildArchive 的 ident，但属性在对应的
+    // BuildChunkArchive 上。两种 ident 都接受：传 build 时自动找 chunk（2026-12-04）。
+    let mut target = ident;
+    let mut is_build = false;
+    if let Some((t, _)) = map.get(&ident) {
+        if crate::schema::type_name(*t) == Some("KN.BuildArchive") {
+            is_build = true;
+            let mut found = None;
+            for (cid, (ct, cb)) in &map {
+                if crate::schema::type_name(*ct) != Some("KN.BuildChunkArchive") {
+                    continue;
+                }
+                let Ok(chunk) = <kn::BuildChunkArchive as Message>::decode(cb.as_slice()) else { continue };
+                if chunk.build.as_ref().map(|r| r.identifier) == Some(ident) {
+                    found = Some(*cid);
+                    break;
+                }
+            }
+            target = found.ok_or_else(|| format!("找不到 build {ident} 对应的 BuildChunkArchive"))?;
+        }
+    }
+    // 传的是 build ident：改 BuildArchive（Keynote 的时长/自动播放读这里，
+    // 只改 chunk 的 duration 不会反映到放映）
+    if is_build {
+        let (_n, mut msg) = crate::reflect::decode_ident(&map, ident)?;
+        if let Some(d) = duration {
+            let v = d.to_string();
+            crate::reflect::set_path(&mut msg, "duration", &v)?;
+            crate::reflect::set_path(&mut msg, "attributes.animationAttributes.duration", &v)?;
+        }
+        if let Some(a) = automatic {
+            crate::reflect::set_path(&mut msg, "attributes.animationAttributes.is_automatic", if a { "true" } else { "false" })?;
+        }
+        let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到 BuildArchive")?;
+        write::save_rewrite(src, dst, &docs[di].name, si, oi, &msg.encode_to_vec())?;
+        println!("构建块 {ident}：duration={:?} automatic={:?}", duration, automatic);
+        return Ok(());
+    }
+    // 传的是 chunk ident：保持原有行为
+    let (di, si, oi) = write::find_object(&docs, target, "buildchunk").ok_or("找不到 BuildChunkArchive")?;
     let mut b = <kn::BuildChunkArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice())
         .map_err(|e| e.to_string())?;
     if let Some(d) = duration { b.duration = Some(d); }
     if let Some(a) = automatic { b.automatic = Some(a); }
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &b.encode_to_vec())?;
-    println!("构建块 {ident}：duration={:?} automatic={:?}", b.duration, b.automatic);
+    println!("构建块 {target}（chunk）：duration={:?} automatic={:?}", b.duration, b.automatic);
     Ok(())
 }

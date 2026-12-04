@@ -3786,3 +3786,21 @@ AppleScript 的 `open` 在 Keynote 无文档时经常 60 秒超时；有文档�
 
 **still open**：labels 的开关字段、系列填充的真实字段——需要「Keynote 里亲手开关标签/换系列填充色」的对照样本；
 或者有充足时间时，用 `kn raw` 把 `ChartStylePreset.f10000` 的 22 个子节点逐个做单字段实验。
+
+## 2026-12-04 09:30 · add-build / set-build 验证与修补
+
+**`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`
+→ 构建动画 12→13 个，`check` 只剩原文件固有的 2 处悬空引用。
+
+**`set-build` 的坑**：它要的是 `BuildChunkArchive` 的 ident，但用户从 `kn builds` 拿到的是
+`BuildArchive` 的 ident（`build=7000904`），直接传会报「找不到 BuildChunkArchive」。
+
+**修法**（`src/inspect2.rs::set_build`）：
+- 传 `KN.BuildArchive` 时自动找 `chunk.build == ident` 的 chunk；
+- 并且改 **BuildArchive** 的 `duration` / `attributes.animationAttributes.duration` /
+  `is_automatic`（只改 chunk.duration 不会反映到放映，`builds --json` 也读不到）；
+- 传 chunk ident 时保持原行为。
+
+**验证**：`set-build out.key new.key 7000904 duration=2.0 automatic=true`
+→ `builds --json` 里该 build `duration` 从 1.0 变 **2.0**，`check` 通过。
+`tests/anim.rs` 新增 `add_build_then_set_build_by_build_ident`（5 个用例全过）。
