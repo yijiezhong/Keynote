@@ -757,6 +757,12 @@ fn set_color_nodes(
     }
     // 只对 fill/stroke/shadow-color 生效：深度从 0 起，颜色块通常在 3-4 层
     walk(&mut nodes, 0, r, g, b, &mut changed, &want_index, &mut seen);
+    // 线条之类只有 1 个颜色块（就是描边）：stroke 的 index=1 取不到时回退到 0
+    if !changed && want_index > 0 {
+        seen = 0;
+        let zero = 0usize;
+        walk(&mut nodes, 0, r, g, b, &mut changed, &zero, &mut seen);
+    }
     if !changed { return Err("样式里没找到颜色块".into()) }
     let new_blob = crate::iwa::pb_serialize_nodes(&nodes);
     let mut new_msg = style_msg.clone();
