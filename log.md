@@ -936,3 +936,13 @@ kn set-style 标准验证样本.key out.key 1221163 font_size=48
 **用法**：
 - `table-move <src> <dst> <ref> <源行> <目标行>`——ref 用 `object:<ident>`
 - `table-move-col <src> <dst> <ident> <源列> <目标列>`——ident 纯数字
+
+## 2026-12-05 19:12 · add-row / del-row 验证
+
+| 命令 | 结果 |
+|---|---|
+| `add-row … 7031029 2` | ✅ 「已写出」，check OK |
+| `del-row … 7031029 2` | ✅ 「已写出」 |
+
+**用法**：`add-row <src> <dst> <ident> <源行> [--at N]` / `del-row <src> <dst> <ident> <行>`
+——ident 纯数字。`add-col` / `del-col` 同理。
