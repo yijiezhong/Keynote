@@ -537,3 +537,14 @@ TSUtility/TSCalculationEngine 反编译失败。
 | `check` | ✅ 引用完整性 OK |
 
 **注意**：`kn note` 是 `set-note` 的别名（不是读取）；读取用 `kn notes`。
+
+## 2026-12-05 08:53 · 文档属性与设置验证
+
+| 命令 | 结果 |
+|---|---|
+| `doc-props <deck>` | ✅ 读取完整属性（autoplay/loop/idle timer/…） |
+| `doc <src> <dst> slide-numbers=on loop=off` | ✅ 写入成功（「文档设置已更新」），check OK |
+| `doc-props` 读回 `loop_presentation` | ✅ `false`（与设置一致） |
+
+**注意**：`slide-numbers` 参数在 `doc-props` 的 JSON 里字段名不同（未找到精确匹配），
+但 `loop` 能读回一致——说明写入生效，只是读取时的键名需要对照。
