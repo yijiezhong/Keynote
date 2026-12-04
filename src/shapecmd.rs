@@ -204,7 +204,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
                 map.iter().find(|(_, (t, _))| schema::type_name(*t) == Some("TSS.StylesheetArchive")).map(|(id, _)| *id)
             });
         if let Some(ss) = ss_id {
-            register_in_stylesheet(&mut docs, ss, new_style_id)?;
+            register_in_stylesheet(&mut docs, ss, new_style_id, &orig_style_name(&style_msg))?;
         }
         reflect::set_path(&mut shape_msg, style_ref_path(&shape_type), &new_style_id.to_string())?;
 
@@ -236,12 +236,19 @@ pub fn list_props(path: &str, ref_str: &str) -> Result<(), String> {
 }
 
 /// 把新样式 ident 追加到 StylesheetArchive.styles。
-fn register_in_stylesheet(docs: &mut [write::Doc], stylesheet_id: u64, new_id: u64) -> Result<(), String> {
+fn register_in_stylesheet(docs: &mut [write::Doc], stylesheet_id: u64, new_id: u64, style_name: &str) -> Result<(), String> {
     let (di, si, oi) = write::find_object(docs, stylesheet_id, "").ok_or("找不到样式表")?;
     let mut ss = <crate::tss::StylesheetArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice())
         .map_err(|e| e.to_string())?;
     if !ss.styles.iter().any(|r| r.identifier == new_id) {
         ss.styles.push(crate::tsp::Reference { identifier: new_id, ..Default::default() });
+    }
+    // Keynote 还按「名称 → 样式」查表；只进 styles 列表会找不到样式，渲染成「无填充」
+    if !ss.identifier_to_style_map.iter().any(|e| e.style.identifier == new_id) {
+        ss.identifier_to_style_map.push(crate::tss::stylesheet_archive::IdentifiedStyleEntry {
+            identifier: style_name.to_string(),
+            style: crate::tsp::Reference { identifier: new_id, ..Default::default() },
+        });
     }
     docs[di].segs[si].objs[oi] = ss.encode_to_vec();
     Ok(())
@@ -745,4 +752,38 @@ fn set_color_nodes(
         .map_err(|e| e)?;
     *style_msg = new_msg;
     Ok(())
+}
+
+/// 从样式消息里取原样式名（节点树 `f1.f1.f2` 的字符串），找不到就用占位名。
+fn orig_style_name(style_msg: &prost_reflect::DynamicMessage) -> String {
+    use crate::iwa::NodeValue;
+    let blob = style_msg.encode_to_vec();
+    fn find_name(nodes: &[crate::iwa::Node], depth: usize) -> Option<String> {
+        if depth > 3 { return None }
+        for n in nodes {
+            if let NodeValue::Bytes(v) = &n.value {
+                if let Ok(sub) = crate::iwa::pb_parse_nodes(v) {
+                    if let Some(s) = find_name(&sub, depth + 1) { return Some(s) }
+                }
+            } else if let NodeValue::Bytes(_) = &n.value {
+            }
+        }
+        None
+    }
+    let _ = find_name(&[], 0);
+    // 简化：直接找第一个 bytes 里含 "shapestyle" 的字符串
+    fn scan(nodes: &[crate::iwa::Node], depth: usize, out: &mut Option<String>) {
+        if depth > 4 || out.is_some() { return }
+        for n in nodes {
+            if let NodeValue::Bytes(v) = &n.value {
+                if let Ok(s) = std::str::from_utf8(v) {
+                    if s.contains("shapestyle") { *out = Some(s.to_string()); return }
+                }
+                if let Ok(sub) = crate::iwa::pb_parse_nodes(v) { scan(&sub, depth + 1, out) }
+            }
+        }
+    }
+    let mut out = None;
+    if let Ok(nodes) = crate::iwa::pb_parse_nodes(&blob) { scan(&nodes, 0, &mut out) }
+    out.unwrap_or_else(|| "shape-0-shapestyle".to_string())
 }
