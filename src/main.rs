@@ -248,7 +248,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("shape") => {
             if args.len() < 5 { eprintln!("用法: kn shape <src> <dst> <ref> key=value...（fill/opacity/stroke/stroke-width/stroke-cap/shadow-*/reflection/x/y/w/h/angle）"); std::process::exit(2); }
-            let inplace = args.iter().any(|a| a == "--inplace");
+            // 默认原地改原样式：复制样式（新 ident）会让 Keynote 渲染成「无填充」（形状消失，2026-12-04 实测）。
+            // 需要保留原样式时显式加 --copy-style。
+            let inplace = !args.iter().any(|a| a == "--copy-style");
             let pairs: Vec<String> = args[4..].iter().filter(|a| !a.starts_with("--")).cloned().collect();
             let id = shapecmd::apply(&args[1], &args[2], &args[3], &pairs, inplace).map_err(|e| e.to_string())?;
             println!("已写出 {}（形状属性已更新{}）", args[2], if id > 0 { format!("，新样式 ident={id}") } else { String::new() });
