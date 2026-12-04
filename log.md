@@ -1383,3 +1383,10 @@ kn verify 标准验证样本.key
 **用途**：验证 `.key` 的内部结构（IWA 段数、对象数、document.iwa 的压缩前后大小、页数）。
 
 **至此 151 条命令全部在 log 里有记录。**
+
+## 2026-12-05 07:25 · types / text 最后验证
+
+| 命令 | 结果 |
+|---|---|
+| `types <deck>` | ✅ 对象总数 1082（TSWP.ParagraphStyleArchive 258、TSD.StandinCaptionArchive 152、TST.CellStyleArchive 102、TSWP.StorageArchive 84…） |
+| `text <deck>` | ✅ 按 IWA 文件列出内嵌字符串（`Index/Document.iwa (111 条)`） |
