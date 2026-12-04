@@ -122,3 +122,5 @@ kn export-png /tmp/after.key /tmp/after-png 50
 | `table-formula` / `table-cond-rule` | ✅ 结构写入；❌ 渲染不生效（引擎不重算） |
 | `charts` | ✅ 行列名 + 数值完整（2×4 表读出 8 个值） |
 
+
+| `set-text-color` / `text-style --color` 对 **title 占位符** | ❌ 不可用（2026-12-04 深挖 5 条路径：shape 样式 1221435、title 段落样式 1220771 的 f11.f7——都写入成功但渲染仍黑）。结论：title 颜色由**主题默认文字样式**决定；body 的段落样式独立所以能改。需要标题变色时改主题或用文本框 |
