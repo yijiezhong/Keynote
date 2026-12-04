@@ -1,8 +1,8 @@
 # 交接文档
 
-> 最后更新：2026-12-04 08:05
-> 当前 goal：（本 session 未建 goal，按 hand-off 继续）
-> 当前时段：闲时（周五 08:05，距 9:00 高峰还有约 1 小时）
+> 最后更新：2026-12-04 12:40（goal round 8）
+> 当前 goal：goal-17111aae（继续补齐 kn 缺口，按时段调度）
+> 当前时段：闲时（周五，9:00-12:00 / 14:00-18:00 为高峰，其余继续）
 
 ## 一、当前状态
 
@@ -10,9 +10,9 @@
 |---|---|
 | 版本 | 3.3.0 |
 | 命令 | 146 条 |
-| 测试 | 65 个测试组 / 183 个用例全过，0 失败 |
+| 测试 | 65 个测试组 / 194 个用例全过，0 失败（最近一次全量） |
 | 工作区 | 干净 |
-| 最新提交 | `fix(tests): temp_dir …`（hash 以 `git log -1` 为准） |
+| 最新提交 | 以 `git log -1` 为准（round 1-8 共 20+ 次提交） |
 | NAS | ❌ 不可达（2026-12-04 08:10 `git ls-remote nas` exit 128），本轮未推送 |
 
 ## 二、本次会话做了什么（按时间）
@@ -30,8 +30,14 @@
 | `chart-axis --color` | ✅ | `.f1` 内部 f3/f4/f5（29 字节） |
 | `chart-axis --width` / `--opacity` | ✅ | `.f5` / `.f2` |
 | `chart-data` | ✅ | `行:列=值`（0 基） |
-| `legend` | ✅ 2026-12-04 干净导出重测：`on` 出现图例、`off` 消失（`ChartNonStyleArchive.f10000.f20`） |
-| `labels` / `style-color` / `chart-style --fill` | ❌ | 干净导出重测仍无效，需对照样本 |
+| `legend` | ✅ `ChartNonStyleArchive.f10000.f20`（on/off 闭环验证） |
+| `labels` | ✅ 系列级 `ChartSeriesNonStyleArchive.f10000.f39`（off 隐藏、on 恢复） |
+| `chart-style --fill` | ✅ 系列级 `ChartSeriesStyleArchive.f10000.f13.1.{3,4,5}`（RGB） |
+| `legend-font=<N>` | ✅ `LegendStyleArchive.f10000.f2`（N 是预设段落样式索引） |
+| `legend-size` | ✅ 段落样式 `font_size`（96pt 实测放大） |
+| `legend-color` | ❌ 已排除 3 个候选（段落样式 f11.f7、LegendStyle f5.f1、ChartStyle f12.f1） |
+| `style-color` | ❌ 与 legend-color 同路径，同样无效 |
+| `chart-axis --color` | ✅ 轴样式颜色块（网格线变红实测） |
 
 **新增命令（7 个）**：`shapes` / `slides` / `del-image` / `del-chart` / `del-table` / `replace-text`（含 `--regex`）/ `dup-image` / `dup-chart`
 
