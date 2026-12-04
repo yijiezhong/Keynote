@@ -765,3 +765,13 @@ ident 用**纯数字**。
 
 **关键**：这两个命令的 ref 要 **`object:<ident>`** 格式（纯数字会报「无法解析 ref」）。
 与 `set-cell`（要纯数字）相反——**同一组命令的 ref 格式不统一**，这是使用上的主要坑。
+
+## 2026-12-05 14:24 · table-style / table-props 验证
+
+| 命令 | 结果 |
+|---|---|
+| `table-props … object:7031029` | ✅ 结构化输出表格模型 |
+| `table-style … object:7031029 text-size=18 text-color="#007AFF"` | ✅ 「表格文字/填充样式已更新」，check OK |
+
+**用法**：`table-style <src> <dst> <ref> k=v...`（text-size/text-color/text-bold/text-font/
+header-text-*/fill/header-fill），ref 用 **`object:<ident>`**。
