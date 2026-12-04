@@ -29,6 +29,11 @@
 | `chart … legend-size` | ✅ 2026-12-04 干净导出复核：`legend-size=96` 后图例文字明显变大，md5 `0762a1cc`→`eed704e7` |
 | `shape … fill` | ✅ **2026-12-04 修复并验证**：旧实现「复制样式 + 新 ident」会让 Keynote 渲染成无填充（形状消失）；改为默认原地改原样式 + 节点级写色块后，`fill="#E63946"` 导出为红色矩形（md5 `5768a7df`）；`opacity=0.5` 也确认生效 |
 | `shape … stroke / stroke-width` | ⚠️ 未生效：颜色与宽度都没渲染出来；`f5` 已排除，需「有描边的形状」做对照样本才能定位真实字段 |
+| `chart … type` | ✅ 2026-12-04 复核：`type=line` 把柱状图变成折线图（md5 `f1adae74`→`6428f7b3`）；支持 column/bar/line/area/pie/stacked-*/scatter/mixed/two-axis/3d 等 13 种 |
+| `chart … style-size` | ❌ 2026-12-04 复核：正确基线下 md5 不变（`f1adae74`），写入但不渲染 |
+| `chart … series-direction` | ❌ 2026-12-04 复核：正确基线下 md5 不变，写入但不渲染 |
+| `chart … style-font` | ⚠️ 语义提示：参数是**样式池索引**（数字），不是字体名；传字体名会报「style-font 需要索引」 |
+| `chart … legend-width/height` | ✅ 2026-12-04：`legend-width=300 legend-height=60` 图例框尺寸生效（md5 变化） |
 | `chart … legend-color` | ❌ 2026-12-04 干净导出复核：写入已确认落盘（段落样式 `f11.f7` 变红 RGB=1,0,0），但导出 md5 仍是基线 `0762a1cc` → 图例颜色不读该段落样式；真正位置待查（候选：`LegendStyleArchive.f10000.f5` 的颜色块） |
 | `chart … legend-x/y` | 图例从顶部移到右侧 |
 | `gallery-remove` | 画廊显示从第 1 张变第 2 张；✅ 2026-12-04 复核：2→1 条目（剩 #2655933），check OK |
