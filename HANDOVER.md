@@ -338,6 +338,25 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 
 **测试**：shapes/slides/table/image/text 共 48 例全过
 
+#### 四·十四、round 141-150 增量
+
+**新增命令：`kn insert-text`（151 条命令）**
+- `apple.rs::insert_text`（AppleScript 驱动 Keynote）+ main.rs 注册
+- `kn insert-text <src> <dst> <页> <x> <y> <宽> <高> <文字>`
+- 验证：插入后 refs 出现新 shape、导出图正常渲染；配套回归测试
+- **额外价值**：用文本框代替 title 占位符，可绕开「title 不能改色」的限制
+
+**文档同步**
+- `docs/final-summary-20261204.zh-CN.md`：更新为 147 轮总结，加第三阶段
+  （三次同类修复、move-slide、V9 流程、四条限制）
+- `docs/command-matrix.zh-CN.md`：命令数 146→150，加 move-slide 与「字段映射与逆向」章节
+- `docs/kn-guide.zh-CN.md`：加第八章「V9 交付流程」（新建→加页→插表格图表→导出）
+
+**新增验证**
+- `field-map` 三个测试（labels 命中 / JSON 结构 / 未知过滤词报错）
+- `insert-text` 回归测试（9.39s）
+- `e2e` 3 passed（2 个 GUI 用例忽略）、`audit`（内容体检+结构检查）、`dump`（结构化 JSON）
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
