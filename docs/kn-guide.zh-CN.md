@@ -320,6 +320,10 @@ kn text-style step2.key step3.key slide:1/shape/N --size 60 --color "#E63946" --
 **先 `kn refs step1.key` 查文本框的 ref**（插入后是 `slide:1/shape/N`）。
 
 文本框是原生可编辑对象，后续还能用 `shape` 改位置、用 `text-set` 改文字。
+
+> ⚠️ **2026-12-04 实测限制**：`text-style` 对 `insert-text` 插入的文本框**暂不兼容**——
+> 写入样式后 kn 自己能读（check/verify 通过），但 **Keynote 打不开**（-609）。
+> 需要彩色标题时，目前只能在 Keynote 里手动设颜色；或等这个 bug 修复。
 ## ⚠️ 危险操作黑名单（实测确认，会破坏画面）
 
 这几种操作**数据层面正常**（`check` 通过、字段能读回），但**渲染会坏**。用之前务必先备份。
