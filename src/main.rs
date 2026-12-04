@@ -25,6 +25,7 @@ fn usage() {
     println!("  kn set-table-size <src> <dst> <ident> [--row-height H] [--col-width W]");
     println!("  kn set-cell <src> <dst> <ident> <行> <列> <新值>");
     println!("  kn del-slide <src> <dst> <页码>");
+    println!("  kn move-slide <src> <dst> <原页码> <目标页码>  调整页序");
     println!("  kn dup-slide <src> <dst> <页码>");
     println!("  kn insert-shape <src> <dst> <页> <x> <y> <宽> <高>  插入矩形形状
   kn insert-table <src> <dst> <页> <行> <列> <x> <y> <宽> <高>  插入表格
@@ -1114,6 +1115,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let col: u32 = args[5].parse().map_err(|_| "列不是整数")?;
             table::set_cell(&args[1], &args[2], ident, row, col, &args[6])
                 .map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("move-slide") => {
+            if args.len() < 5 { eprintln!("用法: kn move-slide <src> <dst> <原页码> <目标页码>"); std::process::exit(2); }
+            let from: usize = args[3].parse().map_err(|_| "原页码不是整数")?;
+            let to: usize = args[4].parse().map_err(|_| "目标页码不是整数")?;
+            slidecmd::move_slide(&args[1], &args[2], from, to).map_err(|e| e.to_string())?;
+            println!("已写出 {}（第 {from} 页移到第 {to} 位）", args[2]);
             Ok(())
         }
         Some("del-slide") | Some("dup-slide") => {

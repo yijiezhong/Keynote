@@ -5063,3 +5063,17 @@ V9 主题的版式才叫「标题项目符号」。传错会报「找不到版�
   `kn layouts` 显示 18 个版式，`check` 引用完整性 OK
 - **缺口**：`kn` 没有 `move-slide`（页序调整只能 del + add 组合）；
   实现需要改 `KN.ShowArchive.slideTree` 的树结构，成本高于收益，先记为已知缺口
+
+## 2026-12-04 19:59 · 新增 move-slide：页序调整
+
+**结构发现**：页序存在 `KN.ShowArchive.f3` 的 `f2` 子节点序列里（每个 f2 = `{f1: slideIdent}`），
+重排这些节点即可调整页序——不需要改 slideTree 的复杂结构。
+
+**实现**（`slidecmd::move_slide` + main.rs 注册）：
+
+```bash
+kn move-slide /tmp/knv-as.key out.key 2 1
+→ 第 2 页移到第 1 位；slides 显示顺序已换（「新页标题」在前）
+```
+
+补上了之前记为缺口的 `move-slide`。

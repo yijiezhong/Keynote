@@ -258,3 +258,48 @@ fn set_image_fill(style_msg: &mut DynamicMessage, data_id: u64) -> Result<(), St
     style_msg.set_field(&sp_field, prost_reflect::Value::Message(props));
     Ok(())
 }
+
+/// 调整页序：把第 `from` 页移到第 `to` 位（1-based）。
+///
+/// 页序存在 `KN.ShowArchive.f3` 的 `f2` 子节点序列里（每个 f2 是 `{f1: slideIdent}`）。
+pub fn move_slide(src: &str, dst: &str, from: usize, to: usize) -> Result<usize, String> {
+    use crate::iwa::NodeValue;
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    // 文档里唯一的 ShowArchive
+    let show_id = map
+        .iter()
+        .find(|(_, (t, _))| schema::type_name(*t) == Some("KN.ShowArchive"))
+        .map(|(id, _)| *id)
+        .ok_or("找不到 ShowArchive")?;
+    let (_, blob) = map.get(&show_id).ok_or("找不到 ShowArchive")?;
+    let mut nodes = crate::iwa::pb_parse_nodes(blob.as_slice()).map_err(|e| e.to_string())?;
+
+    let mut done = false;
+    for n in nodes.iter_mut() {
+        if n.field != 3 { continue }
+        let NodeValue::Bytes(v) = &n.value else { continue };
+        let mut tree = crate::iwa::pb_parse_nodes(v).map_err(|e| e.to_string())?;
+        let mut pages: Vec<crate::iwa::Node> = tree.iter().filter(|x| x.field == 2).cloned().collect();
+        let total = pages.len();
+        if from == 0 || to == 0 || from > total || to > total {
+            return Err(format!("页码越界：共 {total} 页（from={from}, to={to}）"));
+        }
+        if from != to {
+            let item = pages.remove(from - 1);
+            pages.insert(to - 1, item);
+        }
+        tree.retain(|x| x.field != 2);
+        tree.extend(pages);
+        n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&tree));
+        done = true;
+        break;
+    }
+    if !done { return Err("ShowArchive 里没有页树（f3）".into()) }
+
+    let new_blob = crate::iwa::pb_serialize_nodes(&nodes);
+    let (di, si, oi) = write::find_object(&docs, show_id, "").ok_or("找不到 ShowArchive")?;
+    docs[di].segs[si].objs[oi] = new_blob;
+    write::save_docs(src, dst, &docs)?;
+    Ok(from)
+}
