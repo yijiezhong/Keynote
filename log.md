@@ -4212,3 +4212,11 @@ check 输出改为「段 4660 / 对象 4670」，或直接用 objects 计数。
 
 **修法**（main.rs）：参数不以 `master:` 开头时自动补。
 验证：不带前缀现在正常输出 `KN.SlideArchive ident=1610806` 与占位符列表。
+
+## 2026-12-04 16:10 · doc / doc-props / slide-props 验证
+
+| 命令 | 结果 |
+|---|---|
+| `doc-props 实战项目管理V4.key` | 输出文档设置 JSON（autoplay_build_delay 2.0、autoplay_transition_delay 5.0、idle_timer 900、loop_presentation false…） |
+| `slide-props … slide:3` | 显示样式 `KN.SlideStyleArchive#1611286`、override_count 1、slide_properties（fill 等） |
+| `doc … loop=on` | 写入后 `doc-props` 读回 `"loop_presentation": true` |
