@@ -635,3 +635,15 @@ kn 3.3.1
 
 **限制**：`del-shape` 只支持顶层路径（可能要用 `image/1` 而不是 `image/3`，
 或者路径要带类型前缀），待查。
+
+## 2026-12-05 10:51 · align / zorder 验证
+
+| 命令 | 结果 |
+|---|---|
+| `align … slide:1 center` | ✅ **成功**（「5 个对象已对齐」） |
+| `zorder … slide:1/image/1 front` | ⚠️ 「第 1 页 image 路径不存在：1」 |
+
+**用法**：`align <src> <dst> <slide:N> <left|center|right|top|middle|bottom> [--kind 类型片段]`
+——ref 是 **`slide:N`**（整页），不是数字。
+`zorder <src> <dst> <ref> <front|back>`——ref 的格式可能与 align 不同（待查，
+可能是 `image/3` 这种带实际 ident 的路径）。
