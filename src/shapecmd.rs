@@ -763,6 +763,46 @@ fn set_color_nodes(
         let zero = 0usize;
         walk(&mut nodes, 0, r, g, b, &mut changed, &zero, &mut seen);
     }
+    if !changed && want_index == 1 {
+        // 没有描边结构（新形状默认无描边）：在 f11（shape_properties）下新建 f2 = stroke
+        // 对照样本实测结构：f11.f2 = { f1: 颜色块(f3=r,f4=g,f5=b,f6=a), f2: 宽度 }
+        use crate::iwa::{Node, NodeValue};
+        for n in nodes.iter_mut() {
+            if n.field != 11 {
+                continue;
+            }
+            let NodeValue::Bytes(v) = &n.value else { continue };
+            let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
+            if sub.iter().any(|x| x.field == 2) {
+                break;
+            }
+            let color = vec![
+                Node { field: 1, value: NodeValue::Varint(1) },
+                Node { field: 3, value: NodeValue::F32(r.to_le_bytes()) },
+                Node { field: 4, value: NodeValue::F32(g.to_le_bytes()) },
+                Node { field: 5, value: NodeValue::F32(b.to_le_bytes()) },
+                Node { field: 6, value: NodeValue::F32(1.0f32.to_le_bytes()) },
+            ];
+            // 对照样本实测：描边结构 f2 需要 f1(颜色)/f2(宽度)/f3/f4/f5(线型)/f6(虚线结构)
+            let dash = vec![
+                Node { field: 1, value: NodeValue::Varint(1) },
+                Node { field: 2, value: NodeValue::F32(0.0f32.to_le_bytes()) },
+                Node { field: 3, value: NodeValue::Varint(0) },
+            ];
+            let stroke = vec![
+                Node { field: 1, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color)) },
+                Node { field: 2, value: NodeValue::F32(1.0f32.to_le_bytes()) },
+                Node { field: 3, value: NodeValue::Varint(0) },
+                Node { field: 4, value: NodeValue::Varint(0) },
+                Node { field: 5, value: NodeValue::F32(4.0f32.to_le_bytes()) },
+                Node { field: 6, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&dash)) },
+            ];
+            sub.push(Node { field: 2, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&stroke)) });
+            n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+            changed = true;
+            break;
+        }
+    }
     if !changed { return Err("样式里没找到颜色块".into()) }
     let new_blob = crate::iwa::pb_serialize_nodes(&nodes);
     let mut new_msg = style_msg.clone();
