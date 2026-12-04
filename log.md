@@ -4471,3 +4471,23 @@ R1C1 = 2 …（单元格值仍可正常读取）
 **Ghidra headless 成功**：TSPersistence-arm64（5.2 MB）分析 **356 秒**完成，
 `Import succeeded`，项目保存在 `/tmp/kn-ghidra-project/KnPersistence.rep`。
 TSCharts（15 MB）仍在跑（预计更久）。这证明「MCP 超时 → headless」路线可行。
+
+## 2026-12-04 18:57 · TSPersistence 反编译发现（FieldPath 类）
+
+`/tmp/kn-tsp-decomp.txt`（fieldpath 相关 10 个函数）里最有用的是
+`TSPAlternateArchiverKey::initWithVersion_fieldPath_`：
+
+```c
+uVar2 = __Znwm(0x28);                                  // new TSP::FieldPath
+__ZN3TSP9FieldPathC1EPN6google8protobuf5ArenaE(uVar2, 0);
+__ZN3TSP9FieldPath8CopyFromERKS0_(uVar2, param_4);      // 复制调用方给的 FieldPath
+```
+
+说明 `TSP::FieldPath` 是基于 **protobuf Arena** 的 C++ 对象，字段路径 = protobuf 字段号序列。
+IWA 里的 `f39` / `f20` / `f10000` 都是 Keynote 自己分配的字段号，不是 protobuf 标准。
+
+**对 kn 的意义**：`field-map` 表是唯一可靠的「属性→字段号」来源；
+反编译能帮我们理解**为什么**（哪个类读哪个字段），但不能自动推导字段号。
+
+**TSCharts 状态**：两次 headless 都卡在 RSS 2MB；已把 `GHIDRA_HEADLESS_MAXMEM` 提到 8G
+用独立目录重跑（`/tmp/kn-charts2`），观察中。
