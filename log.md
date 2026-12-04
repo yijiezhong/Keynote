@@ -518,3 +518,12 @@ TSUtility/TSCalculationEngine 反编译失败。
 只能往**已有画廊**里加图片。要新建画廊得在 Keynote 里手工做。
 
 **这是命令覆盖的空白**（用户场景：往 wiki 式图片墙里加图，得先有用 Keynote 建好的画廊）。
+
+## 2026-12-05 08:25 · media 是写入命令、images 读取正常
+
+| 命令 | 用法/结果 |
+|---|---|
+| `kn media` | **写入**：`<src> <dst> <ref> k=v...`（start-time/end-time/poster-time/volume/autoplay/plays-across-slides/audio-only） |
+| `kn images` | ✅ 读取正常（列出 3 张图：位置/尺寸/原始尺寸/数据大小） |
+
+**结论**：`media` 没有"读取"形态（要看媒体属性用 `kn raw`/`kn props`）。
