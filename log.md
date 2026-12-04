@@ -3830,6 +3830,27 @@ $ open -b com.apple.Keynote out2.key && kn export-png out2.key ...
 **still open**：`chart-style --fill` / `style-color` 的真实字段——同样可以用 `set-raw` 做单字段实验，
 下一步优先看 `ChartSeriesStyleArchive`（3209 字节，f10000 内可能有填充）。
 
+## 2026-12-04 10:05 · 系列填充色实验（未定位，先记账）
+
+**工具扩展**：`kn set-raw` 现在支持 f32（值含小数点即按 f32 写），可以改颜色分量。
+
+**发现**：`ChartSeriesStyleArchive`（3209 字节）里 `f10000.f6` ~ `f17` 是 12 个同构的
+29 字节颜色块（`f1=1, f3/f4/f5=RGB, f6=1, f12=1, f13=1`），两个系列只在这些三元组上不同：
+- 系列 0（蓝）：`(0.00064, 0.6336, 1.0)`
+- 系列 1（绿）：`(0.3784, 0.8483, 0.2121)`
+
+**实验**：
+1. 改 `10000.6.1.3/4/5` → 红：导出 md5 不变
+2. 批量改 `f6`~`f12`（7 组）→ 红：导出 md5 仍不变
+
+**结论**：这些颜色块不是柱子填充（可能是标签/网格/边框等元素的配色），
+柱子填充仍由别处决定。候选方向：
+- `ChartSeriesStyleArchive.f10000.f30+`（带尺寸/透明度的复合结构）
+- 或 `ChartStyleArchive`（2651479）里真正的 series fill
+- 或渲染只认 `ChartStylePreset` 的样式表
+
+下轮继续用 `set-raw` 二分，每次改一组导出比 md5，命中后再目检。
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`

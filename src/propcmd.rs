@@ -176,12 +176,18 @@ fn set_node_path(buf: &[u8], path: &[u64], value: &str) -> Result<Vec<u8>, Strin
     for mut n in nodes {
         if n.field == path[0] {
             if path.len() == 1 {
-                let v: u64 = match value {
-                    "true" => 1,
-                    "false" => 0,
-                    other => other.parse().map_err(|_| format!("值不是数字：{other}"))?,
-                };
-                n.value = crate::iwa::NodeValue::Varint(v);
+                if value.contains('.') || value.contains('e') || value.contains('E') {
+                    // 小数视为 f32（颜色分量、透明度等），只改写已存在的 f32 字段
+                    let f: f32 = value.parse().map_err(|_| format!("值不是数字：{value}"))?;
+                    n.value = crate::iwa::NodeValue::F32(f.to_le_bytes());
+                } else {
+                    let v: u64 = match value {
+                        "true" => 1,
+                        "false" => 0,
+                        other => other.parse().map_err(|_| format!("值不是数字：{other}"))?,
+                    };
+                    n.value = crate::iwa::NodeValue::Varint(v);
+                }
                 hit = true;
             } else if let crate::iwa::NodeValue::Bytes(z) = &n.value {
                 n.value = crate::iwa::NodeValue::Bytes(set_node_path(z, &path[1..], value)?);
