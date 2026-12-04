@@ -4128,3 +4128,23 @@ append 后把新的 `ObjectAttribute { character_index: 0, object: pid }` 塞进
   但 Keynote 对「文本框的 run 级样式」可能要求 `table_char_style` 的 run 覆盖与段落样式配合，
   或需要 storage 的 `table_para_style` 的 character_index 覆盖到 run 上
 - 已从「文件损坏」降级为「样式不生效」，可用性大幅提升
+
+## 2026-12-04 23:12 · 图例颜色：又排除一组（f10000.f5.f6），确认需样本
+
+**本轮找到图例样式对象**：`2651480`（`TSCH.LegendStyleArchive`），结构：
+
+```
+f10000 (97 字节, 4 子节点)
+  f1 = ""（空字符串）
+  f2 = 14（段落样式索引，legend-font 改的就是它）
+  f3 = f32 1（透明度，legend-opacity）
+  f5 (86 字节, 6 子节点)
+    f1 (29 字节, 7 子节点) = 颜色块（黑）    ← 之前试过 f5.f1，无效
+    f6 (39 字节, 9 子节点)                  ← 本轮试 f6.2，无效
+```
+
+**本轮实验**：`set-raw object:2651480 10000.5.6.2=1.0` → 导出 md5 **仍 `f1adae74`**（无变化）。
+
+**结论**：图例颜色累计排除 **8 组**候选；`GUI 路线也不通`（agent-desktop 认不出
+"Keynote Creator Studio" 这个 app）。**确认必须由用户提供对照样本**——
+在 Keynote 里手工把图例文字改红、保存，我拿到就能逐字段 diff 定位。
