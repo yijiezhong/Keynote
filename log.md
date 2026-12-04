@@ -5514,3 +5514,14 @@ Keynote 判定为无效结构 → 打不开（-609）。
 
 **影响面有限**：`text-style` 对 body 完全正常；只有 `insert-text` 新建的文本框改样式会坏。
 用户当前可用的绕法：文本框颜色在 Keynote 里手工设。
+
+## 2026-12-04 20:34 · 又一组定向测试
+
+| 测试 | 结果 |
+|---|---|
+| `--test diff` | 4 passed |
+| `--test dump` | 3 passed |
+| `--test outline` | 1 passed |
+| `--test registry` | 4 passed |
+
+合计 12 例全过（`texts` / `verify` 没有独立测试文件，功能在其他测试里覆盖）。
