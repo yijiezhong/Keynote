@@ -112,13 +112,43 @@ pub fn apply(
     }
     let base = base_char_style(&map);
     let new_id = max_ident(&docs) + 1;
+    // 对照样本实测（2026-12-05）：Keynote 改文字颜色/字号的做法是
+    //   ① 新建 ParagraphStyleArchive（parent = 当前段落样式）
+    //   ② 颜色写进它的 char_properties（f11.f7）
+    //   ③ 在样式表里加「原样式 → 新样式」的映射（f5 = {f1, f2}）
+    //   ④ storage 的 table_para_style 指向新样式
+    // 只建 CharacterStyleArchive 写 run 覆盖是无效的（Keynote 不采用）。
     let mut sup = tss::StyleArchive::default();
     sup.name = Some(format!("自定义格式 {}#{:02X}{:02X}{:02X}", new_id, (color.map(|c| c.0).unwrap_or(0.0) * 255.0) as u8, (color.map(|c| c.1).unwrap_or(0.0) * 255.0) as u8, (color.map(|c| c.2).unwrap_or(0.0) * 255.0) as u8));
-    sup.parent = base.map(|id| tsp::Reference { identifier: id, ..Default::default() });
+    sup.parent = Some(tsp::Reference { identifier: para_id, ..Default::default() });
     sup.is_variation = Some(true);
     sup.stylesheet = stylesheet.map(|id| tsp::Reference { identifier: id, ..Default::default() });
-    let cs = tswp::CharacterStyleArchive { super_: sup, override_count: Some(4), char_properties: Some(cp) };
-    let cs_blob = cs.encode_to_vec();
+    let mut ps_new = tswp::ParagraphStyleArchive { super_: sup, override_count: Some(1), ..Default::default() };
+    ps_new.char_properties = Some(cp.clone());
+    let ps_blob = ps_new.encode_to_vec();
+
+    // 样式表里加映射：f5 = { f1: 原样式, f2: 新样式 }
+    if let Some(ss) = stylesheet {
+        if let Some((edi, esi, eoi)) = write::find_object(&docs, ss, "") {
+            let mut sheet = <crate::tss::StylesheetArchive as Message>::decode(docs[edi].segs[esi].objs[eoi].as_slice())
+                .map_err(|e| e.to_string())?;
+            sheet.styles.push(tsp::Reference { identifier: new_id, ..Default::default() });
+            docs[edi].segs[esi].objs[eoi] = sheet.encode_to_vec();
+            // f5 映射：用节点级写（反射消息没有该字段）
+            let blob = docs[edi].segs[esi].objs[eoi].clone();
+            if let Ok(mut nodes) = crate::iwa::pb_parse_nodes(&blob) {
+                // 对照样本实测：f5 = { f1: {f1: 原样式id}, f2: {f1: 新样式id} }（两个独立 TSP.Reference）
+                let old_ref = vec![Node { field: 1, value: NodeValue::Varint(para_id) }];
+                let new_ref = vec![Node { field: 1, value: NodeValue::Varint(new_id) }];
+                let entry = vec![
+                    Node { field: 1, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&old_ref)) },
+                    Node { field: 2, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&new_ref)) },
+                ];
+                nodes.push(Node { field: 5, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&entry)) });
+                docs[edi].segs[esi].objs[eoi] = crate::iwa::pb_serialize_nodes(&nodes);
+            }
+        }
+    }
 
     let full = st.text.join("");
     let text_len = full.chars().count();
@@ -126,23 +156,33 @@ pub fn apply(
         let pos = full.find(sub).ok_or_else(|| format!("文字里找不到「{sub}」：{full:?}"))?;
         (full[..pos].chars().count(), full[..pos + sub.len()].chars().count())
     } else { (0, text_len) };
-    let tbl = st.table_char_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
-    apply_range(tbl, start, end, new_id, text_len);
+    let _ = (start, end, text_len);
+    // storage 的 table_para_style 指向新段落样式（Keynote 认这个，不认 run 级字符样式）
+    if let Some(tbl2) = st.table_para_style.as_mut() {
+        if let Some(first) = tbl2.entries.first_mut() {
+            first.object = Some(tsp::Reference { identifier: new_id, ..Default::default() });
+        } else {
+            tbl2.entries.push(tswp::object_attribute_table::ObjectAttribute {
+                character_index: 0,
+                object: Some(tsp::Reference { identifier: new_id, ..Default::default() }),
+            });
+        }
+    }
     docs[di].segs[si].objs[oi] = st.encode_to_vec();
 
-    let type_id = schema::type_id("TSWP.CharacterStyleArchive").ok_or("registry 缺少 CharacterStyleArchive")?;
+    let type_id = schema::type_id("TSWP.ParagraphStyleArchive").ok_or("registry 缺少 ParagraphStyleArchive")?;
     let mi = vec![
         Node { field: 1, value: NodeValue::Varint(type_id) },
         Node { field: 2, value: NodeValue::Bytes(vec![1, 0, 5]) },
-        Node { field: 3, value: NodeValue::Varint(cs_blob.len() as u64) },
+        Node { field: 3, value: NodeValue::Varint(ps_blob.len() as u64) },
     ];
     let ainfo = vec![
         Node { field: 1, value: NodeValue::Varint(new_id) },
         Node { field: 2, value: NodeValue::Bytes(iwa::pb_serialize_nodes(&mi)) },
     ];
-    docs[di].segs.push(Segment { ainfo, objs: vec![cs_blob], meta: vec![(type_id, 0)] });
+    docs[di].segs.push(Segment { ainfo, objs: vec![ps_blob], meta: vec![(type_id, 0)] });
     write::save_docs(src, dst, &docs)?;
-    println!("第 {page} 页 {which} 文字样式已更新（新字符样式 ident={new_id}）");
+    println!("第 {page} 页 {which} 文字样式已更新（新段落样式 ident={new_id}）");
     Ok(())
 }
 

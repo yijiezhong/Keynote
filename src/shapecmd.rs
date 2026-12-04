@@ -784,11 +784,14 @@ fn set_color_nodes(
                 Node { field: 6, value: NodeValue::F32(1.0f32.to_le_bytes()) },
             ];
             // 对照样本实测：描边结构 f2 需要 f1(颜色)/f2(宽度)/f3/f4/f5(线型)/f6(虚线结构)
-            let dash = vec![
+            let mut dash = vec![
                 Node { field: 1, value: NodeValue::Varint(1) },
                 Node { field: 2, value: NodeValue::F32(0.0f32.to_le_bytes()) },
                 Node { field: 3, value: NodeValue::Varint(0) },
             ];
+            for _ in 0..6 {
+                dash.push(Node { field: 4, value: NodeValue::F32(0.0f32.to_le_bytes()) });
+            }
             let stroke = vec![
                 Node { field: 1, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color)) },
                 Node { field: 2, value: NodeValue::F32(1.0f32.to_le_bytes()) },
