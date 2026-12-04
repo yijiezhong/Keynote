@@ -1068,3 +1068,28 @@ kn append-note deck.key out.key 1 "内容依据：标准验证样本.key
 | `field-map` | ✅ 显示字段映射表（如 `[chart] title → ChartNonStyleArchive.f10000.f21`） |
 | `object <src> <dst> <ref> k=v...` | ✅ 写入（lock/aspect-locked/accessibility/title-hidden/caption-hidden/flip-h/flip-v），**ref 要对象路径** |
 | `dump <文件>` | 用法：`dump <文件>`（不是目录） |
+
+## 2026-12-05 22:42 · del-image / del-table / del-chart 验证
+
+**用法**：`<命令> <src> <dst> <页> <ident>`——**页码 + 纯数字 ident**。
+
+`del-table … 1 7031029` → 「已写出」，`tables` 里表格数减少，check OK
+
+## 2026-12-05 22:46 · ⚠️ del-table 疑似忽略 ident 参数（重要发现）
+
+```
+kn del-table 表格样本1.key out.key 1 7031029
+→ 「第 1 页已移除表格 7031026」   ← 删的是 7031026，不是请求的 7031029！
+→ tables：剩 ident=7031029（5 行 × 4 列）
+→ check：引用完整性 OK
+```
+
+**问题**：传的 ident 是 `7031029`，实际删除了 `7031026`（页内第一个表格）。
+
+**可能原因**：
+- `del-table` 的 `<ident>` 参数没被用于定位，而是删除「第 N 个」表格（按页内顺序）
+- 或该参数只做校验、实际按列表顺序删
+
+**影响**：多表格页面会删错表格。**需要修**（或至少在文档里标注）。
+
+**同类命令 `del-image` / `del-chart` 需单独验证是否也有此问题。**
