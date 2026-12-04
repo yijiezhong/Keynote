@@ -904,3 +904,14 @@ kn set-style 标准验证样本.key out.key 1221163 font_size=48
 | `chart-style … chart:2655295 0 --fill "#FF0000"` | ✅ 「系列 1 样式已修改」，check OK |
 
 **用法**：`chart-style <src> <dst> <ref> <系列序号(0基)> [--fill] [--stroke] [--opacity]`
+
+## 2026-12-05 18:44 · set-table-border / set-table-fill 验证成功
+
+| 命令 | 结果 |
+|---|---|
+| `set-table-border … 7031029 color=#FF0000 width=4` | ✅ 「边框已更新（新样式 ident=7033034）」，check OK |
+| `set-table-fill … 7031029 --body "#E8F0FE"` | ✅ 「已写出」 |
+
+**用法**：
+- `set-table-border <src> <dst> <ident> [color=#RRGGBB width=4]`——ident **纯数字**
+- `set-table-fill <src> <dst> <ident> [--body C] [--header C] [--footer C] [--header-col C] [--band C] [--header-rows N]`
