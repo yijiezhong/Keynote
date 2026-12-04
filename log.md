@@ -260,3 +260,13 @@ kn text-style out1.key out2.key slide:1/body --color "#007AFF" --size 44 → 正
 
 **结论**：V9 主题（用户交付默认主题）上，标题与正文的颜色和字号**都能真正渲染**。
 这是 2026-12-04 之前反复失败的场景，现已彻底打通。
+
+## 2026-12-05 03:06 · 表格样式参数验证
+
+```
+kn table 表格样本1.key out.key object:7031029 header-rows=1 row-height=64 banded-rows=on banded-fill="#E8F0FE"
+→ 导出：浅蓝 #E8F0FE **41,384 像素**（斑马纹生效）、表头深蓝 35,734
+```
+
+**结论**：`table` 的 `banded-rows` / `banded-fill` / `header-rows` / `row-height` 全部生效
+（`banded-fill` 是 2026-12-04 改原地改样式后修好的）。
