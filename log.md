@@ -3767,3 +3767,22 @@ kn export-png /path/to/x.key /tmp/out 100 --pages 1
 
 AppleScript 的 `open` 在 Keynote 无文档时经常 60 秒超时；有文档时旧逻辑可能导错。
 页数防御 + 先打开目标文件，两者结合才不会骗人。
+
+## 2026-12-04 09:20 · 被导出 bug 污染的四个参数全部重测
+
+**方法**：每个版本先生成、再 `open -b com.apple.Keynote 文件`、等 6 秒、`kn export-png`，
+最后把 PNG 的 md5 / 目检与基线对比。
+
+| 参数 | 结果 | 判定 |
+|---|---|---|
+| `legend=on` | 顶部出现「区域 1 / 区域 2」图例 | ✅ 有效 |
+| `legend=off`（在 on 版本上） | 图例消失，sha256 回到基线 | ✅ 有效（完整闭环） |
+| `labels=off` | 标签照旧显示，sha256 与基线相同 | ❌ 无效 |
+| `chart-style … --fill "#FF0000"` | 柱子仍蓝/绿，md5 与基线相同 | ❌ 无效 |
+| `chart … style-color "#FF0000"` | 渲染 md5 与基线相同 | ❌ 无效 |
+
+**净结论**：`legend` 从 ❌ 改判 ✅（字段就是 `ChartNonStyleArchive.f10000.f20`，写入 1/0 都生效）；
+`labels` / `--fill` / `style-color` 维持 ❌，这次是干净导出条件下的可信结论。
+
+**still open**：labels 的开关字段、系列填充的真实字段——需要「Keynote 里亲手开关标签/换系列填充色」的对照样本；
+或者有充足时间时，用 `kn raw` 把 `ChartStylePreset.f10000` 的 22 个子节点逐个做单字段实验。

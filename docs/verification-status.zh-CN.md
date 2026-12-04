@@ -50,6 +50,8 @@
 | `build-order` | `diff` 只列出 1 个 `KN.BuildChunkArchive`（79→81 字节）；`kn get … index` 读回 2（原始 0）；Keynote 打开正常 |
 | `transition`（k=v：effect/duration/direction/automatic） | `kn get` 逐字段读回一致（`apple:wipe` / 2.0 / 4）；`transitions --json` 只显示 effect+duration，不含 direction |
 | `chart … labels=on/off` | ❌ **无效**（2026-12-04 干净导出重测）：`labels=off` 后数据标签仍然显示，渲染与原始逐像素相同（sha256 一致）。`f30` 不是标签开关，位置仍未确定 |
+| `chart-style … --fill` | ❌ **无效**（2026-12-04 干净导出重测）：`--fill "#FF0000"` 后柱子仍是蓝/绿，PNG md5 与原始相同 |
+| `chart … style-color` | ❌ **无效**（同上）：`style-color="#FF0000"` 后渲染 md5 与原始相同 |
 | `chart … legend=on/off` | ✅ **有效**（2026-12-04 重测）：`legend=on` 后图例从无到有（顶部「区域 1 / 区域 2」色块）。之前的「无效」是导出错文档造成的假象；同时修了保存条件漏 `chart_legend` 的真 bug |
 | `kn raw <deck> <ref>` | ✅ 新增（2026-12-04）：打印对象原始 protobuf 字段树，能直接看 `f10000` 等 descriptor 未覆盖的扩展字段；`tests/raw.rs` 2 个用例 |
 | `refs --kind movie`（兜底寻址） | ✅ 2026-12-04：影片/音频不在 slide 的可寻址图里，`refs` 现在按类型扫全量对象、补 `object:<ident>` ref；`图片验证样本.key` 列出 2 个 |
