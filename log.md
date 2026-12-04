@@ -1316,3 +1316,11 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 | `skip-many … 1` | ✅ 「共处理 1 页：[1]」（与 skip 同义） |
 | `table-formulas … object:7031029` | ✅ 「公式 key=1 节点数=2 … 共 1 条公式」 |
 | `table-cond-rules … object:7031029` | ⚠️ 「文档里没有条件高亮规则」（样本无条件格式，预期） |
+
+## 2026-12-05 06:51 · set-text 验证
+
+`kn set-text <src> <dst> <页码> <title|body> <新文本>` → 写入成功，`text-get` 读回，check OK
+
+**对比**：
+- `set-text` 用**页码 + title/body**（适合改占位符）
+- `text-set` 用**对象路径**（`slide:1/title`，更通用）
