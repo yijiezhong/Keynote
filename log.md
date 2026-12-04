@@ -548,3 +548,10 @@ TSUtility/TSCalculationEngine 反编译失败。
 
 **注意**：`slide-numbers` 参数在 `doc-props` 的 JSON 里字段名不同（未找到精确匹配），
 但 `loop` 能读回一致——说明写入生效，只是读取时的键名需要对照。
+
+## 2026-12-05 09:01 · theme-colors / stats 验证
+
+| 命令 | 结果 |
+|---|---|
+| `theme-colors <deck>` | ✅ 列出主题色板（0=#FFFFFF, 1=#D5D5D5, 2=#929292, 3=#5E5E5E, 4=#000000, 6=#56C1FF, 7=#00A2FF…） |
+| `stats <deck>` | ✅ 页数 1、字数 66、平均每页 66、单页最多/最少 66 |
