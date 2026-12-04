@@ -4407,3 +4407,26 @@ Keynote 仍不显示——同样差最后一步。
 **结论**：单元格文字颜色也走**样式表的新建样式**机制（与 body/title 同一套：
 新建段落样式 + f11 颜色块 + f5 映射），只是作用对象是表格 cell 的 storage。
 优先级 P2（表格字色不如正文/标题常用），实现时可复用 `textstyle.rs` 的 `apply` 逻辑。
+
+## 2026-12-05 02:45 · 图例颜色的实现方案（机制已确认，待实现）
+
+**对照样本 `对照-图例红字.key` 的实测机制**（与 body/title 完全一致）：
+
+1. **新建 `TSWP.ParagraphStyleArchive`**：
+   - parent = 原预设段落样式（`2651505`）
+   - `f11.f7` = 颜色块
+   - `f11.f46` = 同一颜色的副本
+2. **样式表加 `f5` 映射**：`{ f1: {f1: 2651505}, f2: {f1: 2655902} }`
+3. **`ChartStylePreset.paragraph_styles[idx]` 改指向新样式**
+
+**当前 `legend-color` 的实现**（`chartcmd.rs` 603-655）：直接改**预设**段落样式的 `f11.f7`——
+这正是「写入成功但不渲染」的原因（Keynote 只看新建的样式）。
+
+**改造清单**：
+- 找 `preset.paragraph_styles[idx]`（原样式，如 2651505）
+- 新建段落样式（parent = 原 + f7 + f46，节点级写）
+- 样式表加 f5 映射
+- **更新 preset：`paragraph_styles[idx]` 指向新样式**（需要重新编码 preset 对象）
+- 复用 `textstyle.rs` 的 f46 构造逻辑
+
+**同一方案适用于 `style-color`（也是改预设样式）和表格单元格字色。**
