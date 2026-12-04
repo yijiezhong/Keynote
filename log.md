@@ -622,3 +622,16 @@ kn 3.3.1
 
 **用法**：`export-png <src.key> <out-dir> [dpi] [--pages N-M]`，
 不传 `--pages` 就是全部页。
+
+## 2026-12-05 10:35 · dup-shape / del-shape 验证
+
+| 命令 | 结果 |
+|---|---|
+| `dup-shape … 1 image/3` | ✅ **复制成功**（「TSD.ImageArchive 1222514 → 1222561，offset 50,50」），image 数 1→**2** |
+| `del-shape … 1 image/3` | ⚠️ 「del-shape 暂只支持顶层路径」 |
+
+**用法**：`dup-shape <src> <dst> <页> <路径> [--offset dx,dy]`——**页码和路径分开传**，
+路径不带 `slide:N/` 前缀（如 `image/3`）。
+
+**限制**：`del-shape` 只支持顶层路径（可能要用 `image/1` 而不是 `image/3`，
+或者路径要带类型前缀），待查。
