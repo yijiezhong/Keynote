@@ -319,3 +319,52 @@ llvm-objdump --macho --objc-meta-data TSCharts-arm64 > /tmp/objc-meta.txt
 
 **注意**：这些框架都是 arm64e 的 fat binary，**先 lipo 切片再反编译**能显著降低内存占用
 （TSCharts 的切片就是 15 MB 而不是 32 MB）。
+
+## 附三、TSText 反编译成果（2026-12-05）
+
+### 3.1 反编译信息
+
+- 框架：`TSText.framework`（26 MB → lipo 切片 arm64 = 12 MB）
+- 工具：Ghidra 12.1.4 headless + JDK 21 + `DumpFuncs.java`
+- 结果：**62,015 个函数**，耗时 **879 秒**
+- 清单：`tools/rea/out/TSText-funcs.txt`（2.1 MB，含符号名与地址）
+- 复现：`tools/rea/run_headless.sh TSText`
+
+### 3.2 关键发现：颜色解析逻辑（解释 f7 + f46）
+
+反编译 `p_characterFillByResolvingWithParagraphStyle:`（`TSWPListStyle` 类，地址 0x5bd1c），核心逻辑：
+
+```objc
+// 1. 先取「字符属性」里的 fill
+id fill = [self boxedValueForProperty: 0xbb];        // 0xbb = 字符填充
+if (fill == nil || fill == [NSNull null]) {
+    // 2. 回退到「段落样式」里的 fill
+    fill = [paragraphStyle boxedValueForProperty: 0x30];   // 0x30 = 段落样式的字符填充
+    if (fill == nil) { /* 断言 + 用默认色 */ }
+}
+```
+
+**这解释了 `f7` + `f46` 为什么要同时写**：
+- `f7` = **字符属性**里的颜色（第一优先级）
+- `f46` = **段落样式回退值**（字符属性没有时用它）
+- Keynote 渲染时先读 `f7`，**但要求 `f46` 也有合法值**（否则回退路径走到默认色）
+
+**这也解释了"改预设样式无效"**：预设样式的 `f7` 会被**新建样式**的覆盖——
+Keynote 的样式解析是「子样式优先、无则父样式」，改父样式不会影响已引用子样式的文本。
+
+### 3.3 其他可用符号（`tools/rea/out/TSText-funcs.txt` 里搜）
+
+| 符号 | 用途 |
+|---|---|
+| `p_characterFillByResolvingWithParagraphStyle:` | 颜色解析（上面分析的） |
+| `currentCharacterFill` / `setCharacterFill:` | 字符填充的读写 |
+| `fallbackFontColorWhenUnableToReadCharacterFillColor` | 读不到颜色时的回退 |
+| `characterFillReferenceColors` | 参考色 |
+| `drawCharacterFillAdornmentRects:forColumn:...` | 渲染 |
+| `setDisallowedElementKinds:forStorageKind:` | storage 可容纳的元素类型 |
+
+### 3.4 下一步可查的问题
+
+1. `f46` 的确切 property ID（反编译 `boxedValueForProperty:` 的调用点）
+2. 为什么图例「只补 f46」不生效（可能图例走的是另一套解析）
+3. `TSWPPropertyKind` 枚举值表（从二进制里找字符串常量）
