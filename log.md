@@ -3872,6 +3872,29 @@ $ open -b com.apple.Keynote out2.key && kn export-png out2.key ...
 **判断**：继续盲试性价比下降。若下轮仍无进展，考虑用 Keynote GUI 造一个「系列 0 红、系列 1 蓝」
 的对照样本（用户 `WAITING.md` 第 2 项），一次性定位。
 
+## 2026-12-04 10:35 · 系列填充找到：f13
+
+**穷举实验**：把 `ChartSeriesStyleArchive.f10000.f6`~`f17` 12 组颜色块一次性全改红
+→ 导出 md5 从 `f1adae74` 变 `0f6160b7`，系列 1 柱子变红（系列 2 仍绿）。
+
+**二分**：只改 `f13`（`10000.13.1.3/4/5`）→ md5 同样 `0f6160b7` → **f13 就是柱子填充色**。
+
+**写回命令**：`kn chart-style … --fill` 重写为「按引用顺序取第 N 个
+`ChartSeriesStyleArchive`，改其 `f10000.f13.1` 的 f3/f4/f5（RGB）和 f6（alpha）」，
+旧实现（改 `ChartStyleArchive` 的系列列表）整个替换。
+
+**验证**：`chart-style 图表标签样本.key out.key chart:2655295 0 --fill "#E61515"`
+→ 系列 1 柱子变红、系列 2 保持绿，md5 `f1adae74` → `c2745bd9`；`--test chart` 16 个全过。
+
+**至此 chart 四个参数的状态**：
+- `title` ✅（f21）
+- `legend` ✅（f20）
+- `labels` ✅（系列级 f39）
+- `chart-style --fill` ✅（系列级 f13）
+
+**仍待定**：`style-color`（改预设段落样式颜色）、`legend-font/size/color` 的重验（它们之前的
+「有效」记录同样受导出 bug 影响，需要在新流程下复核）。
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`

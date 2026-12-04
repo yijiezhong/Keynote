@@ -50,7 +50,7 @@
 | `build-order` | `diff` 只列出 1 个 `KN.BuildChunkArchive`（79→81 字节）；`kn get … index` 读回 2（原始 0）；Keynote 打开正常 |
 | `transition`（k=v：effect/duration/direction/automatic） | `kn get` 逐字段读回一致（`apple:wipe` / 2.0 / 4）；`transitions --json` 只显示 effect+duration，不含 direction |
 | `chart … labels=on/off` | ✅ **有效**（2026-12-04 定位）：真实开关是**每个系列**的 `ChartSeriesNonStyleArchive.f10000.f39`（1 显示 / 0 隐藏）。导出验证：基线 `f1adae74` → off `d29f3b45`（标签全消失）→ on 回到 `f1adae74`。旧 `ChartNonStyleArchive.f30` 写法无效，已弃用 |
-| `chart-style … --fill` | ❌ **无效**（2026-12-04 干净导出重测）：`--fill "#FF0000"` 后柱子仍是蓝/绿，PNG md5 与原始相同 |
+| `chart-style … --fill` | ✅ **有效**（2026-12-04 定位）：真实位置是**每个系列**的 `ChartSeriesStyleArchive.f10000.f13.1.{3,4,5}`（RGB）。`--fill "#E61515"` 后系列 1 柱子变红、系列 2 保持绿色，md5 `f1adae74`→`c2745bd9`。旧实现改 `ChartStyleArchive` 的系列列表，渲染不认 |
 | `chart … style-color` | ❌ **无效**（同上）：`style-color="#FF0000"` 后渲染 md5 与原始相同 |
 | `chart … legend=on/off` | ✅ **有效**（2026-12-04 重测）：`legend=on` 后图例从无到有（顶部「区域 1 / 区域 2」色块）。之前的「无效」是导出错文档造成的假象；同时修了保存条件漏 `chart_legend` 的真 bug |
 | `kn raw <deck> <ref>` | ✅ 新增（2026-12-04）：打印对象原始 protobuf 字段树，能直接看 `f10000` 等 descriptor 未覆盖的扩展字段；`tests/raw.rs` 2 个用例 |
