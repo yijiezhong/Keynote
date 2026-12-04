@@ -967,3 +967,12 @@ kn insert-chart 标准验证样本.key out.key 1 200 400 600 400
 
 **用法**：`insert-chart <src> <dst> <页> <x> <y> <宽> <高>`——七个参数，
 需要 Keynote 在前面。新图表默认「区域 1/2」× 「四月-七月」的示例数据。
+
+## 2026-12-05 19:52 · insert-text 验证成功
+
+```
+kn insert-text … 1 100 500 600 200 "新插入的文本框"
+→ 第 1 页已插入文本框，texts 能查到该文字，check OK
+```
+
+**用法**：`insert-text <src> <dst> <页> <x> <y> <宽> <高> <文字>`——八参数。
