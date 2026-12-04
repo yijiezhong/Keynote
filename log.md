@@ -280,3 +280,13 @@ kn table 表格样本1.key out.key object:7031029 header-rows=1 row-height=64 ba
 
 **待查**：`title` 参数应自动设「显示标题」标志（类似 legend 的处理）。
 **不是回归**（该样本本来就是隐藏标题），但影响「给隐藏标题的图表设标题」这个场景。
+
+## 2026-12-05 04:24 · chart 标题的两处发现
+
+1. **`chart … title=on/off` 是可见性开关**（`ChartNonStyleArchive.f10000.f21`，0=隐藏），
+   **不是标题文字**——所以 `title="销售数据"` 会被当成 bool 解析成 false（不报错但不设文字）
+2. **`ChartNonStyleArchive` 里没有标题文字字段**（只有 f1 空串 + f10000.f21）
+   → 标题文字在别处（可能 `ChartDrawableArchive.f1` 的子结构，或独立的 storage）
+
+**待查**：标题文字的存储位置。**影响**：给图表设标题文字这个功能实际不可用
+（只能开关，不能设内容）。**不是回归**，是此前的实现就没有（参数名误导）。
