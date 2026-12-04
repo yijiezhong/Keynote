@@ -438,3 +438,28 @@ Keynote 的样式解析是「子样式优先、无则父样式」，改父样式
 4. **大框架要耐心**：TSCharts 15 MB 约 1.5 小时，中途有 `VarnodeContext: out of address spaces` 错误但不影响最终结果
 5. **REA MCP 会超时**：`binary_overview`/`analyze_function` 对 12 MB+ 目标经常超时 → 用 headless 脚本
 6. **`-process` 跳分析**：程序已导入后，用 `-process <name> -noanalysis` 直接跑脚本（秒级）
+
+## 附六、TSDrawables 反编译成果（2026-12-05）
+
+- 框架：`TSDrawables.framework`（26 MB → lipo 切片 arm64 = 12 MB）
+- 结果：**67,777 个函数**
+- 清单：`tools/rea/out/TSDrawables-funcs.txt`（2.2 MB）
+
+**描边相关符号**：
+| 符号 | 用途 |
+|---|---|
+| `equivalentStrokeWidth` | 描边宽度 |
+| `isNullStroke` | 是否无描边 |
+| `setPropertiesFromStroke:` | 从描边对象设属性 |
+| `paintPath:wantsInteriorStroke:...` | 绘制路径与描边 |
+| `strokedPath:withLineWidth:insideStroke:` | 按线宽生成描边路径 |
+| `pathToStrokeFromCGPath:` | CGPath 转描边路径 |
+
+### 三框架累计
+
+| 框架 | 函数数 | 清单 |
+|---|---|---|
+| TSText | 62,015 | `TSText-funcs.txt` |
+| TSCharts | 71,931 | `TSCharts-funcs.txt` |
+| TSDrawables | 67,777 | `TSDrawables-funcs.txt` |
+| **合计** | **201,723** | 全部在 `tools/rea/out/` |
