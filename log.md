@@ -1036,3 +1036,17 @@ kn insert-text … 1 100 500 600 200 "新插入的文本框"
 `kn image-mask … slide:1/image/3 50 50 200 150` → 「图像遮罩已设置」，check OK
 
 **用法**：`image-mask <src> <dst> <ref> <x> <y> <w> <h> [圆角]`——ref 用**对象路径**。
+
+## 2026-12-05 21:52 · check-notes 的通过路径（规范备注怎么写）
+
+**要求**：每页备注必须含三项——`内容依据`、`设计依据`、`讲授要点`。
+
+```bash
+kn append-note deck.key out.key 1 "内容依据：标准验证样本.key
+设计依据：V9 主题「标题项目符号」版式
+讲授要点：这是一页验证样本"
+→ kn check-notes out.key → 「共 1 页，备注检查通过」
+```
+
+**结论**：`check-notes` 不是 bug，是**设计规范合规检查器**（《Keynote 设计规范》要求备注写依据）。
+写齐三项即通过——这也是每页生成后应该自动做的事。
