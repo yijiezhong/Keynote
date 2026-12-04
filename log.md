@@ -4406,3 +4406,12 @@ $ kn batch /tmp/knv-bi /tmp/knv-bo set-bg 1 "#EEEEEE"
 
 `kn batch` 对目录里每个 `.key` 执行 `<子命令> <src> <dst> <参数…>`，逐文件报成功/失败，
 最后汇总。适合批量改背景、跳过页、改转场等。
+
+## 2026-12-04 18:36 · image-mask / align 验证
+
+| 命令 | 结果 |
+|---|---|
+| `image-mask … slide:1/image/3 50 50 200 150 20` | 遮罩+圆角已设置，`check` 引用完整性 OK |
+| `align … slide:2 left --kind shape`（实战项目管理V4） | 3 个形状已左对齐，`check` 只剩原文件固有的 2 处悬空引用 |
+
+`align` 的「对整页生效」提示属实，但 `--kind shape` 限定后只动形状，未波及其它对象。
