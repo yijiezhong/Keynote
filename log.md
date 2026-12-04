@@ -1308,3 +1308,11 @@ kn shape-boolean 标准验证样本.key out.key slide:1/shape/1 slide:1/shape/3 
 | `table-cell <deck> <ref> <行> <列>` | **`object:<ident>`** | ✅ `R1C1 = 2（36 字节）` |
 
 **注意**：`slide-props` 要 `slide:N`（不是页码 `1`）；`table-cell` 要 `object:<ident>`（不是纯数字）。
+
+## 2026-12-05 07:27 · skip-many / table-formulas / table-cond-rules 验证
+
+| 命令 | 结果 |
+|---|---|
+| `skip-many … 1` | ✅ 「共处理 1 页：[1]」（与 skip 同义） |
+| `table-formulas … object:7031029` | ✅ 「公式 key=1 节点数=2 … 共 1 条公式」 |
+| `table-cond-rules … object:7031029` | ⚠️ 「文档里没有条件高亮规则」（样本无条件格式，预期） |
