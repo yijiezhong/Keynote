@@ -957,3 +957,13 @@ kn insert-table 标准验证样本.key out.key 1 3 2 200 400 500 300
 
 **用法**：`insert-table <src> <dst> <页> <行> <列> <x> <y> <宽> <高>`
 ——**九个参数**（容易漏），需要 Keynote 在前面（AppleScript 内部调用）。
+
+## 2026-12-05 19:38 · insert-chart 验证成功
+
+```
+kn insert-chart 标准验证样本.key out.key 1 200 400 600 400
+→ 第 1 页现有 2 个图表（新图表 ident=1223203，2 行 × 4 列）
+```
+
+**用法**：`insert-chart <src> <dst> <页> <x> <y> <宽> <高>`——七个参数，
+需要 Keynote 在前面。新图表默认「区域 1/2」× 「四月-七月」的示例数据。
