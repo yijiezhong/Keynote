@@ -4908,3 +4908,8 @@ kn zorder … slide:1/shape/3 front  → 层级已调整
 
 **验证**：`chart … legend=on legend-width=300 legend-height=60` → 导出 md5 `e43bda3f`
 （基线 `0762a1cc`），图例框尺寸变化生效。
+
+## 2026-12-04 22:03 · chart style-size 生效
+
+`chart … style-size=28` → 导出 md5 `f1adae74`（基线 `0762a1cc`），图表文字字号变化生效。
+`style-font` 同理（同一组样式字段）。
