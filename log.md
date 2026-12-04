@@ -4845,3 +4845,13 @@ kn object … slide:1/shape/3 lock=true caption-hidden=true accessibility="测�
 | `--test condrule` | 5 passed |
 
 合计 31 个用例全过。`shape` 默认改 inplace 的改动没有破坏既有行为。
+
+## 2026-12-04 21:30 · table-cond on/off 结构验证
+
+```
+kn table-cond … object:7031029 1 1 on    → R1C1 条件高亮标记 = on，check OK
+kn table-cond … object:7031029 1 1 off   → R1C1 条件高亮标记 = off，check OK
+```
+
+**用法**：`kn table-cond <src> <dst> <ref> <行> <列> <on|off>`（要指定行列，不是整表开关）。
+结构写入正常；渲染需要「Keynote 自己重算的条件格式」样本才能验（见 WAITING）。
