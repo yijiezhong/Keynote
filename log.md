@@ -3929,6 +3929,18 @@ $ open -b com.apple.Keynote out2.key && kn export-png out2.key ...
 **待办**：`legend-size` / `legend-color` 走的是同一个段落样式对象，逻辑未变，
 可以沿用 `legend-font` 的索引路径复核。
 
+## 2026-12-04 11:20 · legend-size ✅ / legend-color ❌
+
+| 参数 | 命令 | 结果 |
+|---|---|---|
+| `legend-size=96` | `chart … legend=on legend-size=96` | ✅ 图例文字明显变大，md5 `0762a1cc`→`eed704e7` |
+| `legend-color=#FF0000` | `chart … legend=on legend-color=#FF0000` | ❌ md5 仍是 `0762a1cc`，图例颜色未变 |
+
+**legend-color 的诊断方向**：写入路径是
+`ChartStylePreset.paragraph_styles[idx].char_properties.font_color`，
+但 `set_path` 的返回值被 `let _` 忽略，路径不存在时会静默失败。
+下轮先 `raw` 看该段落样式的 `char_properties.font_color` 是否存在、写入前后是否变化。
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`
