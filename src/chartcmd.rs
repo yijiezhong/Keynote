@@ -88,6 +88,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     let mut legend_font: Option<String> = None;
     let mut legend_size: Option<f32> = None;
     let mut legend_color: Option<String> = None;
+    let mut legend_opacity: Option<f32> = None;
     let mut label_color: Option<String> = None;
     let mut chart_legend: Option<bool> = None;
 
@@ -116,6 +117,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
             }
             "legend-color" => {
                 legend_color = Some(value.to_string());
+            }
+            "legend-opacity" => {
+                legend_opacity = Some(value.parse().map_err(|_| "legend-opacity 需要数字")?);
             }
             "label-color" => {
                 label_color = Some(value.to_string());
@@ -405,6 +409,42 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     }
 
     // legend-font=<样式索引> → ChartStyleArchive.f11 → LegendStyleArchive.f2（段落样式索引）
+    // legend-opacity=<0..1> → LegendStyleArchive.f10000.f3（图例整体透明度，
+    // 2026-12-04 单字段实验确认：改 0.2 后图例文字与色块一起变淡）
+    if let Some(op) = legend_opacity {
+        let mut ls_ref: Option<u64> = None;
+        if let Ok(nodes) = iwa::pb_parse_nodes(new_bytes.as_slice()) {
+            for node in nodes.iter() {
+                if node.field != 10000 { continue }
+                if let NodeValue::Bytes(v) = &node.value {
+                    if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                        for x in inner.iter() {
+                            if x.field == 11 {
+                                if let NodeValue::Bytes(r) = &x.value {
+                                    if let Ok(rn) = iwa::pb_parse_nodes(r.as_slice()) {
+                                        for y in rn.iter() {
+                                            if y.field == 1 {
+                                                if let NodeValue::Varint(id) = &y.value { ls_ref = Some(*id); }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(ls_id) = ls_ref {
+            if let Some((ldi, lsi, loi)) = write::find_object(&docs, ls_id, "") {
+                let ob = docs[ldi].segs[lsi].objs[loi].clone();
+                if let Ok(upd) = set_legend_opacity(&ob, op) {
+                    docs[ldi].segs[lsi].objs[loi] = upd;
+                    label_changed = true;
+                }
+            }
+        }
+    }
     if let Some(fs) = &legend_font {
         // 先把图例的「段落样式索引」写回 LegendStyleArchive.f10000.f2——
         // 旧实现只读不写，legend-font=<N> 实际没有任何效果（2026-12-04 修）。
@@ -639,7 +679,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     // 同时改了 ChartDrawableArchive 与 ChartNonStyleArchive 两个对象，必须全量写。
     // legend 开关（f20）落在 ChartNonStyleArchive 上：漏掉 chart_legend 会让改动只存进内存、不落盘，
     // 表现为「命令成功但 PNG 完全不变」（2026-12-04 定位）。
-    if chart_title.is_some() || label_changed || chart_labels.is_some() || chart_legend.is_some() || legend_size.is_some() || legend_color.is_some() || style_color.is_some() {
+    if chart_title.is_some() || label_changed || chart_labels.is_some() || chart_legend.is_some() || legend_size.is_some() || legend_color.is_some() || legend_opacity.is_some() || style_color.is_some() {
         docs[di].segs[si].objs[oi] = new_bytes;
         write::save_docs(src, dst, &docs)?;
     } else {
@@ -1127,4 +1167,24 @@ fn set_para_color(buf: &[u8], rgb: (f32, f32, f32)) -> Result<Vec<u8>, String> {
         Ok(iwa::pb_serialize_nodes(&nodes))
     }
     down(buf, &[11, 7], rgb)
+}
+
+/// 写图例整体透明度：LegendStyleArchive.f10000.f3（f32）。
+fn set_legend_opacity(buf: &[u8], op: f32) -> Result<Vec<u8>, String> {
+    fn down(buf: &[u8], path: &[u64], op: f32) -> Result<Vec<u8>, String> {
+        let mut nodes = iwa::pb_parse_nodes(buf)?;
+        let i = nodes
+            .iter()
+            .position(|n| n.field == path[0])
+            .ok_or_else(|| format!("缺少字段 f{}", path[0]))?;
+        if path.len() == 1 {
+            nodes[i].value = NodeValue::F32(op.to_le_bytes());
+        } else if let NodeValue::Bytes(z) = &nodes[i].value {
+            nodes[i].value = NodeValue::Bytes(down(z, &path[1..], op)?);
+        } else {
+            return Err("不是子消息".into());
+        }
+        Ok(iwa::pb_serialize_nodes(&nodes))
+    }
+    down(buf, &[10000, 3], op)
 }

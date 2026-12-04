@@ -4102,3 +4102,11 @@ kn set-raw in.key out.key object:2651479 10000.2.2[1].1=0.5
 
 按调度 9:00 暂停。12:00 后：先给 `legend` 加 `legend-opacity`（用 f3），
 再把 `legend-color` 标记「需对照样本」，转做其他缺口。
+
+## 2026-12-04 14:15 · 新增 legend-opacity（f3）
+
+`kn chart … legend=on legend-opacity=0.25` → `LegendStyleArchive.f10000.f3` 写成 0.25，
+导出图例文字与色块一起变淡，md5 `0762a1cc` → `3d45b58e`。
+
+命令实现：解析 chart.f10000.f11 找到 LegendStyleArchive，写 f10000.f3（f32）。
+保存条件已加 `legend_opacity.is_some()`。
