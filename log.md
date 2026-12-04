@@ -3955,6 +3955,20 @@ descriptor 里不存在，`set_path` 静默失败）。
 `LegendStyleArchive.f10000.f5`（86 字节复合结构，首个子节点是颜色块）。
 下轮直接改它做单字段实验。
 
+## 2026-12-04 11:50 · legend-color 候选 f5 排除；label-color 复核有效
+
+**legend-color**：在 `legend=on` 的文件上改 `LegendStyleArchive.f10000.f5.f1` 的 RGB 为红，
+`raw` 读回确实变红，但导出 md5 **仍是 `0762a1cc`** → f5 也不是图例文字色。
+
+**label-color 复核**（顺手）：`chart … label-color=black` → 数据标签从白色变**黑色**，
+md5 `f1adae74` → `e2200229`。字段 `ChartSeriesStyleArchive.f10000.f19`，**有效**。
+
+**legend-color 的排查进度**：
+- `paragraph_styles[14].f11.f7`（字符样式颜色）→ 写入变红，渲染不读
+- `LegendStyleArchive.f10000.f5.f1`（图例样式颜色块）→ 写入变红，渲染不读
+- 下一步候选：图例文字可能用**独立的段落样式**（`LegendStyleArchive.f10000.f2` 指向的
+  index 之外），或颜色在 `ChartStyleArchive.f10000.f18/f10001` 附近
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`
