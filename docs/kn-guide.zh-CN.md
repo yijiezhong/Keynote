@@ -299,6 +299,27 @@ kn export-png deck4.key /tmp/out 100 --pages 1
 **注意**：V9 的版式名是 `标题项目符号`（无「与」），Basic White 的是 `标题与项目符号`——
 传错会报「找不到版式」并列出当前主题的全部版式名。
 
+## 九、标题变色的替代方案（title 占位符的限制）
+
+**限制**：title 占位符的文字颜色由**主题默认样式**决定——`text-style --color` 与
+`set-text-color` 都写入成功但渲染不变（body 的段落样式独立，所以正文能改）。
+
+**替代做法**（用文本框代替 title）：
+
+```bash
+# 1. 隐藏原 title 占位符
+kn slide deck.key step1.key slide:1 title-visible=off
+
+# 2. 在原标题位置插入文本框（位置/尺寸按版式调）
+kn insert-text step1.key step2.key 1 400 80 1100 150 "彩色标题"
+
+# 3. 给文本框上样式（字号/颜色/加粗）
+kn text-style step2.key step3.key slide:1/shape/N --size 60 --color "#E63946" --bold
+```
+
+**先 `kn refs step1.key` 查文本框的 ref**（插入后是 `slide:1/shape/N`）。
+
+文本框是原生可编辑对象，后续还能用 `shape` 改位置、用 `text-set` 改文字。
 ## ⚠️ 危险操作黑名单（实测确认，会破坏画面）
 
 这几种操作**数据层面正常**（`check` 通过、字段能读回），但**渲染会坏**。用之前务必先备份。
