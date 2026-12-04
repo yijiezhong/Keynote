@@ -418,7 +418,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                     if let NodeValue::Bytes(v) = &n.value {
                         if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
                             for x in inner.iter() {
-                                if x.field == 3 {
+                                // 图表样式引用在 f9（f3 是图例框 RectArchive，旧代码找错字段，
+                                // legend-font 因此报「找不到图表样式」，2026-12-04 修）
+                                if x.field == 9 {
                                     if let NodeValue::Bytes(r) = &x.value {
                                         if let Ok(rn) = iwa::pb_parse_nodes(r.as_slice()) {
                                             for y in rn.iter() {

@@ -3895,6 +3895,25 @@ $ open -b com.apple.Keynote out2.key && kn export-png out2.key ...
 **仍待定**：`style-color`（改预设段落样式颜色）、`legend-font/size/color` 的重验（它们之前的
 「有效」记录同样受导出 bug 影响，需要在新流程下复核）。
 
+## 2026-12-04 10:50 · legend-font 复核：发现两个 bug
+
+**复现**：`kn chart … legend=on legend-font="STKaiti"` → `Error: 找不到图表样式`。
+
+**bug 1（已修）**：`legend-font` 找图表样式时用的字段是 `f3`，但 `f3` 是**图例框**
+（RectArchive）；样式引用在 `f9`。改成 `f9` 后不再报错。
+
+**bug 2（未修，记入 backlog）**：`legend-font=<N>` 的实现只是从
+`ChartStylePreset.paragraph_styles[N]` 取样式、改它的 size/color，
+**从来没有把图例的段落样式索引写回** `LegendStyleArchive.f10000.f2`。
+实测 `legend-font=5` 后该字段仍是 14，导出 md5 不变（0762a1cc）。
+
+**当前状态**：
+- `legend-font` 传字体名会报「样式未找到」（样式表里没有字体名字样），只能传数字
+- 传数字目前**不生效**（bug 2）
+- `legend-size` / `legend-color` 因为走同一个段落样式对象，可能仍然有效（待复核）
+
+**下一步**：把「写 LegendStyleArchive.f10000.f2 = idx」补上，再验 legend-size/color。
+
 ## 2026-12-04 09:30 · add-build / set-build 验证与修补
 
 **`add-build`**：样本 `实战项目管理V4.key` 第 2 页 `slide:2/shape/2` 加 `apple:appear`
