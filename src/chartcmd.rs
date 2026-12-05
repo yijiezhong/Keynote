@@ -132,6 +132,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
         match key.trim() {
             "type" => chart.chart_type = Some(chart_type_value(value)?),
+            "multidataset" => {
+                let n: u32 = value.parse().map_err(|_| "multidataset 需要非负整数")?;
+                chart.multidataset_index = Some(n);
+            }
             "series-direction" => {
                 chart.series_direction = Some(match value {
                     "row" | "by-row" => 1,

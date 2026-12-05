@@ -133,7 +133,7 @@ fn usage() {
   kn table-cond-rule <src> <dst> <阈值> [运算符]  添加条件高亮规则
   kn table-move <src> <dst> <ref> <源行> <目标行> 移动表格行
   kn table-move-col <src> <dst> <ident> <源列> <目标列> 移动表格列
-  kn chart    <src> <dst> <ref> k=v...      图表类型/方向/标题/标签/图例/样式
+  kn chart    <src> <dst> <ref> k=v...      图表类型/方向/标题/标签/图例/样式/多数据索引
   kn chart-props <deck.key> <ref> [--json]   查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
   kn chart-csv <deck> <chart:ident> [--range r1:c1-r2:c2] [--json]  图表数据导出 CSV/JSON

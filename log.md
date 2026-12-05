@@ -5140,3 +5140,8 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 
 多数据图（multi-column / multi-scatter / multi-bubble）需要 **3 维数据**（多组 × 多行 × 多列），
 当前样本只有 2 维（2 系列 × 4 月），故只显示部分数据——**不是 kn 的限制**，`kn chart-csv --json` 可读全部值。
+
+## 2026-12-06 23:10 · chart 增加 multidataset 参数
+
+`kn chart … multidataset=N` → 设置 `ChartArchive.multidataset_index`（多数据图的当前数据集索引）；
+`ChartArchive` 24 字段已全部梳理（含 multidataset_index / owned_preset / is_dirty）。
