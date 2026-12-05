@@ -2554,3 +2554,28 @@ f2.f1 = 0                        ← 归属改成了 0（错）
 
 **建议**：如果你要我继续攻 B 项，最好的方式是**再做一份对照样本**：
 「在 Keynote 里直接改图表标题文字（不改别的）」，我用它精确比对 Placeholder 的每一层。
+
+## 2026-12-05 14:22 · B 项安全回滚（title-text 不再写坏 Placeholder）
+
+**问题**：之前的 `descend` 层级遍历把 Placeholder 的归属改成了 `0`（会破坏文件）。
+
+**回滚**：删掉 `descend` 调用，保留：
+- `StorageArchive` 写入（`f3` = 文字，可验证）
+- `PlaceholderArchive` 创建（从模板复制）
+- **但不改归属**（`let _ = slide_ident;`）
+
+**验证**：
+```
+kn chart 图表标签样本.key out.key chart:2655295 title-text="测试"
+→ 已写出，check：引用完整性 OK  ✅
+→ Placeholder 的 f2.f1 = 2652130（模板值，不是 0）✅
+```
+
+**当前 `title-text` 的行为（诚实说明）**：
+- ✅ **不破坏文件**（check 通过、归属不是 0）
+- ✅ 写入正确的 Storage（含文字）
+- ⚠️ **但 Keynote 可能不显示**（Placeholder 归属是模板的，不在当前页）
+- **不传 `title-text` 完全不生效**（无副作用）
+
+**B 项最终结论**：链路 100% 清楚，实现到「安全但不渲染」——**需要精确的归属层级 + geometry 才能完整**，
+这两项都能从「只改标题文字」的对照样本读出来（建议再做一份）。
