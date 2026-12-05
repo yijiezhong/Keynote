@@ -1,5 +1,36 @@
 # 变更日志
 
+## 3.3.2（2026-12-06，交接后改进）
+
+### 新增能力
+
+- `kn limits [--json|--md]`：列出**已知限制**（写入成功但不渲染 / 部分可用），每条带 `reason` 与 `workaround`；
+  `--json` 机器可读（`state` 分 `broken`/`partial`）、`--md` 输出 Markdown 表格（写交付文档直接贴），共 13 条
+- `kn doctor --json`：环境自检机器可读输出（version / keynote_app / pdftoppm / pdfinfo / pillow / swiftc /
+  descriptor_types / **shape_bool**）
+- `kn shape … stroke-miter-limit`：补 `StrokeArchive.miter_limit`
+- `kn shape … fill-gradient=…,radial`：写 `GradientArchive.type=1` + `transformgradient`（**实测形状消失**，已加警告）
+- `kn media` 补 `shadow-color/offset/radius/angle/opacity` 五个细分参数
+- `kn chart … multidataset`：多数据图索引
+- `shape --copy-style` 补 `is_variation` + `parent`（对齐 Keynote 原生样式变体）
+
+### 修复
+
+- **shadow「变黑块」根因**：`shadow=on` 需补 `angle`/`color`/`type` 三字段（shape/image/media 三处同坑）
+- **`style-font`/`style-size` 从未写入 preset**（此前只存局部变量）——现读回生效
+- **`slide` 的 inplace 分支丢失 `slide_msg`**（page-number-x/y 写入静默丢失）
+- **`text-style` 标题字号**：改样式表 `Title` 样式也不渲染——列已知限制（正文有效）
+- **`shape-boolean`**：修坐标（局部→绝对）、闭合点（5→4）、不重叠 union 报错、路径元素 6 段、几何同步；
+  **最终渲染仍未完全正确**（列已知限制）
+- `kn limits` 三态条目数对齐（13/13/13）
+
+### 测试与质量
+
+- 新增 `tests/limits.rs`（三态一致性 2 例）、`tests/counts.rs`（命令数/帮助完整性 2 例）
+- **clippy 从 45 个警告清零**
+- 测试文件 **75 个**
+
+
 ## 3.3.1（2026-12-05，含交接后修复）
 
 ### 新增能力
