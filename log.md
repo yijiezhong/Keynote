@@ -1724,3 +1724,19 @@ let apply_ref_style = |docs, map, ref_field, mutate| {
 - 第三条路（改 `TableStylePreset`）**未试**（理论上有同样风险，且需要先定位预设结构）
 
 **已回滚**（`git checkout -- src/tablecmd.rs`），代码保持干净。
+
+## 2026-12-05 17:14 · shape fill 的结论（低优先，未深挖）
+
+**查了**：
+- `TSWP.ShapeStyleArchive` = `{ f1: super_, f10: override_count, f11: shape_properties }`
+- `ShapeStylePropertiesArchive` = `{ shrink_to_fit, vertical_alignment, columns, padding, default_text_preset_index, vertical_text, paragraph_style, vertical_text_40 }`——**没有 fill 字段**
+- `tsd.ShapeStyleArchive` 同样只有 `super_` / `override_count` / `shape_properties`
+- 反编译 `p_colorForShapeFills` 只是 `objc_msgSend` stub（无实现）
+
+**结论**：**fill 在 extension 字段（`f10000+`）里**，需要逐层挖 IWA 结构。
+**投入产出比低**（用户更常用的是「已有填充的形状改色」，那个 `set_color_nodes` 已能处理），
+**暂不深挖**。
+
+**已知行为**：
+- 形状**有** fill 颜色块（`f11.f1` 含 f3/f4/f5） → `shape … fill=` 能改（`set_color_nodes` 的 want_index=0）
+- 形状**没有** fill 颜色块 → 报「样式里没找到颜色块」（正确的提示，因为确实没有）
