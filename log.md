@@ -3580,3 +3580,31 @@ kn set-style 标准验证样本.key out.key 1220800 "font_size=20"
 
 **图片**：PIL 生成 400×200 红框图（`/tmp/kn-test-img.png`）。
 **注意**：两条命令都走 AppleScript，会激活 Keynote（约 4-9 秒）；`insert-image` 支持位置/宽度参数。
+
+## 2026-12-05 11:50 · 复核：title 占位符改色已可用（修正过时结论）
+
+**背景**：`verification-status` / `HANDOVER` 里有一条 2026-12-04 的结论「title 占位符文字颜色改不了」，
+但 f7+f46 修复是 12-05 凌晨才做的，这条记录没重测。
+
+**复核**：
+```
+kn text-style 标准验证样本.key /tmp/title-red.key slide:1/title --color "#E63946"
+→ 第 1 页 title 文字样式已更新（新段落样式 1223288），check OK
+→ 100dpi 导出：标题「标准验证样本」整行变红，标题区域红 10,589 像素
+```
+
+**结论**：`text-style … slide:N/title --color` **可用**；文档已改（verification-status + HANDOVER 已知限制 2）。
+
+## 2026-12-05 11:52 · 逆向：TSCalculationEngine / TSUtility 的「导入失败」查清
+
+| 框架 | 之前记录 | 本轮结论 |
+|---|---|---|
+| TSCalculationEngine | ❌ 只有 1 个函数 | **空壳框架**：`nm -gU` 只有 2 个导出符号（`_OBJC_CLASS_$_TSCEArgumentToken` + metaclass），本来就没内容 |
+| TSUtility | ❌ 只有 1 个函数 | **Java heap 不足**：Ghidra MAXMEM 默认 2G，解析 dyld shared cache 时 `OutOfMemoryError`（日志完整栈）。改用 `GHIDRA_HEADLESS_MAXMEM=8G` 重跑中 |
+
+**复现/修复**：`GHIDRA_HEADLESS_MAXMEM=8G ./tools/rea/run_headless.sh TSUtility /tmp/ghidra-tsutility`
+
+## 2026-12-05 11:53 · kn help 去重
+
+`table-cond` 在 help 里出现两次（同一命令两行说明，笔误）；删掉重复行并把保留行标注「已废弃：会破坏单元格数据，改用 table-cond-rule」。
+命令数 153 → 152；`list` 的双行是有意的双语义（按参数分派），保留。
