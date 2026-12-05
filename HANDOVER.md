@@ -1192,6 +1192,22 @@ ls -l target/release/kn   # 确认时间戳
 
 **仓库状态**：main 分支干净，NAS 已推至最近节点（round 200 前的提交会在收尾轮推送）。
 
+#### 四·四十八、新 goal 前 11 轮（2026-12-07）：shadow 根因与新发现
+
+**目标**：继续逆向；用「Keynote 另存对比」法核查此前的「不渲染」定论。
+
+| 类别 | 内容 |
+|---|---|
+| **shadow 黑块根因** | 用 `kn` 生成种子 → Keynote 另存 → 对比：Keynote 补了 **`angle=315` / `color`（黑，srgb）/ `type=TSDDropShadow`** 三字段。补全后 `shadow=on` **渲染正常**；此前「变黑块」= 缺字段，**不是**「写入改坏 fill」 |
+| **shadow-color 转 A 档** | 补字段后 `shadow=on shadow-color=#E63946` → **粉红阴影 12,691 像素**（基线 0） |
+| **shadow 参数全验** | `angle`/`offset`/`radius`/`opacity` 全部渲染生效 |
+| **style-size 真 bug** | `style-font`/`style-size` 此前只存局部变量**从未写入 preset**（读回 50.0）——已修（读回 96.0）；渲染仍不重绘 |
+| **style-color / series-direction** | 写入正常（读回 #FF0000 / Some(2)）；渲染不重绘（Keynote 样式池特性） |
+| **media shadow** | 补 `angle/color/type` 三字段（结构对齐）；**视频渲染器仍不应用**（定论维持） |
+| **table text-color** | 写 `body_text_style`（样式级），被**单元格自己的 text_style** 覆盖——渲染优先级问题，不投入逐格改 |
+
+**方法沉淀**：「**Keynote 另存对比**」——先生成种子 `.key`，Keynote 打开另存，再 diff 两边 IWA，可发现缺字段/静默失败。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
