@@ -1218,7 +1218,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("text") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            legacy::text(p, args.get(2).map(|s| s.as_str()))
+            // `--xxx` 不是关键字（避免 --json 等被当关键字导致 0 结果；2026-12-06）
+            let kw = args.get(2).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
+            legacy::text(p, kw)
         }
         Some("search") => {
             let p = args.get(1).ok_or("缺少文件")?;

@@ -6751,3 +6751,14 @@ JSON：`{"count":2,"matches":[{"file","ident","kind","page","snippet"}]}`
 | 1259 | `texts` | **已修**（过滤 `--` 开头的参数） |
 
 **结论**：`--json` 被当位置参数的隐患只在 `texts` 一处，已修；其余命令的参数顺序天然安全。
+
+## 2026-12-06 08:00 · kn text 过滤 -- 参数（同类问题补修）
+
+`kn text <deck> [关键字]` 的关键字位置也会吃 `--json`（被当关键字 → 0 结果）。
+已改为**过滤 `--` 开头**的参数（与 `texts` 一致）：
+
+```rust
+let kw = args.get(2).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
+```
+
+验证：`kn text … --json` 现在正常 dump 结构（不再是 0 结果）。全量测试无 FAILED。
