@@ -2317,3 +2317,53 @@ pub fn sum_formula(...) -> FormulaArchive {
 - **在没有样本前，不能瞎猜**（猜错会写出无效公式，比现在的 MERGE 更糟）
 
 **已记录在**：`docs/samples-request.zh-CN.md` 的 ④
+
+## 2026-12-05 14:12 · 🎯 B 项突破：图表标题的完整存储链路找到了！
+
+**用户提供的对照样本**（`tests/samples/对照-图表标题.key`，09:44 创建）解决了 B 项。
+
+**diff 结果**（`图表标签样本.key` vs `对照-图表标题.key`）：
+
+**差异 1**：`KN.SlideArchive`（2652175）**多了 `f5 = 2652199`**
+```
+源：KN.SlideArchive 127 字节（无 f5）
+对照：142 字节（f5 = {f1: 2652199}，另 f16=0）
+```
+
+**差异 2**：新增对象 `2652199` = **`KN.PlaceholderArchive`**（226 字节）
+```
+f1 = { f1: {geometry, f2: {f1: 2652175}, f3: {...} } }   ← ShapeInfo / geometry
+f2 = { f1: 2652192 }      ← 引用 storage！
+f4 = { f1: 2652192 }      ← 同上
+f6 = 1
+```
+
+**差异 3**：新增对象 `2652192` = **`TSWP.StorageArchive`**（87 字节）
+```
+f2 = { f1: 2652414 }      ← DocumentStylesheet
+f3 = bytes[12] "销售数据"  ← ★ 标题文字在这里！
+f5 = { f1: 0, f2: { f1: 2651126 } }   ← table_para_style（段落样式）
+f6 = ...
+```
+
+**完整存储链路**：
+```
+KN.SlideArchive.f5
+  → KN.PlaceholderArchive (2652199)
+      f2/f4 → TSWP.StorageArchive (2652192)
+                  f3 = "销售数据"        ← 标题文字
+                  f5 = table_para_style  ← 段落样式（决定字体/颜色）
+```
+
+**实现 `chart title="文字"` 的完整步骤**（现在可以实现了）：
+1. 新建 **`TSWP.StorageArchive`**：`f3` = 标题文字，`f5` = 段落样式引用（可复用图表现有的）
+2. 新建 **`KN.PlaceholderArchive`**：`f2`/`f4` = storage 引用，`f1` = geometry（位置/尺寸）
+3. 在 **`KN.SlideArchive.f5`** 加这个 placeholder 引用
+4. 加 **`ChartNonStyleArchive.f10000.f21 = 1`**（显示标题）
+
+**关键发现**：
+- 图表标题**不是一个字段**，而是**一整个 Placeholder + Storage 对象链**（Keynote 给图表加标题时新建的）
+- 这解释了为什么「改 `ChartNonStyleArchive` 的字段」永远改不出标题文字——**文字在 Storage 里**
+- 也解释了为什么反编译看到 `0x464` 是命令层属性——**命令层的「设置标题文字」会新建/修改这套对象链**
+
+**下一步**：实现 `chart … title="文字"`（按上面 4 步）。
