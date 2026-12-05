@@ -5954,3 +5954,11 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 **推测**：标题的「名义字号」可能在样式表的 **`identifier_to_style_map`**（按名字含 "title" 查），
 而不是 storage 的段落样式——这能解释「改 storage 的 font_size 对标题无效」。**下一步可验证**。
+
+## 2026-12-08 11:00 · 找样式表 id 的方法（推测待验证）
+
+`kn types` 只输出类型计数；实现里遍历 `s.meta`（元素是类型 id），**没有收集 ident**——
+要「按类型列 id」需要改 `types_impl`（从 segment 头或对象表读 ident）。
+
+**下轮**：用 `kn raw` 逐 object 扫描（或给 `types` 加 `--ids`），拿到唯一的 `TSS.StylesheetArchive` id，
+再查 `identifier_to_style_map` 里是否有 title 条目——验证「标题字号来自样式表」的推测。
