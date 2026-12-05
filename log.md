@@ -5689,3 +5689,10 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 - `link`：目标形式（URL / slide:N / mailto: / exit / none）与用法一致
 
 用法核对累计：**shape / media / table / image / slide / chart** 已补全；**object / link** 本就完整。
+
+## 2026-12-08 05:10 · 清理 text-style 用法残留（keep-together/keep-next）
+
+此前误把 `[--keep-together] [--keep-next]` 加到 `text-style` 用法，回退时**只回退了实现**、用法字符串残留。
+实测 `text-style --keep-together` 报「未知参数」，证明这两项只属于 `para`——已从 `text-style` 用法中清除。
+
+`para` 的用法与实现均保留（实测 `para … --keep-together` 写入成功）。
