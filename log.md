@@ -4918,3 +4918,7 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 
 `legend=on legend-x=100 legend-y=600` → 图例**从顶部移走**（导出图不可见图例）——位置生效，但 (100,600) 落在图表可视区外。
 既有记录「移到右侧」用的是合理坐标；使用时需按图表尺寸选坐标。
+
+## 2026-12-06 15:40 · chart legend-width/height 复核（尺寸生效）
+
+`legend=on legend-width=300 legend-height=60` → 导出图例**变小并移到左上**（对比仅 `legend=on` 的顶部居中），尺寸参数生效。
