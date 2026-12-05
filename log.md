@@ -6598,3 +6598,13 @@ kn 暂不暴露这些字段（现有公式命令已能渲染）。
 ```
 
 供自动化读取版本/构建号/descriptor 类型数。`kn help` 已标注 `[--json]`。全量测试无 FAILED。
+
+## 2026-12-06 05:20 · 新增 tests/jsonall.rs（--json 输出必须是合法 JSON）
+
+4 个用例，覆盖 17 条带 `--json` 的命令：
+- 无 ref 类（verify/stats/audit/outline/refs/shapes/images/links/builds/transitions）
+- 有 ref 类（slide-props/shape-props/object-props/image-props）
+- version / doctor / limits
+
+**动机**：`audit --json` 曾静默输出文本（round 181 修）——这个测试防止同类问题复发。
+测试文件数 **77**，全量无 FAILED。
