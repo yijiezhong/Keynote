@@ -123,9 +123,10 @@ if (self->_definedDefaultLabelParagraphStyleIndex == 1) { ... TSSSpecIntegerArch
 | **TSStyles** | 2.5 MB | **6,666** | ✅ |
 | **EquationKit** | 2.4 MB | **3,166** | ✅ |
 | **TSAccessibility** | 462 KB | **916** | ✅ |
-| TSCalculationEngine | 117 KB | 1 | ❌ 导入失败（待查） |
-| TSUtility | 14 MB | 1 | ❌ 导入失败（待查） |
+| TSCalculationEngine | 117 KB | 1（真实内容） | ✅ **空壳框架**：`nm -gU` 只有 2 个导出符号（`_OBJC_CLASS_$_TSCEArgumentToken` + metaclass），本来就没内容 |
+| TSUtility | 14 MB | 待重跑 | ⏸ **根因已定位**：Ghidra 导入时解析 dyld shared cache，2G heap 直接 OOM；8G 时极慢（1 小时未完成）；暂缓 |
 
 **十个框架累计：632,700 个函数符号**
 
-（TSCalculationEngine / TSUtility 的失败原因未查——可能是 fat binary 结构差异或需要不同架构切片）
+**TSUtility 说明**：导出符号以 CGImage / DataBuffer 等通用工具函数为主，与 kn 核心能力
+（文字/表格/图表/形状）无直接关系；失败日志完整栈见 `log.md`（2026-12-05 TSUtility 条）。
