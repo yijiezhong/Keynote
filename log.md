@@ -6092,3 +6092,9 @@ kn 的行高/列宽读写走 `default_row_height`/`default_column_width` 与 tre
 
 kn 的 `storage_of` 用 `owned_storage`（回退 `deprecated_storage`）读文本；`is_text_box` 用于区分文本框与占位符；
 `text_flow` 未暴露（多栏流式文本，少用）。
+
+## 2026-12-08 14:20 · TSD.MaskArchive 结构（2 字段）
+
+`super`（DrawableArchive，含几何）/ `pathsource`（遮罩形状路径）——**遮罩本质就是一个形状路径**。
+
+kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验证裁剪生效）。
