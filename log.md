@@ -4900,3 +4900,7 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 
 `chart … legend=on legend-color=#E63946` → 导出**红色 2,456 像素**（图例文字+色块）——**生效**。
 与既有记录（618）都表明生效，像素数差异可能来自图例内容（文字也变红）。
+
+## 2026-12-06 15:00 · chart type=pie 复核（生效）
+
+`chart … type=pie` → 导出**饼图**（24%/76% 两个扇区），与既有记录（支持 13 种类型）一致。
