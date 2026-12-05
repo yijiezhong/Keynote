@@ -79,7 +79,7 @@ cargo build --release
 
 | 域 | 数量 | 命令 |
 |---|---:|---|
-| 查看与分析 | 18 | `list` `verify` `text` `texts` `search` `types` `outline` `tables` `charts` `images` `links` `builds` `builds-list` `transitions` `styles` `colors` `audit` `check-notes` |
+| 查看与分析 | 20 | `list` `verify` `text` `texts` `search` `search-dir` `export-text` `types` `outline` `tables` `charts` `images` `links` `builds` `builds-list` `transitions` `styles` `colors` `audit` `check-notes` |
 | 文字 / 备注 | 6 | `set-text` `set-text-color` `set-text-style` `note` `set-note` `edit` |
 | 颜色 / 形状 | 9 | `set-bg` `set-shape` `set-color` `set-style` `set-shape-geometry` `group` `ungroup` `del-shape` `dup-shape` |
 | 表格 | 9 | `set-cell` `add-row` `del-row` `add-col` `del-col` `set-table-border` `set-table-fill` `set-table-size` `merge-cells` |
