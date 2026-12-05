@@ -4127,3 +4127,13 @@ stderr 提示「已导出 5 行 CSV」。
 **测试**：`--test search` 14/14（新增 `search_dir_finds_across_files`，用临时目录单文件避免慢）。
 
 **命令数**：157 → **158**。
+
+## 2026-12-05 21:20 · fill-image 修复（B → A 档）：白色遮罩的真因
+
+**根因**：`fill-image` 分支把 `fill.color` 写成**白色**（本意是「清空纯色」），白色盖住了图片填充。
+
+**修复**：节点级**删除** `ShapeStylePropertiesArchive.fill.color`（f11.f1.f1），不再写白色。
+
+**验证**：`fill-image=slide:1/image/3` 后 100dpi 导出——形状位置出现**图片填充**（蓝色长条，图片按形状尺寸拉伸）。
+
+**测试**：check OK。

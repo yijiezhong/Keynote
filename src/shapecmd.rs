@@ -124,8 +124,11 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
                 .and_then(|v| v.as_u64())
                 .ok_or_else(|| format!("{spec} 没有图片数据"))?;
             reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.imagedata.identifier"), &data_id.to_string())?;
-            // 清空纯色，避免优先显示颜色
-            let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.color"), "#FFFFFF");
+            // 节点级清空 fill.color——写白色会盖住图片填充（2026-12-05 修复）
+            let blob = style_msg.encode_to_vec();
+            let cleaned = clear_fill_color(&blob);
+            style_msg = prost_reflect::DynamicMessage::decode(style_msg.descriptor().clone(), cleaned.as_slice())
+                .map_err(|e| e.to_string())?;
             style_changed = true;
             continue;
         }
@@ -971,4 +974,24 @@ fn set_stroke_width_nodes(style_msg: &mut prost_reflect::DynamicMessage, w: f32)
         .map_err(|e| e.to_string())?;
     *style_msg = new_msg;
     Ok(())
+}
+
+/// 删除 ShapeStylePropertiesArchive.fill.color（f11.f1.f1）——图片填充时白色会遮住图片。
+fn clear_fill_color(blob: &[u8]) -> Vec<u8> {
+    use crate::iwa::NodeValue;
+    let Ok(mut nodes) = crate::iwa::pb_parse_nodes(blob) else { return blob.to_vec() };
+    for n in nodes.iter_mut() {
+        if n.field != 11 { continue }
+        let NodeValue::Bytes(v) = &n.value else { continue };
+        let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
+        for m in sub.iter_mut() {
+            if m.field != 1 { continue }
+            let NodeValue::Bytes(sv) = &m.value else { continue };
+            let Ok(mut svn) = crate::iwa::pb_parse_nodes(sv) else { continue };
+            svn.retain(|k| k.field != 1);
+            m.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&svn));
+        }
+        n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+    }
+    crate::iwa::pb_serialize_nodes(&nodes)
 }
