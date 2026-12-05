@@ -672,6 +672,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let pillow_ok = std::process::Command::new("python3").args(["-c", "import PIL"]).output().map(|o| o.status.success()).unwrap_or(false);
             let swift_ok = std::process::Command::new("swiftc").arg("--version").output().map(|o| o.status.success()).unwrap_or(false);
             let desc_types = reflect::pool().all_messages().count();
+            // shape_bool 工具（shape-boolean 依赖，从可执行文件位置向上找）
+            let shape_bool = std::env::current_exe().ok().and_then(|exe| {
+                let mut dir = exe.parent().map(|p| p.to_path_buf());
+                while let Some(d) = dir {
+                    let c = d.join("tools/bin/shape_bool");
+                    if c.exists() { return Some(c.display().to_string()); }
+                    dir = d.parent().map(|p| p.to_path_buf());
+                }
+                None
+            });
             if json_mode {
                 let out = serde_json::json!({
                     "version": env!("CARGO_PKG_VERSION"),
@@ -680,6 +690,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "pillow": pillow_ok,
                     "swiftc": swift_ok,
                     "descriptor_types": desc_types,
+                    "shape_bool": shape_bool,
                 });
                 println!("{}", serde_json::to_string_pretty(&out)?);
                 return Ok(());
@@ -695,6 +706,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let swift = std::process::Command::new("swiftc").arg("--version").output();
             println!("  swiftc（shape-boolean）：{}", match swift { Ok(o) if o.status.success() => "✅", _ => "❌（brew install swift）" });
             println!("  descriptor：{} 类型", match reflect::pool().all_messages().count() { n if n > 0 => format!("✅ {n}"), _ => "❌".into() });
+            println!("  shape_bool（shape-boolean）：{}", match &shape_bool { Some(p) => format!("✅ {p}"), None => "❌（swiftc -O tools/shape_bool.swift -o tools/bin/shape_bool）".into() });
             Ok(())
         }
         Some("table-move") => {

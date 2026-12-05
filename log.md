@@ -6046,3 +6046,10 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 `cargo test --release` 全量：**无 FAILED**（doctor/limits 改动无回归）；
 `docs/示例速查.zh-CN.md` 的 doctor 行补 `[--json]`。
+
+## 2026-12-08 13:10 · kn doctor 增加 shape_bool 检查
+
+`kn doctor` 新增一项：`shape_bool（shape-boolean）`——从可执行文件位置向上找 `tools/bin/shape_bool`
+（与 `run_bool_tool` 相同逻辑），找到显示路径、找不到给出编译命令提示。JSON 版同步加 `shape_bool` 字段。
+
+**实测**：`✅ /Users/yijiezhong/PARA/8.Code/Keynote/tools/bin/shape_bool`
