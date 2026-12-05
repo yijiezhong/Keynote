@@ -4225,3 +4225,11 @@ stderr 提示「已导出 5 行 CSV」。
 **顺带验证**：`table-cells --json` 文本格输出正确（`{"row":1,"column":1,"text":"项目","bytes":24}`）。
 
 **测试**：`--test table` 新增 `table_cells_range`。
+
+## 2026-12-05 23:40 · insert-image-paste 渲染验证（B → A）
+
+`kn insert-image-paste 标准验证样本.key out.key 1 /tmp/paste-test.png` → 「本页图片 1 张」、check OK；
+100dpi 导出**红色图片（116,622 像素）**——渲染验证通过。
+
+**用法差异**：`insert-image-paste <src> <dst> <页码> <图片>`（**无 x/y**，Keynote 默认放置）；
+`insert-image` 支持 x/y。

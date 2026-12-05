@@ -23,7 +23,7 @@
 | `shape-boolean`（union / intersect） | 顶点数正确、形状合并后形状可见；✅ 2026-12-04 复核：union 得 7 顶点、第二对象删除、md5 变化（样本形状被图表遮挡，未目检轮廓） |
 | `text-style` 对 `insert-text` 文本框 | ✅ **2026-12-05 修复并视觉验证**：文本框渲染入口是 shape 的 `ShapeStylePropertiesArchive.paragraph_style`（f11.f10）；改样式时同步改该引用 + `f11.f7/f46` 双写颜色块。`--color #E63946 --size 40` 后红 **2,693 像素**，Keynote 无 -609、check OK |
 | `insert-image` | ✅ **2026-12-05 视觉验证**：插入 400×200 红框图后 100dpi 导出，图片渲染在页面右侧（覆盖图表）；`refs` 新增 image 对象、`check` 引用完整性 OK；3.8 秒 |
-| `insert-image-paste` | ✅ **2026-12-05 结构验证**：剪贴板方式插入后 refs 有 image 对象、`check` OK（9.3 秒）；渲染未单独目检（与 `insert-image` 同机制） |
+| `insert-image-paste` | ✅ **2026-12-05 视觉验证**：插入 300×200 红色 PNG 后 100dpi 导出**红色像素 116,622**、`check` OK。用法：`kn insert-image-paste <src> <dst> <页码> <图片>`（**无 x/y**，位置由 Keynote 默认放置） |
 | `shape … head-arrow/tail-arrow --inplace` | none 去箭头、换 `filled circle` 右端变圆点 |
 | ~~`chart … labels=on/off`~~ | ⚠️ **2026-12-04 复验推翻**：原样 / `labels=on` / `labels=off` 三份 PNG md5 全同，像素零差异 → 写入生效、渲染不生效，降回 B 档 |
 | `chart … title=on/off` | off 后标题消失 |
