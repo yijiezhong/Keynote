@@ -110,6 +110,15 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
                 value
             };
             reflect::set_path(&mut style_msg, &path, value)?;
+            // 与 shape/media 同一坑：只写 is_enabled 时 Keynote 渲染异常，需补 angle/color/type（2026-12-07 实测）
+            if key == "shadow" && value == "true" {
+                for (k, v) in [("angle", "315"), ("color", "#000000"), ("type", "0")] {
+                    let already = pairs.iter().any(|p| p.starts_with(&format!("shadow-{k}=")));
+                    if !already {
+                        let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.shadow.{k}"), v);
+                    }
+                }
+            }
             style_changed = true;
             continue;
         }

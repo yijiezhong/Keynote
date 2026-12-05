@@ -5475,3 +5475,12 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 
 `text-style` 新建的段落样式（1223288）：`super.is_variation=true` / `super.parent.identifier=1220771` /
 `super.stylesheet.identifier=1222101`——**本来就正确**（shape 的 copy 分支此前漏了，已补）——两处实现现已一致。
+
+## 2026-12-08 01:40 · image … shadow=on 补 angle/color/type（与 shape/media 同修）
+
+**发现**：`imagecmd` 的 shadow 也只写 `is_enabled`（与 shape/media 同一个坑）。
+
+**修复**：补 `angle=315` / `color=#000000` / `type=0`（用户显式传 `shadow-angle/color` 则不覆盖）。
+
+**验证**：样式（1220815，实为 `TSD.MediaStyleArchive`）的 `media_properties.shadow` 三字段齐全；
+导出**图右下淡阴影**——image 的 shadow 渲染正常。
