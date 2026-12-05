@@ -90,6 +90,21 @@
 | `ungroup` | ✅ 2026-12-05 验证：拆组（7→6 对象）、check OK；**group↔ungroup 可逆** |
 | `image-props` | ✅ 2026-12-05 验证：读到 `data.identifier` 等完整 JSON |
 | `set-image` | ✅ 2026-12-05 验证：替换图片数据、同步 `naturalSize`/`originalSize`、check OK；**ref 用纯数字 data ident** |
+| `set-text-style` | ✅ 2026-12-05 验证：`--color/--size/--bold`（**双横线**），生成新段落样式、check OK |
+| `text-style` | ✅ 2026-12-05 验证：对象路径 ref，支持字体/下划线/高亮，同走 f7+f46 |
+| `para` | ✅ 2026-12-05 验证：`--align` 等，新段落样式 + f5 映射、check OK |
+| `columns` | ✅ 2026-12-05 验证：`columns … 2` 分栏，新样式 1223288、check OK |
+| `dropcap` | ✅ 2026-12-05 验证：`dropcap … on 3` 首字下沉、check OK |
+| `set-table-border` | ✅ 2026-12-05 验证：`color=#RRGGBB width=4`（**k=v 格式**），新表格样式、check OK |
+| `slide-props` | ✅ 2026-12-05 验证：返回 `KN.SlideStyleArchive` + JSON；**ref 用 `slide:N`** |
+| `object-props` | ✅ 2026-12-05 验证：返回 locked/accessibility 等通用属性；**ref 用对象路径** |
+| `shape-props` | ✅ 2026-12-05 验证：返回样式引用 + JSON |
+| `table-props` | ✅ 2026-12-05 验证：返回 `TST.TableModelArchive` + JSON；**ref 用 `object:<ident>`** |
+| `chart-props` | ✅ 2026-12-05 验证：返回类型/系列方向/网格；**ref 用 `chart:<ident>`** |
+| `slide`（bg/bg-gradient/显隐） | ✅ 2026-12-05 验证：`bg-gradient=#A,#B`、`title-visible=false` 都写入成功、check OK |
+| `set-bg` | ✅ 2026-12-05 验证：背景样式 → #F5F5F7、check OK |
+| `theme-colors` | ✅ 2026-12-05 验证：列出 5 个主题色 |
+| `table-formulas` | ✅ 2026-12-05 增强：输出节点类型和函数索引（`t67`/`fn168`） |
 | `image` 的即时 Alpha | 无样本 |
 | 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取；`media` 的寻址已在 2026-12-04 补上（见 B 档） |
 
