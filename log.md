@@ -5017,3 +5017,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 19:00 · chart type=donut 渲染验证（A 档）
 
 `chart … type=donut` → 导出**甜甜圈图**（24%/76% 两段弧）——渲染生效（此前只验证过写入）。
+
+## 2026-12-06 19:10 · chart type=radar 渲染验证（A 档）
+
+`chart … type=radar` → 导出**雷达图**（四轴：四月/五月/六月/七月，两个系列）——渲染生效。
