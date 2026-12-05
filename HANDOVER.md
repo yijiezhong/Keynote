@@ -1124,6 +1124,19 @@ ls -l target/release/kn   # 确认时间戳
 
 **方法教训**：判断「写入改坏」前，**先导出未修改的原样本**做基线对比（shadow 的误判因此更正）。
 
+#### 四·四十四、第九轮 round 1-20（2026-12-06 傍晚）：JSON 覆盖补全与命令易用性
+
+**目标**：把「查看类」命令的 `--json` 覆盖补全，统一纯 JSON 输出便于脚本化。
+
+| 类别 | 内容 |
+|---|---|
+| **新增 `--json`** | `chart-styles`（`{preset_id,styles,count}`）、`master`（`{type,ident,placeholders,archive}`）、`shape-props`、`image-props`、`object-props`、`table-props`、`slide-props`、`doc-props` ——全部**纯 JSON**（文本模式保持原样） |
+| **易用性** | `chart … style-font` 的错误提示指向 `kn chart-styles` 查询；`chart-styles` 文本顺序固定 |
+| **测试维护** | 更新过时测试 `gradient_fill_disabled` → `gradient_fill_enabled`（fill-gradient 已修复可用）；**全量测试 25 个文件全过** |
+| **核对** | 列表命令（`styles`/`transitions`/`builds`/`images`/`charts`/`tables`/`links`/`layouts`）JSON 覆盖**完整**（注意是 `layouts` 不是 `layout`） |
+
+**状态**：`*-props` 系列 + 列表命令的 JSON 覆盖**全部完成**；剩余未决项都是「不渲染/设计限制」的定论。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
