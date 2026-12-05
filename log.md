@@ -3033,3 +3033,39 @@ kn chart-props 图表标签样本.key chart:2655295
 - `chart-props`：`chart:<ident>`
 
 **今日已验证命令增至 29 条**。
+
+## 2026-12-05 07:06 · slide 命令完整参数验证（背景/渐变/显隐）
+
+**`slide` 的全部 k=v 参数**（`src/slidecmd.rs:126-151`）：
+| 参数 | 作用 | 验证 |
+|---|---|---|
+| `bg=#RRGGBB` | 纯色背景 | ✅ |
+| `bg=none` | 清除背景 | — |
+| `bg-gradient=#A,#B` | 渐变背景 | ✅ |
+| `bg-image=<图片ref>` | 图片背景 | — |
+| `title-visible=true/false` | 标题占位符显隐 | ✅ |
+| `body-visible` | 正文占位符显隐 | — |
+| `number-visible` | 页码显隐 | — |
+| `object-visible` | 对象占位符显隐 | — |
+| `page-number-x/y/w/h` | 页码位置/尺寸 | — |
+
+**实测**：
+```
+kn slide 标准验证样本.key out.key slide:1 "bg-gradient=#E63946,#0071E3"
+→ 已写出（幻灯片背景/显隐已更新，新样式 1221514）
+→ check：引用完整性 OK  ✅
+
+kn slide 标准验证样本.key out.key slide:1 title-visible=false
+→ 已写出  ✅
+```
+
+**同时验证 `set-bg`**（纯色背景）：
+```
+kn set-bg 标准验证样本.key out.key 1 "#F5F5F7"
+→ 第 1 页背景样式 1221514 → #F5F5F7
+→ check：引用完整性 OK  ✅
+```
+
+**`theme-colors` 验证**：列出 5 个主题色（#FFFFFF / #D5D5D5 / #929292 / #5E5E5E / #000000）。
+
+**今日已验证命令增至 33 条**。
