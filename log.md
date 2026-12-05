@@ -1978,3 +1978,32 @@ int placeholderTypeFromTextType:(int)textType {
 |---|---|
 | `saveChartAxisStylePropertyChangeSetToArchive:`（005d6bf0） | 轴的**样式**属性（颜色/字体等） |
 | `saveChartSeriesNonStylePropertyChangeSetToArchive:`（005dcf8c） | 序列的非样式属性 |
+
+## 2026-12-05 11:04 · chart-axis 验证（它改的是「轴样式」，不是非样式属性）
+
+**命令用法**：
+```
+kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] [--opacity F]
+```
+
+**实测**：
+```
+kn chart-axis 图表标签样本.key out.key chart:2655295 value --color "#E63946"
+→ 已写出（坐标轴样式已更新）
+→ check：引用完整性 OK
+```
+
+**与 19 个非样式属性的关系**：
+- `chart-axis` 改的是 **轴样式**（`saveChartAxisStylePropertyChangeSetToArchive:` 那一批：颜色/字体/宽度）
+- **不是** `saveChartAxisNonStylePropertyChangeSetToArchive:` 的 19 个非样式属性
+
+**所以**：19 个非样式属性（`_definedCategoryShowLabels` / `_definedValueScale` / `_definedDefaultUserMin` 等）
+**还没有对应的 kn 命令**——这是**能力缺口**，不是 bug。
+
+**可补的命令**（按 19 属性设计）：
+```
+kn chart-axis-opt <src> <dst> <ref> <value|category> k=v...
+  支持：showLabels=on|off / showTitle=on|off / title="文字" / scale=linear|log
+        min=N / max=N / majorGridlines=N / minorGridlines=N
+```
+**暂不实现**（等用户有需求再做；当前 `chart-axis` 已覆盖最常用的「改颜色/宽度」）。
