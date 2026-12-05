@@ -4290,3 +4290,13 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 **验证**：`kn registry TSCE --json` → 11 条（`TSCE.CalculationEngineArchive` 等）。
 
 **测试**：`--test jsonout` 新增 `registry_json`。
+
+## 2026-12-06 01:05 · export-pdf 对 Creator Studio 报 -1712 超时（记录）
+
+**现象**：`kn export-pdf 标准验证样本.key /tmp/ex.pdf` → 「AppleEvent 已超时（-1712）」；
+清空 Keynote 文档后重试**仍超时**。
+
+**对比**：`export-png`（内部同样调 `export document … as PDF`）**稳定成功**（多次验证）——
+两者流程差异待查（可能 export-pdf 的 AppleScript 等待/超时设置不同）。
+
+**建议**：交付场景用 `export-png`（A 档）或系统 Keynote；`export-pdf` 对 Creator Studio 暂标 ⚠️。
