@@ -3655,3 +3655,20 @@ kn insert-chart … 2 700 200 600 300
 - `INDEX`：补 rea-function-index，文档总数 36
 
 **健康检查**：`--test check` 3/3、`--test text` 19/19 通过。
+
+## 2026-12-05 12:50 · goal round 2：诚实性改进 + 媒体样本闭环
+
+**1. 无效参数加警告**（避免「假成功」误导用户）：
+- `image … exposure/contrast/saturation` 等：写入时警告「只写属性，Keynote 不渲染；要改画面用 set-image 烘焙」
+- `chart … series-direction` / `style-size` / `style-color`：警告「只写属性/样式池，不重绘（md5 实测不变）」
+
+**2. 用户提供真实媒体样本** `tests/samples/对照-媒体-播放.key`（57M，含 114 秒视频）：
+- `kn media … volume=0.5 loop=back-and-forth autoplay=on start-time=5 end-time=30`
+  → 读回一致（起止 5→30、循环 2、音量 0.5、自动播放 true）、check OK
+- 60dpi 导出显示真实视频帧（2024-07-02 监控画面）
+- 放映行为仍需人工观察（导出只证明帧显示）
+- **处理**：57M 大文件误入 git（`git add -A`），已 `reset --soft` 重写未推送历史去掉；加入 `.gitignore`
+
+**3. 文档**：`kn-guide` 补 `chart title-text` 用法与不重绘警告（命令数 152）；WAITING/HOWTO 待办清空
+
+**4. 测试**：`--test chart` 17/17（60.9s）全过；`--test text` 19/19
