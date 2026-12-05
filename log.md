@@ -5295,3 +5295,8 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 `table-style … text-size=40` → `body_text_style`（#2651147）的 `font_size` 读回 **40.0**（基线 32.0）——写入生效
 （与既有 A 档渲染验证一致）。
+
+## 2026-12-07 22:10 · shape stroke-width 抽查
+
+`shape … stroke=#0000FF stroke-width=20` 写入成功；`shape-props` 的 JSON 不暴露 `stroke.width`（字段在节点 `f1.f11.f2.f2`），
+渲染已由 A 档验证（蓝 91,000 像素）——读回需 `raw`。
