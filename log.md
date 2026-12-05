@@ -4475,3 +4475,11 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **修正**：示例速查的 `slide` 行改为 `slide:1`；`shape` 行加注「对象需有纯色填充」。
 
 **验证**：`kn slide 标准验证样本.key out.key slide:1 bg=#F5F5F7` → check OK。
+
+## 2026-12-06 05:25 · 示例速查剩余命令抽查（media/chart-data/image）
+
+- `media … volume=0.5` ✅（媒体属性已更新）
+- `chart-data … "0:0=99"` ✅（1 个数据点）
+- `image … opacity=0.5` ✅
+
+**示例速查的写命令抽查完成**（除需 Keynote 的 `insert-image`/`insert-image-paste`，等环境恢复后验证）。
