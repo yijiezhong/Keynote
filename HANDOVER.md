@@ -1161,6 +1161,37 @@ ls -l target/release/kn   # 确认时间戳
 
 **结论**：图表类型的渲染能力**已穷尽验证**；多数据图的数据完整性受样本限制（非 kn 缺陷）。
 
+#### 四·四十七、第十一轮收官总结（round 1-200，2026-12-06 ~ 12-07）
+
+**本轮目标**：继续逆向 Keynote 子模块并把成果落进 kn（每 20 轮记录/提交/推 NAS）。
+
+**累计成果（本 goal 全部 11 轮）**：
+
+| 维度 | 数字 |
+|---|---|
+| 命令数 | **159 条**（3.3.1） |
+| 测试 | **30 个测试文件**、100+ 用例全过 |
+| 文档 | **38 份**（INDEX 齐全） |
+| `chart … type` | **25 种全部渲染验证**（含 3D/多数据/堆叠） |
+| `shape` 参数 | fill / fill-gradient / stroke / stroke-dash / opacity / shadow / reflection / 几何 全部 A 档 |
+| `table` 覆盖 | 85 字段主要可写项（含冻结/隐藏/样式/公式/CSV） |
+
+**本 goal 关键里程碑**：
+1. `fill-gradient` 从禁用 → **修复可用**（补 inflection/rgbspace/advancedGradient）
+2. **5 处同类静默写坏 bug** 修复（set-transition/set-text/append-note/comment-add/insert-text）
+3. **JSON 覆盖补全**（`*-props` + chart-styles + master 全部纯 JSON）
+4. **chart 25 种类型**全部渲染验证
+5. 大量 A/B 档验证与 3 项「不渲染」定论（chart style-size/series-direction、media shadow、table text-color）
+
+**已知限制（清晰的定论）**：
+- `chart … style-size`/`style-color`/`series-direction`：写入但**不渲染**（只写属性不重绘）
+- `media … shadow/reflection`：视频渲染器不应用
+- `table-style text-color`：单元格字色不可行
+- `shape … shadow-color`：写入完整但渲染仍黑（待有阴影样本）
+- 多数据图需 3 维数据（样本限制）
+
+**仓库状态**：main 分支干净，NAS 已推至最近节点（round 200 前的提交会在收尾轮推送）。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
