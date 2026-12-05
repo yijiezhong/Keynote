@@ -4713,3 +4713,10 @@ Keynote 仍无窗口，环境故障持续；`export-png` 报「打开后没有�
 check OK、导出：**表头蓝色背景 612,206 像素**、表头文字明显大于正文（「项目」比「甲」大）——**两项均渲染生效**。
 
 **table-style 渲染能力小结**：`fill` / `header-fill` / `text-size` **渲染**；`text-color` / `header-text-color` **不渲染**。
+
+## 2026-12-06 09:50 · chart label-color 渲染验证（A 档）
+
+`kn chart 图表标签样本.key out.key chart:2655295 label-color=black` → check OK；
+导出对比：绿柱上的数据标签「55」**由白变黑**——**渲染生效**。
+
+**限制**：`label-color` 只支持 `black`/`white`（传 `#E63946` 报「只支持 black/white」）。

@@ -38,6 +38,7 @@
 | `insert-text`（2026-12-04 新增） | ✅ 目检：插入的文本框在指定位置正常渲染（`refs` 出现新 shape、导出图可见文字）；**但后续用 `text-style` 改它会让 Keynote 打不开（-609），见已知限制** |
 | `shadow` / `reflection`（`shape`） | ✅ 2026-12-04：`opacity=0.5` 红变灰蓝半透明；`reflection=0.3`、`shadow=on` 读回一致 |
 | `chart … type` | ✅ 2026-12-04 复核：`type=line` 把柱状图变成折线图（md5 `f1adae74`→`6428f7b3`）；支持 column/bar/line/area/pie/stacked-*/scatter/mixed/two-axis/3d 等 13 种 |
+| `chart … label-color` | ✅ **2026-12-06 视觉验证**：`label-color=black` → 绿柱上的数据标签「55」由白变黑（渲染生效）；**只支持 black/white**（传 HEX 报「只支持 black/white」） |
 | `chart … style-size` | ❌ 2026-12-04 复核：正确基线下 md5 不变（`f1adae74`），写入但不渲染 |
 | `chart … series-direction` | ❌ 2026-12-04 复核：正确基线下 md5 不变，写入但不渲染 |
 | `chart … style-font` | ⚠️ 语义提示：参数是**样式池索引**（数字），不是字体名；传字体名会报「style-font 需要索引」 |
