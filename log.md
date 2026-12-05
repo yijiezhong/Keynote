@@ -4863,3 +4863,7 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 
 `table-style … text-font="Courier New"` → 数字「1234」「0-5645」渲染为**等宽字体**（Courier New）——**字体生效**。
 中文（项目/甲/乙）回退到 PingFang（Courier New 无中文），属正常行为。
+
+## 2026-12-06 13:50 · chart title=off 复核（一致）
+
+`chart … title=off` → 导出图表**无标题**（标题消失），与既有记录一致。
