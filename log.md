@@ -5153,3 +5153,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 23:30 · chart-props --json 补 multidataset 字段
 
 `chart-props --json` 输出新增 `multidataset`（`ChartArchive.multidataset_index`）。
+
+## 2026-12-06 23:40 · multidataset 写入读回验证
+
+`chart … multidataset=3` → `chart-props --json` 读回 `multidataset: 3`——**写入生效**。
