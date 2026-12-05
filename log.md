@@ -5758,3 +5758,10 @@ kn 给 `shape/0` 写**同样参数** → 导出：**4 个形状的橙红阴影�
 或 stops 的分布方式）——暂不投入，**加运行时警告**建议用 linear + 角度。
 
 **顺带确认**：`Creator Studio` 遇到坏结构会**卡死**（后续导出全 -609），需 `pkill -x Keynote` 重启才能恢复。
+
+## 2026-12-08 06:40 · linear 渐变复验（A 档）+ 形状位置确认
+
+`shape/1 fill-gradient=#E63946,#0000FF,90` → 导出**蓝→紫→红线性渐变**（右上形状）——**linear 渲染正常**，
+结构（`gradient.type=0` + `anglegradient` + 2 stops）与原生一致。
+
+对比：同一条命令换成 `radial` 会让形状消失（见上条），故 `fill-gradient` 的**可靠路径是 linear + 角度**。
