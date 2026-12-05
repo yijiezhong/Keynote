@@ -1290,6 +1290,25 @@ ls -l target/release/kn   # 确认时间戳
 2. **多形态输出必须同时验证**——`limits` 三态漂移就是这么发现的。
 3. **硬编码升级点会挂**——版本测试动态化后升版本成本降为零。
 
+#### 四·五十四、新 goal 第九周期（round 161-180，2026-12-06 凌晨）
+
+**主题**：**静默失败**的排除，与**自检链**的补齐。
+
+| 类别 | 内容 |
+|---|---|
+| **`add-build` 静默错位（真 bug）** | `shape::resolve` 用 `filter_map(parse)` **丢段**——`slide:1/shape/1` 被当成索引 1；已加**纯数字校验**并给出正确写法提示 |
+| **`add-build` 测试** | 原用例用 `slide:2/shape:2`，已改为纯数字索引 |
+| **`set-transition` / `add-build` 支持 k=v** | 两种写法并存（向后兼容）；`transitions` 测试的错误措辞断言改为「用法/effect=」更耐演进 |
+| **全命令冒烟脚本** | `scripts/smoke-all-commands.sh`：160 条命令空参跑一遍，只抓 panic/段错误；**已接入 `check-all.sh`**（panic 时 exit 1） |
+| **`check-all.sh` 修 PATH** | 非交互 shell 找不到 `cargo`——脚本内 `export PATH="$HOME/.cargo/bin:$PATH"` |
+| **条件样式逆向** | `ConditionalStyleSetArchive`（三层：rules → rule → predicate + cell_style/text_style 引用）；`table-cond-rule` 用**模板复制**改谓词，样本无规则时报错（正确的失败方式） |
+| **两处盘点错误（已更正）** | ① 说 `sort_order` 未暴露——`kn table-sort` **早已存在** ② 说表格隐藏行列可做——只有计数没有 hidden_state 标志，**坚持不做假功能** |
+
+**方法论**：
+1. **静默回退比报错危险**——`add-build` 静默错位会让用户以为动画加对了对象。
+2. **盘点「未暴露」要双向核实**——`grep 'pub fn'` + `kn help | grep`，不能只看 schema 字段。
+3. **不做假功能**——机制不明（隐藏行列）就记录不做，而不是写个「命令成功但画面没变」的实现。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
