@@ -75,6 +75,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
 
     let mut style_changed = false;
     let mut adjust_warned = false;
+    let mut adj_exposure: Option<f32> = None;
+    let mut adj_contrast: Option<f32> = None;
+    let mut adj_saturation: Option<f32> = None;
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
         let key = key.trim();
@@ -84,9 +87,13 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
         }
         if let Some(p) = adjust_key(key) {
             reflect::set_path(&mut img_msg, &format!("imageAdjustments.{p}"), value)?;
-            if !adjust_warned {
-                eprintln!("⚠️  imageAdjustments（exposure/contrast/saturation 等）只写入属性，Keynote 不渲染；");
-                eprintln!("    要真正改画面：先用图像工具调好，再 kn set-image 替换（已知限制见 verification-status）");
+            match p {
+                "exposure" => adj_exposure = value.parse().ok(),
+                "contrast" => adj_contrast = value.parse().ok(),
+                "saturation" => adj_saturation = value.parse().ok(),
+                _ => {}
+            }
+            if (adj_exposure.is_some() || adj_contrast.is_some() || adj_saturation.is_some()) && !adjust_warned {
                 adjust_warned = true;
             }
             continue;
@@ -109,6 +116,37 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
         return Err(format!("未知图像属性：{key}"));
     }
 
+    // 有像素级调整参数：烘焙（PIL 调整原图并替换 Data/），否则 Keynote 不认 imageAdjustments
+    if adj_exposure.is_some() || adj_contrast.is_some() || adj_saturation.is_some() {
+        let data_id = reflect::get_path(&img_msg, "data.identifier")
+            .ok().and_then(|v| v.as_u64())
+            .ok_or("该图片没有 data 引用")?;
+        let (target, orig_bytes) = read_data_entry(src, data_id)?;
+        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+        let orig_path = std::env::temp_dir().join(format!("kn_adj_orig_{nanos}"));
+        let out_path = std::env::temp_dir().join(format!("kn_adj_out_{nanos}"));
+        std::fs::write(&orig_path, &orig_bytes).map_err(|e| e.to_string())?;
+        let ext = target.rsplit('.').next().unwrap_or("png").to_lowercase();
+        let fmt = if ext == "jpg" || ext == "jpeg" { "JPEG" } else { "PNG" };
+        let bright = 2f64.powi(adj_exposure.unwrap_or(0.0).round() as i32);
+        let contrast = 1.0 + adj_contrast.unwrap_or(0.0) as f64;
+        let sat = 1.0 + adj_saturation.unwrap_or(0.0) as f64;
+        let script = format!(
+            "from PIL import Image, ImageEnhance\nim = Image.open('{}').convert('RGB')\nim = ImageEnhance.Brightness(im).enhance({:.4})\nim = ImageEnhance.Contrast(im).enhance({:.4})\nim = ImageEnhance.Color(im).enhance({:.4})\nim.save('{}', format='{}')\n",
+            orig_path.to_string_lossy(), bright, contrast, sat, out_path.to_string_lossy(), fmt
+        );
+        let out = std::process::Command::new("python3").args(["-c", &script]).output().map_err(|e| format!("需要 python3 + Pillow：{e}"))?;
+        if !out.status.success() {
+            return Err(format!("图像调整失败：{}", String::from_utf8_lossy(&out.stderr).trim()));
+        }
+        let adj_bytes = std::fs::read(&out_path).map_err(|e| e.to_string())?;
+        let _ = std::fs::remove_file(&orig_path);
+        let _ = std::fs::remove_file(&out_path);
+        let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到图像对象")?;
+        write::save_rewrite_data(src, dst, &docs[di].name, si, oi, &img_msg.encode_to_vec(), &target, &adj_bytes)?;
+        println!("图像 {ident}：已按 exposure/contrast/saturation 烘焙（替换 {target}）");
+        return Ok(0);
+    }
     if style_changed {
         // 原地改原样式：复制样式 + 改引用会让 Keynote 不认（图片直接消失，2026-12-05 shadow/reflection 验证）
         let mut blob = style_msg.encode_to_vec();
@@ -303,4 +341,22 @@ fn fix_stroke_dash_flag(blob: &[u8]) -> Vec<u8> {
         n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
     }
     crate::iwa::pb_serialize_nodes(&nodes)
+}
+
+/// 从 src 的 zip 里找 `Data/*-<data_id>.*` 文件，返回 (文件名, 字节)。
+fn read_data_entry(path: &str, data_id: u64) -> Result<(String, Vec<u8>), String> {
+    use std::io::Read;
+    let f = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let mut z = zip::ZipArchive::new(f).map_err(|e| e.to_string())?;
+    let mut target = None;
+    for i in 0..z.len() {
+        let name = z.by_index(i).map_err(|e| e.to_string())?.name().map_err(|e| e.to_string())?.to_string();
+        if !name.starts_with("Data/") { continue }
+        let stem = name.rsplit('-').next().unwrap_or("").split('.').next().unwrap_or("");
+        if stem == data_id.to_string() { target = Some(name); break }
+    }
+    let target = target.ok_or_else(|| format!("找不到 data={data_id} 对应的 Data/ 文件"))?;
+    let mut bytes = Vec::new();
+    z.by_name(&target).map_err(|e| e.to_string())?.read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    Ok((target, bytes))
 }

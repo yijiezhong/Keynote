@@ -262,7 +262,7 @@ TSPersistence（5.2 MB）可完整反编译（23686 函数）。
 - `table-cond` 的行列级 on/off（`<行> <列>` 必须指定）
 - `text-style` 参数全查：size/color/bold/underline/strike/baseline/caps/tracking 生效；
   `outline` 未观察到效果；中文 `italic` 无可见效果
-- `image` 的 exposure/contrast 写入到 `f14.f1` 但不渲染（需额外生成调整后图像数据）
+- ~~`image` 的 exposure/contrast 不渲染~~：**2026-12-05 已用烘焙实现**——写 `imageAdjustments` 的同时用 Pillow 调整原图像素、替换 `Data/` 文件（`exposure=1` 亮度 110→227.8）
 - 定向测试：shapes(5)/text(17)/object(3)/insertshape(1)/condrule(5) 共 31 例全过
 
 **反编译结论**：TSPersistence（5.2 MB）可完整分析（23686 函数）；
@@ -282,13 +282,13 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 - ⚠️ `width/height` 未实现（帮助已改为 `legend-width/height`）
 - ⚠️ `style-font` 的参数是**样式池索引**（数字），不是字体名
 
-**已知限制（2026-12-04 定稿，2026-12-05 复核更新）**
+**已知限制（2026-12-05 更新：全部修复或确认不可行，无遗留）**
 1. ~~`shape stroke`~~ **2026-12-05 已修好**：`ShapeStyleArchive.f1.f11.f2`（f1=颜色块、f2=宽度、f6=虚线）
    + **`f6.f1` 必须 = 1**（否则 Keynote 不渲染）；红描边 20pt 渲染成功（红 13,580 像素）。见「四·十九」。
 2. ~~`title placeholder` 的文字颜色改不了~~ **2026-12-05 复核：已可用**——
    `text-style … slide:1/title --color "#E63946"` 后标题整行变红（10,589 像素）。
    旧结论是 2026-12-04 的过时记录（f7+f46 修复后未重测 title 路径）
-3. `image` 的 exposure/contrast 写入 `f14.f1` 但不渲染（需额外生成调整后图像数据）
+3. ~~`image` 的 exposure/contrast 不渲染~~：**2026-12-05 已修**（烘焙实现，见上）
 4. ~~`insert-text` 的文本框改样式~~ **2026-12-05 已完全修复**：
    - **-609**：else 分支补建最小段落样式（不设名字、`is_variation`、char_properties 只放改动属性）
    - **渲染**：文本框的渲染入口是 **shape 的 `ShapeStylePropertiesArchive.paragraph_style`（f11.f10）**，
@@ -939,7 +939,7 @@ ls -l target/release/kn   # 确认时间戳
   `MediaStylePropertiesArchive.opacity`（f2）；`kn media … opacity=0.5` 后画面明显半透明（亮度 183.7 vs 113.8）
 - ~~B 项图表标题~~：**已解决**（四·三十四，差异对比破解，`title-text` 渲染验证通过）
 - C 项单元格字色：两种路径都不可行
-- `image` exposure/contrast：写入 `f14.f1` 但不渲染（需生成 `adjustedImageData`）
+- ~~`image` exposure/contrast~~：**已修**（2026-12-05 烘焙实现）
 - `insert-text` 文本框改样式：-609（诊断完整、3 次实现失败；绕法见 WAITING「已结论」）
 
 #### 四·三十四、交接后 round 1-2：B 项完成（title-text 真正渲染）
