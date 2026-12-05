@@ -4396,3 +4396,11 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 但**用法提示只写了 `sum`**——已修正为五种。
 
 **测试**：`--test table` 新增 `table_formula_avg`（avg 场景，需 `table:7031029` ref 格式）。
+
+## 2026-12-06 03:45 · help 输出两处修正
+
+**1. `kn colors` 缺 `[--json]`**：加 --json 时 help 行没同步（替换模式空格不匹配），已补。
+
+**2. `kn table-import` 行尾混入「列出表格文字」**：此前加 table-import help 时，`table-text` 的描述被拼到该行尾，已删除。
+
+**验证**：`kn help | grep -E 'colors|table-import|table-text'` 三行均正常；`--test text` 20/20。

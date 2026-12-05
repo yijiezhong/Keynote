@@ -54,7 +54,7 @@ fn usage() {
     println!("  kn del-chart <src> <dst> <页> <ident>   删除页上的图表
   kn charts <deck.key> [--json]");
     println!("  kn set-chart <src> <dst> <图表ident> <行> <列> <新值>");
-    println!("  kn colors <deck.key>");
+    println!("  kn colors <deck.key> [--json]");
     println!("  kn set-color <src> <dst> <序号> <#RRGGBB> [--alpha a]");
     println!("  kn batch <in-dir> <out-dir> <子命令> [参数...]");
     println!("  kn gallery-add <src> <dst> <画廊ident> <图片ident>   往画廊加图");
@@ -124,7 +124,7 @@ fn usage() {
   kn table-cells <deck> <ref> [--json]     读取单元格数值
   kn table-text <deck> [--json]
   kn table-csv <deck> <ref> [--range r1:c1-r2:c2] [--headers] [--json]  表格导出 CSV/JSON
-  kn table-import <src> <dst> <ident> <csv> [--range r1:c1-r2:c2]  CSV 导入表格（只改数字格）            列出表格文字
+  kn table-import <src> <dst> <ident> <csv> [--range r1:c1-r2:c2]  CSV 导入表格（只改数字格）
   kn table-formulas <deck> <ref>           列出表格里的公式
   kn table-formula <src> <dst> <ref> <行> <列> <sum|avg|max|min|count> <r1> <c1> <r2> <c2>  设置公式（kn 自算结果）
   kn table-deps <deck>                     列出公式依赖记录
