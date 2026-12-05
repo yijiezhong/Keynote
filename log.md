@@ -5364,3 +5364,9 @@ kn 已覆盖前 5 项（fill/stroke/阴影/反射/几何/路径/箭头）；`str
 
 kn 覆盖：几何（所有写命令）、`locked`/`aspect_ratio_locked`/`accessibility_description`/`title_hidden`/`caption_hidden`（`object`）、
 `hyperlink_url`（`link`）、`comment`（`comment-add`）；`pencil_annotations`（手绘）未支持（少用）。
+
+## 2026-12-07 23:50 · TSD.GeometryArchive 结构（4 字段，kn 全覆盖）
+
+`position`（TSP.Point）/ `size`（TSP.Size）/ `flags`（uint32）/ `angle`（float）。
+
+kn 覆盖 `position`/`size`/`angle`（shape/媒体/图片/文本/表格的几何命令）；`flags` 是内部标志（不建议写）。
