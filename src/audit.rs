@@ -105,7 +105,7 @@ fn stats_impl(path: &str, json: bool) -> Result<(), String> {
         per_page.push(n);
     }
     let pages = slides.len();
-    let avg = if pages > 0 { total_chars / pages } else { 0 };
+    let avg = total_chars.checked_div(pages).unwrap_or(0);
     if json {
         let out = serde_json::json!({
             "pages": pages,

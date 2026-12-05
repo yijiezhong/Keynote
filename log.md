@@ -5616,3 +5616,15 @@ prost 生成的类型动辄几十个字段，惯常写法是 `Default::default()
 （首轮误改到 `legacy.rs`/`animcmd.rs`，clippy 未变，已 `git checkout` 回退并在正确位置重做。）
 
 `--test exporttext`(3) / `--test outline`(6) / `--test jsonout`(3) 通过。剩余 10 个。
+
+## 2026-12-08 03:50 · 修 4 个杂项 clippy（10 → 6 → 实际剩 5 个警告）
+
+| 位置 | 修改 |
+|---|---|
+| `chartcmd.rs:1394` | doc comment 后多余空行（合并两段注释） |
+| `table.rs:490` | `for j in k+1..n { if offs[j]... }` → `offs[k+1..].iter().find(...)` |
+| `shapecmd.rs:1040` | `&mut vec![]` → `&mut []` |
+| `audit.rs:108` | `if pages > 0 { total/pages } else { 0 }` → `checked_div(...).unwrap_or(0)` |
+
+`--test table`(27) / `--test shapes`(5) / `--test audit`(1) 通过。
+剩余 5 个：complex type ×3、`BuildChunkArchive::index` deprecated、large size difference。

@@ -1037,7 +1037,7 @@ fn set_stroke_width_nodes(style_msg: &mut prost_reflect::DynamicMessage, w: f32)
         }
         n1.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&l1));
     }
-    let _ = find_mut(&mut vec![], &[]);
+    let _ = find_mut(&mut [], &[]);
     if !ok { return Err("样式里没找到描边宽度字段".into()) }
     let new_blob = crate::iwa::pb_serialize_nodes(&nodes);
     let new_msg = prost_reflect::DynamicMessage::decode(style_msg.descriptor().clone(), new_blob.as_slice())

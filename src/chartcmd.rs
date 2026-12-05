@@ -1392,7 +1392,6 @@ fn set_para_color(buf: &[u8], rgb: (f32, f32, f32)) -> Result<Vec<u8>, String> {
 /// 复刻一个段落样式：新建 ParagraphStyleArchive（parent = 原样式、不带名字）+ f7/f46 颜色，
 /// 并在样式表里加 f5 映射（{f1:原}, {f2:新}）。返回新样式 ident。
 /// 对照样本实测（2026-12-05）：Keynote 改文字颜色只认「新建样式」这条路。
-
 /// 补 char_properties.f46（与 f7 相同的颜色块）。
 /// 对照样本实测（2026-12-05）：只写 f7 不渲染，f7 + f46 才渲染。
 fn add_char_color_copy(buf: &[u8], rgb: (f32, f32, f32)) -> Result<Vec<u8>, String> {

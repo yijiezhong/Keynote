@@ -487,7 +487,7 @@ pub fn split_cells(buf: &[u8], offsets: &[u8], count: u32) -> Vec<Option<Vec<u8>
         if offs[k] == 0xFFFF { cells.push(None); continue; }
         let st = offs[k] as usize;
         let mut en = buf.len();
-        for j in k+1..n { if offs[j] != 0xFFFF { en = offs[j] as usize; break; } }
+        if let Some(x) = offs[k + 1..].iter().find(|&&x| x != 0xFFFF) { en = *x as usize; }
         if st > buf.len() || en > buf.len() || st > en { cells.push(Some(Vec::new())); }
         else { cells.push(Some(buf[st..en].to_vec())); }
     }
