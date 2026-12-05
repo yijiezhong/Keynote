@@ -5245,3 +5245,10 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 与 shadow 不同：shadow 是**缺字段**（已修）；text-color 是**渲染优先级**问题（单元格级覆盖样式级）。
 要真正生效需逐格写 `text_style`（工作量大，暂不做）。
+
+## 2026-12-07 20:30 · 单元格 text_style 结构探查（在 DataStore，非 tile）
+
+`TSCE.CellRecordTileArchive`（4 字段）→ `CellRecordExpandedArchive`（6 字段：column/row/依赖/循环）——**不含** `text_style`。
+
+单元格级文字样式在 `TST.DataStore`（`base_data_store`），逐格写需改 DataStore 结构（工作量大）。
+**结论**：`table-style text-color` 保持「样式级不渲染」的定论，不投入逐格改。
