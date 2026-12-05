@@ -872,7 +872,8 @@ pub fn props(path: &str, ref_str: &str, json: bool) -> Result<(), String> {
             "chart_type": format!("{:?}", chart.chart_type),
             "series_direction": format!("{:?}", chart.series_direction),
             "rows": rows, "columns": cols,
-            "title_visible": title, "labels": labels, "legend": legend
+            "title_visible": title, "labels": labels, "legend": legend,
+            "multidataset": chart.multidataset_index
         }));
         return Ok(());
     }
