@@ -2978,3 +2978,25 @@ kn dropcap 标准验证样本.key out.key slide:1/body on 3
 
 **两者都走「新建段落样式 + f5 映射」**（ident=1223288），与 `para` 一致。
 **今日已验证命令增至 24 条**。
+
+## 2026-12-05 02:52 · slide-props / object-props 验证通过
+
+**slide-props**（读幻灯片样式）：
+```
+kn slide-props 标准验证样本.key slide:1
+→ 幻灯片 slide:1 样式 KN.SlideStyleArchive#1221514
+→ 返回 JSON（含 slide_properties.fill.color 等）
+```
+✅ 可用
+**ref 格式**：`slide:N`（**不是纯数字 `1`**）
+
+**object-props**（读对象通用属性）：
+```
+kn object-props 标准验证样本.key slide:1/shape/1
+→ slide:1/shape/1（TSWP.ShapeInfoArchive）
+→ locked / aspect_ratio_locked / accessibility_description / title_hidden / caption_hidden
+```
+✅ 可用
+**ref 格式**：对象路径（`slide:1/shape/1`）
+
+**今日已验证命令增至 26 条**。
