@@ -69,7 +69,7 @@ fn usage() {
     println!("  kn set-link <src> <dst> <ident> <url>");
     println!("  kn set-transition <src> <dst> <页> <effect> [duration]");
     println!("  kn add-build <src> <dst> <页> <路径> [effect]");
-    println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true]");
+    println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true] [effect=…] [animation-type=…] [delay=…] [direction=…] [delivery=…]");
     println!("  kn transitions <deck.key> [--json]");
     println!("  kn audit <deck.key>
   kn stats <deck.key> [--json]             页数/字数统计");
@@ -1653,7 +1653,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("set-build") => {
             if args.len() < 5 {
-                eprintln!("用法: kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true]");
+                eprintln!("用法: kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true] [effect=…] [animation-type=…] [delay=…] [direction=…] [delivery=…]");
                 std::process::exit(2);
             }
             let ident: u64 = args[3].parse().map_err(|_| "ident 不是整数")?;

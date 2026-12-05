@@ -5696,3 +5696,10 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 实测 `text-style --keep-together` 报「未知参数」，证明这两项只属于 `para`——已从 `text-style` 用法中清除。
 
 `para` 的用法与实现均保留（实测 `para … --keep-together` 写入成功）。
+
+## 2026-12-08 05:20 · set-build 用法补全 5 个漏项
+
+`set-build` 实现支持 `effect` / `animation-type` / `delay` / `direction` / `delivery`（写 `BuildAttributesArchive`），
+但用法只列了 `duration` / `automatic`——已补全（help 与用法字符串两处）。
+
+注：这些参数写在 **build** 对象上，不属于 `transition`（此前误以为在 transition 里）。
