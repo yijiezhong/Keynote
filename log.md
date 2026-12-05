@@ -5232,3 +5232,8 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 基线（默认黑阴影）**0**——**shadow-color 渲染生效**。
 
 **此前「渲染仍黑」的误判**：缺 `angle`/`color`/`type` 三字段导致结构不完整，补全后颜色即生效。
+
+## 2026-12-07 20:10 · shadow 参数渲染验证（A 档）
+
+`shadow=on shadow-angle=45 shadow-offset=20 shadow-radius=20 shadow-opacity=0.8` → 导出**大而明显的阴影**（右下方向）——
+`angle`/`offset`/`radius`/`opacity` **全部渲染生效**。
