@@ -5765,3 +5765,10 @@ kn 给 `shape/0` 写**同样参数** → 导出：**4 个形状的橙红阴影�
 结构（`gradient.type=0` + `anglegradient` + 2 stops）与原生一致。
 
 对比：同一条命令换成 `radial` 会让形状消失（见上条），故 `fill-gradient` 的**可靠路径是 linear + 角度**。
+
+## 2026-12-08 06:50 · fill-image 复核（写入成功但渲染为纯色，待查）
+
+`shape … fill-image=slide:1/image/3` → 写入成功（新样式 ident=1221479），导出后形状显示**纯蓝色**（不是图片内容）。
+
+**结论**：`fill.image.imagedata` 写进去了但 Keynote 未按图片填充渲染——可能还需要 `fill.image` 的
+frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆向项**（不影响已有功能）。
