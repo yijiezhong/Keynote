@@ -2486,3 +2486,36 @@ kn build-order out.key out2.key 2653025 1
 | `build-order` | ✅ 写入成功（顺序值），但 builds 列表顺序不变 |
 | `set-build` | 未单独验证（与 build 类似） |
 | `transitions` / `set-transition` | ✅ 之前已验证 |
+
+## 2026-12-05 10:16 · B 项的最终困难：`title=on` 不新建对象（标题来自模板）
+
+**实验**：
+```
+kn chart 图表标签样本.key /tmp/knv-t1.key chart:2655295 title=on
+open Keynote（打开 + 关闭保存）
+kn diff 源 /tmp/knv-t1.key
+→ 只有 3 个差异（ChartDrawableArchive 929→890 + 2 个元数据）
+→ **没有新增 Placeholder 或 Storage**
+```
+
+**结论**：
+- `title=on`（`ChartNonStyleArchive.f10000.f21 = 1`）只是**显示开关**
+- 标题文字**来自模板页的标题占位符**（`TemplateSlide-*.iwa` 里的「标题」）
+- **Keynote 不会为 current slide 新建 Placeholder**——它复用模板的
+
+**这解释了我之前实验的现象**：
+- 我 `title=on` + `title-text` → 标题显示了（**模板的「标题」**），我的 Storage 被忽略
+- 因为 Keynote 渲染=显示模板标题；我的 Placeholder **不在模板里**，所以不显示
+
+**所以 B 项的正确实现路径应该是**：
+1. **不能**新建 Placeholder（Keynote 不认）
+2. **应该改**：**模板页的标题 Storage 的 `f3`**（但那会影响所有页！）
+   - 除非每页有自己的副本？（`KN.SlideArchive.f5` 就是指向自己的 Placeholder）
+3. **或者**：看用户做的 `对照-图表标题.key` 里，`KN.SlideArchive.f5` 指向的 Placeholder（2652199）**是不是模板的复制**？
+
+**关键待查**：
+- 对照样本的 `KN.SlideArchive.f5 → 2652199`（Placeholder）——**它的 `f1`（ShapeInfo）里的 `f3` 是否指向 2652175（当前 SlideArchive）？**
+- 如果是，说明**每个 slide 可以有自己独立的标题 Placeholder**（可实现）
+- 如果不是，说明 Placeholder 是**共享的**（只能改模板）
+
+**下一步**：查对照样本 Placeholder 的 `f1` 引用目标。
