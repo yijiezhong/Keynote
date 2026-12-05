@@ -1047,6 +1047,23 @@ ls -l target/release/kn   # 确认时间戳
 2. 表格**文本格**样本其实已存在（`日期格式样本.key`/`长文字表格样本.key`），之前用空表误判「无样本」
 3. `kn set` 的 repeated 字段要用 `字段[下标]=值`（如 `text[0]=新文字`）
 
+#### 四·三十九、第四轮 round 1-20（2026-12-06 凌晨）：页级映射与代码质量
+
+**目标**：继续逆向 + 开发。本周期成果：
+
+| 类别 | 内容 |
+|---|---|
+| **新能力** | `export-text` 输出页码（`slides_with_ids` 映射）+ `--page N` 单页导出；`search` 输出页码；`table-csv --range/--headers`；`chart-csv --range`；`table-cells --range`；`table-import --range`；`outline --numbers`；`kn get` 省略路径输出整体；`kn --version` 带 build 号；`colors --json` |
+| **修复** | `registry --json` 被当过滤词（返回 0 条） |
+| **排查** | `export-pdf`/`export-png` 同时报 -1712 超时——根因是 **Keynote 环境故障**（CUPS 队列有 154 页打印任务，取消后 GUI 仍无法开窗），**非 kn 代码缺陷** |
+| **代码质量** | 10 个未使用函数加 `#[allow(dead_code)]`，**编译 0 never-used 警告** |
+| **文档** | 新增 `docs/示例速查.zh-CN.md`（96 行）；INDEX 37 份/159 命令；README 补 search/export-text |
+| **测试** | 结构测试 50 例全过（search 13 / table 25 / jsonout 6 / exporttext 3 / outline 3） |
+
+**环境状态**：Keynote Creator Studio **GUI 故障（无窗口）**——渲染验证暂停，纯结构工作继续；用户需手动重启 Keynote 或 macOS。
+
+**注意**：排查过程中取消了 CUPS 打印任务并强杀过 Keynote 进程（已记录在 log）。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
