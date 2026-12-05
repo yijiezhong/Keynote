@@ -4404,3 +4404,12 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 **2. `kn table-import` 行尾混入「列出表格文字」**：此前加 table-import help 时，`table-text` 的描述被拼到该行尾，已删除。
 
 **验证**：`kn help | grep -E 'colors|table-import|table-text'` 三行均正常；`--test text` 20/20。
+
+## 2026-12-06 03:55 · help 一致性核对（连续第三轮）
+
+**核对**：
+- 代码命令 160 vs help 命令 158——差异是 `dup-image`/`dup-chart` **别名**（`dup-shape` 行已说明「别名 dup-image/dup-chart」），**无隐藏命令**
+- 抽查写命令 help 描述（set-text / insert-image / set-image / replace-text / text-style / shape / image / slide / doc / media）——均准确
+- `replace-text --regex` 实测：「标.验证」→「测试样本」（正则生效）
+
+**结论**：help 与实际实现一致，无新问题。
