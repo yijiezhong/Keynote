@@ -4606,3 +4606,18 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 - 枚举参数（`table-formula` 的 `sum|avg|max|min|count`）：非法值报「不支持的算法」——**安全**
 
 **结论**：文本型位置参数的保护已覆盖主要命令；其余命令天然安全，无需再加。
+
+## 2026-12-06 07:45 · 幻灯片树结构分析
+
+**`KN.ShowArchive`**（16 字段）：`uiState` / `theme` / `slideTree` / `size` / `stylesheet` /
+`slideNumbersVisible` / `recording` / `loop_presentation` / `mode`（Normal/AutoPlay/HyperlinksOnly）/
+`autoplay_transition_delay` 等。
+
+**`KN.SlideTreeArchive`**（2 字段）：`rootSlideNode`（树根）/ `slides`（[]ref，扁平列表）。
+
+**`KN.SlideNodeArchive`**（31 字段）：`children` / `slide` / `database_thumbnail` / `isSkipped` /
+`isCollapsed` / `hasBuilds` / `hasTransition` / `hasNote` 等——节点状态丰富。
+
+**用途**：`slides_of` 优先用 `slide_tree.slides`，为空则从 `root_slide_node` 递归（`walk_nodes`）。
+
+**Keynote 环境**：仍无窗口（1.5%）。
