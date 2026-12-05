@@ -3974,3 +3974,17 @@ kn search 标准验证样本.key 验证
 **验证**：`append-note` 加备注后搜索——3 个匹配（2 正文 + **1 备注**「备注里的验证文字」）。
 
 **测试**：`--test search` 4/4（新增 `search_labels_note_text`）。
+
+## 2026-12-05 18:00 · outline 新增 --md（Markdown 大纲导出）
+
+`kn outline <deck.key> --md` → `## 标题` + 正文段落（无标题页用「第 N 页」）。
+
+示例：
+```
+kn outline 标准验证样本.key --md
+## 标准验证样本
+
+这是一段用于验证文字样式的正文。…
+```
+
+可与 `> 文件.md` 配合把 deck 大纲导出为 Markdown。`--test outline` 1/1 通过。
