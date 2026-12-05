@@ -4745,3 +4745,16 @@ check OK、导出：**表头蓝色背景 612,206 像素**、表头文字明显�
 
 **结论**：shape 的 fill/shadow/reflection 渲染验证**必须**等「有纯色填充的形状」样本（WAITING 已记录）；
 kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构造有写坏风险）。
+
+## 2026-12-06 11:00 · 用户样本暴露并修复 shape 两个 bug
+
+**样本**：用户提供 `tests/samples/对照-形状阴影.key`（15:19，shape/0 有纯色填充、shape/1 有渐变）。
+
+**bug 1**：`fill=#00AA00 shadow-color=#E63946` → fill 被写成**红色**（阴影色）——
+`set_color_nodes` 的「shadow-color 找不到时回退到 fill」逻辑覆盖了 fill。
+**修复**：回退**只对 stroke**（index=1），shadow-color 不回退。
+
+**bug 2**：单独 `shadow-color` 报「样式里没找到颜色块」——样本无阴影结构。
+**修复**：shadow-color 无颜色块时**警告**（「该形状没有阴影颜色块，可先 shadow=on」）而非报错。
+
+**验证**：`fill=#00AA00 shadow=on shadow-color=#E63946` → fill **绿色 602,496 像素**、无红色覆盖；shadow-color 警告合理。

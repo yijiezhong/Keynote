@@ -774,8 +774,9 @@ fn set_color_nodes(
     }
     // 只对 fill/stroke/shadow-color 生效：深度从 0 起，颜色块通常在 3-4 层
     walk(&mut nodes, 0, r, g, b, &mut changed, &want_index, &mut seen);
-    // 线条之类只有 1 个颜色块（就是描边）：stroke 的 index=1 取不到时回退到 0
-    if !changed && want_index > 0 {
+    // 线条之类只有 1 个颜色块（就是描边）：**只对 stroke（index=1）**回退到 0。
+    // shadow-color（index=2）不回退——否则会把 fill（index=0）覆盖成阴影色（2026-12-06 用户样本暴露）。
+    if !changed && want_index == 1 {
         seen = 0;
         let zero = 0usize;
         walk(&mut nodes, 0, r, g, b, &mut changed, &zero, &mut seen);
@@ -823,7 +824,14 @@ fn set_color_nodes(
             break;
         }
     }
-    if !changed { return Err("样式里没找到颜色块".into()) }
+    if !changed {
+        // shadow-color（want=2）：形状没有阴影结构时忽略并警告（不报错，避免挡住 fill 等其他参数）
+        if want_index == 2 {
+            eprintln!("⚠️  该形状没有阴影颜色块，shadow-color 未写入（可先 shadow=on）");
+            return Ok(());
+        }
+        return Err("样式里没找到颜色块".into());
+    }
     let new_blob = crate::iwa::pb_serialize_nodes(&nodes);
     let mut new_msg = style_msg.clone();
     // 用 decode 回填：反射消息无法直接替换字节，走 encode 后 parse 的路径
