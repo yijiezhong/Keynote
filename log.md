@@ -5271,3 +5271,9 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 `media … shadow=on` 现在写全 `is_enabled/angle/color/type`（与 shape 一致）——缩小视频到 800×450 后导出**仍无边缘阴影**。
 
 **结论**：**视频渲染器不应用 `MediaStyleArchive.shadow`**（此前定论正确）；补字段是必要的（结构正确），但渲染由 Keynote 视频层决定。
+
+## 2026-12-07 21:15 · chart-axis --width/--opacity 复核（写入不重绘）
+
+`chart-axis … value --width 8 --opacity 0.3` → 「坐标轴样式已更新」、check OK——**但导出网格线仍细**（与基线相同）。
+
+**结论**：与 chart style-size 同类——**写入生效但不重绘**（Keynote 样式池特性），非 kn 缺陷。
