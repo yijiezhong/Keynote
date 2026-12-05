@@ -5793,3 +5793,12 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 **定论**：`kn shape … fill-image` 结构写入完整但 Keynote 不渲染图片填充——**列为已知限制**。
 **替代方案**：用 `kn image` 插入图片对象（A 档已验证）。
+
+## 2026-12-08 07:20 · shape fill 抽查（对「fill 继承自样式」的形状不生效，待查）
+
+`shape … fill=#E63946` 对 `shape/2` 写入成功（新样式 ident=2655276），但导出**图与基线完全相同**（右上仍蓝渐变）。
+
+**观察**：`shape/2` 的 `super.shape_properties` **只有 shadow，没有 fill**（填充继承自样式或更上层），
+与「自身有 fill 块的形状」（`shape/0`/`shape/1`）不同。
+
+**结论**：`fill` 对自身有 fill 块的形状有效（既有 A 档结论不变）；对**继承 fill** 的形状需另找写入层级——**列为待查项**。
