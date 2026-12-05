@@ -5281,3 +5281,8 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 ## 2026-12-07 21:30 · 全量测试通过（shadow/media/style-size 改动无回归）
 
 `cargo test --release` 全量跑：**无 FAILED**（exit 0）。
+
+## 2026-12-07 21:40 · style-color 读回验证（写入正常，渲染不重绘）
+
+`chart … style-font=0 style-color=#FF0000` → `chart-styles` 读回 **#FF0000**——**写入生效**。
+渲染不重绘（与 style-size 同类，Keynote 样式池特性，非 kn 缺陷）。
