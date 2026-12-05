@@ -5846,3 +5846,13 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 **结论**：`text-style --size` 对**正文生效**；**标题占位符不生效**——标题是 `kKindTitlePlaceholder`，
 可能走占位符自己的样式路径（`PlaceholderArchive` 而非 storage 的段落样式），**待查**。
+
+## 2026-12-08 08:30 · 标题字号不生效的定位（text-style 走专用路径）
+
+`text-style … slide:N/title` 走 `textstyle::apply`：
+取 storage（`title_body_storage_ids`）→ 读 `table_para_style` 首项 → 改该段落样式。
+
+**现象**：steps 都成功（写入「新段落样式 ident」），但**标题渲染不生效**；同一路径对 `body` **生效**。
+
+**推测**：标题占位符的渲染优先用 `PlaceholderArchive.super.style`（形状级样式），其 `text_style`
+覆盖 storage 的段落样式。下一步可试：在 apply 后**同时**改形状样式的 `text_style`。
