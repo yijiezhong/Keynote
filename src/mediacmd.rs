@@ -125,7 +125,7 @@ pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
     let auto_play_v = auto_play_v.map(|b| if b { "是" } else { "否" }).unwrap_or("未设置");
     println!("媒体 #{ident}");
     println!("起止：{:?} → {:?}，海报帧 {:?}", m.start_time, m.end_time, m.poster_time);
-    println!("循环：{:?}，音量：{:?}，自动播放：{:?}", m.loop_option, m.volume, auto_play_v);
+    println!("循环：{:?}，音量：{:?}，自动播放：{}", m.loop_option, m.volume, auto_play_v);
     println!("跨页播放：{:?}，纯音频：{:?}", m.plays_across_slides, m.audio_only);
     Ok(())
 }
