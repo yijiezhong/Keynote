@@ -865,6 +865,65 @@ pub fn add_cond_rule(src: &str, dst: &str, threshold: f64, op: &str) -> Result<u
 }
 
 /// 读取表格的单元格值（数字格取 int32 / 文本格取字符串引用）。
+/// 表格导出 CSV：每行一句，逗号分隔；含逗号/引号/换行的字段加引号转义。
+pub fn table_csv(path: &str, ref_str: &str) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
+    let tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
+    let mut text_map: std::collections::HashMap<u32, String> = std::collections::HashMap::new();
+    for (_id, (t, b)) in &map {
+        if schema::type_name(*t) != Some("TST.TableDataList") { continue }
+        let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
+        for e in &tdl.entries {
+            if let Some(sv) = &e.string { text_map.insert(e.key, sv.clone()); }
+        }
+    }
+    let mut rows: Vec<Vec<String>> = Vec::new();
+    let mut max_cols = 0usize;
+    for row in tile.row_infos.iter() {
+        let offs = row.cell_offsets.as_ref().unwrap_or(&row.cell_offsets_pre_bnc);
+        let buf = row.cell_storage_buffer.as_ref().unwrap_or(&row.cell_storage_buffer_pre_bnc);
+        let mut cols: Vec<String> = Vec::new();
+        for c in 0..row.cell_count as usize {
+            if c * 2 + 1 >= offs.len() { break }
+            let s = u16::from_le_bytes([offs[c * 2], offs[c * 2 + 1]]) as usize;
+            if s == 0xFFFF { cols.push(String::new()); continue }
+            let e = if (c + 1) * 2 + 1 < offs.len() {
+                u16::from_le_bytes([offs[(c + 1) * 2], offs[(c + 1) * 2 + 1]]) as usize
+            } else { buf.len() };
+            if s >= e { cols.push(String::new()); continue }
+            let end = e.min(buf.len()).min(s + 512);
+            let cell = &buf[s..end];
+            if cell.len() < 16 { cols.push(String::new()); continue }
+            let val = i32::from_le_bytes([cell[12], cell[13], cell[14], cell[15]]);
+            let is_text = cell[1] == 0x03 || matches!(cell.len(), 20 | 24 | 28) && cell[0] == 0x05;
+            let text = if is_text { text_map.get(&(val as u32)).cloned().unwrap_or_default() } else { String::new() };
+            cols.push(if is_text { text } else { val.to_string() });
+        }
+        max_cols = max_cols.max(cols.len());
+        rows.push(cols);
+    }
+    for r in rows.iter_mut() { while r.len() < max_cols { r.push(String::new()); } }
+    for r in &rows {
+        let line: Vec<String> = r.iter().map(|s| csv_escape(s)).collect();
+        println!("{}", line.join(","));
+    }
+    Ok(rows.len())
+}
+
+fn csv_escape(s: &str) -> String {
+    if s.contains(',') || s.contains('"') || s.contains('\n') {
+        format!("\"{}\"", s.replace('"', "\"\""))
+    } else {
+        s.to_string()
+    }
+}
+
 pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);

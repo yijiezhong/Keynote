@@ -320,3 +320,15 @@ fn formula_read_write() {
         assert!(!err.is_empty());
     }
 }
+
+/// 2026-12-05 新增：表格导出 CSV（行数/列数/逗号分隔）。
+#[test]
+fn table_csv_export() {
+    let p = "tests/samples/对照-求和公式.key";
+    if !std::path::Path::new(p).exists() { return }
+    let (code, out, err) = common::run_kn(&["table-csv", p, "object:7031029"]);
+    assert_eq!(code, 0, "{err}");
+    let lines: Vec<&str> = out.lines().filter(|l| !l.is_empty()).collect();
+    assert_eq!(lines.len(), 5, "应为 5 行：{out}");
+    assert!(lines[0].contains(','), "应为逗号分隔：{out}");
+}

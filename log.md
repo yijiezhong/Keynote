@@ -3995,3 +3995,19 @@ kn outline 标准验证样本.key --md
 不遍历全文件）；页码越界报错。
 
 **测试**：`--test search` 6/6（新增 `search_page_limits` / `search_page_out_of_range`）。
+
+## 2026-12-05 18:30 · 新增命令 `kn table-csv`（表格导出 CSV）
+
+**用法**：`kn table-csv <deck> <ref>` → 每行一句 CSV（逗号分隔，含逗号/引号/换行的字段加引号转义）。
+
+**示例**（`对照-求和公式.key` 的 5×4 表格）：
+```
+2,2,5,6
+4,6,7,8
+7,8,9,0
+56,67,8,8
+14,83,6,7
+```
+stderr 提示「已导出 5 行 CSV」。
+
+**测试**：`--test table` 新增 `table_csv_export`。

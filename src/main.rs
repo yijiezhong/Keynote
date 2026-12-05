@@ -120,7 +120,8 @@ fn usage() {
   kn table-format <src> <dst> <ref> <行> <列> <格式> 单元格数字格式
   kn table-cell <deck> <ref> <行> <列>     读取单个单元格
   kn table-cells <deck> <ref> [--json]     读取单元格数值
-  kn table-text <deck> [--json]            列出表格文字
+  kn table-text <deck> [--json]
+  kn table-csv <deck> <ref>                表格导出 CSV（每行一句）            列出表格文字
   kn table-formulas <deck> <ref>           列出表格里的公式
   kn table-formula <src> <dst> <ref> <行> <列> <sum|avg|max|min|count> <r1> <c1> <r2> <c2>  设置公式（kn 自算结果）
   kn table-deps <deck>                     列出公式依赖记录
@@ -813,6 +814,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
             if pos.len() < 2 { eprintln!("用法: kn table-cells <deck> <ref> [--json]"); std::process::exit(2); }
             tablecmd::list_cells(pos[0], pos[1], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("table-csv") => {
+            let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
+            if pos.len() < 2 { eprintln!("用法: kn table-csv <deck> <ref>"); std::process::exit(2); }
+            let n = tablecmd::table_csv(pos[0], pos[1]).map_err(|e| e.to_string())?;
+            eprintln!("已导出 {n} 行 CSV");
             Ok(())
         }
         Some("table-text") => {
