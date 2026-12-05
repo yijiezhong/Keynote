@@ -4420,3 +4420,11 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 `--regex` 与 `--count` 可组合。
 
 **测试**：`--test replacetext` 新增 `replace_text_count_dry_run`。
+
+## 2026-12-06 04:15 · 完整测试 95 例全过（Keynote 故障期间）
+
+chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3 / replacetext 2 = **95 例全过**（exit 0）。
+
+含近几轮改动：table-formula 5 种统计、replace-text --count、chart-props --json、help 三处修正——**无回归**。
+
+**Keynote 环境**：仍无窗口（进程在，GUI 不可用），渲染验证继续暂停。
