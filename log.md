@@ -4858,3 +4858,8 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 `stroke=#0000FF stroke-width=8 stroke-dash=6,4` → 导出**蓝色虚线描边 44,372 像素**（约实线 91,000 的一半）——**虚线渲染生效**。
 
 **用法**：`stroke-dash=6,4`（逗号分隔的长度序列，不能传 "dash" 等字符串）。
+
+## 2026-12-06 13:40 · table-style text-font 验证（A 档）
+
+`table-style … text-font="Courier New"` → 数字「1234」「0-5645」渲染为**等宽字体**（Courier New）——**字体生效**。
+中文（项目/甲/乙）回退到 PingFang（Courier New 无中文），属正常行为。
