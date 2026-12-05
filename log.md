@@ -2218,3 +2218,47 @@ pub fn sum_formula(...) -> FormulaArchive {
 - 支持 `=SUM(A1:B2)` 这类公式需要：`ColonTractNode` + 对应 `function_index`
 - 当前只实现了 MERGE（168），**SUM/AVERAGE/COUNT 等未实现**
 - 若要补，需要先查 TSCE 的内置函数表（`function_index` ↔ 函数名）
+
+## 2026-12-05 10:34 · insert-image 的机制（Keynote 原生 AppleScript，符合规则）
+
+**实现**（`src/apple.rs::insert_image` + `INSERT_IMAGE_NEW`）：
+```applescript
+on run argv
+    set dstPath to item 1 of argv
+    set pageNum to (item 2 of argv) as integer
+    set imgPath to item 3 of argv
+    set xPos to item 4 of argv; set yPos to item 5 of argv; set wVal to item 6 of argv
+    tell application "Keynote"
+        activate
+        delay 1
+        set d to document 1
+        set s to slide pageNum of d
+        tell s
+            set im to make new image with properties {file:POSIX file imgPath}
+        end tell
+        if xPos is not "" and yPos is not "" then set position of im to {xPos as real, yPos as real}
+        if wVal is not "" then set width of im to (wVal as real)
+        set n to count of images of s
+        save d in POSIX file dstPath
+        close d saving no
+        return "ok:" & n
+    end tell
+end run
+```
+
+**机制**：
+1. **用 Keynote 原生 API** `make new image with properties {file:POSIX file ...}` 插入
+2. 可选 `position` / `width`
+3. 保存到新文件 + 关闭
+
+**符合规则**：kn 内部调用 AppleScript 是**允许的**（用户规则明确写了「kn 内部为完成某些操作会调用 Keynote 本体」）。
+
+**已知限制**：
+- **依赖 Keynote GUI**（需要 `activate` + `document 1`）
+- 多文档时可能插错文档（`document 1` 是当前活动文档）
+- **需要 Keynote 已安装且能启动**
+- 无 GUI 环境（CI/服务器）不可用
+
+**替代方案**：`insert-image-paste`（走剪贴板 + ⌘V，也是 AppleScript，但更慢）
+**纯 IWA 方案**：理论上可以直接构造 `TSD.ImageArchive` + 媒体文件，但**未实现**
+（需要处理媒体文件的 Data 存储 + 引用关系，比 AppleScript 复杂得多）
