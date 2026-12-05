@@ -2778,3 +2778,24 @@ f11.f2 = {
 **本轮（goal round 31）状态**：
 - 排除了 `MediaStyleArchive`（不存在）
 - 透明度位置仍未知，**不瞎猜**（避免又一次写坏）
+
+## 2026-12-05 10:08 · 核心测试集全过（65 例）
+
+**跑 9 个测试文件**：
+
+| 测试文件 | 例数 | 结果 |
+|---|---|---|
+| `chart` | 16 | ✅ |
+| `table` | 3 | ✅ |
+| `shapes` | 1 | ✅ |
+| `stroke` | 2 | ✅ |
+| `link` | 2 | ✅ |
+| `legendcolor` | 5 | ✅ |
+| `condrule` | 2 | ✅ |
+| `condrules` | 17 | ✅ |
+| `text` | 17 | ✅ |
+| **合计** | **65** | **全部通过** |
+
+**说明**：今天的改动（`links` 路径 2、`legend-color` 重构、`style-color` clone 路径、
+`table-cond` 废弃、`table-formulas` 增强、`title-text` 参数、`mediacmd` 回滚）
+**都没有破坏现有功能**。
