@@ -1096,6 +1096,20 @@ ls -l target/release/kn   # 确认时间戳
 **踩坑**：截图「上部白色占比」判断 Keynote 窗口**不可靠**（浏览器窗口也会高）——改用 `osascript count windows`。
 **待复核**：无（A/B 档均已在环境恢复后重验或维持）。
 
+#### 四·四十二、第七轮 round 1-20（2026-12-06 中午）：渐变修复与 shape 专项
+
+**目标**：继续逆向 + 修复；用户中途提供了关键样本 `对照-形状阴影.key`。
+
+| 类别 | 内容 |
+|---|---|
+| **重大修复** | **`fill-gradient` 从禁用变为可用**——用户样本暴露缺口：缺 `GradientStop.inflection`、`TSP.Color.rgbspace`、`GradientArchive.advancedGradient` 三字段（Keynote 报 -609）；补齐后绿→红渐变渲染成功 |
+| **用户样本暴露的 shape bug** | ① `fill` + `shadow-color` 同时传时，fill 被覆盖成阴影色（回退逻辑错）→ 改为**只对 stroke 回退**；② `shadow-color` 无颜色块时报错 → 改为**警告** |
+| **验证** | `table-style` 的 `fill`（A 档，红 1,845,606）、`header-fill`/`text-size`（A 档）、`chart … label-color`（A 档，白→黑）；`stroke`（蓝 91,000）、`reflection`（fill 未坏） |
+| **已知限制（新增）** | `shape … shadow=on` **禁用**——写入会把 fill 变黑（override/style 两层未定位）；`shape` 的对象需有 `fill.color`（否则报「样式里没找到颜色块」） |
+| **文档** | 修正 `chart labels` 矛盾记录（旧写法 vs 系列级 f39）；删除 `check-notes` 重复；`WAITING` 记录「有纯色填充的形状样本」需求（**已被用户满足**） |
+
+**用户样本**：`tests/samples/对照-形状阴影.key`（shape/0 纯色、shape/1 渐变）。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
