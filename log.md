@@ -3468,3 +3468,21 @@ kn gallery 图表标签样本.key
 
 **说明**：今天的改动（`del-shape` bug 修复、`field-map` 补 3 条、`chart` 参数提示补全）
 **都没有破坏现有功能**。
+
+## 2026-12-05 10:52 · set-style 验证通过（属性名用下划线）
+
+```
+kn set-style 标准验证样本.key out.key 1220800 "font_size=20"
+→ 样式 1220800「下划线」：font_size → 20
+→ check：引用完整性 OK  ✅
+```
+
+**注意属性名格式**：
+- ✅ `font_size`（**下划线**）
+- ❌ `font-size`（**连字符会报「不支持的属性」**）
+
+**支持的属性**（`src/style.rs`）：`font_size` / `font_color` / 等。
+
+**ref 格式**：**纯数字样式 ident**（不是 `object:` 或路径）。
+
+**今日已验证命令增至 75 条**。
