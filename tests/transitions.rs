@@ -10,6 +10,7 @@ fn set_transition_rejects_flag_form() {
         "set-transition", p, "/tmp/kn-tr-test.key", "1", "--effect", "apple:dissolve",
     ]);
     assert_ne!(code, 0);
-    assert!(err.contains("位置参数"), "{err}");
+    // 错误信息随实现演进（2026-12-06 起支持 k=v，提示改为「用法」）
+    assert!(err.contains("用法") || err.contains("effect="), "{err}");
     let _ = dst;
 }

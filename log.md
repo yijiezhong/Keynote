@@ -6334,3 +6334,8 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 验证：两种写法都读回 `effect=apple:push duration=1.5`。
 
 **插曲**：改 help 行时漏了结尾引号导致编译失败，已补——再次说明「字符串替换后必须编译验证」。
+
+## 2026-12-06 01:25 · 修 transitions 测试断言（错误信息随实现演进）
+
+`set_transition_rejects_flag_form` 原本断言错误信息含「位置参数」——支持 k=v 后提示改成「用法…（或 effect=…）」。
+断言改为 `err.contains("用法") || err.contains("effect=")`，更耐实现演进。全量测试恢复全绿。
