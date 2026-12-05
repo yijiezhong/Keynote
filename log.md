@@ -4534,3 +4534,14 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **用法**：`kn build <src> <dst> <build-ident> k=v...（effect/animation-type/duration/delay/direction/delivery）`。
 
 **Keynote 环境**：仍无窗口（1.4%）。
+
+## 2026-12-06 06:30 · 构建动画结构深入（BuildArchive/BuildAttributesArchive/build-order）
+
+**`KN.BuildArchive`**（5 字段）：`drawable` / `delivery` / `duration` / `attributes` / `chunk_id_seed`。
+
+**`KN.BuildAttributesArchive`**（**35 字段**）：`animationType` / `effect` / `direction` / `eventTrigger` /
+`delay` / `delayAutomaticAfter` / `delayAutomaticWith` / `duration` / `rotationAngle` 等——动画属性很丰富。
+
+**`build-order` 验证**：`build-order 对照-动画.key out.key 2653222 2` → 「build 2653222 顺序设为 2」、`check` OK。
+
+**Keynote 环境**：仍无窗口（1.4%）。
