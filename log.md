@@ -3834,3 +3834,12 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 **注意**：`image … opacity` 之前用复制样式也生效（媒体样式池化方式不同），但统一改为原地改后仍可用。
 
 **清理**：删掉未使用的 `register_in_stylesheet`。
+
+## 2026-12-05 15:10 · image border 验证：写入不渲染（B 档）+ 原地改的副作用提示
+
+**测试**：`kn image … border=#E63946 border-width=8` → 写入成功、check OK；
+100dpi 导出：蓝色图片**没有可见红边框**（红色像素 0）。
+
+**结论**：`border`（`media_properties.stroke`）只写属性不渲染，标记 B 档。
+**提示**：image 的样式已改为原地改（shadow/reflection 修复），**共享同一 MediaStyleArchive 的多张图片会互相影响**——
+单图场景无碍，多图共享样式时需注意（可后续加 `--copy-style` 选项，像 shape 那样）。
