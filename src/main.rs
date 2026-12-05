@@ -634,7 +634,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart", "series-direction", "partial", "写入生效但不重绘", "用 Keynote UI 改"),
                     ("chart-axis", "width-opacity", "partial", "写入生效但不重绘（--color 正常）", "颜色可用；宽度/透明度用 UI"),
                     ("media", "shadow", "broken", "视频层不应用（reflection 可用）", "用 reflection 或 UI"),
-                    ("table-style", "text-color", "partial", "样式级被单元格级覆盖", "逐格改或 UI"),
+                    ("table-style", "text-color", "broken", "样式级被单元格级覆盖，实测不渲染", "用 Keynote UI 改单元格字色"),
+                    ("chart", "style-color", "broken", "与 style-size 同：写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
+                    ("chart", "style-font", "partial", "参数是样式池索引（数字），不是字体名", "先 kn chart-styles 查索引"),
                 ];
                 let arr: Vec<serde_json::Value> = items.iter().map(|(cmd, feat, state, why, alt)| serde_json::json!({
                     "command": cmd, "feature": feat, "state": state, "reason": why, "workaround": alt
@@ -652,7 +654,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("  ⚠️  chart style-size/series-direction  写入生效但 Keynote 不重绘");
             println!("  ⚠️  chart-axis --width/--opacity        同上传写不重绘（--color 正常）");
             println!("  ❌ media shadow                 视频层不应用（reflection 可用）");
-            println!("  ⚠️  table-style text-color       样式级被单元格级覆盖");
+            println!("  ❌ table-style text-color       样式级被单元格级覆盖，实测不渲染 —— 用 Keynote UI");
+            println!("  ❌ chart style-color            与 style-size 同：写入生效但 Keynote 不重绘");
+            println!("  ⚠️  chart style-font             参数是样式池索引（数字），不是字体名");
             println!();
             println!("详细证据见 docs/verification-status.zh-CN.md");
             Ok(())

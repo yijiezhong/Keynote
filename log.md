@@ -6023,3 +6023,15 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 `kn limits --json` 输出 10 条限制的 JSON（`command` / `feature` / `state`（broken|partial）/ `reason` / `workaround`），
 供 agent 或脚本消费。`kn help` 已标注。
+
+## 2026-12-08 12:40 · kn limits 与 verification-status 对齐（12 条）
+
+核对 `verification-status.zh-CN.md` 的 ❌/⚠️ 项，补齐两处遗漏并修正一处分级：
+
+| 变更 | 内容 |
+|---|---|
+| 改分级 | `table-style text-color`：partial → **broken**（实测不渲染） |
+| 新增 | `chart style-color`（broken，与 style-size 同） |
+| 新增 | `chart style-font`（partial，参数是样式池索引不是字体名） |
+
+现在 `kn limits --json` 共 **12 条**，与 verification-status 的主要限制一致。
