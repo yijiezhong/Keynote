@@ -5944,3 +5944,13 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 ## 2026-12-08 10:40 · 全量测试通过（shape-boolean 五轮改动无回归）
 
 `cargo test --release` 全量：**无 FAILED**（exit 0）。
+
+## 2026-12-08 10:50 · 主题/样式表结构（标题字号可能在 identifier_to_style_map）
+
+- `TSS.ThemeArchive`（6 字段）：`legacy_stylesheet` / `theme_identifier` / `document_stylesheet` / UUID 替换表 / `color_presets`
+  ——**标题样式不在这里**
+- `TSS.StylesheetArchive`（22 字段）：**`styles[]`** + **`identifier_to_style_map`**（名字→样式）+ `parent` +
+  版本化样式（`styles_for_10_0` … `styles_for_12_2`）
+
+**推测**：标题的「名义字号」可能在样式表的 **`identifier_to_style_map`**（按名字含 "title" 查），
+而不是 storage 的段落样式——这能解释「改 storage 的 font_size 对标题无效」。**下一步可验证**。
