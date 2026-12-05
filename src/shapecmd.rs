@@ -579,6 +579,14 @@ fn read_points(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>, ident: u64)
                     pts.push((x, y));
                 }
             }
+            // Keynote 路径常以「回到起点」闭合（5 点），布尔算法期望不闭合（4 点）——去掉末尾重复点（2026-12-08 修）
+            if pts.len() > 1 {
+                let (fx, fy) = pts[0];
+                let (lx, ly) = pts[pts.len() - 1];
+                if (fx - lx).abs() < 1e-6 && (fy - ly).abs() < 1e-6 {
+                    pts.pop();
+                }
+            }
             if !pts.is_empty() {
                 return Ok((format!("{prefix}.elements"), pts));
             }
@@ -660,7 +668,13 @@ pub fn boolean(src: &str, dst: &str, ref1: &str, ref2: &str, op: &str) -> Result
     let (path1, a) = read_points(&map, o1.ident)?;
     let (_path2, b) = read_points(&map, o2.ident)?;
 
+    if std::env::var("KN_DEBUG_BOOL").is_ok() {
+        eprintln!("DEBUG bool: a={} 点, b={} 点", a.len(), b.len());
+    }
     let mut pts = run_bool_tool(op, &a, &b)?;
+    if std::env::var("KN_DEBUG_BOOL").is_ok() {
+        eprintln!("DEBUG bool: 工具返回 {} 点", pts.len());
+    }
     if pts.len() > 1 {
         let (fx, fy) = pts[0];
         let (lx, ly) = pts[pts.len() - 1];
