@@ -3866,3 +3866,13 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 **修复**：测试内加 `Mutex` 串行化（同进程共享锁）。连续两次 `--test inserttext` 2/2 通过。
 
 **健康检查**（本轮）：`kn doctor` 六项全绿；`kn verify` 标准样本正常；VERSION/Cargo.toml/`kn --version` 三方一致（3.3.1）。
+
+## 2026-12-05 15:40 · image border 修复：stroke 的 f6.f1 必须 = 1（与 shape 同一教训）
+
+**现象**：`kn image … border=#E63946 border-width=8` 写入成功、check OK，但导出**无可见边框**。
+
+**根因**：`MediaStyleArchive.media_properties.stroke` 的 `f6.f1 = 2`（缺渲染标志）。
+
+**修复**：有 border 参数时，节点级把 stroke 的 `f6.f1` 修正为 **1**（类比 shape stroke 的 `f6.f1=1`）。
+
+**验证**：图片红边框 **16,466 像素**；check OK；`--test image` 4/4。

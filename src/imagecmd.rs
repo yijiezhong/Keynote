@@ -111,7 +111,11 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
 
     if style_changed {
         // 原地改原样式：复制样式 + 改引用会让 Keynote 不认（图片直接消失，2026-12-05 shadow/reflection 验证）
-        let blob = style_msg.encode_to_vec();
+        let mut blob = style_msg.encode_to_vec();
+        // image 边框渲染标志：media_properties.stroke 的 f6.f1 必须是 1（类比 shape stroke 的 f6.f1=1）
+        if pairs.iter().any(|p| p.starts_with("border")) {
+            blob = fix_stroke_dash_flag(&blob);
+        }
         let (sdi, ssi, soi) = write::find_object(&docs, style_ident, "").ok_or("找不到媒体样式")?;
         docs[sdi].segs[ssi].objs[soi] = blob;
         let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到图像对象")?;
@@ -267,4 +271,36 @@ pub fn delete_image(src: &str, dst: &str, page: usize, ident: u64) -> Result<(),
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &sa.encode_to_vec())?;
     println!("第 {page} 页已移除图片 {ident}");
     Ok(())
+}
+
+/// 把 MediaStyleArchive 里 stroke 的 f6.f1 修正为 1（image 边框渲染标志，类比 shape stroke）。
+fn fix_stroke_dash_flag(blob: &[u8]) -> Vec<u8> {
+    use crate::iwa::NodeValue;
+    let Ok(mut nodes) = crate::iwa::pb_parse_nodes(blob) else { return blob.to_vec() };
+    for n in nodes.iter_mut() {
+        if n.field != 11 { continue }
+        let NodeValue::Bytes(v) = &n.value else { continue };
+        let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
+        for m in sub.iter_mut() {
+            if m.field != 1 { continue }
+            let NodeValue::Bytes(sv) = &m.value else { continue };
+            let Ok(mut svn) = crate::iwa::pb_parse_nodes(sv) else { continue };
+            for k in svn.iter_mut() {
+                if k.field != 6 { continue }
+                let NodeValue::Bytes(kv) = &k.value else { continue };
+                let Ok(mut kvn) = crate::iwa::pb_parse_nodes(kv) else { continue };
+                let mut found = false;
+                for f in kvn.iter_mut() {
+                    if f.field == 1 { f.value = NodeValue::Varint(1); found = true; }
+                }
+                if !found {
+                    kvn.push(crate::iwa::Node { field: 1, value: NodeValue::Varint(1) });
+                }
+                k.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&kvn));
+            }
+            m.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&svn));
+        }
+        n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+    }
+    crate::iwa::pb_serialize_nodes(&nodes)
 }
