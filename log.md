@@ -6615,3 +6615,13 @@ kn 暂不暴露这些字段（现有公式命令已能渲染）。
 - **`refs --json`**：`ref` / `ident` / `kind` / `label` / `page`——**完整**
 
 两者字段都够脚本直接消费，无需补充。
+
+## 2026-12-06 05:40 · 三绿检查（本周期改动无回归）
+
+| 检查 | 结果 |
+|---|---|
+| `cargo test --release` | 无 FAILED |
+| 全命令冒烟 | 160/160，无 panic |
+| `cargo clippy --release` | 0 警告 |
+
+本周期（audit --json 修复、version --json 新增、jsonall 测试、--json 误判更正）全部无回归。
