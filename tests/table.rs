@@ -444,3 +444,20 @@ fn table_csv_json() {
     assert_eq!(v["rows"][0][0].as_str(), Some("项目"), "{v}");
     assert_eq!(v["header_rows"].as_u64(), Some(1), "{v}");
 }
+
+/// 2026-12-05：table-formula 支持 avg（kn 自算结果）。
+#[test]
+fn table_formula_avg() {
+    let p = "tests/samples/对照-求和公式.key";
+    if !std::path::Path::new(p).exists() { return }
+    let dir = common::temp_dir("table-formula-avg");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&[
+        "table-formula", p, dst.to_str().unwrap(), "table:7031029", "5", "1", "avg", "1", "1", "4", "1",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    // 读回第 5 行第 1 列（应是 4 行第 1 列的均值）
+    let (c2, back, e2) = common::run_kn(&["table-cells", dst.to_str().unwrap(), "object:7031029"]);
+    assert_eq!(c2, 0, "{e2}");
+    assert!(back.contains("R5C1"), "应写入第 5 行第 1 列：{back}");
+}

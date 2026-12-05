@@ -4389,3 +4389,10 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 **文档**：`docs/示例速查.zh-CN.md` 新增「十、JSON 输出覆盖」清单（15 类命令 + `*-props` 说明）。
 
 **测试**：chart 21 / table 26 / text 20 / search 13 / jsonout 6 / exporttext 3 = **89 例全过**。
+
+## 2026-12-06 03:35 · table-formula 用法提示修正（5 种统计）+ 测试
+
+**发现**：`kn table-formula` 实现支持 `sum`/`avg`/`max`/`min`/`count` 五种统计（kn 自算结果写入单元格 + 公式格标记，Keynote 不重算），
+但**用法提示只写了 `sum`**——已修正为五种。
+
+**测试**：`--test table` 新增 `table_formula_avg`（avg 场景，需 `table:7031029` ref 格式）。

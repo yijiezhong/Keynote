@@ -760,7 +760,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("table-formula") => {
-            if args.len() < 10 { eprintln!("用法: kn table-formula <src> <dst> <ref> <行> <列> sum <r1> <c1> <r2> <c2>"); std::process::exit(2); }
+            if args.len() < 10 { eprintln!("用法: kn table-formula <src> <dst> <ref> <行> <列> <sum|avg|max|min|count> <r1> <c1> <r2> <c2>"); std::process::exit(2); }
             let row: u32 = args[4].parse().map_err(|_| "行不是整数")?;
             let col: u32 = args[5].parse().map_err(|_| "列不是整数")?;
             let calc = args[6].as_str();

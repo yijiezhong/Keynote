@@ -200,7 +200,7 @@ kn export-png /tmp/after.key /tmp/after-png 50
 | `table-csv [--range r1:c1-r2:c2] [--headers] [--json]` | ✅ **2026-12-05 新增**：表格导出 CSV（文本格/空单元格正确）；**`--range` 行列范围**；**`--headers` 注释行**；**`--json` 矩阵输出**（`{rows,count,header_rows,header_columns}`） |
 | `table-text` | ✅ 完整列出表格文字（样例.key 读出 42 条） |
 | `table-formulas` / `table-deps` / `table-cond-rules` | ✅ 结构读取正常 |
-| `table-formula` / `table-cond-rule` | ✅ 结构写入；❌ 渲染不生效（引擎不重算） |
+| `table-formula` / `table-cond-rule` | ✅ 结构写入（**支持 `sum`/`avg`/`max`/`min`/`count` 五种统计**——kn 自算结果并写入单元格 + 公式格标记）；❌ 渲染不重算（Keynote 不自动计算，引擎不重算） |
 | `charts` | ✅ 行列名 + 数值完整（2×4 表读出 8 个值） |
 | `batch` | ✅ **2026-12-05 验收**：`kn batch <in-dir> <out-dir> <子命令> [参数]` 对目录下每个 `.key` 执行**批量写操作**（src→dst，如 `set-text 1 title "批量标题"`）——2 个文件成功、标题已改；**不是导出命令**（读命令无文件产出） |
 | `registry [过滤] [--json]` | ✅ **2026-12-05 修复**：此前 `--json` 被当过滤词（返回 0 条）；现在过滤词只取非 `--` 参数，`--json` 输出 `{"types":[{id,name}],"count":N}`（`TSCE` → 11 条） |
