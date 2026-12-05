@@ -1028,6 +1028,25 @@ ls -l target/release/kn   # 确认时间戳
 4. 批注文本在 `TSD.CommentStorageArchive.text`（`Option<String>`），不在 `StorageArchive`
 5. 标准样本的表格（1222729）被图表遮挡、导出不可见——表格验证改用 `对照-求和公式.key`
 
+#### 四·三十八、第三轮 round 1-20（2026-12-05 深夜）：导出与搜索完善
+
+**目标**：继续逆向 + 开发。本周期成果：
+
+| 类别 | 内容 |
+|---|---|
+| **新命令** | `search-dir`（跨文件批量搜索）、`export-text`（按 Slide 导出完整文字 + `--json`）、`table-csv --range`、`chart-csv --range` |
+| **命令增强** | `kn get` 省略字段路径时输出整个对象；`kn search` 增加 `--page/--regex/--kind/--count`；`kn outline --md --notes` |
+| **修复** | **`shape fill-image`**：白色遮罩真因——改为节点级清空 `fill.color` 后图片填充正常渲染（B→A） |
+| **验证** | image `angle`（A）、`comment-add` 编辑视图显示（A）、`doc --scale`（A）、`kn set` 错误处理/数组下标、几何路径层级（shape 两层 super / media 一层） |
+| **确认不可渲染** | `table-style` 文字颜色（表头/正文）、`chart-axis --width/--opacity`、**`media shadow/reflection`**（正确链验证：视频缩放/移动生效但边缘无阴影） |
+| **文档** | 命令数 **157 → 159**；CHANGELOG 追加；guide 分类 18→20 |
+| **测试** | search 13 / table 22 / chart 19 / exporttext 2 / jsonout 3 等全过 |
+
+**踩坑记录**：
+1. `kn media` 不支持 `shadow-offset`——报错导致中间文件未生成，误读旧文件得出「set 不生效」的错误结论；实际 `kn set` 完全正常
+2. 表格**文本格**样本其实已存在（`日期格式样本.key`/`长文字表格样本.key`），之前用空表误判「无样本」
+3. `kn set` 的 repeated 字段要用 `字段[下标]=值`（如 `text[0]=新文字`）
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
