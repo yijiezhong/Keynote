@@ -1631,3 +1631,17 @@ kn table-cond-rule … → ✅ 仍可用（新增规则成功）
 
 **原因**：真实机制是 `TST.ConditionalStyleSetArchive`（条件→样式规则），
 旧实现改单元格二进制（44 字节）是猜的，与真实机制不符且会破坏单元格数据。
+
+## 2026-12-05 18:20 · B 项（chart title）：UI 路径也走不通
+
+**试过的三条路**：
+1. **AppleScript `chart title`**：Keynote 的 sdef 里 chart 类**没有 title 属性**（只有 `add chart` 命令）
+2. **System Events 菜单**：被拒（`-1728`，process 名或权限问题）
+3. **agent-desktop 点击图表**：`click` 只接受 snapshot 的 ref，而「图表」layoutitem **没有 ref**
+   （只有 `幻灯片` 和虚拟的 `二维柱形图 图表` 有 role 但无 ref）
+
+**结论**：B 项**必须靠对照样本**——你在 Keynote 里手工给图表加一个标题，
+存成 `图表标题对照.key`，我就能 diff 出「标题文字」存在哪个字段。
+
+**当前 B 项状态**：`chart … title=on/off` 只控制**显示**（`ChartNonStyleArchive.f10000.f21`），
+**不能设文字**——这是**已知限制**，不是 bug。
