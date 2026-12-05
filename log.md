@@ -6490,3 +6490,12 @@ TST.ConditionalStyleSetArchive   { ruleCount, rules_prepivot[], rules }
 
 **结论**：条件样式 =「**谓词 → 单元格样式 + 文本样式**」规则集，样式都是 **Reference**（指向样式对象），不是内联值。
 这与 `table-cond-rule` 的实现方向一致——verification-status 里「旧 `table-cond` 改二进制是猜的」的更正成立。
+
+## 2026-12-06 03:35 · table-cond-rule 需要「已有条件规则」的样本作模板
+
+`kn table-cond-rule 日期格式样本.key … 50 ">"` → 「找不到条件高亮规则（样本里没有 ConditionalStyleSetArchive）」。
+
+**原因**：实现从**已有**的 `ConditionalStyleSetArchive` 复制规则结构作模板（与 `add-build` 复制动画模板同一思路）。
+**结论**：要使用/验证条件样式，需要一个**用户在 Keynote 里手工加过条件高亮**的样本。
+
+**需要用户配合**：做一个「两行表格 + 条件高亮（如 >50 标红）」的 .key，即可完成 A 档验证与后续增强。
