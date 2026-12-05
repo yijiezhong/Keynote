@@ -6339,3 +6339,18 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 
 `set_transition_rejects_flag_form` 原本断言错误信息含「位置参数」——支持 k=v 后提示改成「用法…（或 effect=…）」。
 断言改为 `err.contains("用法") || err.contains("effect=")`，更耐实现演进。全量测试恢复全绿。
+
+## 2026-12-06 01:35 · add-build 支持 effect= 写法 + 命令参数风格盘点
+
+**盘点**（位置参数 vs k=v）：
+| 命令 | 风格 |
+|---|---|
+| `insert-text` / `insert-shape` | 位置参数（x/y/w/h 四元组，合理） |
+| `set-transition` | 位置参数 + k=v（本轮前一轮加） |
+| `add-build` | 位置参数 → **现也支持 `effect=`** |
+| `set-build` / `shape` / `image` / `media` | k=v |
+
+**改进**：`add-build` 现在 `effect=…` 与位置参数都可用（向后兼容）。
+
+**两次同一个坑**：改 help 行时正则替换漏了**结尾引号**（`);`）导致编译失败——
+已记教训：**替换 println 整行必须包含结尾引号**。

@@ -68,7 +68,7 @@ fn usage() {
     println!("  kn builds-list <deck.key>       builds 的别名");
     println!("  kn set-link <src> <dst> <ident> <url>");
     println!("  kn set-transition <src> <dst> <页> <effect> [duration]   转场（也支持 effect=… duration=…）");
-    println!("  kn add-build <src> <dst> <页> <路径> [effect]");
+    println!("  kn add-build <src> <dst> <页> <路径> [effect]   加构建（effect=… 或位置参数）");
     println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true] [effect=…] [animation-type=…] [delay=…] [direction=…] [delivery=…]");
     println!("  kn transitions <deck.key> [--json]");
     println!("  kn audit <deck.key>
@@ -1761,7 +1761,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(2);
             }
             let page: usize = args[3].parse().map_err(|_| "页码不是整数")?;
-            let effect = args.get(5).map(|s| s.as_str()).unwrap_or("apple:bc-appear");
+            // 支持 `effect=…`（与其他命令一致）和原位置参数写法
+            let mut eff: Option<String> = None;
+            for a in &args[5..] {
+                if let Some(v) = a.strip_prefix("effect=") {
+                    eff = Some(v.to_string());
+                } else if eff.is_none() {
+                    eff = Some(a.clone());
+                }
+            }
+            let effect = eff.as_deref().unwrap_or("apple:bc-appear");
             build::add_build(&args[1], &args[2], page, &args[4], effect).map_err(|e| e.to_string())?;
             Ok(())
         }
