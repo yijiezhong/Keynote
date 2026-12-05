@@ -19,3 +19,7 @@ target/
 
 # REA 反编译切片（可重新 lipo 生成，不入库）
 tools/rea/thin/*
+
+# 大对照样本（>10MB，本地保留不入库；需要时用户手工放回）
+tests/samples/对照-动画.key
+tests/samples/对照-媒体.key
