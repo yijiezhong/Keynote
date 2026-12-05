@@ -6459,3 +6459,12 @@ kn 的表格命令通过它定位 DataStore 与样式（`table-style` 改 `table
 | **`sort_order`（44）** | ❌ **未暴露** |
 
 **候选新能力（低风险，不影响渲染）**：隐藏行列（41/42）、排序（44）——可作为下轮功能。
+
+## 2026-12-06 03:10 · 更正：table-sort 早已存在（上轮盘点有误）
+
+上一轮说「`sort_order`（44）未暴露」——**错**：`kn table-sort <src> <dst> <ref> <列> <asc|desc>` **早就有了**
+（`tablecmd.rs:290` 的 `sort_rows`）。
+
+**教训**：盘点「未暴露」前应 `grep 'pub fn'` + `kn help | grep` 双向核实，不能只看 schema 字段就下结论。
+
+**真正未暴露的只剩**：隐藏行列（`number_of_user_hidden_rows/columns`）。
