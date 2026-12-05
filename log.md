@@ -4811,3 +4811,9 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 - `shadow=on` 写的是 **style 层** shadow（`is_enabled=true`，无 color/offset/radius）——Keynote 渲染成**整块黑**
 
 **结论**：shadow 的正确写法需要同时处理 override/style 两层，**根因仍未完全定位**，保持禁用（明确报错）。
+
+## 2026-12-06 12:30 · shape 几何验证（A 档）
+
+`shape … x=100 y=100 w=400 h=200` → 形状**移动到左上并缩小**（导出目检生效），check 的悬空引用是样本原有。
+
+**附带发现**：用户样本的 shape/0 **默认渲染为黑**（fill 取 style 的 `f3=0`），而 `shape-props` 的 override fill 是红（0.9019）——**override 的 fill 不参与渲染**（以 style 为准），这解释了之前 shadow 调查里「fill 黑色」的困惑。
