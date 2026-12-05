@@ -6499,3 +6499,14 @@ TST.ConditionalStyleSetArchive   { ruleCount, rules_prepivot[], rules }
 **结论**：要使用/验证条件样式，需要一个**用户在 Keynote 里手工加过条件高亮**的样本。
 
 **需要用户配合**：做一个「两行表格 + 条件高亮（如 >50 标红）」的 .key，即可完成 A 档验证与后续增强。
+
+## 2026-12-06 03:45 · table-cond-rule 的实现方式（模板复制，设计合理）
+
+`add_cond_rule`（`tablecmd.rs:826`）：
+遍历所有 `ConditionalStyleSetArchive` → 取**第一条规则作模板** → 只改
+① 谓词里的 NUMBER 节点 ② 比较运算符节点类型 → 追加为新规则。
+
+**为什么合理**：规则里含 `cell_style`/`text_style` 的 **TSP.Reference**（指向样式对象）——
+从零构造需要同时造样式对象，风险高；复制模板能保证引用有效。
+
+**边界**：样本无规则时**报错**（不静默）——正确的失败方式。
