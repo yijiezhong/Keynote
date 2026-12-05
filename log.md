@@ -5121,3 +5121,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 22:30 · chart type=stacked-area3d 渲染验证（A 档）
 
 `chart … type=stacked-area3d` → 导出**3D 堆叠面积图**（透视/厚度 + 蓝/绿堆叠）——渲染生效（累计 23 种）。
+
+## 2026-12-06 22:40 · chart type=multi-scatter 渲染验证（类型生效，数据需多组）
+
+`chart … type=multi-scatter` → 导出**多数据散点图**（只有 1 个点，因样本只有单组数据）——类型切换生效。
