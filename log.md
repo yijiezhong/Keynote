@@ -5145,3 +5145,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 
 `kn chart … multidataset=N` → 设置 `ChartArchive.multidataset_index`（多数据图的当前数据集索引）；
 `ChartArchive` 24 字段已全部梳理（含 multidataset_index / owned_preset / is_dirty）。
+
+## 2026-12-06 23:20 · chart 测试 22 例通过（multidataset 改动无回归）
+
+`cargo test --test chart` → 22/22 通过。
