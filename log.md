@@ -5356,3 +5356,11 @@ kn 已覆盖 image 命令主要项（几何/透明度/边框/阴影/调整/遮�
 super（DrawableArchive）/ `style` / `pathsource` / `head_line_end` / `tail_line_end` / `strokePatternOffsetDistance`。
 
 kn 已覆盖前 5 项（fill/stroke/阴影/反射/几何/路径/箭头）；`strokePatternOffsetDistance`（虚线偏移）未暴露（收益低）。
+
+## 2026-12-07 23:40 · TSD.DrawableArchive 结构（13 字段，kn 基本全覆盖）
+
+`geometry` / `parent` / `exterior_text_wrap` / `hyperlink_url` / `locked` / `comment` / `aspect_ratio_locked` /
+`accessibility_description` / `pencil_annotations` / `title` / `caption` / `title_hidden` / `caption_hidden`。
+
+kn 覆盖：几何（所有写命令）、`locked`/`aspect_ratio_locked`/`accessibility_description`/`title_hidden`/`caption_hidden`（`object`）、
+`hyperlink_url`（`link`）、`comment`（`comment-add`）；`pencil_annotations`（手绘）未支持（少用）。
