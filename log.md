@@ -4827,3 +4827,10 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 **处理**：恢复 shadow 启用（补默认 offset=5/radius=10/opacity=0.5）。
 
 **教训**：判断「写入改坏」前，先导出**未修改的原样本**做基线对比。
+
+## 2026-12-06 12:55 · shadow-color 限制确认
+
+`fill=#00AA00 shadow=on shadow-color=#E63946` → 警告「该形状没有阴影颜色块，shadow-color 未写入」；导出阴影**黑色**（红 0）。
+
+**结论**：`shadow-color` 需要形状的 shadow 已有 color 块（多数样本没有）；当前只警告不写入。
+`shadow=on` 本身正常（阴影渲染、fill 不受影响）。
