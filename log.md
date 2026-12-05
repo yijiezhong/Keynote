@@ -5812,3 +5812,8 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 `is_variation`/`parent`，渲染无副作用）。
 
 **验证 `reflection` 本身**：倒影确实渲染（4 个形状下方都有），A 档结论成立。
+
+## 2026-12-08 07:40 · shape 帮助补充 inplace 影响范围说明
+
+`kn help` 的 `shape` 行补上：**「默认改共享样式，影响所有用它的形状；加 `--copy-style` 只改当前对象」**——
+这是本轮 reflection 抽查发现的行为（4 个形状一起出现倒影），写进帮助避免误解。

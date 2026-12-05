@@ -97,7 +97,7 @@ fn usage() {
   kn text-style <src> <dst> <ref> [选项]    字符样式（字号/字体/颜色/下划线/高亮…）
   kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
   kn shapes   <deck.key> [--json] [--page N]  列出形状（加 --page 只看该页）
-  kn shape    <src> <dst> <ref> k=v...      形状填充/描边/阴影/透明度/几何
+  kn shape    <src> <dst> <ref> k=v...      形状填充/描边/阴影/透明度/几何（默认改共享样式，影响所有用它的形状；加 --copy-style 只改当前对象）
   kn shape-props <deck.key> <ref> [--json]           查看形状样式全字段
   kn image    <src> <dst> <ref> k=v...      图像几何/透明度/边框/阴影/调整
   kn image-props <deck.key> <ref> [--json]  查看图像全字段
