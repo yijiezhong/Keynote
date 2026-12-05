@@ -6197,3 +6197,12 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 已统一拆成两条——现在三态都是 **13 条**。
 
 **教训**：同一份数据的多形态输出必须**同时**验证条数，否则会慢慢漂移。
+
+## 2026-12-08 16:30 · 新增 tests/limits.rs（三态一致性回归测试）
+
+两个用例：
+1. `limits_three_forms_agree`——默认 / `--json` / `--md` 的条目数必须一致（防止本轮修的三态漂移复发）
+2. `limits_json_has_required_fields`——每条必须有 `command`/`feature`/`state`/`reason`/`workaround`，
+   且 `state` 只能是 `broken` 或 `partial`
+
+`cargo test --release --test limits` → **2/2 通过**。测试文件数增至 **31**。

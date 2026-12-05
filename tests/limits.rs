@@ -1,0 +1,51 @@
+//! kn limits：三种输出形态（默认 / --json / --md）的条目数必须一致。
+mod common;
+
+/// 统计默认形态的条目数（以 `❌` / `⚠️` 开头的行）。
+fn count_default(out: &str) -> usize {
+    out.lines().filter(|l| l.starts_with("  ❌") || l.starts_with("  ⚠️")).count()
+}
+
+/// 统计 --json 的条目数。
+fn count_json(out: &str) -> usize {
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("limits --json 应为合法 JSON");
+    v["limits"].as_array().map(|a| a.len()).unwrap_or(0)
+}
+
+/// 统计 --md 的表格数据行数（排除表头与分隔行）。
+fn count_md(out: &str) -> usize {
+    out.lines().filter(|l| l.starts_with("| `")).count()
+}
+
+#[test]
+fn limits_three_forms_agree() {
+    let (c1, o1, e1) = common::run_kn(&["limits"]);
+    assert_eq!(c1, 0, "{e1}");
+    let (c2, o2, e2) = common::run_kn(&["limits", "--json"]);
+    assert_eq!(c2, 0, "{e2}");
+    let (c3, o3, e3) = common::run_kn(&["limits", "--md"]);
+    assert_eq!(c3, 0, "{e3}");
+
+    let n1 = count_default(&o1);
+    let n2 = count_json(&o2);
+    let n3 = count_md(&o3);
+    assert!(n1 > 0, "默认形态应至少一条：{o1}");
+    assert_eq!(n1, n2, "默认({n1}) 与 --json({n2}) 条数应一致");
+    assert_eq!(n2, n3, "--json({n2}) 与 --md({n3}) 条数应一致");
+}
+
+#[test]
+fn limits_json_has_required_fields() {
+    let (code, out, err) = common::run_kn(&["limits", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v["limits"].as_array().expect("应含 limits 数组");
+    assert!(!arr.is_empty(), "不应为空");
+    for item in arr {
+        for k in ["command", "feature", "state", "reason", "workaround"] {
+            assert!(item.get(k).is_some(), "缺少字段 {k}：{item}");
+        }
+        let state = item["state"].as_str().unwrap_or("");
+        assert!(state == "broken" || state == "partial", "state 只能是 broken/partial：{item}");
+    }
+}
