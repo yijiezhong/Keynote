@@ -5056,3 +5056,9 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 20:15 · chart type=two-axis 渲染验证（A 档）
 
 `chart … type=two-axis` → 导出**双轴图**（绿柱用左轴 0-100，蓝线用右轴 0-70）——渲染生效。
+
+## 2026-12-06 20:25 · chart type=scatter 渲染验证（A 档）
+
+`chart … type=scatter` → 导出**散点图**（4 个蓝点，X/Y 数值轴）——渲染生效。
+
+**累计渲染验证的类型**：column / bar / line / pie / area / stacked-column / donut / radar / column3d / multi-column / two-axis / scatter（**12 种**）。
