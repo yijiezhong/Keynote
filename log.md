@@ -2426,3 +2426,33 @@ KN.SlideArchive.f5 → KN.PlaceholderArchive
 
 **结论**：B 项**逆向已完整**（链路 100% 清楚），但**实现还差 geometry/kind 的精确值**——
 需要再对照样本 diff 一次（对比「title=on 后 Keynote 自己建的 Placeholder」和「我建的」）。
+
+## 2026-12-05 12:01 · 🎯 用户做的动画样本验证通过（也证实了逆向结论）
+
+**用户提供的样本**：`tests/samples/对照-动画.key`（09:48 创建，2 个构建动画）
+
+**`kn builds --json` 读出**：
+```json
+[
+  {"drawable": 2652214, "effect": "apple:move in character", "duration": 1.0, "delivery": "All at Once", "ident": 2653006, "page": 1},
+  {"drawable": 2652199, "effect": "apple:bc-appear",       "duration": 1.0, "delivery": "All at Once", "ident": 2652958, "page": 1}
+]
+```
+
+**验证 `build` 命令**：
+```
+kn build 对照-动画.key out.key 2653006 duration=3
+→ 已写出（构建块 2653006 已更新）
+→ builds 读回：duration 3.0（原 1.0）  ✅
+→ check：引用完整性 OK
+```
+
+**重要**：`effect` 的格式确实是 **`animation_type:effect`**（
+`apple` + `move in character` / `apple` + `bc-appear`）——
+**与 2026-12-05 10:09 的逆向结论完全一致**（`AnimationAttributesArchive.f1` + `f2` 都是 string）。
+
+**这一步同时验证了两件事**：
+1. `kn build` 命令**可用**（读回一致、check 通过）
+2. **逆向结论正确**（`animation_type`/`effect` 是字符串，用冒号拼接）
+
+**注意 ref 格式**：`build` 命令要**纯数字**（`2653006`），不是 `build:2653006`。
