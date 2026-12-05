@@ -6103,3 +6103,7 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 
 `kn limits --md` 输出可直接贴进交付文档的 Markdown 表格（命令/功能/状态/替代方案），共 11 行。
 与 `--json`（机器可读）互补；`kn help` 已同步。
+
+## 2026-12-08 14:40 · 全量测试 + clippy 双绿（limits --md 无回归）
+
+`cargo test --release` 全量：无 FAILED；`cargo clippy --release`：0 警告。
