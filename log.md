@@ -5311,3 +5311,17 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 `TSCH.ChartSeriesNonStyleArchive` 只有 `super`（TSS.StyleArchive）——系列级属性（如 labels 开关 `f10000.f39`）
 在 **protobuf 扩展 f10000 的节点树**里，不在 schema 字段中（与 chart_non_style / legend_non_style 同类）。
+
+## 2026-12-07 22:40 · round 20 节点前检查（准备就绪）
+
+| 项 | 值 |
+|---|---|
+| 未推送提交 | 19 个 |
+| 工作区 | 干净 |
+| 版本 | 3.3.1 (20261204221420) |
+| 命令 | 159 条 |
+| Keynote | **可用**（窗口 2） |
+| 测试 | 90 例通过（chart 22 / table 27 / text 21 / shapes 8[3 ignored] / shape 5 / master 4 / outline 3） |
+| HANDOVER | 四·四十八 已写 |
+
+下一轮（round 20）执行 `git push nas main`。
