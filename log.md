@@ -6231,3 +6231,7 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 2. `every_help_line_has_description`——每条命令至少「命令名 + 描述」两段（防止光秃秃的行）
 
 `cargo test --release --test counts` → **2/2 通过**。
+
+## 2026-12-08 17:10 · 全量测试 + clippy 双绿（新增测试无回归）
+
+`cargo test --release`：无 FAILED；`cargo clippy --release`：0 警告；测试文件 **75** 个（limits + counts 已计入）。
