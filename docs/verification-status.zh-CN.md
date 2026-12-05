@@ -1,7 +1,7 @@
 # kn 命令实机验证状态
 
 > 依据：`log.md` 与 `log-archive.md` 里的视觉验证记录（导出 PNG 目检）。
-> 最后更新：2026-12-05（B 项 `chart title-text` 渲染验证通过；补 `insert-image` / `insert-image-paste`）
+> 最后更新：2026-12-05（B 项 `chart title-text` 渲染通过；`insert-image-paste`/`image` 系列渲染验证；文本框样式/媒体透明度/image 烘焙修复；新增 `search`/`table-csv`/`chart-csv`/`table-import`/`export-text` 等命令的验证）
 
 ## 分三档
 
