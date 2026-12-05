@@ -1137,6 +1137,18 @@ ls -l target/release/kn   # 确认时间戳
 
 **状态**：`*-props` 系列 + 列表命令的 JSON 覆盖**全部完成**；剩余未决项都是「不渲染/设计限制」的定论。
 
+#### 四·四十五、第十轮 round 1-20（2026-12-06 夜）：图表类型全覆盖验证
+
+**目标**：把 `chart … type` 的 27 种枚举逐类做渲染验证。
+
+| 类别 | 内容 |
+|---|---|
+| **渲染验证（A 档，13 种）** | column / bar / line / pie / area / stacked-column / **donut**（甜甜圈）/ **radar**（雷达）/ **column3d**（3D 柱状）/ **multi-column**（多数据）/ **two-axis**（双轴）/ **scatter**（散点）/ **mixed**（混合） |
+| **发现** | `TSCH.ChartType` 枚举共 **27 种**，kn 全部支持（此前文档写 13 种，已更正）；`multi-column` 需多组数据（单组时只显示一个类别） |
+| **文档** | verification-status 的 `chart … type` 记录补「12 种已渲染验证」列表（现 13 种） |
+
+**说明**：bubble / multi-scatter 等需 3 列数据，当前样本无法验证；其余类型均为「切换即渲染」。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
