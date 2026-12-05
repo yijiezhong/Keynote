@@ -6067,3 +6067,9 @@ grep 出 kn 依赖的外部工具：open / osascript / pdfinfo / pdftoppm / pyth
 
 kn 通过 tiles 读单元格文本与值（`table-cells` / `table-csv` / `table-text` 已 A 档）；
 公式表与错误表未暴露（`table-formula` 用自算结果替代）。
+
+## 2026-12-08 13:40 · TST.TileStorage 结构（3 字段）
+
+`tiles`（[]Tile，每个 tile 含若干 cell record）/ `tile_size`（tile 边长，通常 256）/ `should_use_wide_rows`。
+
+kn 通过遍历 `tiles` 读单元格（`table-cells` 已 A 档）；`tile_size` / `should_use_wide_rows` 未暴露（只读场景不需要）。
