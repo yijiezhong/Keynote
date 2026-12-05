@@ -6121,3 +6121,15 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 
 **注意**：`delivery` 在**顶层**（不在 attributes 里）——kn 的 `set-build` 写 `delivery` 路径正确；
 `effect`/`animation-type`/`delay`/`direction` 都在 `attributes.animationAttributes` 里，与 kn 的实现一致。
+
+## 2026-12-08 15:10 · set-build 验证（duration 生效，delivery 值格式待确认）
+
+`kn set-build … 2653222 delivery=byParagraph duration=1.5`：
+
+| 参数 | 结果 |
+|---|---|
+| `duration=1.5` | ✅ 读回 **1.5** |
+| `delivery=byParagraph` | ❌ 仍「All at Once」 |
+
+**推测**：`delivery` 是**枚举字符串**（样本里是 `"All at Once"`），传 `byParagraph` 不是合法值，Keynote 忽略。
+**待确认**合法值（很可能是 `"All at Once"` / `"By Paragraph"` / `"By Bullet"` 这类英文短语）。
