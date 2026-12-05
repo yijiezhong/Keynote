@@ -26,6 +26,8 @@ See the full guide: [English PDF](docs/kn-guide.en.pdf) · [简体中文 PDF](do
 ```bash
 ./bin/kn help
 ./bin/kn outline deck.key
+./bin/kn search deck.key keyword        # cross-object search (body/notes/comments)
+./bin/kn export-text deck.key           # export full text per slide
 ./bin/kn set-text in.key out.key 1 title "New title"
 ./bin/kn verify out.key
 ```
