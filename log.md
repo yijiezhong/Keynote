@@ -3180,3 +3180,42 @@ kn set-table-fill 表格样本1.key out.key 7031029 --body "#FFF2CC" --header "#
 - `del-shape`：路径参数（但仅支持顶层，可能是 group 内不支持）
 
 **今日已验证命令增至 61 条**（含 2 个受限记录）。
+
+## 2026-12-05 10:34 · 🐛 重大发现：`cargo` 不在 PATH（之前的编译可能静默失败）
+
+**现象**：修了 `del-shape` 的 bug 后，`cargo build --release` 一直「成功」（我看 `grep -E '^error'` 是空的），
+**但二进制时间戳没变**（10:06），**代码改动没生效**。
+
+**根因**：
+```
+bash: cargo: command not found
+```
+**`cargo` 在 `~/.cargo/bin/cargo`，但不在 PATH 里！**
+
+我之前的验证方式 `cargo build --release 2>&1 | grep -E '^error'` **把 `command not found` 过滤掉了**，
+所以看起来「编译成功」。
+
+**影响评估**：
+- ✅ **有些改动确实生效了**（legend-color 618 像素、stroke 测试通过）——说明**某些 shell 环境有 cargo**
+- ⚠️ **另一些可能没生效**（这次 del-shape 就是证据）
+- **必须用完整 PATH 编译**：`export PATH="$HOME/.cargo/bin:$PATH"`
+
+**修复 `del-shape` 的 bug**（`src/shape.rs:162`）：
+```rust
+// 旧（bug）：path.contains('/') 对 slide:N/xxx 永远为真 → 命令永远报错
+if path.contains('/') { return Err("del-shape 暂只支持顶层路径".into()); }
+// 新：顶层路径 slide:1/shape/1 是 3 段，嵌套路径 5 段
+if path.split('/').count() > 3 { return Err("del-shape 暂只支持顶层路径（不支持组内对象）".into()); }
+```
+
+**验证**（用完整 PATH 编译后）：
+```
+kn del-shape 标准验证样本.key out.key 1 slide:1/shape/1
+→ 第 1 页已移除 drawable 1221876（path=slide:1/shape/1）  ✅
+→ check：引用完整性 OK
+```
+
+**教训（必须写进 HANDOVER）**：
+1. **编译必须用完整 PATH**（`export PATH="$HOME/.cargo/bin:$PATH"`）
+2. **验证编译要看二进制时间戳**，不能只看 grep
+3. **验证代码改动要看二进制行为**，不能只信「测试通过」（测试可能跑旧二进制）

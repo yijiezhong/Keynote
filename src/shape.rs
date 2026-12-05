@@ -155,7 +155,12 @@ pub fn set_fill(src: &str, dst: &str, page: usize, path: &str, hex: &str) -> Res
 }
 
 pub fn delete_shape(src: &str, dst: &str, page: usize, path: &str) -> Result<(), String> {
-    if path.contains('/') { return Err("del-shape 暂只支持顶层路径".into()); }
+    // 2026-12-05 修 bug：原判断 `path.contains('/')` 对 `slide:N/xxx` 永远为真，
+    // 导致 del-shape 完全不可用。正确判断是「嵌套路径」（3 段以上，如 slide:1/group/1/shape/2）。
+    // 顶层路径形如 `slide:1/shape/1`（3 段）；嵌套路径形如 `slide:1/group/1/shape/2`（5 段）
+    if path.split('/').count() > 3 {
+        return Err("del-shape 暂只支持顶层路径（不支持组内对象）".into());
+    }
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let slides = write::slides(&map);
