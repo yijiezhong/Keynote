@@ -6041,3 +6041,8 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 `kn doctor --json` 输出环境自检的机器可读结果：
 `{"version","keynote_app","pdftoppm","pillow","swiftc","descriptor_types"}`。
 与 `kn limits --json` 一致，方便自动化前置检查（当前 keynote_app 指向 Keynote Creator Studio）。
+
+## 2026-12-08 13:00 · 全量测试通过 + 速查补 doctor --json
+
+`cargo test --release` 全量：**无 FAILED**（doctor/limits 改动无回归）；
+`docs/示例速查.zh-CN.md` 的 doctor 行补 `[--json]`。
