@@ -3934,3 +3934,11 @@ check OK、Keynote 无 -609。图片几何四参数（x/y/w/h/angle）全部视�
 
 **顺带说明**：标准验证样本里的表格（ident=1222729）被图表遮挡，导出中不可见——
 不是 bug，是样本布局；表格相关验证改用 `对照-求和公式.key`（表格可见）。
+
+## 2026-12-05 17:10 · chart-axis --width/--opacity 复核：不渲染
+
+**测试**：`kn chart-axis 图表标签样本.key out.key chart:2655295 value --width 8 --opacity 0.3`
+→ 写入成功、check OK；100dpi 导出网格线区域平均灰度与基线**完全相同**（253.4 / 最暗像素 0）——
+**不渲染**（与 `style-size` 同类：只写属性不重绘）。
+
+**记录**：verification-status 标记 ⚠️；`--color` 仍有效（之前的 ⌘ 记录保留）。
