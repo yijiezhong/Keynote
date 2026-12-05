@@ -3401,3 +3401,32 @@ kn export-pdf 标准验证样本.key /tmp/knv-test.pdf
 - 或用 `kn diff` 对比媒体样本与标准样本，找差异
 
 **工具**：`/tmp/venv-snappy/bin/python3`（装了 python-snappy，阿里云镜像）
+
+## 2026-12-05 12:50 · 媒体透明度：MovieArchive 没有样式引用（结论收尾）
+
+**`对照-媒体.key` 的 MovieArchive（2652996）全部字段**：
+```
+f1  = DrawableArchive（geometry/parent/样式外挂）
+f3  = 0.0（start_time）
+f4  = 114.0（end_time）
+f5  = 0.0（poster_time）
+f7  = 1.0（volume）
+f9  = 0
+f13 = 0
+f14 = {f1: 9091}   ← 不是对象（查无此 ident）
+f15 = {f1: 9092}   ← 同上
+```
+
+**结论**：
+1. **`MovieArchive` 没有 `MediaStyleArchive` 引用**——透明度不在媒体对象上
+2. **f14/f15 指向 9091/9092，但这两个不是对象**（可能是别的 ident 空间或引用失效）
+3. **媒体样本里没有 `f32 0.5`**——用户可能**没真正改透明度**（或改了别的值）
+
+**对 `media-props` 的影响**：
+- **不显示透明度是合理的**（媒体对象本身没有 opacity 字段）
+- **之前想补 opacity 的尝试方向错了**（不该找 MediaStyleArchive 的引用）
+
+**最终结论**：**媒体透明度可能是「不支持」的**（Keynote 媒体对象没有透明度属性），
+或存在完全不同的机制（需专门的「改透明度」对照样本才能确认）。
+
+**已结束这个方向的探索**（投入产出比低）。
