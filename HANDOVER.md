@@ -699,6 +699,29 @@ kn append-note … 1 "内容依据：…
 - B（chart title 文字）：Keynote 的 sdef 没有 chart title 属性，需要对照样本
 - E（条件高亮）：需要对照样本
 
+#### 四·二十八、round 281-290：A/D/E 完成 + C/B 定论（夜班第二段）
+
+**一、本轮完成的三项**
+| 项 | 结果 |
+|---|---|
+| **A. set-link** | ✅ `links` 加路径 2（按类型算 depth，读 `DrawableArchive.f1.f4`）——能读出 set-link 写的链接 |
+| **D. legend-color** | ✅ **618 红色像素**。四条件：① 必须 `legend=on`（原样本图例隐藏）② prost 从零构造 ③ `sheet.styles.push` ④ legend 独立新样式 |
+| **E. 条件高亮** | ✅ 读取（`table-cond-rules` 从 `Index/Tables/DataList-*.iwa`）、✅ 加规则（`table-cond-rule`）；旧 `table-cond` 废弃 |
+
+**二、两项定论（不可行）**
+| 项 | 结论 |
+|---|---|
+| **C. 单元格字色** | 机制完全定位（`TableModel.body_text_style` 等 4 引用 → 段落样式），但**两种路径都不可行**：改原样式不渲染，复制+注册**实测崩溃（-609）**。已回滚 |
+| **B. chart title 文字** | Keynote sdef 无 chart title 属性；System Events 菜单被拒；agent-desktop 图表 layoutitem 无 ref。**三条 UI 路径都走不通，需对照样本** |
+
+**三、新增测试**
+- `tests/legendcolor.rs`（2 例）：legend-color 需 legend=on、写入 + check
+
+**四、文档更新**
+- `docs/kn-ref-formats.zh-CN.md`：set-link 已修
+- `docs/verification-status.zh-CN.md`：legend-color ✅、table-cond 废弃
+- `HANDOVER.md`：本段
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
