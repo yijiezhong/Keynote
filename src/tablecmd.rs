@@ -527,7 +527,15 @@ pub fn set_cell_format(
 
 /// 设置单元格条件高亮标记：on = 44 字节（有标记），off = 36 字节（无标记）。
 /// 单元格值（偏移 12–15）保持不变。
+/// 条件高亮的「单元格标记」——**已废弃**（2026-12-05）。
+/// 真实机制是 `TST.ConditionalStyleSetArchive` 里的「条件→样式」规则，
+/// 不是给单元格加二进制标记。用 `table-cond-rule` 加规则，`table-cond-rules` 读规则。
 pub fn set_cond_flag(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, on: bool) -> Result<(), String> {
+    let _ = (src, dst, ref_str, row, col, on);
+    return Err("table-cond 已废弃（2026-12-05）：条件高亮是「条件规则 + 样式」，\
+请改用 `kn table-cond-rule <src> <dst> <阈值> [运算符]` 加规则，\
+用 `kn table-cond-rules <deck> <ref>` 查看规则".into());
+    #[allow(unreachable_code)]
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let model_id = resolve_model(&map, ref_str)?;

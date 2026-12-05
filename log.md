@@ -1613,3 +1613,21 @@ kn table-cond-rule 表格条件高亮样本.key out.key 50 ">"
 | `table-cond-rules`（读） | ✅ 可用 |
 | `table-cond-rule`（加规则） | ✅ 可用（需样本已有 1 条规则） |
 | `table-cond`（单元格标记） | ⚠️ 实现是猜的，建议弃用或重写 |
+
+## 2026-12-05 17:36 · table-cond 已废弃（引导用 table-cond-rule）
+
+**改动**：`set_cond_flag`（`table-cond` 的实现）直接返回错误，提示：
+```
+table-cond 已废弃（2026-12-05）：条件高亮是「条件规则 + 样式」，
+请改用 `kn table-cond-rule <src> <dst> <阈值> [运算符]` 加规则，
+用 `kn table-cond-rules <deck> <ref>` 查看规则
+```
+
+**验证**：
+```
+kn table-cond … → ✅ 报废弃提示
+kn table-cond-rule … → ✅ 仍可用（新增规则成功）
+```
+
+**原因**：真实机制是 `TST.ConditionalStyleSetArchive`（条件→样式规则），
+旧实现改单元格二进制（44 字节）是猜的，与真实机制不符且会破坏单元格数据。
