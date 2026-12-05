@@ -366,3 +366,15 @@ fn table_import_text_only_rejected() {
     assert_ne!(code, 0);
     assert!(err.contains("没有可导入的数字格"), "{err}");
 }
+
+/// 2026-12-05：table-csv 文本格输出（日期格式样本有表头文本 + 数字 + 空单元格）。
+#[test]
+fn table_csv_with_text_cells() {
+    let p = "tests/samples/日期格式样本.key";
+    if !std::path::Path::new(p).exists() { return }
+    let (code, out, err) = common::run_kn(&["table-csv", p, "object:2652665"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.starts_with("项目,金额,占比"), "表头文本未导出：{out}");
+    assert!(out.contains("甲,1234,25"), "数据行不对：{out}");
+    assert!(out.contains("丙,,75"), "空单元格应输出空：{out}");
+}
