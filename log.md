@@ -1768,3 +1768,30 @@ grep -iE 'mediaStyle|movieStyle|mediaProperties' tools/rea/out/TSDrawables-funcs
 
 **指南有效性**：✅ 从「搜关键词」到「找到 4 个属性」**约 30 分钟**（含一次版本不匹配的重跑）。
 **关键教训**：**换 Ghidra 版本必须重新导入项目**（12.1.4 和 12.2 的项目互不兼容）。
+
+## 2026-12-05 09:58 · B 项终局：0x45a/0x464 是「命令属性 ID」，不是 protobuf 字段号
+
+**反编译链**：
+```
+showOrHideChartTitle:
+  → setChartProperty:toValue:(chartInfo, 0x45a, <NSNumber>)
+  → setChartProperty:toValue:withAggregateActivityBehavior:
+  → TSCHCommandMutateProperties::supplyActivityBehaviorForPropertyMutation_
+  → （真正的字段写入在 TSCHCommandMutateProperties 的 apply 里）
+```
+
+**关键发现**：
+- `0x45a`（标题显示开关）和 `0x464`（标题文字）都是 **TSCH 命令层的属性 ID**
+- 它们**不直接对应 protobuf 字段号**——命令层会把属性 ID 映射到 IWA 字段
+- 要拿到字段号，得继续反编译 `TSCHCommandMutateProperties` 的 `apply` 方法（**第 4 层间接**）
+
+**B 项终局**：
+- **三条 UI 路径全堵死**（sdef 无属性 / 菜单被拒 / layoutitem 无 ref）
+- **反编译路径有 4 层间接**（`showOrHide` → `setChartProperty` → `supplyActivityBehavior` → `apply`）
+- **必须有对照样本**才能确定「标题文字」的落点
+
+**给用户的最小成本方案**：
+1. 打开 `tests/samples/图表标签样本.key`
+2. 双击图表 → 勾选「显示标题」→ 输入「销售数据」
+3. 保存为 `tests/samples/图表标题对照.key`
+4. 我 diff 一下就知道字段号了（20 分钟）
