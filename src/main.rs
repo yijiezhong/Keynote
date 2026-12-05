@@ -246,7 +246,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("para") => {
-            if args.len() < 4 { eprintln!("用法: kn para <src> <dst> <ref> [--align left|center|right|justify] [--line-spacing F] [--line-mode M] [--space-before F] [--space-after F] [--left-indent F] [--right-indent F] [--first-line-indent F] [--keep-together] [--substr S]"); std::process::exit(2); }
+            if args.len() < 4 { eprintln!("用法: kn para <src> <dst> <ref> [--align left|center|right|justify] [--line-spacing F] [--line-mode M] [--space-before F] [--space-after F] [--left-indent F] [--right-indent F] [--first-line-indent F] [--keep-together] [--keep-next] [--substr S]"); std::process::exit(2); }
             let mut o = textcmd::ParaOpts::default();
             let mut substr: Option<String> = None;
             let mut i = 4usize;

@@ -5412,3 +5412,10 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 
 `text-style` 的 `keep_together`/`keep_with_next` 实现早已存在（textcmd 780-781 行），但用法字符串漏列；
 已补 `[--keep-together] [--keep-next]`（顺带修正一次误替换导致的语法错误，已回退重做）。
+
+## 2026-12-08 01:00 · para --keep-together 实测（写入成功；text-style 误改已回退）
+
+`kn para … slide:1/title --keep-together` → 「新段落样式 ident=1223288」——**写入成功**
+（参数属于 `para` 命令，不在 `text-style`）。
+
+此前把用法误补到 `text-style` 已 `git checkout` 回退；`para` 用法补上漏列的 `[--keep-next]`。
