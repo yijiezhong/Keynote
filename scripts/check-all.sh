@@ -9,6 +9,10 @@ cd "$(dirname "$0")/.."
 echo "== cargo test =="
 cargo test --release 2>&1 | tail -5
 
+echo
+echo "== 全命令冒烟 =="
+scripts/smoke-all-commands.sh
+
 if [ $# -ge 2 ]; then
   echo
   echo "== 渲染回归：$1 vs $2 =="

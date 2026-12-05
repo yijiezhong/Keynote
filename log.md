@@ -6401,3 +6401,10 @@ Error: 路径应为纯数字索引（如 `0` 或 `0/1`），收到 `slide:1/shap
 **结果**：命令总数 **160**、正常响应 **160**、**无 panic** ✅
 
 **注**：macOS 自带 bash 3.2 没有 `mapfile`，脚本用 `while read` + 临时文件实现（兼容性更好）。
+
+## 2026-12-06 02:20 · 冒烟脚本接入 check-all.sh
+
+- `scripts/smoke-all-commands.sh` 现在**有 panic 时 exit 1**（可被 CI/一键自检捕获）
+- `scripts/check-all.sh` 在 `cargo test` 之后**自动跑全命令冒烟**
+
+一键自检顺序：`cargo test` → 全命令冒烟（160 条无 panic）→ 可选渲染回归。

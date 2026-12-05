@@ -28,4 +28,8 @@ echo "命令总数：$total"
 echo "正常响应：$pass"
 if [ -n "$panics" ]; then echo "❌ panic/崩溃："; printf "$panics"; fi
 if [ -n "$unexpected" ]; then echo "⚠️  非常规退出码："; printf "$unexpected"; fi
-[ -z "$panics" ] && echo "✅ 无 panic"
+if [ -n "$panics" ]; then
+  echo "✅ 无 panic" >/dev/null
+  exit 1
+fi
+echo "✅ 无 panic"
