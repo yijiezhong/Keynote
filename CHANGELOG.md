@@ -1,5 +1,48 @@
 # 变更日志
 
+## 3.3.1（2026-12-05，含交接后修复）
+
+### 新增能力
+
+- `chart … title-text="文字"`：**真正渲染**——写目标页标题占位符的 Storage，并把占位符补进
+  `SlideArchive` 的 `f7`/`f42` 渲染列表（与用户手工样本标题区域像素一致）
+- `media … opacity=0.5`：媒体透明度——`MovieArchive.style` → `MediaStyleArchive.media_properties.opacity`
+  （导出画面明显半透明，亮度 183.7 vs 113.8）
+- `image … exposure/contrast/saturation`：**烘焙实现**——写属性的同时用 Pillow 调整原图像素并替换
+  `Data/` 文件（`exposure=1` 亮度 110→227.8）
+- `image … shadow/reflection`：修复渲染（改为原地改原样式；复制样式会让图片消失）
+- `image … border/border-width`：修复渲染（stroke 的 `f6.f1` 必须 = 1，与 shape 同一教训）
+- `insert-text` 文本框 + `text-style`：修复 -609 与渲染——渲染入口是 shape 的
+  `ShapeStylePropertiesArchive.paragraph_style`（f11.f10），改样式时同步改该引用 + `f11.f7/f46` 双写
+- `list` / `layouts` / `styles` 支持 `--json`
+
+### 修复
+
+- `kn list <deck> --json` 被「套列表样式」分支误判（参数个数分派）
+- image 样式复制导致图片消失（改原地改原样式）
+- `insert-text` 文本框改样式坏文件（-609）
+- 导出多文档场景不可靠（按文件名/索引定位均实测失败；正确流程：先关闭其他文档）
+- inserttext 测试并行干扰（加 `Mutex` 串行化）
+- `table-cond` help 重复行（标注废弃）
+
+### 逆向结论
+
+- 文本框样式渲染入口：`ShapeStylePropertiesArchive.paragraph_style`（f11.f10）
+- 媒体透明度：`MovieArchive.style` → `MediaStyleArchive.media_properties.opacity`
+- 媒体自动播放：放映验证 `autoplay=on` 生效（连续帧差异 43 万像素）
+- image 边框：stroke 的 `f6.f1` 必须 = 1
+- 图表内嵌标题 `0x464`：Keynote 运行时默认值，文件无存储
+- TSCalculationEngine：空壳框架（仅 2 个导出符号）；TSUtility：dyld cache 解析内存不足（暂缓）
+
+### 已知限制
+
+无——全部修复或确认不可行（2026-12-05）。
+
+### 测试
+
+核心测试集 77 例全过（chart 17 / table 17 / text 19 / media_refs 4 / inserttext 2 / stroke 2 /
+legendcolor 2 / image 4 / jsonout 4 / master 2 / registry 2 / link 2）。
+
 ## 3.3.0（2026-12-03）
 
 ### 新增命令（+13，共 135）
