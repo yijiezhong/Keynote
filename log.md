@@ -5419,3 +5419,14 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 （参数属于 `para` 命令，不在 `text-style`）。
 
 此前把用法误补到 `text-style` 已 `git checkout` 回退；`para` 用法补上漏列的 `[--keep-next]`。
+
+## 2026-12-07 20:25 · shadow 等价性验证（A 档，用户新样本对照）
+
+用户更新了 `tests/samples/对照-形状阴影.key`（3 个形状；`shape/2` 是 Keynote 原生加阴影：
+`angle=40.2` / `color=#EE220C` / `offset=25.8` / `radius=7` / `opacity=0.5` / `type=TSDDropShadow`，
+且带 `is_variation: true` + `parent 2651163`）。
+
+用 kn 给 `shape/0` 写**同样参数** → 导出对比：**shape/0 的橙红阴影与 shape/2 原生阴影一致**
+（方向/模糊/透明度相同）——**kn 的 shadow 写入与 Keynote 原生等价**。
+
+顺带确认：样本本身「悬空引用 336 处」是 Keynote 保存的外部引用（非改动引入）。
