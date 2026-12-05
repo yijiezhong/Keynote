@@ -4463,3 +4463,15 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 `images` / `charts` / `tables` / `colors` ——**全部正常**（无 error/用法提示）。
 
 **注意**：`search`/`texts` 的参数顺序是「**文件在前、关键字在后**」（抽查脚本一度写反，示例本身正确）。
+
+## 2026-12-06 05:15 · 示例速查写命令抽查：修正两处不准确
+
+**抽查结果**（标准样本 → /tmp）：
+- `set-text` / `text-style` / `replace-text --count` ✅
+- **`slide … 1 bg=…` ❌**：参数需 `slide:1`（ref 形式），不是裸页码 `1`
+- **`shape … slide:1/shape/1 fill=…` ❌**：该对象无纯色填充时报「样式里没找到颜色块」（需对象有 fill.color）
+- `table-import` 文本格跳过（合理）
+
+**修正**：示例速查的 `slide` 行改为 `slide:1`；`shape` 行加注「对象需有纯色填充」。
+
+**验证**：`kn slide 标准验证样本.key out.key slide:1 bg=#F5F5F7` → check OK。
