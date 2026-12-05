@@ -5330,3 +5330,7 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 `reflection=0.5` → 导出**下方倒影**（黑矩形和蓝渐变都有）——反射渲染生效；
 Keynote 另存**未补字段**（`reflection` 结构已完整，只有 opacity）。
+
+## 2026-12-07 23:00 · media reflection 渲染验证（A 档）
+
+`media … reflection=0.5`（缩小视频 800×450）→ 导出**下方倒影**（视频的反射）——**视频层支持 reflection**（与 shadow 不同！）。
