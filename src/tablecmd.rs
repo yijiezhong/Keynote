@@ -866,7 +866,7 @@ pub fn add_cond_rule(src: &str, dst: &str, threshold: f64, op: &str) -> Result<u
 
 /// 读取表格的单元格值（数字格取 int32 / 文本格取字符串引用）。
 /// 表格导出 CSV：每行一句，逗号分隔；含逗号/引号/换行的字段加引号转义。
-pub fn table_csv(path: &str, ref_str: &str) -> Result<usize, String> {
+pub fn table_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let model_id = resolve_model(&map, ref_str)?;
@@ -909,11 +909,18 @@ pub fn table_csv(path: &str, ref_str: &str) -> Result<usize, String> {
         rows.push(cols);
     }
     for r in rows.iter_mut() { while r.len() < max_cols { r.push(String::new()); } }
-    for r in &rows {
-        let line: Vec<String> = r.iter().map(|s| csv_escape(s)).collect();
-        println!("{}", line.join(","));
+    let (r1, c1, r2, c2) = range.unwrap_or((1, 1, rows.len() as u32, max_cols as u32));
+    if r1 == 0 || c1 == 0 || r2 < r1 || c2 < c1 {
+        return Err(format!("range 无效：{r1}:{c1}-{r2}:{c2}"));
     }
-    Ok(rows.len())
+    let mut n = 0usize;
+    for r in rows.iter().skip(r1 as usize - 1).take((r2 - r1 + 1) as usize) {
+        let slice: Vec<String> = r.iter().skip(c1 as usize - 1).take((c2 - c1 + 1) as usize).cloned().collect();
+        let line: Vec<String> = slice.iter().map(|s| csv_escape(s)).collect();
+        println!("{}", line.join(","));
+        n += 1;
+    }
+    Ok(n)
 }
 
 fn csv_escape(s: &str) -> String {

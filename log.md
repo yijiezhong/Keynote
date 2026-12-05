@@ -4153,3 +4153,11 @@ stderr 提示「已导出 5 行 CSV」。
 `kn export-text <deck.key> --json` → `{"pages":[{"file":"Slide-…","blocks":[…]}, …],"count":N}`。
 
 **测试**：`--test exporttext` 2/2（新增 `export_text_json`）。
+
+## 2026-12-05 21:55 · table-csv 增加 --range（行列范围）
+
+`kn table-csv <deck> <ref> --range 1:1-2:3` → 只导出指定行列范围（默认全表）。
+
+**验证**：`1:1-2:3` 输出前 2 行 × 3 列；无 `--range` 仍导出全表。
+
+**测试**：`--test table` 新增 `table_csv_range`。
