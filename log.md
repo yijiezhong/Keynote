@@ -2367,3 +2367,38 @@ KN.SlideArchive.f5
 - 也解释了为什么反编译看到 `0x464` 是命令层属性——**命令层的「设置标题文字」会新建/修改这套对象链**
 
 **下一步**：实现 `chart … title="文字"`（按上面 4 步）。
+
+## 2026-12-05 17:00 · B 项实现评估：链路已清，但不适合仓促实现
+
+**已确认的存储链路**（无歧义）：
+```
+KN.SlideArchive.f5 → KN.PlaceholderArchive
+                       f2/f4 → TSWP.StorageArchive
+                                 f3 = repeated string（标题文字）
+                                 f5 = table_para_style（段落样式）
+```
+
+**实现需要构造的对象**（绕不开）：
+1. `TSWP.StorageArchive`：`f3`（文字）、`f5`（`ObjectAttributeTable`，段落样式表）
+2. `KN.PlaceholderArchive`：`super_`（`TSWP.ShapeInfoArchive`，**含完整的 geometry/形状属性**）、`f2`/`f4`（storage 引用）、`kind`
+3. `KN.SlideArchive.f5`：加引用
+
+**难点**：
+- `PlaceholderArchive.super_` 是 `TSWP.ShapeInfoArchive`（三层 super 链 + geometry + 形状属性）——**构造它要 100+ 行代码**
+- `StorageArchive.f5`（`ObjectAttributeTable`）也要正确构造（段落样式索引）
+- **仓促写大概率会破坏文件**（比 `style-color` 那次更危险）
+
+**决策**：**本轮不硬写**。原因：
+1. 时间紧（还有约 32 小时到忙时段，但需要稳妥）
+2. 破坏文件比「不做」更糟
+3. 用户目标①里 **B 项不在范围内**（是额外发现）
+
+**已做的准备**：
+- `chart` 加了 `title-text` 参数（**只加了解析，没实现分支**）——**无害**（不传就不生效）
+- 对照样本已定位完整链路
+
+**下一步**（如果要做）：
+- **最稳**：从对照样本复制 `PlaceholderArchive` 的原始字节（它不含文档特有 ID，可复用），
+  只改 `f2`/`f4`（storage 引用）——**比 prost 构造简单且安全**
+- 次稳：构造一个最小的 `ShapeInfoArchive`（只填 geometry，其他默认）
+- **都要先在副本上验证**，不碰用户文件

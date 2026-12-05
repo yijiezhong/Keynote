@@ -82,6 +82,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     }
     let mut chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
     let mut chart_title: Option<bool> = None;
+    let mut chart_title_text: Option<String> = None;
     let mut chart_labels: Option<bool> = None;
     let mut style_font: Option<(usize, Option<f32>, Option<String>)> = None;
     let mut style_color: Option<(usize, String)> = None;
@@ -105,6 +106,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
             }
             "title" => {
                 chart_title = Some(matches!(value, "on" | "yes" | "true" | "1"));
+            }
+            "title-text" => {
+                chart_title_text = Some(value.to_string());
             }
             "labels" | "value-labels" => {
                 chart_labels = Some(matches!(value, "on" | "yes" | "true" | "1"));
