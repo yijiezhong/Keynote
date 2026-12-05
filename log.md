@@ -2204,13 +2204,17 @@ FormulaArchive {
 2. **`function_index = 168`** 是 MERGE 函数的索引（TSCE 内置函数表）
 3. `AstStickyBits` 全 `absolute` = 绝对引用（`$A$1:$B$2` 而不是 `A1:B2`）
 
+> **⚠️ 本条已被 2026-12-05 11:58 的实测纠正**：下面的「MERGE」判断是错的。
+> `fn168` **就是 SUM**（用户样本验证：`table-formula … sum` 结果 = 14 = 2+2+4+6）。
+> 保留原文仅作「误判案例」参考，**不要照此判断**。
+
 **⚠️ 发现一个命名问题**：
 ```rust
 pub fn sum_formula(...) -> FormulaArchive {
     merge_formula(...)   // ← 直接调用 merge！
 }
 ```
-`sum_formula` **实际上生成的是 MERGE 公式，不是 SUM**。名字误导。
+~~`sum_formula` 实际上生成的是 MERGE 公式，不是 SUM。名字误导。~~（已纠正：`fn168` 是 SUM）
 **暂不修改**（没有调用点会出错，改了反而可能引入回归），但**记录在此**，
 将来若要真实现 SUM，需要另一个 `function_index`（SUM 的索引）。
 
