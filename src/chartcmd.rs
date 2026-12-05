@@ -185,13 +185,13 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
             if let Ok(candidate) = <crate::kn::SlideArchive as prost::Message>::decode(sb.as_slice()) {
                 if candidate.owned_drawables.iter().any(|r| r.identifier == ident) {
                     if let Some((di, si, oi)) = write::find_object(&docs, *sid, "") {
-                        slide_info = Some((di, si, oi, candidate));
+                        slide_info = Some((di, si, oi, candidate, *sid));
                         break;
                     }
                 }
             }
         }
-        let (sdi, ssi, ssoi, sa) = slide_info.ok_or("找不到图表所在页（title-text 需要页面上下文）")?;
+        let (sdi, ssi, ssoi, sa, slide_ident) = slide_info.ok_or("找不到图表所在页（title-text 需要页面上下文）")?;
         // 2. 从对照样本加载模板
         let tpl_docs = write::load_docs("tests/samples/对照-图表标题.key").map_err(|e| format!("加载标题模板失败：{e}"))?;
         let tpl_map = write::ident_map(&tpl_docs);
@@ -211,6 +211,45 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         crate::textcmd::append_object(&mut docs, sdi, st_type, st_blob, storage_id, None);
         // 5. 造 Placeholder（复制模板 + 改 f2/f4 指向新 storage）
         let mut ph_nodes = crate::iwa::pb_parse_nodes(tpl_ph.1.as_slice()).map_err(|e| e.to_string())?;
+        // 归属路径：ph.f1(ShapeInfo).f1(ShapeStyle?).f1(?).f2.f1 = SlideArchive
+        // 直接按路径 f1 → f1 → f1 → f2 逐层下钻
+        fn descend(nodes: &mut Vec<Node>, slide_ident: u64) -> bool {
+            // 找 f1（第一层）
+            for n in nodes.iter_mut() {
+                if n.field != 1 { continue }
+                let NodeValue::Bytes(v) = &n.value else { continue };
+                let Ok(mut l1) = crate::iwa::pb_parse_nodes(v) else { continue };
+                // 找第二层 f1
+                for n2 in l1.iter_mut() {
+                    if n2.field != 1 { continue }
+                    let NodeValue::Bytes(v2) = &n2.value else { continue };
+                    let Ok(mut l2) = crate::iwa::pb_parse_nodes(v2) else { continue };
+                    // 找第三层 f1
+                    for n3 in l2.iter_mut() {
+                        if n3.field != 1 { continue }
+                        let NodeValue::Bytes(v3) = &n3.value else { continue };
+                        let Ok(mut l3) = crate::iwa::pb_parse_nodes(v3) else { continue };
+                        // 在这一层的 f2 里改归属
+                        for n4 in l3.iter_mut() {
+                            if n4.field == 2 {
+                                if let NodeValue::Bytes(_) = &n4.value {
+                                    n4.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&[
+                                        Node { field: 1, value: NodeValue::Varint(slide_ident) }
+                                    ]));
+                                    n3.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&l3));
+                                    n2.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&l2));
+                                    n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&l1));
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            false
+        }
+        descend(&mut ph_nodes, slide_ident);
+        // f2/f4 是 storage 引用
         for n in ph_nodes.iter_mut() {
             if n.field == 2 || n.field == 4 {
                 if matches!(n.value, NodeValue::Bytes(_)) {
