@@ -4209,3 +4209,11 @@ stderr 提示「已导出 5 行 CSV」。
 **顺带记录**：标题占位符的 text 路径是 `super.owned_storage.identifier`。
 
 **测试**：`--test jsonout` 新增 `get_without_path_outputs_object`。
+
+## 2026-12-05 23:15 · kn set 支持数组下标（text[0]=…）
+
+**发现**：`kn set <src> <dst> <ref> "字段[下标]=值"` 可以改 repeated 字段。
+
+**示例**：`kn set 标准验证样本.key out.key object:1221885 "text[0]=新文字"` → `text-get` 读回「新文字」、check OK。
+
+**注意**：不带下标报「text 是列表，需要下标」——这是设计而非 bug。

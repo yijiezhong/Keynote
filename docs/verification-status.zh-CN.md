@@ -200,6 +200,7 @@ kn export-png /tmp/after.key /tmp/after-png 50
 | `table-formulas` / `table-deps` / `table-cond-rules` | ✅ 结构读取正常 |
 | `table-formula` / `table-cond-rule` | ✅ 结构写入；❌ 渲染不生效（引擎不重算） |
 | `charts` | ✅ 行列名 + 数值完整（2×4 表读出 8 个值） |
+| `kn set` 的数组下标 | ✅ **2026-12-05 验证**：`kn set <src> <dst> <ref> "字段[下标]=值"` 可改 repeated 字段——`object:1221885 "text[0]=新文字"` → `text-get` 读回「新文字」、check OK；不带下标报「text 是列表，需要下标」 |
 | `kn get` 省略字段路径 | ✅ **2026-12-05 改进**：`kn get <deck> <ref>` 输出整个对象 JSON（与 props 等价）；带 path 时行为不变。**占位符 text 路径**：`super.owned_storage.identifier` |
 | `kn set` 的错误处理 | ✅ **2026-12-05 验证**：无效字段「字段不存在：X」、类型错误「width 需要数字」、无效 ref「第 99 页没有 title 占位符」——都清晰报错。**几何路径**：shape = `super.super.geometry`（两层 super），媒体 = `super.geometry`（一层） |
 | `doc --scale` | ✅ **2026-12-05 验证**：`doc … width=640 height=480 --scale` → 「已按比例缩放 6 个对象、264 个文本样式（1024×768 → 640×480）」；对象宽度 914→571.25（0.625 倍）；check OK。**`--scale` 是布尔开关**（不是 `--scale 0.5`） |
