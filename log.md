@@ -5970,3 +5970,14 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 改造成本高于收益，**放弃**。
 
 **替代**：`kn raw <file> object:<id>` 直接试 id（错误信息会给提示），或用已知引用链（`ThemeArchive.document_stylesheet`）定位。
+
+## 2026-12-08 11:20 · 标题字号的正确路径找到（样式表的 Title 样式）
+
+`TSS.StylesheetArchive.identifier_to_style_map` 里有按名字的条目：`text-0-paragraphstyle-Title` → **样式 1220770**（当前 82pt）。
+
+**直接改它**：`kn set … object:1220770 char_properties.font_size=120` → 导出**标题明显变大** ✅
+
+**结论**：标题字号在**样式表按名字登记的 Title 样式**里，**不在** storage 的段落样式——这解释了
+`text-style … slide:N/title --size` 为何写入成功却不渲染。
+
+**下一步**：让 `text-style … slide:N/title` 自动找到并改这个 Title 样式（`title_body_storage_ids` 之后走样式表查询）。
