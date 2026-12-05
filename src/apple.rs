@@ -589,7 +589,15 @@ on run argv
 			if n > 0 then exit repeat
 		end repeat
 		if n is 0 then error "打开后没有文档（等待 60 秒）：" & baseName
-		export document 1 to POSIX file outPath as PDF
+		-- 按文件名定位目标文档（多文档时 document 1 可能不是它——2026-12-05 修复导出错文档）
+		set targetDoc to missing value
+		repeat with x in documents
+			try
+				if name of x is baseName then set targetDoc to x
+			end try
+		end repeat
+		if targetDoc is missing value then set targetDoc to document 1
+		export targetDoc to POSIX file outPath as PDF
 		delay 1
 	end tell
 	return "ok"

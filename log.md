@@ -3812,3 +3812,25 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 与媒体共用同一类型，所以：
 - `kn image … opacity` 和 `kn media … opacity` 都写 `media_properties.opacity`
 - 图片的调整参数（exposure/contrast）仍走 `imageAdjustments`（需 adjustedImageData 才渲染）
+
+## 2026-12-05 15:00 · image 阴影/倒影修复：样式必须原地改（图片消失真因）
+
+**现象**：`kn image … shadow=on` 或 `reflection=0.5` 后导出，**图片直接消失**（页面上只剩标题和正文）。
+
+**根因**：`imagecmd::apply` 的样式修改走「复制样式 → 新 ident → 改引用」——Keynote 不认新建的样式
+（与 `shape fill` / `slide bg` / `table banded-*` 同类问题）。
+
+**修复**：改为**原地改原样式**（`docs[sdi].segs[ssi].objs[soi] = style_msg.encode_to_vec()`），图片 style 是每图独立的
+（`image-0-imageStyle`），原地改不污染其他对象。
+
+**验证**：
+| 项 | 结果 |
+|---|---|
+| `shadow=on shadow-color=#E63946 shadow-offset=20` | 蓝色图片 + **右下红阴影** ✅ |
+| `reflection=0.5` | 图片下方倒影 ✅（差异 33,662 像素） |
+| `check` | 引用完整性 OK |
+| `--test image` | 4/4 |
+
+**注意**：`image … opacity` 之前用复制样式也生效（媒体样式池化方式不同），但统一改为原地改后仍可用。
+
+**清理**：删掉未使用的 `register_in_stylesheet`。

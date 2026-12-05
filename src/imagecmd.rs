@@ -56,16 +56,6 @@ fn adjust_key(key: &str) -> Option<&'static str> {
     })
 }
 
-fn register_in_stylesheet(docs: &mut [write::Doc], stylesheet_id: u64, new_id: u64) -> Result<(), String> {
-    let (di, si, oi) = write::find_object(docs, stylesheet_id, "").ok_or("找不到样式表")?;
-    let mut ss = <crate::tss::StylesheetArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice())
-        .map_err(|e| e.to_string())?;
-    if !ss.styles.iter().any(|r| r.identifier == new_id) {
-        ss.styles.push(crate::tsp::Reference { identifier: new_id, ..Default::default() });
-    }
-    docs[di].segs[si].objs[oi] = ss.encode_to_vec();
-    Ok(())
-}
 
 pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u64, String> {
     let mut docs = write::load_docs(src)?;
@@ -120,20 +110,14 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
     }
 
     if style_changed {
-        let new_id = crate::textcmd::max_ident(&docs) + 1;
-        let type_id = schema::type_id(&style_type).ok_or("registry 缺媒体样式")?;
+        // 原地改原样式：复制样式 + 改引用会让 Keynote 不认（图片直接消失，2026-12-05 shadow/reflection 验证）
         let blob = style_msg.encode_to_vec();
-        let (sdi, ssi, _soi) = write::find_object(&docs, style_ident, "").ok_or("找不到媒体样式")?;
-        let tpl = docs[sdi].segs[ssi].clone();
-        crate::textcmd::append_object(&mut docs, sdi, type_id, blob, new_id, Some(&tpl));
-        if let Some(ss) = reflect::get_path(&style_msg, "super.stylesheet.identifier").ok().and_then(|v| v.as_u64()) {
-            register_in_stylesheet(&mut docs, ss, new_id)?;
-        }
-        reflect::set_path(&mut img_msg, "style.identifier", &new_id.to_string())?;
+        let (sdi, ssi, soi) = write::find_object(&docs, style_ident, "").ok_or("找不到媒体样式")?;
+        docs[sdi].segs[ssi].objs[soi] = blob;
         let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到图像对象")?;
         docs[di].segs[si].objs[oi] = img_msg.encode_to_vec();
         write::save_docs(src, dst, &docs)?;
-        Ok(new_id)
+        Ok(0)
     } else {
         let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到图像对象")?;
         docs[di].segs[si].objs[oi] = img_msg.encode_to_vec();
