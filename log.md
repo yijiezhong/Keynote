@@ -2944,3 +2944,18 @@ kn para 标准验证样本.key out.key slide:1/body --align center
 `set-text-style` / `text-style` / `para` / `set-link` / `legend-color` /
 `table-formulas` / `build` / `add-build` / `build-order` / `media-props` /
 `merge-cells` / `change-layout` / `set-transition` / `transitions` / `builds` = **21 条**
+
+## 2026-12-05 23:24 · set-table-border 验证通过
+
+```
+kn set-table-border 表格样本1.key out.key 7031029 color=#E63946 width=4
+→ 表格 7031029：边框已更新（新样式 ident=7033034）
+→ check：引用完整性 OK  ✅
+```
+
+**说明**：
+- **参数格式是 `k=v` 对**（`color=#E63946 width=4`），**不是双横线**
+- 生成**新的表格样式**（7033034），通过 f5 映射生效
+- 与 `table-style` 的机制一致（表格样式走「新建样式 + f5」）
+
+**今日已验证命令增至 22 条**。
