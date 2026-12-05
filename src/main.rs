@@ -111,6 +111,7 @@ fn usage() {
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
   kn export-png <src.key> <out-dir> [dpi] [--pages N-M]   导出 PNG（可只导出指定页）
   kn doctor                                  环境自检（Keynote/pdftoppm/descriptor）
+  kn limits                      列出已知限制（哪些能力不渲染）
   kn version                                 显示版本
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
@@ -618,6 +619,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let ident: u64 = args[3].parse().map_err(|_| "ident 不是整数")?;
             media::set_movie(&args[1], &args[2], ident, &args[4]).map_err(|e| e.to_string())?;
             println!("已写出 {}", args[2]);
+            Ok(())
+        }
+        Some("limits") => {
+            println!("kn 已知限制（这些能力写入成功但 Keynote 不渲染，或部分可用）");
+            println!();
+            println!("  ❌ shape fill-image            图片填充不渲染 —— 替代：kn image 插入图片对象");
+            println!("  ❌ shape fill-gradient radial  径向渐变会让形状消失 —— 用 linear + 角度");
+            println!("  ❌ text-style title --size     标题字号不生效（由主题控制）—— 正文有效，标题请用 Keynote UI");
+            println!("  ⚠️  shape-boolean               坐标/顶点/合并已修好，最终渲染仍不完全正确");
+            println!("  ⚠️  shape fill（继承 fill 的形状） 对没有自己 fill 块的形状不生效");
+            println!("  ⚠️  chart style-size/series-direction  写入生效但 Keynote 不重绘");
+            println!("  ⚠️  chart-axis --width/--opacity        同上传写不重绘（--color 正常）");
+            println!("  ❌ media shadow                 视频层不应用（reflection 可用）");
+            println!("  ⚠️  table-style text-color       样式级被单元格级覆盖");
+            println!();
+            println!("详细证据见 docs/verification-status.zh-CN.md");
             Ok(())
         }
         Some("doctor") => {

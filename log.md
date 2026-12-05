@@ -5997,3 +5997,14 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 `--test text`(21) / `--test flagtext`(3) / `--test exporttext`(3) 全过。
 
 调试开关保留：`KN_DEBUG_TITLE=1`（看是否找到 Title 样式及写入结果）、`KN_DEBUG_BOOL=1`（布尔运算点数/坐标）。
+
+## 2026-12-08 12:00 · 新增 kn limits 命令（列出已知限制）
+
+`kn limits` 汇总所有已知限制（写入成功但不渲染 / 部分可用），避免误用：
+
+| 标注 | 项 |
+|---|---|
+| ❌ | `shape fill-image`、`shape fill-gradient radial`、`text-style title --size`、`media shadow` |
+| ⚠️ | `shape-boolean` 渲染、`shape fill`（继承 fill）、`chart style-size/series-direction`、`chart-axis --width/--opacity`、`table-style text-color` |
+
+已加入 `kn help`（doctor 之后）。这是**交付友好**的设计——用户/agent 一眼看到边界。
