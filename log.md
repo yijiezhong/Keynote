@@ -6073,3 +6073,10 @@ kn 通过 tiles 读单元格文本与值（`table-cells` / `table-csv` / `table-
 `tiles`（[]Tile，每个 tile 含若干 cell record）/ `tile_size`（tile 边长，通常 256）/ `should_use_wide_rows`。
 
 kn 通过遍历 `tiles` 读单元格（`table-cells` 已 A 档）；`tile_size` / `should_use_wide_rows` 未暴露（只读场景不需要）。
+
+## 2026-12-08 13:50 · TST 表格索引结构（TableRBTree / HeaderStorage）
+
+- `TST.TableRBTree`：1 字段 `nodes`（RB 树节点，存行/列尺寸索引）
+- `TST.HeaderStorage`：2 字段 `bucketHashFunction` + `buckets`（表头哈希桶）
+
+kn 的行高/列宽读写走 `default_row_height`/`default_column_width` 与 tree 查询，未直接暴露这两个结构（够用）。
