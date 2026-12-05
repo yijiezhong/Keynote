@@ -5102,3 +5102,18 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 22:05 · chart type=stacked-bar3d 渲染验证（A 档）
 
 `chart … type=stacked-bar3d` → 导出**3D 堆叠条形图**（水平 3D 柱 + 蓝/绿堆叠）——渲染生效（累计 22 种）。
+
+## 2026-12-06 22:15 · round 180 节点前检查（准备就绪）
+
+| 项 | 值 |
+|---|---|
+| 未推送提交 | 18 个 |
+| 工作区 | 干净 |
+| 版本 | 3.3.1 (20261204221420) |
+| 命令 | 159 条 |
+| Keynote | **可用**（窗口 32） |
+| 测试 | 103 例全过（chart 22 / table 27 / text 21 / search 13 / jsonout 6 / flagtext 3 / outline 3 / exporttext 3 / master 3 / replacetext 2） |
+| HANDOVER | 第十轮增量（四·四十五）已写 |
+| chart type | 已渲染验证 **22 种** |
+
+下一轮（round 180）执行 `git push nas main`。
