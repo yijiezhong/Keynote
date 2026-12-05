@@ -4380,3 +4380,12 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 新增 `chart_non_style_ref` helper（提取 f10000.f10.f1 引用）。文本模式不变。
 
 **测试**：`--test chart` 新增 `chart_props_json`。
+
+## 2026-12-06 03:25 · JSON 覆盖核对 + 清单文档化
+
+**核对**：所有查询命令的 JSON 覆盖已完整——`table-formulas`/`table-cond-rules`（带 ref 时）也是逐行 JSON；
+`slide-props`/`doc-props`/`shape-props` 等 **本身即 JSON 输出**（无需 `--json`）。
+
+**文档**：`docs/示例速查.zh-CN.md` 新增「十、JSON 输出覆盖」清单（15 类命令 + `*-props` 说明）。
+
+**测试**：chart 21 / table 26 / text 20 / search 13 / jsonout 6 / exporttext 3 = **89 例全过**。
