@@ -162,6 +162,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
         let blob = crate::iwa::append_bytes_at_path(&blob0, &[11, 1, 2, 2, 1], &[0x6d, 0x00, 0x00, 0x80, 0x3f]);
         let (sdi, ssi, soi) = write::find_object(&docs, style_ident, "").ok_or("找不到幻灯片样式")?;
         docs[sdi].segs[ssi].objs[soi] = blob;
+        // 幻灯片对象自身的改动（page-number-x/y 等）也必须保存，否则会静默丢失（2026-12-07 修）
+        let (di, si, oi) = write::find_object(&docs, slide_ident, "").ok_or("找不到幻灯片")?;
+        docs[di].segs[si].objs[oi] = slide_msg.encode_to_vec();
         write::save_docs(src, dst, &docs)?;
         return Ok(style_ident);
     }

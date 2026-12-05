@@ -5207,3 +5207,11 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 | HANDOVER | 第十一轮收官总结已写 |
 
 下一轮（round 199）最后收尾；round 200 推 NAS 并标记 goal 完成。
+
+## 2026-12-07 01:00 · 修复 slide 的 inplace 分支丢失 slide_msg 改动（真 bug）
+
+**bug**：`kn slide … page-number-x=900` 写入成功（「已写出」）但 `get` 读回 **0.0**——`inplace`（默认）分支**只保存了 style**，`slide_msg` 上的改动（page-number-x/y/w/h）**静默丢失**。
+
+**修复**：inplace 分支保存 style 后**同时**保存 slide 对象。
+
+**验证**：`slide … page-number-x=900 page-number-y=520` → 读回 900.0 / 520.0；`--test slide` 通过。
