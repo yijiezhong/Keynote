@@ -6156,3 +6156,16 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 | HANDOVER | 四·五十二 已写（limits 三态/doctor json/两个待查） |
 
 下一轮（round 140）执行 `git push nas main`。
+
+## 2026-12-08 15:50 · set-build 的 effect/delivery 写入不生效（只有 duration 生效）
+
+| 参数 | 写入 | 读回 |
+|---|---|---|
+| `duration=1.5` | ✅ | 1.5 |
+| `effect=apple:bc-appear`（**样本里已有的合法值**） | 写入成功 | ❌ 仍是 `apple:movie-start` |
+| `delivery=By Paragraph` | 写入成功 | ❌ 仍是 `All at Once` |
+
+**结论**：**不是值的问题**（用样本里现成的合法 effect 也不行）——`set-build` 的 **effect/delivery 写入不生效**。
+可能 `save_rewrite` 写错了 segment，或 `attributes.animationAttributes` 的字段位置与实际不符。**列为待查**。
+
+（`duration` 因为**双写**（顶层 + attributes）才生效——这个细节反而印证「attributes 那层写不进去」。）
