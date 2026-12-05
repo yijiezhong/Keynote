@@ -728,6 +728,7 @@ fn types_impl(path: &str, limit: Option<usize>, json: bool) -> Result<(), Box<dy
 }
 
 
+#[allow(clippy::type_complexity)]
 pub fn ident_map(path: &str) -> Result<std::collections::HashMap<u64, (u64, Vec<u8>)>, Box<dyn std::error::Error>> {
     let mut map = std::collections::HashMap::new();
     let f = File::open(path).map_err(|e| format!("读取 {path} 失败：{e}"))?;

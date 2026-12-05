@@ -9,6 +9,7 @@ use serde_json::json;
 
 use crate::{object, reflect, write};
 
+#[allow(clippy::type_complexity)]
 fn open(src: &str) -> Result<(Vec<write::Doc>, std::collections::HashMap<u64, (u64, Vec<u8>)>), String> {
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);

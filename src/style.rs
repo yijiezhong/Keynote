@@ -4,6 +4,8 @@ use prost::Message;
 use crate::write;
 use crate::{schema, tsp, tss, tswp};
 
+// 三个变体大小差异大是因为各自承载不同 archive；本文件只在内部遍历用，不做高频复制。
+#[allow(clippy::large_enum_variant)]
 enum Style {
     Para(tswp::ParagraphStyleArchive),
     Char(tswp::CharacterStyleArchive),

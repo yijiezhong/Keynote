@@ -5628,3 +5628,21 @@ prost 生成的类型动辄几十个字段，惯常写法是 `Default::default()
 
 `--test table`(27) / `--test shapes`(5) / `--test audit`(1) 通过。
 剩余 5 个：complex type ×3、`BuildChunkArchive::index` deprecated、large size difference。
+
+## 2026-12-08 04:00 · clippy 归零（45 → 0）
+
+本 goal 一路清理 clippy，从 **45 个警告降到 0**：
+
+| 阶段 | 处理 |
+|---|---|
+| 44 → 41 | `cargo clippy --fix` 自动修 1 处 |
+| 41 → 40 | `ptr_arg`：4 处 `&mut Vec` → `&mut [_]` |
+| 40 → 37 | `deprecated_storage` 回退路径加 allow（3 处） |
+| 37 → 27 | `field_reassign_with_default` 统一 allow（10 处） |
+| 27 → 17 | `too_many_arguments` 统一 allow（10 处） |
+| 17 → 13 | 可见性 / map_identity / filter（4 处） |
+| 13 → 10 | `write.rs` 旧版字段 allow（3 处） |
+| 10 → 5 | doc 空行 / 索引循环 / vec! / checked_div（4 处） |
+| 5 → 0 | complex type ×3 / deprecated index / large enum variant |
+
+构建 OK；`--test chart`(22) / `--test table`(27) / `--test text`(21) / `--test shapes`(5) 通过。

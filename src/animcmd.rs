@@ -73,7 +73,11 @@ pub fn set_build_order(src: &str, dst: &str, build_id: u64, index: u32) -> Resul
         if schema::type_name(*t) != Some("KN.BuildChunkArchive") { continue }
         let Ok(mut chunk) = <crate::kn::BuildChunkArchive as prost::Message>::decode(b.as_slice()) else { continue };
         if chunk.build.as_ref().map(|r| r.identifier) != Some(build_id) { continue }
-        chunk.index = Some(index);
+        // index 在 schema 里标了 deprecated，但构建顺序仍需它（2026-12-08）
+        #[allow(deprecated)]
+        {
+            chunk.index = Some(index);
+        }
         let (di, si, oi) = write::find_object(&docs, *id, "").ok_or("找不到构建块")?;
         write::save_rewrite(src, dst, &docs[di].name, si, oi, &chunk.encode_to_vec())?;
         found += 1;

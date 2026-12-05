@@ -703,6 +703,7 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>) -> Result<usiz
         }
         None => None,
     };
+    #[allow(clippy::type_complexity)]
     let mut rows: Vec<(u64, String, Option<(f32, f32)>, Option<(f32, f32)>)> = Vec::new();
     for (id, (t, b)) in &map {
         let name = schema::type_name(*t).unwrap_or("");
