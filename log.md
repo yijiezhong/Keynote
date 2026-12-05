@@ -3923,3 +3923,14 @@ JSON 覆盖、测试串行化）**无回归**。
 
 `kn image … slide:1/image/3 angle=45` → 100dpi 导出：蓝色矩形**旋转成菱形（45°）**；
 check OK、Keynote 无 -609。图片几何四参数（x/y/w/h/angle）全部视觉验证通过。
+
+## 2026-12-05 17:00 · table-style text-color 复核：不渲染（C 项定论确认）
+
+**测试**：`kn table-style 对照-求和公式.key out.key object:7031029 text-color=#E63946` →
+写入成功、check OK；100dpi 导出**红色像素 0**（表格文字仍黑）。
+
+**结论**：与 C 项定论一致——单元格文字颜色两种路径都不可行（改原样式不渲染、复制+注册崩溃）。
+`table-style` 的 `text-color` 在 verification-status 标记 ❌。
+
+**顺带说明**：标准验证样本里的表格（ident=1222729）被图表遮挡，导出中不可见——
+不是 bug，是样本布局；表格相关验证改用 `对照-求和公式.key`（表格可见）。
