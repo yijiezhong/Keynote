@@ -2087,3 +2087,21 @@ kn chart-axis-opt <src> <dst> <ref> <value|category> k=v...
 - `MergeOwnerArchive { owner_id: cfuuid, formula_store: FormulaStoreArchive }`
 - 合并用**公式**描述（`merge_formula` 生成 `TSCE.FormulaArchive`），不是简单的范围标记
 - 这解释了为什么「合并后不能直接改单元格」——被合并的格子已从 Tile 删除
+
+## 2026-12-05 10:25 · merge-cells 实测通过
+
+```
+kn merge-cells 表格样本1.key out.key 7031029 1 1 2 2
+→ 文字串接："6\t7\n8\t9"（2×2 范围内容用 tab 换行拼接）
+→ 已写出
+→ check：引用完整性 OK
+→ tables：ident=7031029  5 行 × 4 列  「表格 1」
+```
+
+**行为**：
+1. 把 2×2 范围的文字串接成 `"6\t7\n8\t9"`（tab 分列、换行分行）写入左上角
+2. 删除其余 3 个单元格（保留槽位）
+3. 写 `MergeOwnerArchive` 的公式
+4. 表格尺寸不变（5×4）
+
+**结论**：`merge-cells` **可用且机制正确**（与反编译的 `_mergeOwner` 一致）。
