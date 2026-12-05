@@ -5569,3 +5569,17 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 加 `#[allow(deprecated)]` 并注明原因，消除 3 个警告。
 
 构建 OK；`--test outline`(3) / `--test text`(21) 通过。
+
+## 2026-12-08 03:00 · round 60 节点前检查（准备就绪）
+
+| 项 | 值 |
+|---|---|
+| 未推送提交 | 19 个 |
+| 工作区 | 干净 |
+| 版本 | 3.3.1 (20261204221420) |
+| 命令 | 159 条 |
+| **Keynote** | ⚠️ **app 缺失**（`Keynote Creator Studio` 占用 bundle id，渲染验证挂起） |
+| 测试 | 86 例通过（chart 22 / table 27 / text 21 / search 13 / outline 3） |
+| clippy | 40 → 37（本轮修 deprecated_storage 3 处） |
+
+下一轮（round 60）执行 `git push nas main`。
