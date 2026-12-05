@@ -2105,3 +2105,33 @@ kn merge-cells 表格样本1.key out.key 7031029 1 1 2 2
 4. 表格尺寸不变（5×4）
 
 **结论**：`merge-cells` **可用且机制正确**（与反编译的 `_mergeOwner` 一致）。
+
+## 2026-12-05 10:38 · 公式引擎的 AST 节点类型（TSCE，20+ 种）
+
+**`tsce::ast_node_array_archive::AstNodeType` 枚举**（`.key` 里所有公式的节点类型）：
+
+| 值 | 名称 | 含义 |
+|---|---|---|
+| 1-6 | `AdditionNode` / `SubtractionNode` / `MultiplicationNode` / `DivisionNode` / `PowerNode` / `ConcatenationNode` | 双目运算 |
+| 7-12 | `GreaterThanNode` / `GreaterThanOrEqualToNode` / `LessThanNode` / `LessThanOrEqualToNode` / `EqualToNode` / `NotEqualToNode` | **比较（条件高亮用这个）** |
+| 13-15 | `NegationNode` / `PlusSignNode` / `PercentNode` | 一元运算 |
+| 16 | `FunctionNode` | 函数调用（SUM/AVERAGE 等） |
+| 17-20 | `NumberNode` / `BooleanNode` / `StringNode` / `DateNode` | 字面量 |
+
+**与 `table-cond-rule` 的关系**：
+- 条件高亮的谓词就是一棵 **AST**（`TST.ConditionalStyleSetArchive` 的 `rules.rule[i].predicate.formula.ast_node_array`）
+- `table-cond-rule` 的实现（`src/tablecmd.rs::add_cond_rule`）**正是改 AST 节点**：
+  - 把 `NumberNode`（17）的 `ast_number_node_number` 改成阈值
+  - 把比较节点（7-12）改成目标运算符
+- **这解释了「为什么 table-cond-rule 能工作」**——它直接操作公式引擎的 AST
+
+**对 kn 的意义**：
+- `table-formula` 也是走 AST（`kn table-formula` 支持 `=SUM(...)` 等）
+- 若要支持更复杂的条件（如「单元格 > 平均值」），需要在 AST 里插入 `FunctionNode`（16）
+
+**同类结构**：
+| 类型 | 用途 |
+|---|---|
+| `TSCE.FormulaArchive` | 单个公式 |
+| `TSCE.AstNodeArrayArchive` | AST 节点数组（前序遍历） |
+| `TSCE.FormulaStoreArchive` | 公式存储（含索引） |
