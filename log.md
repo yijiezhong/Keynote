@@ -3691,3 +3691,22 @@ kn insert-chart … 2 700 200 600 300
 - agent-desktop `press option+return` 未能启动放映（Keynote 未激活成功），最终用 `osascript start slideshow of document` 完成验证（仅验证手段，非功能实现）
 
 **处理**：57M 大文件误入 git，已 `reset --soft` 重写未推送历史去掉并加入 `.gitignore`。
+
+## 2026-12-05 13:20 · goal round 4：命令健康检查 + help 补齐
+
+**1. 只读命令健康检查**（标准验证样本 × 23 条）：22/23 通过，唯一失败是我脚本里写错了命令名（`tables_json`），不是 bug。
+
+**2. help 与实现交叉检查**：
+```
+help 命令 151 / 实现命令 154
+help 有但代码没有（死命令）: 0  ✅
+代码有但 help 没列: dup-chart / dup-image / replace-text
+```
+- `dup-chart` / `dup-image` 已作为别名写在 dup-shape 行里（文档化充分），无需改
+- **`replace-text` 真正未文档化** → 已补进 help（`kn replace-text <src> <dst> <旧> <新> [--regex]`）
+
+**3. 写命令链式检查**（模拟用户连续编辑）：
+```
+text-style --color → para --align → columns 2 → tabs → dropcap on 3
+→ 5 条全部成功（新样式 1223288-1223292），最终 check 引用完整性 OK
+```
