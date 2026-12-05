@@ -2908,3 +2908,20 @@ kn set-text-style 标准验证样本.key out.key 1 body --color "#E63946" --size
 - `table-style` / `chart`：**`k=v` 对**（`text-color=#E63946`）
 
 **机制验证**：写入后生成**新段落样式**（1223288），与 `textstyle.rs` 的 f7+f46 机制一致。
+
+## 2026-12-05 21:00 · text-style 验证通过（与 set-text-style 的区别）
+
+```
+kn text-style 标准验证样本.key out.key slide:1/body --color "#0071E3"
+→ 第 1 页 body 文字样式已更新（新段落样式 ident=1223288）
+→ check：引用完整性 OK  ✅
+```
+
+**`text-style` vs `set-text-style`**：
+| 命令 | ref 格式 | 用途 |
+|---|---|---|
+| `set-text-style` | **页码**（`1`）+ `title|body` | 按页定位，改整段 |
+| `text-style` | **对象路径**（`slide:1/body`） | 按对象定位，支持更多属性（字体/下划线/高亮） |
+
+**两者都走同一个底层**（`textstyle.rs` 的 f7+f46 机制），生成新段落样式（1223288）。
+**参数格式**：都是**双横线 flag**（`--color`）。
