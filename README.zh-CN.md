@@ -25,6 +25,8 @@ Keynote 本体（新建文稿、新增页、插入图片，以及部分表格样
 ```bash
 ./bin/kn help
 ./bin/kn outline 你的文件.key
+./bin/kn search 你的文件.key 关键字        # 跨对象搜索（正文/备注/批注）
+./bin/kn export-text 你的文件.key          # 按页导出完整文字
 ./bin/kn set-text 输入.key 输出.key 1 title "新标题"
 ./bin/kn verify 输出.key
 ```
