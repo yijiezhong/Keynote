@@ -51,6 +51,21 @@
 
 ---
 
+### ④ `对照-求和公式.key`（P0，修 `table-formula … sum` 的 bug）
+
+| 项 | 内容 |
+|---|---|
+| **源文件** | `tests/samples/表格公式样本.key` |
+| **操作** | 打开 → 点一个空白单元格 → 输入 `=SUM(A1:B2)`（或选中范围后点工具栏「求和」）→ 回车 → 保存 |
+| **保存为** | `tests/samples/对照-求和公式.key` |
+| **能解决什么** | **确认了一个真 bug**：`kn table-formula … sum` 实际写的是 **MERGE 公式**（不是 SUM），因为缺 SUM 的 `function_index`。有这份样本就能读出真值并修好 |
+
+**为什么需要**：`sum_formula` 的实现是 `merge_formula` 的别名包装（`src/table.rs:647`），
+生成的是 `MERGE(范围)` 而不是 `SUM(范围)`。样本里没有真的 SUM 公式，
+`TSCalculationEngine` 又反编译不出来（纯 Swift），只能靠样本读 `function_index`。
+
+---
+
 ## 二、已经解决、不再需要的（历史记录）
 
 下面这些**曾经**在清单上，**现在已解决**，列出供参考：
