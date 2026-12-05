@@ -2295,3 +2295,25 @@ pub fn sum_formula(...) -> FormulaArchive {
 
 **当前状态**：**未修改代码**（改名会破坏现有调用；等有样本再修）。
 **已记录在**：本文件 + `docs/samples-request.zh-CN.md`（建议加第 4 份样本）
+
+## 2026-12-05 11:23 · 找 SUM 的 function_index：三条路都堵死（老实记录）
+
+**尝试 1：反编译 TSCalculationEngine**
+- 失败（之前已记录）：纯 Swift，Ghidra 找不到函数边界
+- 本轮补充：**TSCE 二进制只有 115K**（是动态库桩），实现不在这个文件里
+
+**尝试 2：`strings` 搜函数名**
+- `strings /Applications/Keynote.app/Contents/MacOS/Keynote`（57MB）
+- 搜 `SUM` / `AVERAGE` / `MERGE` **精确匹配都没有** → 函数名是动态构造的，不是静态字符串
+
+**尝试 3：扫描已有 `.key` 找含 SUM 公式的**
+- 扫了 200 个 `.key`（解压 + snappy 解压 + 搜 "SUM"）
+- **0 命中**——因为**公式是 AST 数字编码**（`function_index` 是 u32），根本不以文本形式存在
+- 我的搜索方法本身错了（搜文本找数字）
+
+**结论**：
+- **必须靠对照样本**（`对照-求和公式.key`）——Keynote 手工写 `=SUM(A1:B2)` 后，
+  它的 AST 里会有 SUM 的 `function_index`，读出来即可
+- **在没有样本前，不能瞎猜**（猜错会写出无效公式，比现在的 MERGE 更糟）
+
+**已记录在**：`docs/samples-request.zh-CN.md` 的 ④
