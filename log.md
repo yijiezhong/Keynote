@@ -6058,3 +6058,12 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 grep 出 kn 依赖的外部工具：open / osascript / pdfinfo / pdftoppm / python3 / sips / swiftc。
 其中 **pdfinfo 此前未检查**——已补（poppler 套件，`pdfinfo -v` 探测），文本与 JSON 两版同步。
+
+## 2026-12-08 13:30 · TST.DataStore 结构（22 字段）
+
+`rowHeaders` / `columnHeaders` / **`tiles`（TileStorage）** / `stringTable` / `styleTable` / `formula_table` /
+`nextRowStripID` / `nextColumnStripID` / **`rowTileTree`** / **`columnTileTree`**（RB 树）/ `format_table_pre_bnc` /
+`formulaErrorTable` / `merge_region_map` 等。
+
+kn 通过 tiles 读单元格文本与值（`table-cells` / `table-csv` / `table-text` 已 A 档）；
+公式表与错误表未暴露（`table-formula` 用自算结果替代）。
