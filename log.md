@@ -5718,3 +5718,12 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 
 用法核对覆盖：**12 个 key=value 类命令**已全部核对（shape/media/table/image/slide/chart/doc/build/object/para/text-style/transition），
 其中 7 个补全了漏项、5 个本来就完整。
+
+## 2026-12-08 05:50 · 渐变子结构（Angle / Transform）
+
+- `TSD.AngleGradientArchive`（1 字段：`gradientangle`）——kn 已用（`fill-gradient` 的角度参数）
+- `TSD.TransformGradientArchive`（3 字段：`start` / `end` / `baseNaturalSize`）——
+  **radial 渐变很可能需要它**（type=1 时用 start/end 定义圆心与半径）
+
+kn 的 `fill-gradient=…,radial` 目前只设了 `type=1`，**未写 transformgradient**，
+所以径向渐变渲染**待验证**（当前 Keynote 环境受阻，无法导出）。
