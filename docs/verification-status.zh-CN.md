@@ -1,7 +1,7 @@
 # kn 命令实机验证状态
 
 > 依据：`log.md` 与 `log-archive.md` 里的视觉验证记录（导出 PNG 目检）。
-> 最后更新：2026-12-06（第八轮：`fill-gradient` 修复并启用、`shape` 的 fill/几何/描边/虚线/透明度/阴影/reflection 全部 A 档验证；`table-style` 的 fill/header-fill/text-size/text-font、`chart label-color`/`title=off` 复核；测试 99 例全过）
+> 最后更新：2026-12-06（第九轮：`*-props` 系列（shape/image/object/table/slide/doc）+ `chart-styles`/`master` 全部支持 `--json` 纯 JSON；`chart style-font` 支持字体名；全量测试 25 个文件全过）
 
 ## 分三档
 
