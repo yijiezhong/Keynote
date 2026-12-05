@@ -6378,3 +6378,8 @@ Error: 路径应为纯数字索引（如 `0` 或 `0/1`），收到 `slide:1/shap
 ```
 
 合法路径 `0` 正常工作。全量测试全绿。
+
+## 2026-12-06 01:55 · 更新 anim 测试（path 改纯数字索引）
+
+`add_build_then_set_build_by_build_ident` 原本用 `slide:2/shape/2`——被新校验拦住后改为 `1`（第 2 个 drawable）
++ `effect=apple:appear`。`--test anim` 5/5 通过，全量测试恢复全绿。

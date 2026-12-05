@@ -79,9 +79,9 @@ fn add_build_then_set_build_by_build_ident() {
     let Some(deck) = deck() else { return };
     let dir = common::temp_dir("anim-add");
     let dst = dir.join("add.key");
-    // 第 2 页 shape/2 加一个构建动画
+    // 第 2 页第 2 个 drawable 加构建动画（path 必须是纯数字索引，2026-12-06 起校验）
     let (code, out, err) = common::run_kn(&[
-        "add-build", deck.to_str().unwrap(), dst.to_str().unwrap(), "2", "slide:2/shape/2", "apple:appear",
+        "add-build", deck.to_str().unwrap(), dst.to_str().unwrap(), "2", "1", "effect=apple:appear",
     ]);
     assert_eq!(code, 0, "add-build 失败：{err}\n{out}");
     let new_id: String = out
