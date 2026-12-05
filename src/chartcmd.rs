@@ -677,16 +677,20 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         if let Some((_, pb)) = map.get(&preset_id) {
             if let Ok(preset) = <tsch::ChartStylePreset as prost::Message>::decode(pb.as_slice()) {
                 if let Some(pref) = preset.paragraph_styles.get(*idx) {
-                    if let Some((sdi, ssi, ssoi)) = write::find_object(&docs, pref.identifier, "") {
-                        let sb = docs[sdi].segs[ssi].objs[ssoi].clone();
-                        if let Ok(mut msg) = crate::reflect::decode_bytes("TSWP.ParagraphStyleArchive", sb.as_slice()) {
-                            let rgb = crate::textcmd::rgb(hex)?;
-                            let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.r", &rgb.0.to_string());
-                            let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.g", &rgb.1.to_string());
-                            let _ = crate::reflect::set_path(&mut msg, "char_properties.font_color.b", &rgb.2.to_string());
-                            docs[sdi].segs[ssi].objs[ssoi] = prost::Message::encode_to_vec(&msg);
-                            label_changed = true;
+                    let rgb = crate::textcmd::rgb(hex)?;
+                    // 2026-12-05：与 legend-color 同一个坑——直接改原样式的 char_properties 不渲染。
+                    // 改用「新建段落样式（prost 构造 + f7/f46）+ sheet.styles.push + f5 映射 + preset 指向新样式」。
+                    if let Ok(new_id) = crate::textstyle::clone_with_color(&mut docs, pref.identifier, rgb, None) {
+                        if let Some((pdi, psi, psoi)) = write::find_object(&docs, preset_id, "") {
+                            let pb2 = docs[pdi].segs[psi].objs[psoi].clone();
+                            if let Ok(mut p2) = <tsch::ChartStylePreset as prost::Message>::decode(pb2.as_slice()) {
+                                if let Some(slot) = p2.paragraph_styles.get_mut(*idx) {
+                                    slot.identifier = new_id;
+                                    docs[pdi].segs[psi].objs[psoi] = prost::Message::encode_to_vec(&p2);
+                                }
+                            }
                         }
+                        label_changed = true;
                     }
                 }
             }

@@ -2042,3 +2042,23 @@ kn chart-axis-opt <src> <dst> <ref> <value|category> k=v...
 |---|---|
 | `saveChartSeriesStylePropertyChangeSetToArchive:` | 序列的**样式**属性（颜色等） |
 | `saveChartAxisNonStylePropertyChangeSetToArchive:` | 轴的 19 个非样式属性（已记录） |
+
+## 2026-12-05 12:01 · style-color 尝试「新建样式 + f5」仍未渲染（保留改动，不破坏数据）
+
+**尝试**：把 `style-color` 从「直接改 `ChartStylePreset.paragraph_styles[idx]` 的 char_properties」
+改成「`clone_with_color` 新建样式 + f5 映射 + preset 指向新样式」（照抄 legend-color 的成功做法）。
+
+**结果**：**仍 0 红色像素**（`style-color=#E63946` 写入成功，导出无红字）。
+
+**分析**：
+- `ChartStylePreset.paragraph_styles[idx]` 可能**不是标题样式**（索引含义待查）
+- 或者 chart 的标题文字样式**不在 preset 里**（在 `ChartNonStyleArchive` 的某个 GSSP 属性）
+
+**决策**：
+- **保留 clone 路径**（至少不破坏原样式，比直接改安全）
+- **标注为「未验证」**（verification-status 里保持 ❌）
+- **需要对照样本**：手工改图表标题颜色 → diff
+
+**类似问题**（同一类）：`chart … labels` / `style-size` / `series-direction` 都是「写入生效、渲染不生效」。
+**共同点**：它们都改 `ChartStylePreset` 或 `ChartNonStyleArchive`，而 Keynote 渲染时可能读**别的地方**
+（与 legend-color 的教训一致：改预设不渲染，改 GSSP 属性 + f5 映射才渲染）。
