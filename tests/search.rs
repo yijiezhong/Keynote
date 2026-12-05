@@ -103,3 +103,16 @@ fn search_count_only() {
     assert_eq!(code, 0);
     assert_eq!(out.trim(), "2");
 }
+
+/// 2026-12-05 新增：目录批量搜索（临时目录放 1 个文件，避免遍历全样本）。
+#[test]
+fn search_dir_finds_across_files() {
+    let dir = common::temp_dir("search-dir");
+    let src = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/标准验证样本.key");
+    if !src.exists() { return }
+    std::fs::copy(&src, dir.join("a.key")).unwrap();
+    let (code, out, err) = common::run_kn(&["search-dir", dir.to_str().unwrap(), "验证"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("共搜 1 个文件"), "{out}");
+    assert!(out.contains("==="), "{out}");
+}

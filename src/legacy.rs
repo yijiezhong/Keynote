@@ -410,6 +410,25 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
 }
 
 /// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 文件名 + 片段（支持 --json）。
+/// 批量搜索：遍历目录下所有 .key，逐个跑 search。
+pub fn search_dir(dir: &str, keyword: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let mut files: Vec<std::path::PathBuf> = std::fs::read_dir(dir)?
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| p.extension().map_or(false, |x| x == "key"))
+        .collect();
+    files.sort();
+    let mut total = 0usize;
+    for p in &files {
+        println!("=== {} ===", p.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
+        if search(p.to_str().unwrap_or_default(), keyword, false, None, false, None, false).is_ok() {
+            total += 1;
+        }
+    }
+    println!("共搜 {} 个文件", total);
+    Ok(())
+}
+
 pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_mode: bool, kind: Option<&str>, count_only: bool) -> Result<(), Box<dyn std::error::Error>> {
     if keyword.trim().is_empty() {
         return Err("关键字不能为空".into());
