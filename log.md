@@ -5817,3 +5817,10 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 `kn help` 的 `shape` 行补上：**「默认改共享样式，影响所有用它的形状；加 `--copy-style` 只改当前对象」**——
 这是本轮 reflection 抽查发现的行为（4 个形状一起出现倒影），写进帮助避免误解。
+
+## 2026-12-08 07:50 · image shadow 复验（A 档，补字段后确实渲染）
+
+`image … shadow=on shadow-offset=20` → 导出**蓝框图 + 右下黑色阴影**（offset 20 让阴影从图后露出）；
+图片右侧区域均值 238（纯白 255）——阴影清晰可见。
+
+**结论**：`image … shadow` 补 `angle`/`color`/`type` 后**渲染正常**（此前只写 `is_enabled` 时结构不完整）。
