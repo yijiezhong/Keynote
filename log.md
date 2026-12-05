@@ -6520,3 +6520,15 @@ TST.ConditionalStyleSetArchive   { ruleCount, rules_prepivot[], rules }
 | `cargo clippy --release` | 0 警告 |
 
 本周期（set-transition/add-build k=v、路径校验、冒烟脚本、check-all 修复）改动无回归。
+
+## 2026-12-06 04:05 · TSCE.CalculationEngineArchive 结构（17 字段）
+
+文档级**公式计算引擎**：`base_date_1904`（日期基准）/ `dependency_tracker`（依赖追踪）/
+`named_reference_manager`（命名引用）/ `excel_import_date_mode` / `saved_locale_identifier_for_4_2` /
+`document_random_seed` / `uuid_reference_map` / `document_timestamp` / …
+
+**意义**：`table-formula` 写入公式后由它负责计算；**日期基准**（1904 / 1900）决定日期序列号的解释。
+kn 暂不暴露这些字段（现有公式命令已能渲染）。
+
+**注**：`TSCE` 包共 **151 个类型**（`kn schema --list` 显示 `151 582 TSCE`），其中 AST 节点类型以枚举形式存在
+（`tsce::ast_node_array_archive::AstNodeType`），用于条件谓词与公式解析。
