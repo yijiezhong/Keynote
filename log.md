@@ -6762,3 +6762,10 @@ let kw = args.get(2).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
 ```
 
 验证：`kn text … --json` 现在正常 dump 结构（不再是 0 结果）。全量测试无 FAILED。
+
+## 2026-12-06 08:10 · outline 抽查（JSON 结构良好）
+
+- **文本**：`共 1 页` + `--- 第 1 页 ---` + `标题: 标准验证样本`
+- **JSON**：`[{"body":"这是一段…","page":1,"title":"标准验证样本"}]`
+
+**结论**：结构完整（page/title/body），可直接用于大纲生成或内容审核。
