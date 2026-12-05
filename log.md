@@ -5379,3 +5379,9 @@ kn 覆盖 `position`/`size`/`angle`（shape/媒体/图片/文本/表格的几何
 
 kn 覆盖：`text` 读写（set-text/get/export-text）、`table_char_style`/`table_para_style`（text-style）、`table_attachment`（图片/表格引用）；
 `table_para_starts`（段落起点）用于范围定位；`table_bookmark`/`table_smartfield` 未支持（少用）。
+
+## 2026-12-08 00:10 · TSS.StyleArchive 结构（5 字段）
+
+`name`（样式名）/ `style_identifier`（UUID）/ `parent`（父样式引用）/ `is_variation`（变体标记）/ `stylesheet`（样式表引用）。
+
+kn 已用：`parent`（新建样式）、`is_variation`（slide 的 variation）、`stylesheet`（注册）；`name` 在新建时可选设置。
