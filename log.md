@@ -4177,3 +4177,13 @@ stderr 提示「已导出 5 行 CSV」。
 
 **结论**：media 的 shadow/reflection **结构写入正确**（读回一致、check OK），**渲染未确认**（B 档）。
 视频对象的宿主裁切/尺寸语义与图片不同，深挖成本高于价值；用户场景优先用 `image … shadow`（已 A 档）。
+
+## 2026-12-05 22:45 · media shadow 确认：不渲染（B → 定论）
+
+**正确链**（上一轮误判的修正：`kn media` 因 `shadow-offset` 报错导致 mv3 未生成，读到了旧文件）：
+`set size.width=800` → `set size.height=450` → `set position=(100,100)` → `media shadow=on` → 导出。
+
+**结果**：视频正确缩小并移动（`kn set` 完全生效），但**边缘无阴影**（白底上无灰影）。
+
+**结论**：`MediaStyleArchive.media_properties.shadow` 对**视频对象不渲染**（`image` 用同一字段则生效）——
+媒体渲染器不应用 shadow。reflection 同理（未单独验证）。属性写入/读回都正确。
