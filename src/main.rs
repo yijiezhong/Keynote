@@ -307,7 +307,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("table-props") => {
             if args.len() < 3 { eprintln!("用法: kn table-props <deck.key> <ref>"); std::process::exit(2); }
-            tablecmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            tablecmd::props(&args[1], &args[2], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("chart") => {

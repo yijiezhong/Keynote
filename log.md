@@ -4984,3 +4984,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 
 `kn object-props <deck> <ref> --json` → `{"ref","type","ident","props":{locked,aspect_ratio_locked,accessibility_description,title_hidden,caption_hidden}}`；
 文本模式保持固定字段顺序。
+
+## 2026-12-06 17:55 · table-props 增加 --json
+
+`kn table-props <deck> <ref> --json` → `{"ref","type","ident","archive"}`（纯 JSON）；文本模式不变。

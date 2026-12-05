@@ -26,13 +26,20 @@ fn table_msg(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>, model: u64) -
 }
 
 /// `kn table-props`
-pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
+pub fn props(path: &str, ref_str: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let model = resolve_model(&map, ref_str)?;
     let (t, m) = reflect::decode_ident(&map, model)?;
+    let archive = reflect::message_to_json(&m, false);
+    if json {
+        println!("{}", serde_json::to_string_pretty(&serde_json::json!({
+            "ref": ref_str, "type": t, "ident": model, "archive": archive
+        })).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
     println!("表格模型 #{model}（{t}）");
-    println!("{}", serde_json::to_string_pretty(&reflect::message_to_json(&m, false)).map_err(|e| e.to_string())?);
+    println!("{}", serde_json::to_string_pretty(&archive).map_err(|e| e.to_string())?);
     Ok(())
 }
 
