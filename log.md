@@ -5325,3 +5325,8 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 | HANDOVER | 四·四十八 已写 |
 
 下一轮（round 20）执行 `git push nas main`。
+
+## 2026-12-07 22:50 · shape reflection 渲染验证（A 档）
+
+`reflection=0.5` → 导出**下方倒影**（黑矩形和蓝渐变都有）——反射渲染生效；
+Keynote 另存**未补字段**（`reflection` 结构已完整，只有 opacity）。
