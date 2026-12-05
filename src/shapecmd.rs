@@ -125,6 +125,17 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
         } else {
             value
         };
+        // shadow=on 时补 Keynote 必需的 angle/color/type：缺了它们 Keynote 渲染异常（2026-12-07 对照实测）
+        if key == "shadow" && value == "true" {
+            let sl = format!("{prefix}.shadow");
+            if !pairs.iter().any(|p| p.starts_with("shadow-angle=")) {
+                let _ = reflect::set_path(&mut style_msg, &format!("{sl}.angle"), "315");
+            }
+            if !pairs.iter().any(|p| p.starts_with("shadow-color=")) {
+                let _ = reflect::set_path(&mut style_msg, &format!("{sl}.color"), "#000000");
+            }
+            let _ = reflect::set_path(&mut style_msg, &format!("{sl}.type"), "0");
+        }
         if let Some(img_ref) = key.strip_prefix("fill-image=").or_else(|| Some(value).filter(|_| key == "fill-image")) {
             let spec = if key == "fill-image" { value } else { img_ref };
             let img_id = crate::object::resolve(&map, spec)?.ident;

@@ -5215,3 +5215,13 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 **修复**：inplace 分支保存 style 后**同时**保存 slide 对象。
 
 **验证**：`slide … page-number-x=900 page-number-y=520` → 读回 900.0 / 520.0；`--test slide` 通过。
+
+## 2026-12-07 19:50 · shadow 三字段补全（黑块根因找到并修复）
+
+**方法**：用 `kn shape … shadow=on` 生成种子 → Keynote 打开另存 → 对比发现 Keynote 补全了
+**`angle=315`**、**`color`（黑，`rgbspace=srgb`）**、**`type=TSDDropShadow`** 三个字段。
+
+**修复**：`shadow=on` 时自动补这三字段（除非用户显式传 `shadow-angle` / `shadow-color`）。
+
+**验证**：导出**黑矩形 + 右下淡阴影**——阴影渲染正常。
+**此前「形状变黑块」的根因就是缺这三个字段**（之前误判为「写入改坏 fill」）。
