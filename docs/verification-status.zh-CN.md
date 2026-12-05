@@ -92,6 +92,7 @@
 | `align` | ✅ 2026-12-05 验证：`align … center` 对齐 6 个对象、check OK；**对整页生效**（不是单个对象） |
 | `group` | ✅ 2026-12-05 验证：两形状成组（6→7 对象），子路径变 `group/N/M`、check OK |
 | `ungroup` | ✅ 2026-12-05 验证：拆组（7→6 对象）、check OK；**group↔ungroup 可逆** |
+| `kn image … x/y/w/h/angle` | ✅ **2026-12-05 视觉验证**：`x=50 y=50 w=300 h=200` 后 100dpi 导出，蓝色图片移到左上角并缩小（差异 247,874 像素）；check OK |
 | `image-props` | ✅ 2026-12-05 验证：读到 `data.identifier` 等完整 JSON |
 | `set-image` | ✅ 2026-12-05 验证：替换图片数据、同步 `naturalSize`/`originalSize`、check OK；**ref 用纯数字 data ident** |
 | `set-text-style` | ✅ 2026-12-05 验证：`--color/--size/--bold`（**双横线**），生成新段落样式、check OK |

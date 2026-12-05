@@ -3802,3 +3802,13 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 - Keynote 渲染需要 `adjustedImageData`（像素级生成）——确认维持「写入不渲染 + 警告」现状
 
 **当前已知限制只剩 1 条**：`image exposure/contrast`（需生成 adjustedImageData，成本高）。
+
+## 2026-12-05 14:50 · image 几何渲染验证 + 图片样式类型确认
+
+**验证**：`kn image 图片验证样本.key out.key slide:1/image/3 x=50 y=50 w=300 h=200`
+→ 100dpi 导出：蓝色图片移到左上角、缩小为 300x200（与原图差异 247,874 像素）；check OK。
+
+**顺带确认**：图片的 style 也是 **`TSD.MediaStyleArchive`**（1220815 "image-0-imageStyle"）——
+与媒体共用同一类型，所以：
+- `kn image … opacity` 和 `kn media … opacity` 都写 `media_properties.opacity`
+- 图片的调整参数（exposure/contrast）仍走 `imageAdjustments`（需 adjustedImageData 才渲染）
