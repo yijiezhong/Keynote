@@ -3369,3 +3369,14 @@ kn edit 标准验证样本.key out.key - "标准验证样本" "测试标题XYZ" 
 - `--resize` = 允许不等长替换（必须，否则报错）
 
 **今日已验证命令增至 72 条**。
+
+## 2026-12-05 12:02 · export-pdf 验证通过
+
+```
+kn export-pdf 标准验证样本.key /tmp/knv-test.pdf
+→ 已导出 /tmp/knv-test.pdf（29K）
+```
+
+**说明**：`export-pdf` 用于预览/验证（**用户的全局规则是幻灯片只交付 .key，不默认出 PDF**）。
+
+**今日已验证命令增至 73 条**。
