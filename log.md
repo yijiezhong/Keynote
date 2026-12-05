@@ -5117,3 +5117,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 | chart type | 已渲染验证 **22 种** |
 
 下一轮（round 180）执行 `git push nas main`。
+
+## 2026-12-06 22:30 · chart type=stacked-area3d 渲染验证（A 档）
+
+`chart … type=stacked-area3d` → 导出**3D 堆叠面积图**（透视/厚度 + 蓝/绿堆叠）——渲染生效（累计 23 种）。
