@@ -496,6 +496,15 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
                         rows.push((seg_id, kind.to_string(), short, snippet));
                     }
                 }
+                // 批注文本存在 TSD.CommentStorageArchive（不是 StorageArchive）
+                if let Ok(cs) = <crate::tsd::CommentStorageArchive as Message>::decode(obj.as_slice()) {
+                    let text = cs.text.clone().unwrap_or_default();
+                    if !text.is_empty() && hit(&text) {
+                        let snippet: String = text.chars().take(120).collect();
+                        let short = name.rsplit('/').next().unwrap_or(&name).to_string();
+                        rows.push((seg_id, "批注".to_string(), short, snippet));
+                    }
+                }
             }
         }
     }

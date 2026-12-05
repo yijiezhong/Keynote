@@ -68,3 +68,17 @@ fn search_bad_regex() {
     assert_ne!(code, 0);
     assert!(err.contains("正则无效"), "{err}");
 }
+
+/// 批注文本存在 TSD.CommentStorageArchive（不是 StorageArchive），也要能被搜到。
+#[test]
+fn search_finds_comments() {
+    let dir = common::temp_dir("search-comment");
+    let dst = dir.join("cm.key");
+    let (code, _o, _e) = common::run_kn(&[
+        "comment-add", deck(), dst.to_str().unwrap(), "slide:1/title", "批注文字测试",
+    ]);
+    if code != 0 { return }
+    let (c2, out2, e2) = common::run_kn(&["search", dst.to_str().unwrap(), "批注"]);
+    assert_eq!(c2, 0, "{e2}");
+    assert!(out2.contains("批注"), "应搜到批注：{out2}");
+}

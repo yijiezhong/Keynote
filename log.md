@@ -4043,3 +4043,14 @@ stderr 提示「已导出 5 行 CSV」。
 `kn search <deck> <模式> --regex` → 按正则匹配（如 `验证|样本`）；非法正则报错「正则无效」。
 
 **测试**：`--test search` 8/8（新增 `search_regex` / `search_bad_regex`）。
+
+## 2026-12-05 19:25 · search 支持批注文本
+
+**结构**：批注文本存在 `TSD.CommentStorageArchive.text`（Option<String>），不是 StorageArchive；
+`TSWP.CommentInfoArchive.comment_storage` 引用它。
+
+**实现**：search 遍历时同时解 `TSD.CommentStorageArchive`，匹配标「批注」。
+
+**验证**：`comment-add` 后搜索「批注」→ `1223288 批注 Slide-… "批注文字测试"`。
+
+**测试**：`--test search` 9/9（新增 `search_finds_comments`）。
