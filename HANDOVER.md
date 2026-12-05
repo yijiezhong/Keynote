@@ -961,6 +961,26 @@ ls -l target/release/kn   # 确认时间戳
 **顺带修复**：`kn list` 同名双语义（`kn list <deck>` 列出 zip 条目曾被「套用列表样式」分支拦死），
 按参数个数分派 + 2 个回归测试。
 
+#### 四·三十五、交接后 round 3-19：文本框样式、媒体透明度、JSON 覆盖（2026-12-05 下午）
+
+| 项 | 机制 | 验证 |
+|---|---|---|
+| **文本框样式**（insert-text + text-style） | 渲染入口是 shape 的 `ShapeStylePropertiesArchive.paragraph_style`（f11.f10）；改样式时同步改该引用 + `f11.f7/f46` 双写 | 红 **2,693 像素**、无 -609 |
+| **媒体透明度** | `MovieArchive.style`（f19）→ `MediaStyleArchive.media_properties.opacity` | 亮度 **183.7 vs 113.8** |
+| **媒体自动播放** | 放映实测 `autoplay=on` | 连续帧差异 **43 万像素** |
+| **image shadow/reflection** | 改为**原地改**原样式（复制样式会让图片消失） | 红阴影 + 倒影 **33,662 像素** |
+| **image border** | stroke 的 **`f6.f1=1`**（与 shape 同一教训） | 红边框 **16,466 像素** |
+| **image 几何** | x/y/w/h 视觉验证 | 差异 247,874 像素 |
+| **JSON 覆盖** | `list` / `layouts` / `styles` 补 `--json` | 测试通过 |
+| **测试稳定性** | inserttext 加 `Mutex` 串行化（并行干扰 Keynote） | 2/2 连续两次 |
+
+**已知限制（更新后）**：只剩 `image exposure/contrast`（需生成 `adjustedImageData`，成本高、维持警告）。
+
+**踩坑记录**：
+1. `find_object`（取第一个 seg）与 `ident_map`（取最后一个）对同一 ident 可能指向不同对象——B 项与文本框样式都踩过，统一用 `locate_like_map`
+2. 导出多文档场景仍不可靠（按文件名/索引定位都失败）——正确流程：先关闭其他文档再导出
+3. image 样式原地改的副作用：共享同一 `MediaStyleArchive` 的多图会互相影响
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
