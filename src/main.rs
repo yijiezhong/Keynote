@@ -110,7 +110,7 @@ fn usage() {
   kn object-props <deck.key> <ref> [--json]  查看对象通用属性
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
   kn export-png <src.key> <out-dir> [dpi] [--pages N-M]   导出 PNG（可只导出指定页）
-  kn doctor                                  环境自检（Keynote/pdftoppm/descriptor）
+  kn doctor [--json]                         环境自检（Keynote/pdftoppm/Pillow/swiftc/descriptor）
   kn limits [--json]             列出已知限制（--json 机器可读）
   kn version                                 显示版本
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
@@ -662,11 +662,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("doctor") => {
-            println!("kn {}", env!("CARGO_PKG_VERSION"));
+            let json_mode = args.iter().any(|a| a == "--json");
             let keynotes = [
                 "/Applications/Keynote Creator Studio.app",
                 "/Applications/Keynote.app",
             ];
+            let kn_path = keynotes.iter().find(|k| std::path::Path::new(**k).exists()).map(|k| k.to_string());
+            let pdftoppm_ok = std::process::Command::new("pdftoppm").arg("-v").output().map(|o| o.status.success()).unwrap_or(false);
+            let pillow_ok = std::process::Command::new("python3").args(["-c", "import PIL"]).output().map(|o| o.status.success()).unwrap_or(false);
+            let swift_ok = std::process::Command::new("swiftc").arg("--version").output().map(|o| o.status.success()).unwrap_or(false);
+            let desc_types = reflect::pool().all_messages().count();
+            if json_mode {
+                let out = serde_json::json!({
+                    "version": env!("CARGO_PKG_VERSION"),
+                    "keynote_app": kn_path,
+                    "pdftoppm": pdftoppm_ok,
+                    "pillow": pillow_ok,
+                    "swiftc": swift_ok,
+                    "descriptor_types": desc_types,
+                });
+                println!("{}", serde_json::to_string_pretty(&out)?);
+                return Ok(());
+            }
+            println!("kn {}", env!("CARGO_PKG_VERSION"));
             for k in keynotes {
                 println!("  Keynote：{} {}", if std::path::Path::new(k).exists() { "✅" } else { "❌" }, k);
             }

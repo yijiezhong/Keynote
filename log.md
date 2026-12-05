@@ -6035,3 +6035,9 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 | 新增 | `chart style-font`（partial，参数是样式池索引不是字体名） |
 
 现在 `kn limits --json` 共 **12 条**，与 verification-status 的主要限制一致。
+
+## 2026-12-08 12:50 · kn doctor 加 --json
+
+`kn doctor --json` 输出环境自检的机器可读结果：
+`{"version","keynote_app","pdftoppm","pillow","swiftc","descriptor_types"}`。
+与 `kn limits --json` 一致，方便自动化前置检查（当前 keynote_app 指向 Keynote Creator Studio）。
