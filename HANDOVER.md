@@ -289,10 +289,12 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
    `text-style … slide:1/title --color "#E63946"` 后标题整行变红（10,589 像素）。
    旧结论是 2026-12-04 的过时记录（f7+f46 修复后未重测 title 路径）
 3. `image` 的 exposure/contrast 写入 `f14.f1` 但不渲染（需额外生成调整后图像数据）
-4. **`insert-text` 的文本框改样式会坏文件**（累计 9 轮）：`text-style` 写在它上面后
-   kn 能读（check/verify 过）但 **Keynote 打不开（-609）**。
-   根因线索：`style_para` 应建段落样式，产物却是 `CharacterStyleArchive`（矛盾未解）。
-   绕法：文本框颜色在 Keynote 里手工设；`text-style` 对 body 完全正常
+4. `insert-text` 的文本框改样式：**-609 已修（2026-12-05 复核）**——`style_text` 的 else 分支
+   补建最小段落样式（不设名字、is_variation、char_properties 只放改动属性）+ `f11.f46` 颜色块副本，
+   Keynote 可正常打开、check 引用完整性 OK。
+   但**颜色/字号渲染仍不生效**（文本框的样式路径与 body 不同：body 改 storage 段落样式生效，
+   文本框可能要走 shape 的 ShapeStyleArchive）。绕法：文本框样式在 Keynote 里手工设；
+   `text-style` 对 body/title 完全正常
 
 **新增验证**
 - 页操作：`del-slide`（123→122）、`dup-slide`（1→2）、`skip`（跳过标记）、

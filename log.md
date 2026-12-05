@@ -3710,3 +3710,21 @@ help 有但代码没有（死命令）: 0  ✅
 text-style --color → para --align → columns 2 → tabs → dropcap on 3
 → 5 条全部成功（新样式 1223288-1223292），最终 check 引用完整性 OK
 ```
+
+## 2026-12-05 13:35 · insert-text 的 -609 复核：结构已修，渲染仍不生效
+
+**复现**：`kn insert-text` 生成文本框 → `kn text-style … slide:1/shape/6 --color "#E63946" --size 40`
+→ `check` OK → **Keynote 正常打开（无 -609）**。
+
+**说明 -609 已在之前的 else 分支修复**（补建段落样式）。
+
+**本轮改进**：把 else 分支从「所有属性塞进 char_properties」改为与 `textstyle::apply`（body 生效路径）一致：
+- 不设名字、`is_variation=true`
+- `char_properties` 只放改动属性
+- `f11.f46` 补一份与 f7 相同的颜色块（节点级）
+
+**结果**：结构仍 OK、无 -609；但**导出验证颜色/字号仍不生效**（「测试文字」仍为黑色默认字号）。
+推测原因：文本框的样式路径与 body 不同（body 改 storage 的 table_para_style 生效，文本框可能需要
+改 shape 的 ShapeStyleArchive），需进一步逆向。
+
+**测试**：`--test text` 19/19、`--test inserttext` 通过。

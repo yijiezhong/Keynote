@@ -521,33 +521,49 @@ pub fn style_text(
             }
         }
     } else {
-        // 没有段落样式：补建一个（把字号/字体/颜色写进 char_properties），
-        // 让 shape 的 style 指向它而不是字符样式（-609 修复）
+        // 没有段落样式：补建「最小改动」段落样式（-609 修复 + 渲染修复）。
+        // 2026-12-05 从 textstyle::apply（body 生效路径）移植：
+        //   ① 不设名字、is_variation=true
+        //   ② char_properties 只放改动属性（塞入合并后的全部属性 Keynote 拒绝渲染）
+        //   ③ f11.f46 补一份与 f7 相同的颜色块（对照样本实测：缺了不认）
         let pid = max_ident(&docs) + 2;
-        let mut pstyle = tswp::ParagraphStyleArchive::default();
-        pstyle.super_ = tss::StyleArchive {
-            name: Some(format!("kn 形状段落 {pid}")),
-            ..Default::default()
-        };
-        let mut cp = tswp::CharacterStylePropertiesArchive::default();
-        cp.font_size = opts.size;
-        cp.bold = opts.bold;
-        cp.italic = opts.italic;
-        if let Some(f) = &opts.font {
-            cp.font_name = Some(f.clone());
+        let mut sup = tss::StyleArchive::default();
+        sup.is_variation = Some(true);
+        sup.stylesheet = stylesheet.map(|id| tsp::Reference { identifier: id, ..Default::default() });
+        let mut pstyle = tswp::ParagraphStyleArchive { super_: sup, override_count: Some(1), ..Default::default() };
+        let mut cp_min = tswp::CharacterStylePropertiesArchive::default();
+        if let Some((r, g, b)) = opts.color { cp_min.font_color = Some(color_of((r, g, b))); }
+        if let Some(v) = opts.size { cp_min.font_size = Some(v); }
+        if let Some(v) = opts.bold { cp_min.bold = Some(v); }
+        if let Some(v) = opts.italic { cp_min.italic = Some(v); }
+        pstyle.char_properties = Some(cp_min);
+        let mut ps_blob = pstyle.encode_to_vec();
+        if let Some((r0, g0, b0)) = opts.color {
+            if let Ok(mut nodes) = crate::iwa::pb_parse_nodes(&ps_blob) {
+                for n in nodes.iter_mut() {
+                    if n.field != 11 { continue }
+                    let crate::iwa::NodeValue::Bytes(v) = &n.value else { continue };
+                    let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
+                    if sub.iter().any(|x| x.field == 46) { break }
+                    let color_block = vec![
+                        crate::iwa::Node { field: 1, value: crate::iwa::NodeValue::Varint(1) },
+                        crate::iwa::Node { field: 3, value: crate::iwa::NodeValue::F32(r0.to_le_bytes()) },
+                        crate::iwa::Node { field: 4, value: crate::iwa::NodeValue::F32(g0.to_le_bytes()) },
+                        crate::iwa::Node { field: 5, value: crate::iwa::NodeValue::F32(b0.to_le_bytes()) },
+                        crate::iwa::Node { field: 6, value: crate::iwa::NodeValue::F32(1.0f32.to_le_bytes()) },
+                        crate::iwa::Node { field: 12, value: crate::iwa::NodeValue::Varint(1) },
+                        crate::iwa::Node { field: 13, value: crate::iwa::NodeValue::F32(1.0f32.to_le_bytes()) },
+                    ];
+                    let f46 = vec![crate::iwa::Node { field: 1, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) }];
+                    sub.push(crate::iwa::Node { field: 46, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&f46)) });
+                    n.value = crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+                    break;
+                }
+                ps_blob = crate::iwa::pb_serialize_nodes(&nodes);
+            }
         }
-        if let Some((r, g, b)) = opts.color {
-            cp.font_color = Some(tsp::Color {
-                model: 0,
-                r: Some(r),
-                g: Some(g),
-                b: Some(b),
-                ..Default::default()
-            });
-        }
-        pstyle.char_properties = Some(cp);
         if let Some(tid) = schema::type_id("TSWP.ParagraphStyleArchive") {
-            append_object(&mut docs, di, tid, pstyle.encode_to_vec(), pid, None);
+            append_object(&mut docs, di, tid, ps_blob, pid, None);
             let tbl2 = st.table_para_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
             tbl2.entries.push(tswp::object_attribute_table::ObjectAttribute {
                 character_index: 0,
