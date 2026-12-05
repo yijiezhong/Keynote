@@ -5828,3 +5828,11 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 ## 2026-12-08 08:00 · table-style fill 复验（A 档）
 
 `table-style … fill=#E63946` → 导出**红色表格**（红色像素 **1,845,606**）——表格填充渲染生效，A 档结论成立。
+
+## 2026-12-08 08:10 · text-style --size 抽查（标题视觉未变大，待查）
+
+`text-style … slide:1/title --size 120` → 「新段落样式 ident=1223288」写入成功，但导出**标题字号看起来与默认相近**。
+
+**可能**：标题是**占位符**（`kKindTitlePlaceholder`），改它的段落样式不一定影响渲染；或 Keynote 侧有缓存。
+
+**待查**（不影响正文 `text-style` 的既有 A 档结论；正文的 size 之前验证过）。
