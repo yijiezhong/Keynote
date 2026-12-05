@@ -5172,3 +5172,9 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 `table_name_enabled` 等。
 
 kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单元格样式（table-style）。
+
+## 2026-12-07 00:10 · 表格命令覆盖核对
+
+`kn table`（结构/表头表尾/行高列宽/交替行色）、`table-style`（样式/填充）、`table-sort`、`table-format`、
+`table-cell(s)`、`table-text`、`table-csv`、`table-import`、`table-formula(s)`、`table-deps`——
+**表格 85 字段的主要可写项全覆盖**（行高列宽/表头/冻结/隐藏/样式/公式/CSV 双向）。
