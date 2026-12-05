@@ -5182,3 +5182,8 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 ## 2026-12-07 00:20 · 全部测试通过（30 个测试文件，0 失败）
 
 `cargo test --release` 全量跑：全部 `ok`，0 失败（含 chart 22 / table 27 / text 21 / search 13 等）。
+
+## 2026-12-07 00:30 · 表格冻结行列支持确认
+
+`kn table … header-rows-frozen/header-cols-frozen` 已支持（写 `TST.TableModelArchive.header_rows_frozen/header_columns_frozen`）——
+表格 85 字段的冻结项**已覆盖**（此前日志的「主要可写项全覆盖」成立）。
