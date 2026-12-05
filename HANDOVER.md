@@ -677,6 +677,28 @@ kn append-note … 1 "内容依据：…
 2. 表格条件高亮：需要一份「Keynote 手工设条件高亮」的表格样本
 3. set-link：逐层打印 `f1` 结构，精确定位 hyperlink_url 的层数
 
+#### 四·二十七、round 271-280：set-link 与 legend-color 双双修好
+
+**一、A 项：set-link 读写不一致（已修）**
+- 根因：`set-link` 写 `DrawableArchive.f1.f4`，`links` 只读 `HyperlinkFieldArchive`
+- 修法：`links` 加路径 2（按对象类型算 depth，走 depth 层 f1 后读 f4）
+- 验证：`set-link` 写的链接现在 `links` 能读出（1 个），无链接样本不误报
+
+**二、D 项：legend-color 修好（618 像素）**
+
+**四个叠加的根因**：
+1. **图例本来是隐藏的**（`ChartNonStyleArchive` 没 f20）——0 像素不是 bug，是没图例
+2. 新样式必须 **prost 从零构造**（照抄 `textstyle::apply`），不能复制原样式再节点级改
+3. 样式表要加 **`sheet.styles.push(new_id)`**（之前漏了）
+4. legend 用**独立的新样式**（与段落样式那个不同）
+
+**验证**：`legend=on legend-color="#E63946"` → **618 红色像素**
+
+**三、C/B 项暂缓**
+- C（单元格字色）：机制是 4 层 block 回调，投入产出比低
+- B（chart title 文字）：Keynote 的 sdef 没有 chart title 属性，需要对照样本
+- E（条件高亮）：需要对照样本
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
