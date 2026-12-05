@@ -4909,3 +4909,7 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 
 `chart … labels=off` → 导出柱状图**无数据标签**（17/55/26/43/53/70/96/58 全部消失），
 与既有记录（系列级 `ChartSeriesNonStyleArchive.f10000.f39` 开关）一致。
+
+## 2026-12-06 15:20 · chart legend=on 复核（图例出现）
+
+`chart … legend=on` → 导出柱状图**顶部出现图例**（区域 1 蓝色块 / 区域 2 绿色块），与既有记录一致。
