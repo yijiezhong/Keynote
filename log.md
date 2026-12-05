@@ -5074,3 +5074,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 20:55 · chart type=pie3d 渲染验证（A 档）
 
 `chart … type=pie3d` → 导出**3D 饼图**（带厚度/阴影）——渲染生效（累计 15 种）。
+
+## 2026-12-06 21:05 · chart type=line3d 渲染验证（A 档）
+
+`chart … type=line3d` → 导出**3D 折线图**（带厚度/阴影/透视）——渲染生效（累计 16 种）。
