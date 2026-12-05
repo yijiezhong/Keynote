@@ -4575,3 +4575,13 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **修复**：文本以 `--` 开头时报用法错误，提示「文本是位置参数；如确实要以 -- 开头，前置一个空格」。
 
 **测试**：`--test text` 新增 `set_text_rejects_flag_form`。
+
+## 2026-12-06 07:15 · 修复 append-note / comment-add 的同类静默写坏
+
+**bug**：`append-note … --force` / `comment-add … --force` 把 `--force` 当文本写入（备注/批注内容变成 "--force"）。
+
+**修复**：文本以 `--` 开头时报用法错误（与 set-text/set-transition 统一）。
+
+**累计**：同类 bug 已修 **4 处**（set-transition / set-text / append-note / comment-add）。
+
+**测试**：`--test flagtext` 2/2。

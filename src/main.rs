@@ -540,6 +540,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("comment-add") => {
             if args.len() < 5 { eprintln!("用法: kn comment-add <src> <dst> <ref> <文本>"); std::process::exit(2); }
+            if args[4].starts_with("--") {
+                eprintln!("用法: kn comment-add <src> <dst> <ref> <文本>（文本是位置参数，不能以 -- 开头）");
+                std::process::exit(2);
+            }
             annotcmd::comment_add(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
             println!("已写出 {}（批注已新建）", args[2]);
             Ok(())
@@ -1750,6 +1754,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(2);
             }
             let page: usize = args[3].parse().map_err(|_| "页码不是整数")?;
+            if args[4].starts_with("--") {
+                eprintln!("用法: kn set-note <src> <dst> <页码> <文本>（文本是位置参数，不能以 -- 开头）");
+                std::process::exit(2);
+            }
             let append = matches!(args[0].as_str(), "append-note" | "note");
             write::set_note_text(&args[1], &args[2], page, &args[4], append)
                 .map_err(|e| e.to_string())?;
