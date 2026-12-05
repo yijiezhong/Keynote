@@ -4634,3 +4634,13 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 `slideNumberPlaceholderGeometry` 等。
 
 **Keynote 环境**：仍无窗口（0.1%）。
+
+## 2026-12-06 08:05 · DocumentArchive/PlaceholderArchive 结构 + Keynote 状态更正
+
+**`KN.DocumentArchive`**（3 字段）：`show`（ShowArchive 引用）/ `super`（TSA.DocumentArchive）/ `tables_custom_format_list`。
+
+**`KN.PlaceholderArchive`**（2 字段）：`super`（TSWP.ShapeInfoArchive）/ `kind`
+（`kKindPlaceholder=0` / `SlideNumberPlaceholder=1` / `TitlePlaceholder=2` / `BodyPlaceholder=3` / `ObjectPlaceholder=4`）。
+
+**状态更正**：截图上部白色 52.8% 是 **Edge 浏览器窗口**（DeepSeek 聊天页），**不是 Keynote**——
+Keynote 仍无窗口，环境故障持续；`export-png` 报「打开后没有文档（等待 60 秒）」。
