@@ -3219,3 +3219,41 @@ kn del-shape 标准验证样本.key out.key 1 slide:1/shape/1
 1. **编译必须用完整 PATH**（`export PATH="$HOME/.cargo/bin:$PATH"`）
 2. **验证编译要看二进制时间戳**，不能只看 grep
 3. **验证代码改动要看二进制行为**，不能只信「测试通过」（测试可能跑旧二进制）
+
+## 2026-12-05 10:42 · cargo 坑的影响评估（测试确认之前的改动确实生效）
+
+**用最新编译的二进制重跑核心测试**：
+| 测试 | 结果 |
+|---|---|
+| chart | ✅ 16 通过 |
+| legendcolor | ✅ 2 通过 |
+| stroke | ✅ 2 通过 |
+| link | ✅ 2 通过 |
+
+**结论**：
+- **之前的改动（legend-color/stroke/link 等）确实生效了**——测试用新二进制也通过
+- **说明 `cargo` 大部分时候可用**（可能某些 shell 的 PATH 有 cargo，某些没有）
+- **但 `del-shape` 的 bug 修复**因为 PATH 问题**之前没编译进去**，现在修好了
+
+**今后的硬性要求**：
+1. **每次编译都用 `export PATH="$HOME/.cargo/bin:$PATH"`**
+2. **编译后看 `ls -l target/release/kn` 的时间戳**（确认真的更新了）
+3. **验证行为用最新二进制**（`./bin/kn` 或 `./target/release/kn`）
+
+## 2026-12-05 10:50 · title-text 现在真的生效了（cargo 坑的连带影响）
+
+**验证**（用最新编译的二进制）：
+```
+kn chart 图表标签样本.key out.key chart:2655295 title-text="销售数据"
+→ 已写出，check：引用完整性 OK  ✅
+```
+**说明**：之前 `title-text` 的代码**因 cargo PATH 问题没编译进去**，现在生效了。
+
+**同时补了参数提示**（`src/main.rs:308`）：
+```
+用法: kn chart <src> <dst> <ref> key=value...（type/series-direction/title/title-text/labels/.../style-color）
+```
+加上了 `title-text` 和 `style-color`（之前漏了）。
+
+**注意**：`chart` 命令**不在 `kn help` 列表里**（help 只列 insert-chart/del-chart/set-chart），
+它的参数提示在**参数不足时**才打印。
