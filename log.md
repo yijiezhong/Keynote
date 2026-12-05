@@ -5334,3 +5334,11 @@ Keynote 另存**未补字段**（`reflection` 结构已完整，只有 opacity�
 ## 2026-12-07 23:00 · media reflection 渲染验证（A 档）
 
 `media … reflection=0.5`（缩小视频 800×450）→ 导出**下方倒影**（视频的反射）——**视频层支持 reflection**（与 shadow 不同！）。
+
+## 2026-12-07 23:10 · TSD.MovieArchive 结构（30 字段）
+
+`TSD.MovieArchive` 30 字段：super（DrawableArchive）/ 影片数据引用 / `startTime`/`endTime`/`posterTime` /
+`loopOptionAsInteger` / `volume` / `autoPlay` / `audioOnly` / `posterImageData` / `playableState` / `flags` / `movieData` 等。
+
+kn 已覆盖**主要用户可调项**：start-time/end-time/poster-time/volume/autoplay/plays-across-slides/audio-only/loop/opacity/shadow/reflection；
+`playableState`/`flags` 是内部状态，不建议写。
