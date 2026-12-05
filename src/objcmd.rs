@@ -51,15 +51,26 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     Ok(())
 }
 
-pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
+pub fn props(path: &str, ref_str: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
     let (type_name, msg) = reflect::decode_ident(&map, ident)?;
     let prefix = drawable_prefix(&type_name)?;
-    println!("{ref_str}（{type_name}）");
+    let mut out = serde_json::Map::new();
     for key in ["locked", "aspect_ratio_locked", "accessibility_description", "title_hidden", "caption_hidden"] {
         let v = reflect::get_path(&msg, &format!("{prefix}.{key}")).unwrap_or(serde_json::Value::Null);
+        out.insert(key.to_string(), v);
+    }
+    if json {
+        println!("{}", serde_json::to_string_pretty(&serde_json::json!({
+            "ref": ref_str, "type": type_name, "ident": ident, "props": out
+        })).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
+    println!("{ref_str}（{type_name}）");
+    for key in ["locked", "aspect_ratio_locked", "accessibility_description", "title_hidden", "caption_hidden"] {
+        let v = out.get(key).cloned().unwrap_or(serde_json::Value::Null);
         println!("  {key} = {v}");
     }
     Ok(())

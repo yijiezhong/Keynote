@@ -107,7 +107,7 @@ fn usage() {
   kn align    <src> <dst> <slide:N> <边> [--kind K] 多对象对齐（谨慎：对整页生效）
   kn shape-boolean <src> <dst> <ref1> <ref2> <op> 形状布尔（union/intersect/subtract）
   kn zorder   <src> <dst> <ref> <front|back> 调整对象层级
-  kn object-props <deck.key> <ref>          查看对象通用属性
+  kn object-props <deck.key> <ref> [--json]  查看对象通用属性
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
   kn export-png <src.key> <out-dir> [dpi] [--pages N-M]   导出 PNG（可只导出指定页）
   kn doctor                                  环境自检（Keynote/pdftoppm/descriptor）
@@ -494,7 +494,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("object-props") => {
             if args.len() < 3 { eprintln!("用法: kn object-props <deck.key> <ref>"); std::process::exit(2); }
-            objcmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            objcmd::props(&args[1], &args[2], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("tabs") => {

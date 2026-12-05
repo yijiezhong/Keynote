@@ -4979,3 +4979,8 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 
 chart 22 / table 27 / text 21 / search 13 / shapes 8（3 ignored）/ jsonout 6 / image 5 /
 master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **120 例全过**（exit 0）。
+
+## 2026-12-06 17:45 · object-props 增加 --json
+
+`kn object-props <deck> <ref> --json` → `{"ref","type","ident","props":{locked,aspect_ratio_locked,accessibility_description,title_hidden,caption_hidden}}`；
+文本模式保持固定字段顺序。
