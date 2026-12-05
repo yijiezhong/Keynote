@@ -2813,3 +2813,19 @@ f11.f2 = {
 - `log.md` 2776 行（167 条 12-05 记录，含误判案例标注）
 - `log-archive.md` 6922 行（12-04 及之前）
 - 11 份对照样本（含新收的 4 份）
+
+## 2026-12-05 10:36 · zorder 验证通过
+
+```
+kn zorder 标准验证样本.key out.key slide:1/shape/1 front
+→ 已写出（第 1 页对象层级已调整）
+→ check：引用完整性 OK  ✅
+```
+
+**实现**（`src/objcmd.rs:128`）：
+1. 取 `KN.SlideArchive.owned_drawables` 列表
+2. 把目标对象从列表移除
+3. `front` → `push`（末尾 = 最前）、`back` → `insert(0)`（开头 = 最后）
+
+**机制确认**：**z 序 = `owned_drawables` 数组顺序**（末尾最前）。
+**已验证**：写入成功、check 通过。
