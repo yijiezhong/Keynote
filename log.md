@@ -3512,3 +3512,26 @@ kn set-style 标准验证样本.key out.key 1220800 "font_size=20"
 | **合计** | **42** | **全过** |
 
 **用完整 PATH 编译**（`export PATH="$HOME/.cargo/bin:$PATH"`），确认今天的改动（`del-shape` 修复等）没有破坏现有功能。
+
+## 2026-12-05 11:05 · 交接接手第一项：修 `kn list` 同名冲突（列 zip 条目曾被拦死）
+
+**现象**：`kn list <deck.key>` 退出码 2，被「套用列表样式」分支拦截；`help` 里并列两条 list 说明，
+但「列出 zip 条目」实际不可用；编译还有 `unreachable_pattern` 警告（1018 行的旧分支永远走不到）。
+
+**修复**（`src/main.rs`）：
+- `Some("list")` 分支按参数个数分派：2 个参数 → `legacy::list`（列 zip 条目）；
+  5 个参数 → `textcmd::set_list`（套用列表样式）；3~4 个 → 同时打印两条用法。
+- 删除永远走不到的旧分支，警告消失。
+
+**验证**：
+| 命令 | 结果 |
+|---|---|
+| `kn list 标准验证样本.key` | `entries 85`，退出码 0 |
+| `kn list a b` | 两条用法提示，退出码 2 |
+| `kn list … slide:1/body 1220762` | 新段落样式 1223288，`check` 引用完整性 OK |
+
+**回归测试**：`tests/text.rs` 新增 `list_zip_entries` / `list_usage_hint_covers_both_semantics`；
+`--test text` **19 例全过**（原 17 + 新增 2）。
+
+**交接检查**（本轮）：`cargo build --release` 用完整 PATH，二进制时间戳更新（10:33 → 11:00）；
+冒烟 `outline` / `check` / `doctor` 全过；定向测试 chart 16 / table 17 / link 2 全过（交接文档 P0）。

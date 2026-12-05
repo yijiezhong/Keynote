@@ -114,6 +114,25 @@ fn apply_list_style() {
     assert_eq!(code, 0, "check 失败：{err}");
 }
 
+/// `kn list <deck>` 的另一种语义：列出 zip 条目。
+/// 回归：曾被同名「套用列表样式」分支拦死（退出码 2）。
+#[test]
+fn list_zip_entries() {
+    let Some(k) = deck() else { return };
+    let (code, out, err) = common::run_kn(&["list", k.to_str().unwrap()]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("entries\t"), "应输出 entries 计数：{out}");
+}
+
+/// 参数不完整（3~4 个）时，两条用法都要提示出来。
+#[test]
+fn list_usage_hint_covers_both_semantics() {
+    let (code, _o, err) = common::run_kn(&["list", "a", "b"]);
+    assert_eq!(code, 2, "{err}");
+    assert!(err.contains("列出 zip 条目"), "缺列条目用法：{err}");
+    assert!(err.contains("套用列表样式"), "缺套样式用法：{err}");
+}
+
 #[test]
 fn set_tab_stops() {
     let Some(k) = deck() else { return };

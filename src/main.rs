@@ -438,7 +438,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("list") => {
-            if args.len() < 5 { eprintln!("用法: kn list <src> <dst> <ref> <列表样式ident>（用 kn styles 查）"); std::process::exit(2); }
+            // 同名双语义（help 里并列两条说明）：
+            //   kn list <deck.key>                    列出 zip 条目（legacy）
+            //   kn list <src> <dst> <ref> <列表样式ident> 套用列表样式
+            // 按参数个数分派，避免「列条目」被「套样式」分支拦死。
+            if args.len() == 2 {
+                return legacy::list(&args[1]);
+            }
+            if args.len() < 5 {
+                eprintln!("用法: kn list <deck.key>                    列出 zip 条目");
+                eprintln!("      kn list <src> <dst> <ref> <列表样式ident> 套用列表样式（ident 用 kn styles 查）");
+                std::process::exit(2);
+            }
             let id: u64 = args[4].parse().map_err(|_| "列表样式 ident 不是整数")?;
             let new_id = textcmd::set_list(&args[1], &args[2], &args[3], id).map_err(|e| e.to_string())?;
             println!("已写出 {}（新段落样式 ident={new_id}，列表样式 {id}）", args[2]);
@@ -1014,10 +1025,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             } else {
                 legacy::verify(p).map_err(|e| e.to_string()).map_err(|e| e.into())
             }
-        }
-        Some("list") => {
-            let p = args.get(1).ok_or("缺少文件")?;
-            legacy::list(p)
         }
         Some("text") => {
             let p = args.get(1).ok_or("缺少文件")?;
