@@ -5290,3 +5290,8 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 ## 2026-12-07 21:50 · help 一致性：table-props 补 [--json]
 
 `table-props` 的 help 行此前漏标 `[--json]`（替换模式没匹配上），已补；实测 `--json` 输出正常。
+
+## 2026-12-07 22:00 · table-style text-size 读回验证（写入正常）
+
+`table-style … text-size=40` → `body_text_style`（#2651147）的 `font_size` 读回 **40.0**（基线 32.0）——写入生效
+（与既有 A 档渲染验证一致）。
