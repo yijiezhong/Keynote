@@ -6738,3 +6738,16 @@ JSON：`{"count":2,"matches":[{"file","ident","kind","page","snippet"}]}`
 - `main.rs` 过滤 `--startswith("--")` 的参数，避免当关键字
 
 验证：`kn texts … --json` 输出数组（模板页 `page` 为 `null`，合理）。全量测试无 FAILED，clippy 0。
+
+## 2026-12-06 07:50 · 位置参数被 --json 污染排查
+
+`grep 'args.get(2)'` 找到 5 处，逐一核对：
+
+| 位置 | 命令 | 结论 |
+|---|---|---|
+| 1121/1134 | 需要 ref 的 props 类 | `--json` 通常在更后面，不冲突 |
+| 1221 | `kn text`（结构 dump） | 无 `--json` 契约，无需改 |
+| 1225 | `search` 的关键字（必需） | `--json` 在关键字后，不冲突 |
+| 1259 | `texts` | **已修**（过滤 `--` 开头的参数） |
+
+**结论**：`--json` 被当位置参数的隐患只在 `texts` 一处，已修；其余命令的参数顺序天然安全。
