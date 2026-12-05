@@ -35,7 +35,7 @@ on run argv
 	set layoutName to item 3 of argv
 	set titleText to item 4 of argv
 	set bodyText to item 5 of argv
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		set themeRef to theme themeName
 		set d to make new document with properties {document theme: themeRef}
 		set L to missing value
@@ -123,7 +123,7 @@ on run argv
 	set afterPos to (item 6 of argv) as integer
 	set srcName to item 7 of argv
 	set replacePage to (item 8 of argv) as integer
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		set d to missing value
 		repeat with x in documents
 			if (name of x as text) is srcName then set d to x
@@ -203,7 +203,7 @@ pub fn add_slide(
         .file_name()
         .map(|s| s.to_string_lossy().to_string())
         .ok_or("源路径缺少文件名")?;
-    let _ = run(r#"tell application "Keynote" to close every document saving no"#, &[]);
+    let _ = run(r#"tell application id "com.apple.iWork.Keynote" to close every document saving no"#, &[]);
     let _ = Command::new("open")
         .args(["-b", "com.apple.Keynote", &src_abs.to_string_lossy()])
         .status();
@@ -237,7 +237,7 @@ const INSERT_IMAGE: &str = r#"
 on run argv
 	set imgPath to item 1 of argv
 	set pageNum to (item 2 of argv) as integer
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		activate
 		delay 1
 		set d to document 1
@@ -253,7 +253,7 @@ on run argv
 		delay 0.3
 		set the clipboard to (read (POSIX file imgPath) as JPEG picture)
 		delay 1
-		tell application "Keynote"
+		tell application id "com.apple.iWork.Keynote"
 			activate
 			delay 1
 		end tell
@@ -261,7 +261,7 @@ on run argv
 			keystroke "v" using command down
 		end tell
 		delay 3
-		tell application "Keynote"
+		tell application id "com.apple.iWork.Keynote"
 			set d to document 1
 			set s to slide pageNum of d
 			set n1 to count of images of s
@@ -282,7 +282,7 @@ on run argv
 			end if
 		end tell
 	end repeat
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		close document 1 saving no
 	end tell
 	error "粘贴 3 次仍未插入图片（剪贴板或辅助功能权限异常）"
@@ -294,7 +294,7 @@ pub fn insert_image_paste(src: &str, dst: &str, page: usize, image: &str) -> Res
     let dst_abs = std::path::absolute(dst).map_err(|e| e.to_string())?;
     let img_abs = std::path::absolute(image).map_err(|e| e.to_string())?;
     fs::copy(&src_abs, &dst_abs).map_err(|e| e.to_string())?;
-    let _ = run(r#"tell application "Keynote" to close every document saving no"#, &[]);
+    let _ = run(r#"tell application id "com.apple.iWork.Keynote" to close every document saving no"#, &[]);
     let _ = Command::new("open")
         .args(["-b", "com.apple.Keynote", &dst_abs.to_string_lossy()])
         .status();
@@ -312,7 +312,7 @@ const DELETE_SLIDE: &str = r#"
 on run argv
 	set dstPath to item 1 of argv
 	set pageNum to (item 2 of argv) as integer
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		set d to document 1
 		delete slide pageNum of d
 		save d in POSIX file dstPath
@@ -327,7 +327,7 @@ const DUPLICATE_SLIDE: &str = r#"
 on run argv
 	set dstPath to item 1 of argv
 	set pageNum to (item 2 of argv) as integer
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		set d to document 1
 		duplicate slide pageNum of d to after slide pageNum of d
 		save d in POSIX file dstPath
@@ -340,7 +340,7 @@ end run
 
 fn open_keynote_doc(src: &str) -> Result<(), String> {
     let src_abs = std::path::absolute(src).map_err(|e| e.to_string())?;
-    let _ = run(r#"tell application "Keynote" to close every document saving no"#, &[]);
+    let _ = run(r#"tell application id "com.apple.iWork.Keynote" to close every document saving no"#, &[]);
     let _ = Command::new("open")
         .args(["-b", "com.apple.Keynote", &src_abs.to_string_lossy()])
         .status();
@@ -386,7 +386,7 @@ on run argv
 	set footerColor to item 7 of argv
 	set hcColor to item 8 of argv
 	set bandColor to item 9 of argv
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		set d to document 1
 		set t to table tableIdx of slide pageNum of d
 		set nRows to count of rows of t
@@ -515,7 +515,7 @@ on run argv
 	set xPos to item 4 of argv
 	set yPos to item 5 of argv
 	set wVal to item 6 of argv
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		activate
 		delay 1
 		set d to document 1
@@ -565,7 +565,7 @@ on run argv
 	set inPath to item 1 of argv
 	set outPath to item 2 of argv
 	set baseName to do shell script "basename " & quoted form of inPath
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		activate
 		delay 1
 		-- 关闭同名残留文档，避免 open 返回 -2700
@@ -670,7 +670,7 @@ on run argv
 	set py to (item 3 of argv) as integer
 	set pw to (item 4 of argv) as integer
 	set ph to (item 5 of argv) as integer
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		activate
 		delay 1
 		set d to document 1
@@ -703,7 +703,7 @@ pub fn insert_shape(
     let src_abs = std::path::absolute(src).map_err(|e| e.to_string())?;
     let dst_abs = std::path::absolute(dst).map_err(|e| e.to_string())?;
     fs::copy(&src_abs, &dst_abs).map_err(|e| e.to_string())?;
-    let _ = run(r#"tell application "Keynote" to close every document saving no"#, &[]);
+    let _ = run(r#"tell application id "com.apple.iWork.Keynote" to close every document saving no"#, &[]);
     let _ = Command::new("open")
         .args(["-b", "com.apple.Keynote", &dst_abs.to_string_lossy()])
         .status();
@@ -713,7 +713,7 @@ pub fn insert_shape(
     ];
     let out = run(INSERT_SHAPE, &args)?;
     if let Some(rest) = out.strip_prefix("ok:") {
-        let _ = run(r#"tell application "Keynote" to save document 1"#, &[]);
+        let _ = run(r#"tell application id "com.apple.iWork.Keynote" to save document 1"#, &[]);
         return rest.parse::<usize>().map_err(|e| e.to_string());
     }
     Err(format!("插入形状失败：{out}"))
@@ -732,7 +732,7 @@ pub fn insert_text(
     let src_abs = std::path::absolute(src).map_err(|e| e.to_string())?;
     let dst_abs = std::path::absolute(dst).map_err(|e| e.to_string())?;
     fs::copy(&src_abs, &dst_abs).map_err(|e| e.to_string())?;
-    let _ = run(r#"tell application "Keynote" to close every document saving no"#, &[]);
+    let _ = run(r#"tell application id "com.apple.iWork.Keynote" to close every document saving no"#, &[]);
     let _ = Command::new("open")
         .args(["-b", "com.apple.Keynote", &dst_abs.to_string_lossy()])
         .status();
@@ -742,7 +742,7 @@ pub fn insert_text(
     ];
     let out = run(INSERT_TEXT, &args)?;
     if let Some(rest) = out.strip_prefix("ok:") {
-        let _ = run(r#"tell application "Keynote" to save document 1"#, &[]);
+        let _ = run(r#"tell application id "com.apple.iWork.Keynote" to save document 1"#, &[]);
         return rest.parse::<usize>().map_err(|e| e.to_string());
     }
     Err(format!("插入文本框失败：{out}"))
@@ -756,7 +756,7 @@ on run argv
 	set pw to (item 4 of argv) as integer
 	set ph to (item 5 of argv) as integer
 	set txt to (item 6 of argv) as text
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		activate
 		delay 1
 		set d to document 1
@@ -782,7 +782,7 @@ on run argv
 	set py to (item 5 of argv) as integer
 	set pw to (item 6 of argv) as integer
 	set ph to (item 7 of argv) as integer
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		activate
 		delay 1
 		set d to document 1
@@ -807,7 +807,7 @@ pub fn insert_table(
     let src_abs = std::path::absolute(src).map_err(|e| e.to_string())?;
     let dst_abs = std::path::absolute(dst).map_err(|e| e.to_string())?;
     fs::copy(&src_abs, &dst_abs).map_err(|e| e.to_string())?;
-    let _ = run(r#"tell application "Keynote" to close every document saving no"#, &[]);
+    let _ = run(r#"tell application id "com.apple.iWork.Keynote" to close every document saving no"#, &[]);
     let _ = Command::new("open")
         .args(["-b", "com.apple.Keynote", &dst_abs.to_string_lossy()])
         .status();
@@ -818,7 +818,7 @@ pub fn insert_table(
     ];
     let out = run(INSERT_TABLE, &args)?;
     if let Some(rest) = out.strip_prefix("ok:") {
-        let _ = run(r#"tell application "Keynote" to save document 1"#, &[]);
+        let _ = run(r#"tell application id "com.apple.iWork.Keynote" to save document 1"#, &[]);
         return rest.parse::<usize>().map_err(|e| e.to_string());
     }
     Err(format!("插入表格失败：{out}"))
@@ -831,7 +831,7 @@ on run argv
 	set py to (item 3 of argv) as integer
 	set pw to (item 4 of argv) as integer
 	set ph to (item 5 of argv) as integer
-	tell application "Keynote"
+	tell application id "com.apple.iWork.Keynote"
 		activate
 		delay 1
 		set d to document 1
@@ -859,7 +859,7 @@ pub fn insert_chart(
     let src_abs = std::path::absolute(src).map_err(|e| e.to_string())?;
     let dst_abs = std::path::absolute(dst).map_err(|e| e.to_string())?;
     fs::copy(&src_abs, &dst_abs).map_err(|e| e.to_string())?;
-    let _ = run(r#"tell application "Keynote" to close every document saving no"#, &[]);
+    let _ = run(r#"tell application id "com.apple.iWork.Keynote" to close every document saving no"#, &[]);
     let _ = Command::new("open")
         .args(["-b", "com.apple.Keynote", &dst_abs.to_string_lossy()])
         .status();
@@ -869,7 +869,7 @@ pub fn insert_chart(
     ];
     let out = run(INSERT_CHART, &args)?;
     if let Some(rest) = out.strip_prefix("ok:") {
-        let _ = run(r#"tell application "Keynote" to save document 1"#, &[]);
+        let _ = run(r#"tell application id "com.apple.iWork.Keynote" to save document 1"#, &[]);
         return rest.parse::<usize>().map_err(|e| e.to_string());
     }
     Err(format!("插入图表失败：{out}"))

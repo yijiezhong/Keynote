@@ -366,12 +366,19 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
     }
     let mut colors: Vec<(f32, f32, f32)> = Vec::new();
     let mut angle: Option<f32> = None;
+    let mut radial = false;
     for p in &parts {
-        if p.trim().starts_with('#') {
-            colors.push(crate::textcmd::rgb(p.trim())?);
+        let t = p.trim();
+        if t.starts_with('#') {
+            colors.push(crate::textcmd::rgb(t)?);
+        } else if t == "radial" {
+            radial = true;
         } else {
-            angle = Some(p.trim().parse().map_err(|_| "角度需要数字")?);
+            angle = Some(t.parse().map_err(|_| "角度需要数字（或 radial）")?);
         }
+    }
+    if radial && angle.is_some() {
+        return Err("fill-gradient 的 radial 与角度不能同时给".into());
     }
     if colors.len() < 2 || colors.len() > 3 {
         return Err("fill-gradient 支持 2-3 个颜色".into());
@@ -393,7 +400,7 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
         _ => return Err("gradient 不是结构体".into()),
     };
     let mut grad = DynamicMessage::new(grad_md);
-    grad.set_field_by_name("type", prost_reflect::Value::EnumNumber(0));
+    grad.set_field_by_name("type", prost_reflect::Value::EnumNumber(if radial { 1 } else { 0 }));
     grad.set_field_by_name("opacity", prost_reflect::Value::F32(1.0));
     grad.set_field_by_name("advancedGradient", prost_reflect::Value::Bool(false));
     if let Some(a) = angle {

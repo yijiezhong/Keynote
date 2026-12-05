@@ -5520,3 +5520,15 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 
 `color`（纯色）/ `gradient`（渐变）/ `image`（图片填充）——kn 的 `fill` / `fill-gradient` / `fill-image`
 **三种全支持**（fill-gradient 还支持 3 色 + 角度）。
+
+## 2026-12-08 02:00 · 环境异常：真 Keynote.app 缺失，被「Keynote Creator Studio」顶替
+
+`ls /Applications` 只剩 **`Keynote Creator Studio.app`**（root 所有，2026-11-19 创建），其
+`CFBundleIdentifier` **冒用 `com.apple.Keynote`**；真 `Keynote.app` 已不存在。
+
+**后果**：`open -b com.apple.Keynote` 打开的是它，AppleScript 报 **-609（连接无效）**，`export-png` 全部失败。
+
+**kn 侧已做**：`apple.rs` 的 AppleScript 从 `tell application "Keynote"` 改为显式 bundle id（26 处），
+避免被同名 app 抢解析；但真 Keynote 不在，导出无法验证——**待用户恢复 Keynote.app**。
+
+（本轮另完成：`fill-gradient` 新增 `radial` 关键字 → `GradientArchive.type=1`，写入成功，渲染待环境恢复后验证。）
