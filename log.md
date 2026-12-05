@@ -5493,3 +5493,8 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 ## 2026-12-08 02:00 · image reflection 渲染验证（A 档）
 
 `image … reflection=0.5` → 导出**蓝框图 + 下方渐变倒影**——image 的 reflection 渲染生效。
+
+## 2026-12-08 02:10 · image shadow-color 渲染验证（A 档）
+
+`image … shadow=on shadow-color=#E63946 shadow-offset=20` → 导出**蓝框图 + 右侧红阴影**
+（offset 20 让阴影从图后露出）——image 的彩色阴影渲染生效。
