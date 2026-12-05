@@ -3165,3 +3165,18 @@ kn set-table-fill 表格样本1.key out.key 7031029 --body "#FFF2CC" --header "#
 | `move-slide … 1 2` | ✅ 第 1 页移到第 2 位，check OK |
 
 **今日已验证命令增至 59 条**。
+
+## 2026-12-05 12:00 · 形状命令验证（2 通过 / 2 受限）
+
+| 命令 | 结果 |
+|---|---|
+| `dup-shape … 1 slide:1/shape/1` | ✅ 已复制（1221876 → 1223288，offset 50,50），check OK |
+| `set-shape-geometry … x=100 y=100 w=400 h=300` | ✅ 几何已更新，check OK |
+| `set-shape … 1 slide:1/shape/1 "#E63946"` | ⚠️ 「该形状不是纯色填充」（该形状无填充，正确提示） |
+| `del-shape … 1 slide:1/shape/1` | ⚠️ 「暂只支持顶层路径」（实现限制，已记录） |
+
+**参数格式**：
+- `set-shape-geometry`：**k=v 格式**（`x=100 y=100 w=400 h=300`）
+- `del-shape`：路径参数（但仅支持顶层，可能是 group 内不支持）
+
+**今日已验证命令增至 61 条**（含 2 个受限记录）。
