@@ -829,6 +829,33 @@ kn build … 2653006 duration=3 → 读回 3.0，check OK
 - **248 个**，全部推 NAS
 - 文档 33 份，逆向结论 40+ 条
 
+#### 四·三十一、⚠️ 重要坑：`cargo` 不在 PATH（2026-12-05 发现）
+
+**现象**：修改代码后 `cargo build --release` 看起来成功（`grep '^error'` 为空），
+但**二进制时间戳没变**，改动没生效。
+
+**根因**：
+```
+bash: cargo: command not found
+```
+`cargo` 在 `~/.cargo/bin/cargo`，**但不在默认 PATH 里**。
+
+**之前的验证方式** `cargo build 2>&1 | grep -E '^error'` **把 `command not found` 过滤掉了**，
+所以误以为编译成功。
+
+**影响**：
+- 大部分改动**确实生效**（测试用新二进制也通过：legend-color/stroke/link）
+- 但 **`del-shape` 的 bug 修复**曾因此没编译进去（现已修好）
+
+**今后硬性要求**：
+```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+cargo build --release
+ls -l target/release/kn   # 确认时间戳变了
+```
+
+**教训**：编译验证不能只 grep error，要看二进制时间戳 + 跑一次实际命令。
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
