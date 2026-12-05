@@ -1522,7 +1522,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("colors") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            color::colors(p).map_err(|e| e.to_string())?;
+            color::colors(p, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("set-color") => {

@@ -67,9 +67,22 @@ fn hex(c: &tsp::Color) -> String {
     format!("#{:02X}{:02X}{:02X}", f(c.r), f(c.g), f(c.b))
 }
 
-pub fn colors(path: &str) -> Result<(), String> {
+pub fn colors(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let hits = collect(&docs);
+    if json {
+        let mut arr = Vec::new();
+        for (i, h) in hits.iter().enumerate() {
+            let Ok(c) = get_color(&docs, h).ok_or("读取颜色失败") else { continue };
+            let ident = iwa::ident_of(&docs[h.doc].segs[h.seg]).unwrap_or(0);
+            arr.push(serde_json::json!({
+                "index": i + 1, "hex": hex(&c), "a": c.a.unwrap_or(1.0),
+                "ident": ident, "path": format!("{:?}", h.path)
+            }));
+        }
+        println!("{}", serde_json::json!({"colors": arr, "count": hits.len()}));
+        return Ok(());
+    }
     println!("内联 RGB 颜色实例 {} 个", hits.len());
     for (i, h) in hits.iter().enumerate() {
         let c = get_color(&docs, h).ok_or("读取颜色失败")?;

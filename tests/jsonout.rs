@@ -43,3 +43,13 @@ fn version_includes_build() {
     assert!(out.contains("3.3.1"), "{out}");
     assert!(out.contains("(2026"), "应含 build 时间戳：{out}");
 }
+
+/// 2026-12-05：colors --json 输出合法 JSON。
+#[test]
+fn colors_json_valid() {
+    let p = "tests/samples/标准验证样本.key";
+    let (code, out, err) = common::run_kn(&["colors", p, "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    assert!(v["count"].as_u64().unwrap_or(0) > 0, "{v}");
+}

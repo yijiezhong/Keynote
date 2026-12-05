@@ -4274,3 +4274,9 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 **验证**：`对照-求和公式.key` 导入 `99,88 / 66,55` 到前 2×2 → 读回 99,88,5,6 / 66,55,7,8（第 3-4 列不变）。
 
 **测试**：`--test table` 新增 `table_import_range`。
+
+## 2026-12-06 00:35 · colors 增加 --json
+
+`kn colors <deck> --json` → `{"colors":[{index,hex,a,ident,path}],"count":N}`（标准样本 3139 个）。
+
+**测试**：`--test jsonout` 新增 `colors_json_valid`。
