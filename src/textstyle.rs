@@ -27,7 +27,7 @@ fn find_named_para_style(
     map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
     frag: &str,
 ) -> Option<(u64, String)> {
-    for (_id, (t, b)) in map.iter() {
+    for (t, b) in map.values() {
         if crate::schema::type_name(*t) != Some("TSS.StylesheetArchive") {
             continue;
         }
@@ -155,7 +155,7 @@ pub fn apply(
                     if let Some(v) = tcp.font_size { c.font_size = Some(v); changed = true; }
                     if let Some(v) = tcp.bold { c.bold = Some(v); changed = true; }
                     if let Some(v) = tcp.italic { c.italic = Some(v); changed = true; }
-                    if let Some(v) = tcp.font_color.clone() { c.font_color = Some(v); c.font_color_null = Some(false); changed = true; }
+                    if let Some(v) = tcp.font_color { c.font_color = Some(v); c.font_color_null = Some(false); changed = true; }
                     if std::env::var("KN_DEBUG_TITLE").is_ok() {
                         eprintln!("DEBUG title: 写 Title 样式 changed={changed} size={:?}", c.font_size);
                     }

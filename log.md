@@ -6012,3 +6012,9 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 ## 2026-12-08 12:10 · chart type=pie 抽查（A 档可复现）
 
 `chart … type=pie` → 导出**饼图**（24% / 76% 两块）——A 档结论可复现。
+
+## 2026-12-08 12:20 · round 120 前检查（clippy 归零 + HANDOVER 第六周期）
+
+- clippy：本周期新增的 2 个警告已修（`map.values()` / 去掉 `Option<Color>` 无谓 clone）→ **0**
+- 命令数：**160 条**（新增 `kn limits`）
+- HANDOVER 四·五十一 已写（shape-boolean 五轮、标题字号 6 轮未解、types --ids 不可行、抽查 pie）
