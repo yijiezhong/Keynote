@@ -19,7 +19,7 @@
 | `table-format currency` | 单元格显示 `¥1234.00`；✅ 2026-12-04 复核：`2` → `¥2.00` |
 | `table-format percent` | 显示 `56%`；✅ 2026-12-04 复核：`2` → `200%` |
 | `table-format date` | 显示 `2026/4/5 00:00`；✅ 2026-12-04 复核：数值 `2` → `2001/1/1`（**2001 纪元**，非 Unix） |
-| `table-cond on/off` | 橙色背景消失 / 恢复（44↔36 字节） |
+| `table-cond on/off` | ⚠️ **2026-12-05 废弃**：旧实现改单元格二进制（44↔36 字节）是猜的，与真实机制（`TST.ConditionalStyleSetArchive` 的条件→样式规则）不符，会破坏单元格数据。改用 `table-cond-rule` |
 | `shape-boolean`（union / intersect） | 顶点数正确、形状合并后形状可见；✅ 2026-12-04 复核：union 得 7 顶点、第二对象删除、md5 变化（样本形状被图表遮挡，未目检轮廓） |
 | `shape … head-arrow/tail-arrow --inplace` | none 去箭头、换 `filled circle` 右端变圆点 |
 | ~~`chart … labels=on/off`~~ | ⚠️ **2026-12-04 复验推翻**：原样 / `labels=on` / `labels=off` 三份 PNG md5 全同，像素零差异 → 写入生效、渲染不生效，降回 B 档 |

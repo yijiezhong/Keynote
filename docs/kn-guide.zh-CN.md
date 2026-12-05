@@ -246,6 +246,9 @@ cargo build --release
 ./bin/kn table-deps 文件.key
 
 # 条件高亮规则
+> ⚠️ **`table-cond` 已废弃（2026-12-05）**：条件高亮的真实机制是「条件规则 + 样式」，
+> 不是给单元格打二进制标记。请用 `table-cond-rule` 加规则、`table-cond-rules` 读规则。
+
 ./bin/kn table-cond-rules 文件.key
 ```
 
