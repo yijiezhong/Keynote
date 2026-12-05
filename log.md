@@ -5739,3 +5739,11 @@ kn 的 `fill-gradient=…,radial` 目前只设了 `type=1`，**未写 transformg
 导致 -609/-1728 报错；改为 **`com.apple.Keynote`** 后 `export-png` **立即恢复**（已导出 1 张 PNG）。
 
 **结论**：渲染验证恢复，挂起项（radial 渐变等）可以开验。
+
+## 2026-12-08 06:20 · 新样本 shadow 等价性复验（4 个形状，A 档）
+
+用户更新 `对照-形状阴影.key`（22:09，**4 个形状**；`shape/2` 为 Keynote 原生阴影对照：
+angle=40.2 / color=#EE220C / offset=25.8 / radius=7 / opacity=0.5 / type=TSDDropShadow）。
+
+kn 给 `shape/0` 写**同样参数** → 导出：**4 个形状的橙红阴影完全一致**（方向/模糊/透明度相同）。
+**再次确认 kn 的 shadow 写入与 Keynote 原生等价**。
