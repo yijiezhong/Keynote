@@ -1844,3 +1844,27 @@ kn change-layout 标准验证样本.key out.key 1 "仅标题"
 **版式名注意**：
 - 样本用「基本（白色）」主题，版式名是：`标题`、`标题与照片`、`标题与项目符号`、`仅标题`、`空白` 等
 - **V9 主题**的版式名不同（`标题 - 居中`、`标题项目符号` 等）——跨主题不能混用版式名
+
+## 2026-12-05 16:01 · media 的交叉验证（反编译 ↔ proto 定义完全一致）
+
+**反编译**（`saveMediaStylePropertyChangeSetToArchive:`）给出 4 个 GSSP 属性：
+`_definedStroke` / `_definedOpacity` / `_definedShadow` / `_definedReflection`
+
+**proto 定义**（`tsd::MediaStylePropertiesArchive`）：
+```rust
+pub struct MediaStylePropertiesArchive {
+    pub stroke: Option<StrokeArchive>,       // f1
+    pub opacity: Option<f32>,                // f2
+    pub shadow: Option<ShadowArchive>,       // f3
+    pub reflection: Option<ReflectionArchive> // f4
+}
+```
+
+**完全对应**！这是**指南第 5 步（用 schema/raw 验证）**的标准案例。
+
+**MediaStyleArchive 结构**：
+```
+MediaStyleArchive { f1: super_ (TSS.StyleArchive), f10: override_count, f11: media_properties }
+```
+
+**`kn media-props` 应能读这 4 个属性**，但样本库没有媒体文件，**未实测**（已记入 samples-request）。
