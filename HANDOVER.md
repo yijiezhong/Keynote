@@ -856,6 +856,54 @@ ls -l target/release/kn   # 确认时间戳变了
 
 **教训**：编译验证不能只 grep error，要看二进制时间戳 + 跑一次实际命令。
 
+#### 四·三十二、round 311-320：命令验证与 bug 修复（第 60 轮交接）
+
+**一、修复的真 bug**
+| bug | 位置 | 修法 |
+|---|---|---|
+| `del-shape` 完全不可用 | `src/shape.rs:162` | `path.contains('/')` 对 `slide:1/shape/1` 永远为真，改为 `split('/').count() > 3` |
+
+**二、⚠️ 发现并记录的重大坑：`cargo` 不在 PATH**
+```
+bash: cargo: command not found
+```
+`cargo` 在 `~/.cargo/bin/cargo`，但不在默认 PATH。
+之前的 `cargo build 2>&1 | grep -E '^error'` **把 `command not found` 过滤掉了**，
+导致误以为编译成功、代码改动没生效（`del-shape` 的修复曾因此丢失）。
+
+**今后硬性要求**：
+```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+cargo build --release
+ls -l target/release/kn   # 确认时间戳
+```
+
+**三、本轮验证的命令（新增 20+ 条）**
+- 表格：`table-cells` / `table-cell` / `table-sort` / `table-move` / `add-row` / `del-row` / `add-col` / `del-col` / `set-table-fill`
+- 图表：`chart-style` / `chart-data`
+- 幻灯片：`add-slide` / `dup-slide` / `del-slide` / `move-slide`
+- 形状：`dup-shape` / `set-shape-geometry` / `del-shape`（修复后可用）/ `set-shape`（受限）
+- 读取：`text-get` / `texts` / `outline` / `dump` / `audit` / `check` / `diff` / `verify` / `types` / `registry` / `slides`
+- 文字/表格/背景：`set-text-style` / `text-style` / `para` / `columns` / `dropcap` / `set-table-border` / `slide bg` / `set-bg` / `theme-colors`
+
+**四、参数格式总结（重要）**
+| 格式 | 命令 |
+|---|---|
+| **双横线 flag** | `set-text-style` / `text-style` / `para` / `columns` / `dropcap` / `set-table-fill` / `chart-style` / `del-shape`（路径位置参数） |
+| **k=v 对** | `table-style` / `chart` / `set-table-border` / `set-shape-geometry` / `slide`（`bg=` 等） |
+| **纯数字 ident** | `set-table-fill` / `set-table-border` |
+| **对象路径** | `text-style` / `para` / `columns` / `dropcap` / `shape-props` / `del-shape` |
+| **`object:<ident>`** | `table-props` / `table-formulas` / `table-sort` / `table-move` |
+| **`chart:<ident>`** | `chart-props` / `chart-style` / `chart-data` |
+| **`slide:N`** | `slide-props` |
+
+**五、测试状态**
+- 核心测试全过（用最新二进制）：chart 16 / legendcolor 2 / stroke 2 / link 2
+- 已验证命令 **60+ 条**
+
+**六、今日提交**
+- 272 个，全部推 NAS
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
