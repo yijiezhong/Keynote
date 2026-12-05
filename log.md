@@ -4871,3 +4871,9 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 ## 2026-12-06 14:00 · text-style --bold 复核（一致）
 
 `text-style … slide:1/title --bold` → 导出标题「标准验证样本」**加粗**（笔画明显变粗），与既有 A 档记录一致。
+
+## 2026-12-06 14:10 · 完整测试 99 例全过
+
+chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3 / flagtext 3 / replacetext 2 = **99 例全过**。
+
+文档数：37 份（INDEX 一致）；Keynote 窗口 2（可用）。
