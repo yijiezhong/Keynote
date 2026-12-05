@@ -1,7 +1,7 @@
 # kn 命令实机验证状态
 
 > 依据：`log.md` 与 `log-archive.md` 里的视觉验证记录（导出 PNG 目检）。
-> 最后更新：2026-12-07（新 goal 前 14 轮：**shadow 黑块根因找到并修复**——补 `angle`/`color`/`type` 三字段，`shadow-color` 转 A 档；`style-size` 写入 bug 修复；「不渲染」项统一更正为「写入生效但不重绘」；另存对比法沉淀）
+> 最后更新：2026-12-06（真实日期；此前多处 log/文档误写为 12-07 或 12-08，以本条为准）——最新内容：`kn limits` 三态输出（13 条限制）、`kn doctor --json`、shadow 三字段根因、`fill-image` 更正为不渲染
 
 ## 分三档
 
