@@ -409,8 +409,6 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
     Ok(())
 }
 
-/// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 文件名 + 片段（支持 --json）。
-/// 批量搜索：遍历目录下所有 .key，逐个跑 search。
 /// 按 Slide 文件导出完整文字（不截断），Markdown 形式（`## 文件名` + 文本块）。
 pub fn export_text(path: &str, json: bool, only_page: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
     use prost::Message;
@@ -478,6 +476,7 @@ pub fn export_text(path: &str, json: bool, only_page: Option<usize>) -> Result<(
     Ok(())
 }
 
+/// 批量搜索：遍历目录下所有 .key，逐个跑 search。
 pub fn search_dir(dir: &str, keyword: &str) -> Result<(), Box<dyn std::error::Error>> {
     let mut files: Vec<std::path::PathBuf> = std::fs::read_dir(dir)?
         .filter_map(|e| e.ok())
@@ -496,6 +495,7 @@ pub fn search_dir(dir: &str, keyword: &str) -> Result<(), Box<dyn std::error::Er
     Ok(())
 }
 
+/// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 类型 + 页码 + 片段（支持 --json）。
 pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_mode: bool, kind: Option<&str>, count_only: bool) -> Result<(), Box<dyn std::error::Error>> {
     if keyword.trim().is_empty() {
         return Err("关键字不能为空".into());
@@ -627,6 +627,11 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
 
 pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     use prost::Message;
+    // 文件名 Slide-<ident>.iwa → 页码
+    let page_of: std::collections::HashMap<u64, usize> = match ident_map(path) {
+        Ok(map) => slides_with_ids(&map).into_iter().enumerate().map(|(i, (id, _))| (id, i + 1)).collect(),
+        Err(_) => std::collections::HashMap::new(),
+    };
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
     let mut rows = 0usize;
@@ -655,7 +660,10 @@ pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error
                         let head: String = text.split('\n').filter(|s| !s.trim().is_empty())
                             .collect::<Vec<_>>().join(" ⏎ ").chars().take(70).collect();
                         let short = name.rsplit('/').next().unwrap_or(&name);
-                        println!("  {short:32} {head:?}");
+                        let page = short.strip_prefix("Slide-").and_then(|x| x.strip_suffix(".iwa"))
+                            .and_then(|x| x.parse::<u64>().ok()).and_then(|id| page_of.get(&id).copied());
+                        let p = page.map(|p| format!("第{p}页")).unwrap_or_default();
+                        println!("  {p:5} {short:32} {head:?}");
                         rows += 1;
                     }
                 }

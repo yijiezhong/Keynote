@@ -275,3 +275,12 @@ fn text_props_accept_placeholder_ref() {
         assert!(out.contains(want), "{cmd} 输出缺少「{want}」：{out}");
     }
 }
+
+/// 2026-12-05：texts 输出页码（slides_with_ids 映射）。
+#[test]
+fn texts_outputs_page() {
+    let p = "tests/samples/标准验证样本.key";
+    let (code, out, err) = common::run_kn(&["texts", p, "验证"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("第1页"), "应含页码：{out}");
+}

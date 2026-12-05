@@ -4351,3 +4351,11 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 
 **结果**：`cargo build --release` **0 个 never-used 警告**；结构测试 50 例全过；冒烟正常。
 （Keynote 环境故障持续，本轮为纯代码质量工作。）
+
+## 2026-12-06 02:40 · texts 输出页码 + 修复注释错位
+
+**1. 注释错位修复**：`search` / `search_dir` 的文档注释此前被错误堆到 `export_text` 前（之前脚本插入的副作用），已各自归位。
+
+**2. texts 输出页码**：与 `search`/`export-text` 一致，用 `slides_with_ids` 建立 `Slide-<ident>.iwa → 页码` 映射，输出 `第N页` 列。
+
+**测试**：`--test text` 新增 `texts_outputs_page`（20 例）。`--test search` 13/13、`--test exporttext` 3/3。
