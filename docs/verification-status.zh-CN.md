@@ -206,6 +206,7 @@ kn export-png /tmp/after.key /tmp/after-png 50
 | `registry [过滤] [--json]` | ✅ **2026-12-05 修复**：此前 `--json` 被当过滤词（返回 0 条）；现在过滤词只取非 `--` 参数，`--json` 输出 `{"types":[{id,name}],"count":N}`（`TSCE` → 11 条） |
 | `colors [--json]` | ✅ **2026-12-05 增强**：`--json` 输出 `{"colors":[{index,hex,a,ident,path}],"count":N}`（标准样本 3139 个内联颜色实例） |
 | `kn --version` | ✅ **2026-12-05 改进**：输出 `x.y.z (build)`（build 从 VERSION 文件编译时嵌入，如 `3.3.1 (20261204221420)`）——符合版本规则 |
+| `replace-text [--regex] [--count]` | ✅ **2026-12-05 增强**：`--regex` 正则替换（已验证）；**`--count` 只统计不写文件**（输出「会替换 N 处（未写文件）」） |
 | `kn set` 的数组下标 | ✅ **2026-12-05 验证**：`kn set <src> <dst> <ref> "字段[下标]=值"` 可改 repeated 字段——`object:1221885 "text[0]=新文字"` → `text-get` 读回「新文字」、check OK；不带下标报「text 是列表，需要下标」 |
 | `kn get` 省略字段路径 | ✅ **2026-12-05 改进**：`kn get <deck> <ref>` 输出整个对象 JSON（与 props 等价）；带 path 时行为不变。**占位符 text 路径**：`super.owned_storage.identifier` |
 | `kn set` 的错误处理 | ✅ **2026-12-05 验证**：无效字段「字段不存在：X」、类型错误「width 需要数字」、无效 ref「第 99 页没有 title 占位符」——都清晰报错。**几何路径**：shape = `super.super.geometry`（两层 super），媒体 = `super.geometry`（一层） |

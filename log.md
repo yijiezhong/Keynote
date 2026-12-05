@@ -4413,3 +4413,10 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 - `replace-text --regex` 实测：「标.验证」→「测试样本」（正则生效）
 
 **结论**：help 与实际实现一致，无新问题。
+
+## 2026-12-06 04:05 · replace-text 增加 --count（只统计不写）
+
+`kn replace-text <src> <dst> <旧> <新> --count` → 「会替换 N 处（未写文件）」，**不写 dst**；
+`--regex` 与 `--count` 可组合。
+
+**测试**：`--test replacetext` 新增 `replace_text_count_dry_run`。

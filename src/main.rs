@@ -93,7 +93,7 @@ fn usage() {
   kn check  <deck.key> [-v] [--strict] [--json]  对象可解码性 + 引用完整性
   kn text-get <deck.key> <ref>              读任意文本对象
   kn text-set <src> <dst> <ref> <文字>      写任意文本对象
-  kn replace-text <src> <dst> <旧> <新> [--regex]  全文替换（跨所有文本对象）
+  kn replace-text <src> <dst> <旧> <新> [--regex] [--count]  全文替换（--count 只统计不写）
   kn text-style <src> <dst> <ref> [选项]    字符样式（字号/字体/颜色/下划线/高亮…）
   kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
   kn shapes   <deck.key> [--json] [--page N]  列出形状（加 --page 只看该页）
@@ -1756,11 +1756,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn replace-text <src> <dst> <旧文字> <新文字>"); std::process::exit(2); }
             let use_regex = args.iter().any(|a| a == "--regex");
             let n = if use_regex {
-                legacy::replace_text_regex(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?
+                legacy::replace_text_regex(&args[1], &args[2], &args[3], &args[4], args.iter().any(|a| a == "--count")).map_err(|e| e.to_string())?
             } else {
-                legacy::replace_text(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?
+                legacy::replace_text(&args[1], &args[2], &args[3], &args[4], args.iter().any(|a| a == "--count")).map_err(|e| e.to_string())?
             };
-            if n == 0 { println!("没有找到「{}」", args[3]); } else { println!("已替换 {n} 处（{}）", args[2]); }
+            let count_only = args.iter().any(|a| a == "--count");
+            if n == 0 { println!("没有找到「{}」", args[3]); }
+            else if count_only { println!("会替换 {n} 处（未写文件）"); }
+            else { println!("已替换 {n} 处（{}）", args[2]); }
             Ok(())
         }
         Some("set-text") => {

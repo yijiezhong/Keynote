@@ -994,15 +994,15 @@ pub fn outline(path: &str, json: bool, md: bool, notes: bool, numbers: bool) -> 
 
 
 /// 全局文字替换：遍历所有 TSWP.StorageArchive，把 text 里的 old 换成 new。
-pub fn replace_text(src: &str, dst: &str, old: &str, new: &str) -> Result<usize, Box<dyn std::error::Error>> {
-    replace_text_impl(src, dst, old, new, false)
+pub fn replace_text(src: &str, dst: &str, old: &str, new: &str, dry_run: bool) -> Result<usize, Box<dyn std::error::Error>> {
+    replace_text_impl(src, dst, old, new, false, dry_run)
 }
 
-pub fn replace_text_regex(src: &str, dst: &str, pattern: &str, new: &str) -> Result<usize, Box<dyn std::error::Error>> {
-    replace_text_impl(src, dst, pattern, new, true)
+pub fn replace_text_regex(src: &str, dst: &str, pattern: &str, new: &str, dry_run: bool) -> Result<usize, Box<dyn std::error::Error>> {
+    replace_text_impl(src, dst, pattern, new, true, dry_run)
 }
 
-fn replace_text_impl(src: &str, dst: &str, old: &str, new: &str, use_regex: bool) -> Result<usize, Box<dyn std::error::Error>> {
+fn replace_text_impl(src: &str, dst: &str, old: &str, new: &str, use_regex: bool, dry_run: bool) -> Result<usize, Box<dyn std::error::Error>> {
     use prost::Message;
     let re = if use_regex {
         Some(regex::Regex::new(old).map_err(|e| format!("正则无效：{e}"))?)
@@ -1043,7 +1043,7 @@ fn replace_text_impl(src: &str, dst: &str, old: &str, new: &str, use_regex: bool
             docs[di].segs[si].objs[oi] = st.encode_to_vec();
         }
     }
-    if hits > 0 {
+    if hits > 0 && !dry_run {
         write::save_docs(src, dst, &docs)?;
     }
     Ok(hits)
