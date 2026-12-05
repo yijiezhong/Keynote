@@ -5157,3 +5157,8 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 23:40 · multidataset 写入读回验证
 
 `chart … multidataset=3` → `chart-props --json` 读回 `multidataset: 3`——**写入生效**。
+
+## 2026-12-06 23:50 · 3D 图表视角不可调（无字段）
+
+`TSCH.ChartArchive` 的 24 字段**没有** 3D 视角/深度/角度参数——3D 类型（12-19, 26）使用 Keynote 默认视角。
+`TSCH` package 共 1137 个类型，3D 相关类型定义不在 ChartArchive 上，故 kn 不提供视角调整（保持现状）。
