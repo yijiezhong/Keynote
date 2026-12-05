@@ -6727,3 +6727,14 @@ JSON：`{"count":2,"matches":[{"file","ident","kind","page","snippet"}]}`
 - **JSON**：`{"added":0,"changed":1,"removed":0,"rows":[{…}]}`
 
 **结论**：diff 能定位到具体对象与字节数变化，JSON 结构完整，可用于回归比对。
+
+## 2026-12-06 07:40 · kn texts 支持 --json（并修「--json 被当关键字」）
+
+**问题**：`kn texts <deck> --json` **不支持** `--json`——它被当成**关键字**，结果输出「含文字的文本对象 0 个」（静默错误结果）。
+
+**修复**：
+- `texts(path, keyword, json)` 增加参数
+- `--json` 时输出**标准数组**：`[{"kind","page","file","text"}, …]`
+- `main.rs` 过滤 `--startswith("--")` 的参数，避免当关键字
+
+验证：`kn texts … --json` 输出数组（模板页 `page` 为 `null`，合理）。全量测试无 FAILED，clippy 0。

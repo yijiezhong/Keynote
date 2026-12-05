@@ -8,7 +8,7 @@ fn usage() {
     println!("  kn list   <deck.key>             列出 zip 条目");
     println!("  kn verify <deck.key> [--json]    IWA / 段 / 对象 / slides 统计");
     println!("  kn text   <deck.key> [关键字]    按对象提取可见字符串");
-    println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字
+    println!("  kn texts  <deck.key> [关键字] [--json]  按文本对象列出文字（kind/页码/文件/内容）
   kn export-text <deck.key> [--json] [--page N]  按页导出完整文字
   kn search-dir <目录> <关键字>               跨多个 .key 批量搜索
   kn search <deck.key> <关键字> [--json] [--page N] [--regex] [--kind 类型] [--count]  跨对象搜索文字");
@@ -1254,7 +1254,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.iter().any(|a| a == "--page") {
                 return Err("texts 不支持 --page（它按 IWA 文件遍历，不是按页）；用 outline 看按页内容".into());
             }
-            legacy::texts(p, args.get(2).map(|s| s.as_str()))
+            // `--json` 不是关键字（过滤掉），并按 JSON 输出（2026-12-06）
+            let json = args.iter().any(|a| a == "--json");
+            let kw = args.get(2).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
+            legacy::texts(p, kw, json)
         }
         Some("types") => {
             let p = args.get(1).ok_or("缺少文件")?;

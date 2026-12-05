@@ -646,7 +646,7 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
     Ok(())
 }
 
-pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
+pub fn texts(path: &str, keyword: Option<&str>, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     use prost::Message;
     // 收集所有页的标题 storage id，用于把「标题」与「正文」区分开（2026-12-06）
     // 文件名 Slide-<ident>.iwa → 页码
@@ -672,6 +672,7 @@ pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
     let mut rows = 0usize;
+    let mut items: Vec<serde_json::Value> = Vec::new();
     for i in 0..zip.len() {
         let name = zip.by_index(i)?.name()?.to_string();
         if !name.ends_with(".iwa") {
@@ -702,14 +703,24 @@ pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error
                             .and_then(|x| x.parse::<u64>().ok()).and_then(|id| page_of.get(&id).copied());
                         let p = page.map(|p| format!("第{p}页")).unwrap_or_default();
                         let kind = if title_storage_ids.contains(&seg_id) { "标题" } else { "正文" };
-                        println!("  {kind:4} {p:5} {short:32} {head:?}");
+                        if json {
+                            items.push(serde_json::json!({
+                                "kind": kind, "page": page, "file": short, "text": head
+                            }));
+                        } else {
+                            println!("  {kind:4} {p:5} {short:32} {head:?}");
+                        }
                         rows += 1;
                     }
                 }
             }
         }
     }
-    println!("含文字的文本对象 {rows} 个");
+    if json {
+        println!("{}", serde_json::to_string_pretty(&items).map_err(|e| e.to_string())?);
+    } else {
+        println!("含文字的文本对象 {rows} 个");
+    }
     Ok(())
 }
 
