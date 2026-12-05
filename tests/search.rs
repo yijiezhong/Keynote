@@ -40,3 +40,17 @@ fn search_labels_note_text() {
     assert_eq!(c2, 0, "{e2}");
     assert!(out2.contains("备注"), "应标出备注：{out2}");
 }
+
+#[test]
+fn search_page_limits() {
+    let (code, out, err) = common::run_kn(&["search", deck(), "验证", "--page", "1"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("第 1 页"), "{out}");
+}
+
+#[test]
+fn search_page_out_of_range() {
+    let (code, _o, err) = common::run_kn(&["search", deck(), "验证", "--page", "5"]);
+    assert_ne!(code, 0);
+    assert!(err.contains("页码越界"), "{err}");
+}

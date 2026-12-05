@@ -3988,3 +3988,10 @@ kn outline 标准验证样本.key --md
 ```
 
 可与 `> 文件.md` 配合把 deck 大纲导出为 Markdown。`--test outline` 1/1 通过。
+
+## 2026-12-05 18:15 · search 增加 --page N（限定页）
+
+`kn search <deck> <关键字> --page N` → 只搜该页的标题/正文（复用 outline 的页级读取逻辑，
+不遍历全文件）；页码越界报错。
+
+**测试**：`--test search` 6/6（新增 `search_page_limits` / `search_page_out_of_range`）。

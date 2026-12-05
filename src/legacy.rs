@@ -410,9 +410,41 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
 }
 
 /// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 文件名 + 片段（支持 --json）。
-pub fn search(path: &str, keyword: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
     if keyword.trim().is_empty() {
         return Err("关键字不能为空".into());
+    }
+    // --page N：只搜该页的标题/正文（用 outline 的页级读取逻辑）
+    if let Some(p) = page {
+        let map = ident_map(path)?;
+        let slides = slides_of(&map);
+        if p == 0 || p > slides.len() {
+            return Err(format!("页码越界：1..{}", slides.len()).into());
+        }
+        let sa = &slides[p - 1];
+        let mut rows: Vec<(String, String)> = Vec::new();
+        if let Some(t) = placeholder_text(&map, &sa.title_placeholder) {
+            if t.contains(keyword) {
+                rows.push(("标题".into(), t.chars().take(120).collect()));
+            }
+        }
+        if let Some(b) = placeholder_text(&map, &sa.body_placeholder) {
+            if b.contains(keyword) {
+                rows.push(("正文".into(), b.chars().take(120).collect()));
+            }
+        }
+        if json {
+            let arr: Vec<_> = rows.iter().map(|(kind, snip)| serde_json::json!({
+                "page": p, "kind": kind, "snippet": snip
+            })).collect();
+            println!("{}", serde_json::json!({"matches": arr, "count": rows.len()}));
+        } else {
+            for (kind, snip) in &rows {
+                println!("第 {p} 页  {kind}  {snip:?}");
+            }
+            println!("匹配 {n} 处（第 {p} 页，关键字「{keyword}」）", n = rows.len());
+        }
+        return Ok(());
     }
     use prost::Message;
     // 第一遍：收集备注 storage id（NoteArchive.containedStorage），用于给匹配项标「正文/备注」
