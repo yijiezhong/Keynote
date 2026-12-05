@@ -3876,3 +3876,14 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 **修复**：有 border 参数时，节点级把 stroke 的 `f6.f1` 修正为 **1**（类比 shape stroke 的 `f6.f1=1`）。
 
 **验证**：图片红边框 **16,466 像素**；check OK；`--test image` 4/4。
+
+## 2026-12-05 15:55 · goal round 17：完整核心测试集 77 例全过
+
+12 个测试文件全过（exit 0）：
+chart 17 / table 17 / text 19 / media_refs 4 / inserttext 2 / stroke 2 / legendcolor 2 /
+image 4 / jsonout 4 / master 2 / registry 2 / link 2 = **77 例**。
+
+**含义**：交接后所有改动（B 项 title-text、文本框样式、媒体透明度/autoplay、image 系列修复、
+JSON 覆盖、测试串行化）**无回归**。
+
+**简报**：夜班简报加「晚间更新」段——已知限制清零、新增能力、修复的 bug。
