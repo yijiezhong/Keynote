@@ -13,7 +13,7 @@ fn usage() {
   kn search-dir <目录> <关键字>               跨多个 .key 批量搜索
   kn search <deck.key> <关键字> [--json] [--page N] [--regex] [--kind 类型] [--count]  跨对象搜索文字");
     println!("  kn types  <deck.key> [条数] [--json]  对象类型计数（默认全量）
-  kn registry [模块|关键字]         列出 IWA 类型注册表");
+  kn registry [模块|关键字] [--json]         列出 IWA 类型注册表");
     println!("  kn slides  <deck.key> [--json] [--page N]  列出幻灯片（加 --page 看单页详情）
   kn outline <deck.key> [--json|--md] [--notes] [--numbers]  按页导出标题/正文");
     println!("  kn set-text <src> <dst> <页> <title|body> <文本>");
@@ -777,7 +777,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("registry") => {
             // 列出 IWA 类型注册表（可选按模块前缀过滤，如 TSCE / TST / KN）
-            let filter = args.get(1).cloned().unwrap_or_default();
+            let filter = args.iter().skip(1).find(|a| !a.starts_with("--")).cloned().unwrap_or_default();
+            let json_out = args.iter().any(|a| a == "--json");
             let json: serde_json::Value = serde_json::from_str(include_str!("../proto/registry.json"))
                 .map_err(|e| format!("registry.json 解析失败：{e}"))?;
             let mut rows: Vec<(u32, String)> = Vec::new();
@@ -795,6 +796,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             rows.sort();
+            if json_out {
+                let arr: Vec<_> = rows.iter().map(|(id, name)| serde_json::json!({"id": id, "name": name})).collect();
+                println!("{}", serde_json::json!({"types": arr, "count": rows.len()}));
+                return Ok(());
+            }
             for (id, name) in &rows {
                 println!("{id:>6}  {name}");
             }

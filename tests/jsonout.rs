@@ -53,3 +53,13 @@ fn colors_json_valid() {
     let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
     assert!(v["count"].as_u64().unwrap_or(0) > 0, "{v}");
 }
+
+/// 2026-12-05：registry --json（此前 --json 被当过滤词，返回 0 条）。
+#[test]
+fn registry_json() {
+    let (code, out, err) = common::run_kn(&["registry", "TSCE", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    assert_eq!(v["count"].as_u64(), Some(11), "{v}");
+    assert_eq!(v["types"][0]["name"].as_str(), Some("TSCE.CalculationEngineArchive"), "{v}");
+}

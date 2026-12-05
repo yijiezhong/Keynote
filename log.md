@@ -4280,3 +4280,13 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 `kn colors <deck> --json` → `{"colors":[{index,hex,a,ident,path}],"count":N}`（标准样本 3139 个）。
 
 **测试**：`--test jsonout` 新增 `colors_json_valid`。
+
+## 2026-12-06 00:45 · registry --json 修复（此前被当过滤词）
+
+**bug**：`kn registry --json` 把 `--json` 当成过滤词 → 返回「共 0 条」。
+
+**修复**：过滤词只取非 `--` 参数；`--json` 输出 `{"types":[{id,name}],"count":N}`。
+
+**验证**：`kn registry TSCE --json` → 11 条（`TSCE.CalculationEngineArchive` 等）。
+
+**测试**：`--test jsonout` 新增 `registry_json`。
