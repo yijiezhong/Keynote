@@ -6392,3 +6392,12 @@ Error: 路径应为纯数字索引（如 `0` 或 `0/1`），收到 `slide:1/shap
 
 **全仓 grep** 确认 `filter_map(|s| s.parse().ok())` **只有 `shape.rs:44` 一处**，无其他同类隐患。
 （`shape`/`image`/`media` 等命令走 `object::resolve`，不受影响。）
+
+## 2026-12-06 02:10 · 全命令冒烟脚本（160/160 无 panic）
+
+新增 `scripts/smoke-all-commands.sh`：从 `kn help` 提取全部命令，逐条空参执行，
+只抓 **panic（101）/段错误（139）**——用法错误（2）算正常响应。
+
+**结果**：命令总数 **160**、正常响应 **160**、**无 panic** ✅
+
+**注**：macOS 自带 bash 3.2 没有 `mapfile`，脚本用 `while read` + 临时文件实现（兼容性更好）。
