@@ -6053,3 +6053,8 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 （与 `run_bool_tool` 相同逻辑），找到显示路径、找不到给出编译命令提示。JSON 版同步加 `shape_bool` 字段。
 
 **实测**：`✅ /Users/yijiezhong/PARA/8.Code/Keynote/tools/bin/shape_bool`
+
+## 2026-12-08 13:20 · kn doctor 增加 pdfinfo 检查
+
+grep 出 kn 依赖的外部工具：open / osascript / pdfinfo / pdftoppm / python3 / sips / swiftc。
+其中 **pdfinfo 此前未检查**——已补（poppler 套件，`pdfinfo -v` 探测），文本与 JSON 两版同步。

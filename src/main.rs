@@ -669,6 +669,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ];
             let kn_path = keynotes.iter().find(|k| std::path::Path::new(**k).exists()).map(|k| k.to_string());
             let pdftoppm_ok = std::process::Command::new("pdftoppm").arg("-v").output().map(|o| o.status.success()).unwrap_or(false);
+            let pdfinfo_ok = std::process::Command::new("pdfinfo").arg("-v").output().map(|o| o.status.success()).unwrap_or(false);
             let pillow_ok = std::process::Command::new("python3").args(["-c", "import PIL"]).output().map(|o| o.status.success()).unwrap_or(false);
             let swift_ok = std::process::Command::new("swiftc").arg("--version").output().map(|o| o.status.success()).unwrap_or(false);
             let desc_types = reflect::pool().all_messages().count();
@@ -687,6 +688,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "version": env!("CARGO_PKG_VERSION"),
                     "keynote_app": kn_path,
                     "pdftoppm": pdftoppm_ok,
+                    "pdfinfo": pdfinfo_ok,
                     "pillow": pillow_ok,
                     "swiftc": swift_ok,
                     "descriptor_types": desc_types,
@@ -701,6 +703,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             let pdftoppm = std::process::Command::new("pdftoppm").arg("-v").output();
             println!("  pdftoppm（export-png）：{}", match pdftoppm { Ok(_) => "✅", Err(_) => "❌（brew install poppler）" });
+            println!("  pdfinfo（导出检查）：{}", match pdfinfo_ok { true => "✅", false => "❌（brew install poppler）" });
             let pillow = std::process::Command::new("python3").args(["-c", "import PIL"]).output();
             println!("  Pillow（render-check）：{}", match pillow { Ok(o) if o.status.success() => "✅", _ => "❌（python3 -m pip install pillow）" });
             let swift = std::process::Command::new("swiftc").arg("--version").output();
