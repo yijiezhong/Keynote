@@ -169,7 +169,7 @@ kn tables deck.key   # → ident=1222729  3 行 × 3 列
 
 | 问题 | 现象 | 反编译定位的真相 |
 |---|---|---|
-| `set-link` → `links` | 写入成功但读不到 | 写端 `DrawableArchive.hyperlink_url` 与读端路径不同 |
+| ~~`set-link` → `links`~~ | ✅ **2026-12-05 已修**：`links` 加路径 2（按对象类型算 depth，走 depth 层 `f1` 后读 `f4`） | — |
 | `table-cond` → `table-cond-rules` | 写入成功但读不到 | 条件高亮 = **`ConditionalStyleSetArchive`**（按 cellID），`table-cond` 写了别处 |
 | `chart … title="文字"` | 只开关显示，不设文字 | 标题文字是 **属性 `0x464`**，`title=` 只写了可见性 `f10000.f21` |
 | `table-text` | 读不到数字单元格 | 只读文本格，数字走 `table-cells` |
