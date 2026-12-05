@@ -2868,3 +2868,25 @@ kn ungroup /tmp/knv-g.key out.key 1 slide:1/group/1
 **验证 group ↔ ungroup 可逆**：
 - group：6 → 7 个对象（新增 group，2 个 shape 嵌套）
 - ungroup：7 → 6 个对象（group 消失，2 个 shape 恢复）
+
+## 2026-12-05 13:44（补记）· image-props / set-image 验证通过
+
+**image-props**（读）：
+```
+kn image-props 图片验证样本.key slide:1/image/3
+→ slide:1/image/3（TSD.ImageArchive），data.identifier = 4600
+→ 返回完整 JSON（含 flags 等）
+```
+✅ 可用
+
+**set-image**（替换图片数据）：
+```
+kn set-image 图片验证样本.key out.key 1222514 "Scrum_Framework.png"
+→ 图片 1222514：已替换 Data/testimg-4600.png
+→ 新尺寸 1007x581，已同步 naturalSize/originalSize
+→ check：引用完整性 OK  ✅
+```
+✅ 可用（**注意 ref 用纯数字 ident**，不是 `slide:1/image/3`）
+
+**注意**：`set-image` 的 `ref` 是**图片的 data ident**（`kn images` 输出的 ident），
+不是 drawable ident（`kn refs` 输出的）——这是之前踩过的坑。
