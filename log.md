@@ -1645,3 +1645,33 @@ kn table-cond-rule … → ✅ 仍可用（新增规则成功）
 
 **当前 B 项状态**：`chart … title=on/off` 只控制**显示**（`ChartNonStyleArchive.f10000.f21`），
 **不能设文字**——这是**已知限制**，不是 bug。
+
+## 2026-12-05 14:08 · C 项：单元格字色机制定位完成 + 根因（与 legend-color 同一个坑）
+
+**反编译链（TSTables）**：
+```
+TSTCategoryTranslator::defaultTextStyleForCellID:
+  → p_applyViewCellCoord:...(4 个 block)
+  → block 调 p_defaultTextStyleOfSummaryOrLabelRowAtLevel:isLabel:
+  → defaultTextStyleForTableStyleArea_(baseTableModel, area)
+  → TSTTableModel 有 17 个 bodyTextStyle 字段（偏移表 PTR__bodyTextStyle_01496af8）
+```
+
+**TableModelArchive 的 4 个文字样式引用**（prost 定义）：
+| 字段 | tag | 用途 |
+|---|---|---|
+| `body_text_style` | f24 | 正文格 |
+| `header_row_text_style` | f25 | 表头行 |
+| `header_column_text_style` | f26 | 表头列 |
+| `footer_row_text_style` | f27 | 表尾行 |
+
+**`table-style text-color` 已经改这些引用的样式**（`apply_ref_style` + `reflect::set_path("char_properties.font_color")`）——
+**但实测 0 红色像素**，与 legend-color 完全相同的根因：**Keynote 只认「新建样式 + f5 映射」**，
+直接改原样式的 char_properties **不渲染**。
+
+**正确做法**（与 legend-color 一致）：
+1. 新建段落样式（prost 从零构造 + f7/f46）
+2. 样式表：`sheet.styles.push(new_id)` + f5 映射 `{原样式 → 新样式}`
+3. 把 `body_text_style`（等）引用**改指向新样式**
+
+**C 项准确状态**：机制已完全定位，**实现就差「新建样式 + f5」这一层**（30-60 分钟）。
