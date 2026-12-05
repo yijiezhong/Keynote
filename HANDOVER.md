@@ -1064,6 +1064,22 @@ ls -l target/release/kn   # 确认时间戳
 
 **注意**：排查过程中取消了 CUPS 打印任务并强杀过 Keynote 进程（已记录在 log）。
 
+#### 四·四十、第五轮 round 1-20（2026-12-06 凌晨末）：结构化输出补全与代码质量
+
+**目标**：继续逆向 + 开发（Keynote GUI 故障期间以纯结构工作为主）。
+
+| 类别 | 内容 |
+|---|---|
+| **结构化输出补全** | `chart-csv --json`（`{columns,series:[{name,values}],count}`）、`table-csv --json`（`{rows,count,header_rows,header_columns}`）、`chart-props --json`（图表字段）、`texts` 输出页码 |
+| **新能力** | `replace-text --count`（dry-run 只统计不写）；`slides_with_ids` 映射复用到 `search`/`texts`/`export-text` |
+| **help 修正三处** | `table-formula` 用法提示补全 5 种统计（sum/avg/max/min/count）；`colors` 补 `[--json]`；`table-import` 行尾混入文字清除 |
+| **代码质量** | clippy 首轮修复（94 → 81，自动修 13 个）；outline 分支冗余清理 |
+| **测试** | 完整测试 **95 例全过**（chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3 / replacetext 2） |
+| **文档** | 示例速查补「JSON 输出覆盖」清单；JSON 覆盖核对结论（`*-props` 本身即 JSON） |
+
+**环境**：Keynote Creator Studio **GUI 故障持续**（进程在、无窗口）——渲染验证暂停，纯结构工作继续。
+**用户需**：手动重启 Keynote 或 macOS。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
