@@ -5489,3 +5489,7 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 
 grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，补字段逻辑在其之前）、
 `imagecmd.rs:32`（本轮补）、`mediacmd.rs:51`（第二周期补）——**三处全部覆盖**，无第 4 个副本。
+
+## 2026-12-08 02:00 · image reflection 渲染验证（A 档）
+
+`image … reflection=0.5` → 导出**蓝框图 + 下方渐变倒影**——image 的 reflection 渲染生效。
