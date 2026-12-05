@@ -412,7 +412,7 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
 /// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 文件名 + 片段（支持 --json）。
 /// 批量搜索：遍历目录下所有 .key，逐个跑 search。
 /// 按 Slide 文件导出完整文字（不截断），Markdown 形式（`## 文件名` + 文本块）。
-pub fn export_text(path: &str) -> Result<(), Box<dyn std::error::Error>> {
+pub fn export_text(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     use prost::Message;
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
@@ -422,6 +422,7 @@ pub fn export_text(path: &str) -> Result<(), Box<dyn std::error::Error>> {
         .collect();
     files.sort();
     let mut total = 0usize;
+    let mut pages: Vec<serde_json::Value> = Vec::new();
     for name in &files {
         let mut buf = Vec::new();
         zip.by_name(name)?.read_to_end(&mut buf)?;
@@ -440,15 +441,23 @@ pub fn export_text(path: &str) -> Result<(), Box<dyn std::error::Error>> {
         }
         if blocks.is_empty() { continue }
         let short = name.rsplit('/').next().unwrap_or(name);
+        total += blocks.len();
+        if json {
+            pages.push(serde_json::json!({"file": short, "blocks": blocks}));
+            continue;
+        }
         println!("## {short}");
         println!();
         for b in &blocks {
             println!("{}", b.trim());
             println!();
-            total += 1;
         }
     }
-    eprintln!("共导出 {total} 段文字（{} 个 Slide 文件）", files.len());
+    if json {
+        println!("{}", serde_json::json!({"pages": pages, "count": total}));
+    } else {
+        eprintln!("共导出 {total} 段文字（{} 个 Slide 文件）", files.len());
+    }
     Ok(())
 }
 

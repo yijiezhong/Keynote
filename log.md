@@ -4147,3 +4147,9 @@ stderr 提示「已导出 5 行 CSV」。
 **测试**：`--test exporttext` 1/1。
 
 **命令数**：158 → **159**。
+
+## 2026-12-05 21:45 · export-text 增加 --json
+
+`kn export-text <deck.key> --json` → `{"pages":[{"file":"Slide-…","blocks":[…]}, …],"count":N}`。
+
+**测试**：`--test exporttext` 2/2（新增 `export_text_json`）。
