@@ -5962,3 +5962,11 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 **下轮**：用 `kn raw` 逐 object 扫描（或给 `types` 加 `--ids`），拿到唯一的 `TSS.StylesheetArchive` id，
 再查 `identifier_to_style_map` 里是否有 title 条目——验证「标题字号来自样式表」的推测。
+
+## 2026-12-08 11:10 · types --ids 不可行（ident 是段级，非对象级）
+
+`Segment.meta` 是 `(type_id, 计数)`，`ident_of(seg)` 只返回**段级** ident——**对象级 ident** 需要逐对象 decode
+（每类对象的 ident 字段位置不同，`TSWP.ShapeInfoArchive` 在 `super`、文本在 `owned_storage`…），
+改造成本高于收益，**放弃**。
+
+**替代**：`kn raw <file> object:<id>` 直接试 id（错误信息会给提示），或用已知引用链（`ThemeArchive.document_stylesheet`）定位。
