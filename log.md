@@ -5187,3 +5187,8 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 `kn table … header-rows-frozen/header-cols-frozen` 已支持（写 `TST.TableModelArchive.header_rows_frozen/header_columns_frozen`）——
 表格 85 字段的冻结项**已覆盖**（此前日志的「主要可写项全覆盖」成立）。
+
+## 2026-12-07 00:40 · fill-gradient 支持 3 色（A 档）
+
+`fill-gradient=#E63946,#00AA00,#0000FF,90` → 导出**三色渐变**（蓝→绿→红）——3 色渲染生效。
+**格式**：`#起,#止[,#中][,角度]`（颜色以 `#` 开头，角度是数字）。

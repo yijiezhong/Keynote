@@ -341,15 +341,22 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
     {
     let style_msg = _style_msg; let fill_path = _fill_path; let hexes = _hexes;
     let parts: Vec<&str> = hexes.split(',').collect();
-    if parts.len() < 2 || parts.len() > 3 {
-        return Err("fill-gradient 需要 #起,#止[,角度]".into());
+    if parts.len() < 2 || parts.len() > 4 {
+        return Err("fill-gradient 需要 #起,#止[,#中][,角度]（颜色以 # 开头，角度是数字）".into());
     }
-    let (c1, c2) = (crate::textcmd::rgb(parts[0])?, crate::textcmd::rgb(parts[1])?);
-    let angle: Option<f32> = if parts.len() == 3 {
-        Some(parts[2].parse().map_err(|_| "角度需要数字")?)
-    } else {
-        None
-    };
+    let mut colors: Vec<(f32, f32, f32)> = Vec::new();
+    let mut angle: Option<f32> = None;
+    for p in &parts {
+        if p.trim().starts_with('#') {
+            colors.push(crate::textcmd::rgb(p.trim())?);
+        } else {
+            angle = Some(p.trim().parse().map_err(|_| "角度需要数字")?);
+        }
+    }
+    if colors.len() < 2 || colors.len() > 3 {
+        return Err("fill-gradient 支持 2-3 个颜色".into());
+    }
+    let _ = &colors;
 
     // 逐级取到 fill 的父 message
     let (parent_path, field_name) = fill_path.rsplit_once('.').unwrap_or(("", fill_path));
@@ -405,10 +412,13 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
         s.set_field_by_name("inflection", prost_reflect::Value::F32(0.5));
         Ok(s)
     };
-    grad.set_field(&stops_field, prost_reflect::Value::List(vec![
-        prost_reflect::Value::Message(make_stop(c1, 0.0)?),
-        prost_reflect::Value::Message(make_stop(c2, 1.0)?),
-    ]));
+    let n = colors.len();
+    let mut stop_list: Vec<prost_reflect::Value> = Vec::new();
+    for (i, c) in colors.iter().enumerate() {
+        let frac = if n <= 1 { 0.0 } else { i as f32 / (n - 1) as f32 };
+        stop_list.push(prost_reflect::Value::Message(make_stop(*c, frac)?));
+    }
+    grad.set_field(&stops_field, prost_reflect::Value::List(stop_list));
     fill.set_field(&grad_field, prost_reflect::Value::Message(grad));
     parent.set_field(&fill_field, prost_reflect::Value::Message(fill));
     set_child_msg(style_msg, parent_path, parent)?;
