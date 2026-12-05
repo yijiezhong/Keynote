@@ -4895,3 +4895,8 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **影响**：shadow-color 的渲染逆向（为什么红阴影不生效）**缺少「有阴影」的对照样本**。
 
 **处理**：WAITING 记录需求——「在 Keynote 里给某个形状加阴影并保存」的样本。
+
+## 2026-12-06 14:50 · chart legend-color 复核（生效，红 2,456）
+
+`chart … legend=on legend-color=#E63946` → 导出**红色 2,456 像素**（图例文字+色块）——**生效**。
+与既有记录（618）都表明生效，像素数差异可能来自图例内容（文字也变红）。
