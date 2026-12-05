@@ -1795,3 +1795,36 @@ showOrHideChartTitle:
 2. 双击图表 → 勾选「显示标题」→ 输入「销售数据」
 3. 保存为 `tests/samples/图表标题对照.key`
 4. 我 diff 一下就知道字段号了（20 分钟）
+
+## 2026-12-05 14:07 · 版式（layout）的映射机制（Keynote 框架逆向）
+
+**反编译 `KNSlide::infoCorrespondingToTemplateSlideInfo:`（000418fc）**：
+```objc
+- (id)infoCorrespondingToTemplateSlideInfo:(id)info {
+    template = [self templateSlide];
+    if ([template titlePlaceholder] == info)       return [self titlePlaceholder];
+    if ([template bodyPlaceholder] == info)        return [self bodyPlaceholder];
+    if ([template slideNumberPlaceholder] == info) return [self slideNumberPlaceholder];
+    // 其他对象：按字典查表
+    keys = [dict allKeysForObject:info];
+    return keys.count ? [self dict][keys[0]] : nil;
+}
+```
+
+**机制**：
+1. 每页有 `templateSlide`（**版式模板页**）引用
+2. 版式切换 = 把**模板页的 placeholder** 映射到**当前页的 placeholder**
+3. 三种内置 placeholder（标题 / 正文 / 页码）走**直接对应**
+4. 其他对象走**字典查表**（`allKeysForObject:`）
+
+**对 kn 的意义**：
+- `kn change-layout` 的核心就是这个映射——**改模板页引用 + 重建 placeholder 对应关系**
+- 这解释了为什么 change-layout 能保留内容（placeholder 映射，不是重新生成）
+
+**相关函数**（`tools/rea/out/Keynote-funcs.txt`）：
+| 符号 | 用途 |
+|---|---|
+| `templateSlide`（00040420） | 取版式模板页 |
+| `setTemplateSlide:resetTemplateSlideBackgroundObjects:`（00040430） | 设版式并重置背景 |
+| `blankSlideWithSlideNode:templateSlide:andShow:`（00040260） | 新建空白页 |
+| `infoCorrespondingToTemplateSlideInfo:`（000418fc） | **placeholder 映射（本文）** |
