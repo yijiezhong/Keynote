@@ -1,7 +1,7 @@
 # kn 命令实机验证状态
 
 > 依据：`log.md` 与 `log-archive.md` 里的视觉验证记录（导出 PNG 目检）。
-> 最后更新：2026-12-06（结构化输出补全：`table-csv`/`chart-csv`/`chart-props` 的 `--json`、`replace-text --count`、help 三处修正；clippy 94→81；测试 95 例全过。**Keynote GUI 故障期间验证以结构为主，渲染项待重启后复核**）
+> 最后更新：2026-12-06（第八轮：`fill-gradient` 修复并启用、`shape` 的 fill/几何/描边/虚线/透明度/阴影/reflection 全部 A 档验证；`table-style` 的 fill/header-fill/text-size/text-font、`chart label-color`/`title=off` 复核；测试 99 例全过）
 
 ## 分三档
 
