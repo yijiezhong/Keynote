@@ -6557,3 +6557,13 @@ kn 暂不暴露这些字段（现有公式命令已能渲染）。
 - `main.rs` 解析 `--json` 并传入；help 补 `[--json]`
 
 验证：`kn audit … --json` 输出合法 JSON。全量测试无 FAILED。
+
+## 2026-12-06 04:40 · --json 扫描结果（38 个命令）
+
+| 类别 | 数量 | 说明 |
+|---|---|---|
+| ✅ 正常输出 JSON | 25 | — |
+| ❌ **缺 ref 参数时静默空输出** | **11** | chart-styles / field-map / shape-props / image-props / object-props / table-props / table-cells / table-csv / chart-props / chart-csv / slide-props |
+| ⚠️ 无数据时的人类消息 | 2 | notes（「没有演讲者备注」）、table-text（「文档里没有表格文字」）——**可接受** |
+
+**待修**：11 个命令缺参数时应**报用法**（退出码 2），而不是静默空输出——空输出容易被脚本当成「无数据」。
