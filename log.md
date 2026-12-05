@@ -3297,3 +3297,17 @@ kn chart 图表标签样本.key out.key chart:2655295 title-text="销售数据"
 **验证**：`kn field-map | grep -cE 'title-text|f46|描边'` = **3** ✅
 
 **这是目标①「更新字段映射与验证状态」的直接落实。**
+
+## 2026-12-05 11:25 · new 验证通过
+
+```
+kn new /tmp/knv-new.key
+→ 已创建 /tmp/knv-new.key
+→ 主题：基本（白色）
+→ 版式：标题与项目符号（1 页）
+→ 396K，check OK
+```
+
+**参数**：`--theme T` / `--layout L` / `--title T` / `--body B` / `--force`
+
+**今日已验证命令增至 66 条**。
