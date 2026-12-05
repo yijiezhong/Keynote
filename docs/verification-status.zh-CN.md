@@ -1,7 +1,7 @@
 # kn 命令实机验证状态
 
 > 依据：`log.md` 与 `log-archive.md` 里的视觉验证记录（导出 PNG 目检）。
-> 最后更新：2026-12-04（补 `build` / `build-order` / `transition`；新增 `insert-text`、`chart type`、`chart-axis`；标注五条已知限制）
+> 最后更新：2026-12-05（B 项 `chart title-text` 渲染验证通过，实现见 `kn-field-map` 第 8 节）
 
 ## 分三档
 
@@ -24,6 +24,7 @@
 | `shape … head-arrow/tail-arrow --inplace` | none 去箭头、换 `filled circle` 右端变圆点 |
 | ~~`chart … labels=on/off`~~ | ⚠️ **2026-12-04 复验推翻**：原样 / `labels=on` / `labels=off` 三份 PNG md5 全同，像素零差异 → 写入生效、渲染不生效，降回 B 档 |
 | `chart … title=on/off` | off 后标题消失 |
+| `chart … title-text="文字"` | ✅ **2026-12-05 新增**：`title-text="销售数据"` 后标题占位符渲染出文字（150dpi 导出目检，与用户手工样本 `对照-图表标题.key` 的标题区域像素一致）；关键 = 补 `SlideArchive.f7/f42` 渲染列表 |
 | `chart … legend-opacity` | ✅ 新增（2026-12-04）：`legend-opacity=0.25` 后图例文字与色块一起变淡，md5 `0762a1cc`→`3d45b58e`；字段 `LegendStyleArchive.f10000.f3`（f32 0..1） |
 | `chart … legend-font` | ✅ 2026-12-04 干净导出复核：`legend-font=5` 写回 `LegendStyleArchive.f10000.f2`（14→5），图例文字明显变粗变大，md5 `0762a1cc`→`a97dc60e`。旧实现只读不写，曾「无效」 |
 | `chart … legend-size` | ✅ 2026-12-04 干净导出复核：`legend-size=96` 后图例文字明显变大，md5 `0762a1cc`→`eed704e7` |

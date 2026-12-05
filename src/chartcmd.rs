@@ -7,6 +7,22 @@ use prost::Message;
 use crate::iwa::{self, NodeValue};
 use crate::{object, schema, tsch, write};
 
+/// 按 ident 定位对象：取「最后一个 ident 匹配的 seg 的第一个对象」。
+/// 与 `write::ident_map`（raw/props 等读命令用的）覆盖语义一致——
+/// 同一 ident 出现多个 seg 时，find_object 取第一个、ident_map 取最后一个，
+/// 实测两者可能指向不同对象（2026-12-05 B 项踩坑）。
+fn locate_like_map(docs: &[write::Doc], id: u64) -> Option<(usize, usize, usize)> {
+    let mut hit = None;
+    for (di, d) in docs.iter().enumerate() {
+        for (si, seg) in d.segs.iter().enumerate() {
+            if crate::iwa::ident_of(seg) == Some(id) && !seg.objs.is_empty() {
+                hit = Some((di, si, 0));
+            }
+        }
+    }
+    hit
+}
+
 fn parse_hex_color(s: &str) -> Result<(f32, f32, f32), String> {
     let t = s.trim().trim_start_matches('#');
     if t.len() != 6 { return Err("颜色应为 #RRGGBB".into()) }
@@ -175,10 +191,13 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到图表对象")?;
 
     // title=on/off → 改 ChartNonStyleArchive.f10000.f21（标题可见性）
-    // title-text="文字"：按对照样本的完整对象链实现（2026-12-05 B 项突破）
-    // KN.SlideArchive.f5 → KN.PlaceholderArchive → TSWP.StorageArchive.f3
+    // title-text="文字"：写该页标题占位符的 Storage，并把占位符补进渲染列表。
+    // 2026-12-05 对照样本结论（对照-图表标题.key vs 图表标签样本.key）：
+    //   用户只改标题文字时，Keynote 只动两处——Storage.f3（文字）和 SlideArchive.f7/f42
+    //   各多一个 {f1: 占位符ident}；占位符本身（2652199）一个字节都没变。
+    //   即：占位符一直存在（f5 引用），但不在 f7/f42 渲染列表里就不显示。
     if let Some(text) = &chart_title_text {
-        use crate::iwa::{Node, NodeValue};
+        use crate::iwa::Node;
         // 1. 找图表所在页
         let mut slide_info = None;
         for (sid, (_t2, sb)) in &map {
@@ -191,45 +210,45 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 }
             }
         }
-        let (sdi, ssi, ssoi, sa, slide_ident) = slide_info.ok_or("找不到图表所在页（title-text 需要页面上下文）")?;
-        // 2. 从对照样本加载模板
-        let tpl_docs = write::load_docs("tests/samples/对照-图表标题.key").map_err(|e| format!("加载标题模板失败：{e}"))?;
-        let tpl_map = write::ident_map(&tpl_docs);
-        let tpl_ph = tpl_map.values().find(|(t, _)| schema::type_name(*t) == Some("KN.PlaceholderArchive"))
-            .ok_or("标题模板里没有 PlaceholderArchive")?;
-        let tpl_st = tpl_map.values().find(|(t, _)| schema::type_name(*t) == Some("TSWP.StorageArchive"))
-            .ok_or("标题模板里没有 StorageArchive")?;
-        // 3. 新 id
-        let top = crate::textcmd::max_ident(&docs);
-        let storage_id = top + 1;
-        let ph_id = top + 2;
-        // 4. 造 Storage（复制模板 + 改文字）
-        let mut st = <crate::tswp::StorageArchive as prost::Message>::decode(tpl_st.1.as_slice()).map_err(|e| e.to_string())?;
-        st.text = vec![text.clone()];
-        let st_blob = prost::Message::encode_to_vec(&st);
-        let st_type = schema::type_id("TSWP.StorageArchive").ok_or("registry 缺 StorageArchive")?;
-        crate::textcmd::append_object(&mut docs, sdi, st_type, st_blob, storage_id, None);
-        // 5. 造 Placeholder（复制模板 + 改 f2/f4 指向新 storage）
-        let mut ph_nodes = crate::iwa::pb_parse_nodes(tpl_ph.1.as_slice()).map_err(|e| e.to_string())?;
-        // 归属修正暂缓（2026-12-05：层级未确定，避免写坏 Placeholder）
-        let _ = slide_ident;
-        // f2/f4 是 storage 引用
-        for n in ph_nodes.iter_mut() {
-            if n.field == 2 || n.field == 4 {
-                if matches!(n.value, NodeValue::Bytes(_)) {
-                    n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&[Node { field: 1, value: NodeValue::Varint(storage_id) }]));
-                }
-            }
-        }
-        let ph_blob = crate::iwa::pb_serialize_nodes(&ph_nodes);
-        let ph_type = schema::type_id("KN.PlaceholderArchive").ok_or("registry 缺 PlaceholderArchive")?;
-        crate::textcmd::append_object(&mut docs, sdi, ph_type, ph_blob, ph_id, None);
-        // 6. SlideArchive.f5 = {f1: ph_id}
+        let (sdi, ssi, ssoi, sa, _slide_ident) = slide_info.ok_or("找不到图表所在页（title-text 需要页面上下文）")?;
         let sa_blob = prost::Message::encode_to_vec(&sa);
         let mut sa_nodes = crate::iwa::pb_parse_nodes(&sa_blob).map_err(|e| e.to_string())?;
-        sa_nodes.push(Node { field: 5, value: NodeValue::Bytes(
-            crate::iwa::pb_serialize_nodes(&[Node { field: 1, value: NodeValue::Varint(ph_id) }])
-        )});
+        // 2. 读 f5 → 标题占位符 ident（模板自带的那个）
+        let ref_id = |n: &crate::iwa::Node| -> Option<u64> {
+            if let NodeValue::Bytes(v) = &n.value {
+                crate::iwa::pb_parse_nodes(v).ok().and_then(|inner| inner.iter().find_map(|x| match &x.value {
+                    NodeValue::Varint(id) if x.field == 1 => Some(*id), _ => None,
+                }))
+            } else { None }
+        };
+        let ph_id = sa_nodes.iter().filter(|n| n.field == 5).find_map(|n| ref_id(n))
+            .ok_or("该页没有标题占位符（模板无标题，title-text 不适用）")?;
+        // 3. 占位符的 storage 引用（f2/f4 内嵌 f1）
+        let (pdi, psi, poi) = locate_like_map(&docs, ph_id).ok_or("找不到标题占位符对象")?;
+        let ph_nodes = crate::iwa::pb_parse_nodes(&docs[pdi].segs[psi].objs[poi]).map_err(|e| e.to_string())?;
+        // PlaceholderArchive 顶层只有 f1（ShapeInfo 复合体）和 f2（kind）；
+        // storage 引用在 f1.f2 / f1.f4，不在顶层（2026-12-05 调试确认）。
+        let ph_shape = ph_nodes.iter().find(|n| n.field == 1).and_then(|n| match &n.value {
+            NodeValue::Bytes(v) => crate::iwa::pb_parse_nodes(v).ok(),
+            _ => None,
+        }).ok_or("标题占位符结构异常（无 f1）")?;
+        let storage_id = ph_shape.iter()
+            .filter(|n| (n.field == 2 || n.field == 4) && matches!(&n.value, NodeValue::Bytes(_)))
+            .find_map(|n| ref_id(n))
+            .ok_or("标题占位符没有 storage 引用")?;
+        // 4. 改 Storage 文字（原地改，不新建对象）
+        let (st_di, st_si, st_oi) = locate_like_map(&docs, storage_id).ok_or("找不到标题 StorageArchive")?;
+        let mut st = <crate::tswp::StorageArchive as prost::Message>::decode(docs[st_di].segs[st_si].objs[st_oi].as_slice())
+            .map_err(|e| e.to_string())?;
+        st.text = vec![text.clone()];
+        docs[st_di].segs[st_si].objs[st_oi] = prost::Message::encode_to_vec(&st);
+        // 5. 占位符补进渲染列表 f7/f42（去重）
+        let ref_bytes = crate::iwa::pb_serialize_nodes(&[Node { field: 1, value: NodeValue::Varint(ph_id) }]);
+        let has_ref = |nodes: &[crate::iwa::Node], field: u64| nodes.iter().any(|n| {
+            n.field == field && matches!(&n.value, NodeValue::Bytes(_)) && ref_id(n) == Some(ph_id)
+        });
+        if !has_ref(&sa_nodes, 7) { sa_nodes.push(Node { field: 7, value: NodeValue::Bytes(ref_bytes.clone()) }); }
+        if !has_ref(&sa_nodes, 42) { sa_nodes.push(Node { field: 42, value: NodeValue::Bytes(ref_bytes) }); }
         docs[sdi].segs[ssi].objs[ssoi] = crate::iwa::pb_serialize_nodes(&sa_nodes);
         label_changed = true;
     }

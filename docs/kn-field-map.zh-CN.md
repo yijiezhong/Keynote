@@ -174,19 +174,18 @@
 
 **验证数据**：红描边 20pt 渲染成功（红 13580 像素）。
 
-## 8. 图表标题（`chart title-text`）——B 项链路
+## 8. 图表标题（`chart title-text`）——B 项链路（✅ 已实现并渲染验证，2026-12-05）
 
-**2026-12-05 由用户对照样本 `对照-图表标题.key` 破解。**
+**2026-12-05 由用户对照样本 `对照-图表标题.key` 破解，同日实现并通过像素验证。**
 
 **完整对象链**（标题文字不在 ChartArchive 里）：
 ```
 KN.SlideArchive.f5
   → KN.PlaceholderArchive
       f1（super_ 链）→ TSWP.ShapeInfoArchive（含 geometry）
-      f2 / f4 → TSWP.StorageArchive（storage 引用）
+      f1.f2 / f1.f4 → TSWP.StorageArchive（storage 引用）
           → TSWP.StorageArchive
               f3（repeated string）  = 标题文字
-              f5（ObjectAttributeTable）= 段落样式
 ```
 
 **对照样本实测值**（`对照-图表标题.key` 的 Placeholder 2652199）：
@@ -194,14 +193,36 @@ KN.SlideArchive.f5
 |---|---|
 | `f1.f1.f1.f1` | 位置 (95, 85) |
 | `f1.f1.f1.f2` | 尺寸 (825, 113) |
-| `f2.f1` | 2652175（**归属当前 SlideArchive**） |
+| `f1.f1.f1.f2.f2.f1` | 2652175（归属当前 SlideArchive） |
 
-**关键坑**：
-1. **`title=on` 只是显示开关**（`ChartNonStyleArchive.f10000.f21`）——它**不新建对象**，
-   标题文字来自**模板页**
-2. **新建 Placeholder 的 geometry / 归属必须精确**——改错一层就**崩溃（-609）**
-3. **`f3` 是 `repeated string`**（不是 bytes）；python 验证 hex `e99480e594aee695b0e68dae` = 「销售数据」
-4. **当前实现状态**：`kn chart … title-text="文字"` 可写对象链，但**不保证渲染**
-   （Placeholder 的归属/几何未对齐，**已明确放弃继续调**，避免写坏文件）
+### 8.1 B 项真正的开关：SlideArchive 的 f7 / f42 渲染列表（2026-12-05 定论）
 
-**教训**：**没有「只改标题文字」的对照样本，不要猜 geometry**——这就是为什么 B 项停在「安全但不渲染」。
+`对照-图表标题.key` 与原始 `图表标签样本.key` 的 diff **只有两处**：
+
+1. Storage 2652192 的 `f3`（空 → 「销售数据」）
+2. `KN.SlideArchive` 的 **`f7` 和 `f42` 各多一个 `{f1: 2652199}`**
+
+即：**占位符一直存在（`f5` 引用它），但不在 `f7`/`f42` 渲染列表里就不显示**。
+不需要新建 Placeholder / Storage——原地改已有 storage 文字 + 补 `f7`/`f42` 即可。
+
+### 8.2 实现（`src/chartcmd.rs`，2026-12-05）
+
+1. `SlideArchive.f5` → 占位符 ident
+2. `PlaceholderArchive.f1.f2 / f1.f4` → storage ident（**在 f1 内部，不在顶层**；顶层 `f2` 是 kind=2）
+3. 原地改 Storage 的 `f3` 文字
+4. `SlideArchive.f7` 和 `f42` 各补一个 `{f1: 占位符ident}`（去重）
+5. 不新建任何对象、不依赖测试样本路径
+
+**验证**：
+- `kn chart 图表标签样本.key out.key chart:2655295 title-text="销售数据"` → 150dpi 导出 PNG，
+  「销售数据」渲染在标题位置；与用户对照样本的**标题区域像素一致**（差异只在图表区，因 `title=on` 额外显示图表标题「标题」）
+- 回归测试 `tests/chart.rs::chart_title_text_writes_title_placeholder`
+
+**坑**：
+1. **`title=on` 只是显示开关**（`ChartNonStyleArchive.f10000.f21`）——它**不新建对象**
+2. 目标页**必须已有标题占位符**（模板标题）；没有则报错「该页没有标题占位符」
+3. 解析 Placeholder 时 storage 引用在 **`f1.f2` / `f1.f4`**——看错层级会误报「没有 storage 引用」
+4. 同一 ident 可能对应多个 seg：`find_object` 取第一个、`ident_map` 取最后一个，**两者可能不同**；
+   B 项定位改用与 `ident_map` 一致的 `locate_like_map`
+
+**教训**：差异对比比猜 geometry 可靠——用户对照样本直接告诉我们要改的两处。

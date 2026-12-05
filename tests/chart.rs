@@ -283,3 +283,44 @@ fn chart_styles_list() {
     assert!(out.contains("样式预设") || out.contains("段落样式"), "{out}");
     assert!(out.contains("HelveticaNeue"), "{out}");
 }
+
+/// 图表标题文字（B 项）回归：写 title-text 后
+/// ① 标题占位符 Storage 的文字变成新值；② 占位符出现在 SlideArchive 的 f7/f42 渲染列表里；③ check 通过。
+/// 2026-12-05 对照样本结论：Keynote 渲染标题的关键是 f7/f42 里有占位符引用。
+#[test]
+fn chart_title_text_writes_title_placeholder() {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/图表标签样本.key");
+    if !p.exists() { return }
+    let Some(r) = first_chart(&p) else { return };
+    let dir = common::temp_dir("chart-title-text");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "chart", p.to_str().unwrap(), dst.to_str().unwrap(), &r, "title-text=测试标题",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (code, text, err) = common::run_kn(&["text-get", dst.to_str().unwrap(), "slide:1/title"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(text.contains("测试标题"), "标题文字未写入：{text}");
+    let (code, raw, err) = common::run_kn(&["raw", dst.to_str().unwrap(), "slide:1"]);
+    assert_eq!(code, 0, "{err}");
+    // f5 的占位符 ident（只匹配行首顶层字段，跳过嵌套的 f5 = f64 0.5）
+    let lines: Vec<&str> = raw.lines().collect();
+    let ph_id = lines.iter().position(|l| l.starts_with("f5 = ") && l.contains("字节"))
+        .and_then(|i| lines.get(i + 1))
+        .and_then(|l| l.trim().strip_prefix("f1 = "))
+        .map(str::trim)
+        .unwrap_or("")
+        .to_string();
+    assert!(!ph_id.is_empty(), "SlideArchive 没有 f5 标题占位符引用：{raw}");
+    // f7 与 f42 各应出现该 ident（同样只看行首顶层字段）
+    let ref_line = format!("f1 = {ph_id}");
+    for field in ["f7", "f42"] {
+        let has = lines.iter().enumerate().any(|(i, l)| {
+            l.starts_with(&format!("{field} = "))
+                && lines.get(i + 1).map(|n| n.trim() == ref_line).unwrap_or(false)
+        });
+        assert!(has, "{field} 渲染列表里没有标题占位符 {ph_id}：{raw}");
+    }
+    let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(code, 0, "check 失败：{err}");
+}

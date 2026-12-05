@@ -3535,3 +3535,38 @@ kn set-style 标准验证样本.key out.key 1220800 "font_size=20"
 
 **交接检查**（本轮）：`cargo build --release` 用完整 PATH，二进制时间戳更新（10:33 → 11:00）；
 冒烟 `outline` / `check` / `doctor` 全过；定向测试 chart 16 / table 17 / link 2 全过（交接文档 P0）。
+
+## 2026-12-05 11:15 · B 项完成：chart title-text 真正渲染（交接后第一个突破）
+
+**背景**：B 项此前停在「安全但不渲染」——新建 Placeholder 归属/几何对不上，3 次尝试 2 次写坏文件。
+
+**本轮用差异对比破解**（不再猜 geometry）：
+
+对照样本 `对照-图表标题.key` 与原始 `图表标签样本.key` 的 diff **只有两处**：
+1. `StorageArchive` 2652192 的 `f3`（空 → 「销售数据」）
+2. `KN.SlideArchive` 的 `f7` 和 `f42` **各多一个 `{f1: 2652199}`**
+
+即：**标题占位符一直存在（`f5` 引用），但不在 `f7`/`f42` 渲染列表里就不显示。**
+不需要新建任何对象。
+
+**实现**（`src/chartcmd.rs`，净删 20 行）：
+- 去掉 `tests/samples/对照-图表标题.key` 的运行时依赖
+- `f5` → 占位符 → `f1.f2/f1.f4` → storage → 原地改 `f3` 文字
+- `SlideArchive.f7/f42` 各补 `{f1: 占位符ident}`（去重）
+- 新增 `locate_like_map`：同一 ident 多 seg 时与 `ident_map`（读命令）取同一个
+  （`find_object` 取第一个、`ident_map` 取最后一个，实测指向不同对象）
+
+**验证**：
+| 项 | 结果 |
+|---|---|
+| `text-get slide:1/title` | 「销售数据」 |
+| `raw slide:1` | `f7`/`f42` 各出现 2652199 |
+| `check` | 引用完整性 OK |
+| **150dpi 导出目检** | 「销售数据」渲染在标题位；与用户样本标题区域**像素一致**（差异仅图表区，因 `title=on` 额外显示图表标题「标题」） |
+| 回归测试 | `--test chart chart_title_text` 通过 |
+
+**踩坑记录**：
+- `PlaceholderArchive` 的 storage 引用在 **`f1.f2`/`f1.f4`**，顶层 `f2` 是 kind（varint 2）——看错层级会误报「没有 storage 引用」
+- `find_object` 与 `ident_map` 对同一 ident 的定位语义不同（第一个 vs 最后一个 seg），B 项因此一度解析错对象
+
+**代码**：`src/chartcmd.rs` + `tests/chart.rs`；文档 `kn-field-map` 第 8 节重写、`verification-status` 补 A 档记录。
