@@ -1567,3 +1567,28 @@ kn table-cond-rules 表格条件高亮样本.key object:7031987
 - **读取端已经工作**（`table-cond-rules` 能正确列出）
 - **写入端**（`table-cond`）仍写别的位置，需要按这个结构改
 - **IWA 解析注意**：表格数据在 `Index/Tables/` 子目录（`DataList-*.iwa`），不在 `Index/*.iwa`
+
+## 2026-12-05 15:44 · E 项：`table-cond` 的实现是猜的（需要重写）
+
+**看 `set_cond_flag`（src/tablecmd.rs:530）**：它改的是**单元格的二进制结构**——
+把 36 字节的单元格改成 44 字节（加 8 字节标记 `81 31` / `01 30`），**不是** `ConditionalStyleSetArchive`。
+
+**对照真实样本（7033485）**：
+```
+TST.ConditionalStyleSetArchive  ident=7033485
+f1 = 1                          ← rule_count
+f2 = <104 字节>                 ← rules
+  f1 = <88 字节>                ← 谓词（AST：f1=节点类型 63/17/11，f28=字符串）
+  f2 = 5
+  f3 = 0 / f4 = 0 / f5 = 1 / f6 = -1 / f7 = 0
+  f2.f2 = 7033487               ← cell_style 引用
+  f2.f3 = 7033486               ← 另一个引用
+f3 = <170 字节>                 ← 更多数据
+```
+
+**结论**：
+- `table-cond`（set_cond_flag）**应该改成**：创建/修改 `TST.ConditionalStyleSetArchive` 的 rules
+- 当前实现（改单元格二进制）**与真实机制不符**，所以 `table-cond-rules` 读不到（它读的是 archive）
+- **`table-cond-rules` 本身已经正确**（能读出样本里的 1 组规则）
+
+**这是 E 项的准确状态**：**读取端 OK，写入端需重写**（工作量约 1-2 小时，需要先定义「条件」的语义）。
