@@ -6769,3 +6769,7 @@ let kw = args.get(2).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
 - **JSON**：`[{"body":"这是一段…","page":1,"title":"标准验证样本"}]`
 
 **结论**：结构完整（page/title/body），可直接用于大纲生成或内容审核。
+
+## 2026-12-06 08:20 · 冒烟 + clippy 双绿
+
+全命令冒烟 **160/160 无 panic**；`cargo clippy` **0 警告**——本批（search/texts kind、texts/text 的 --json 过滤、死代码清理）改动无回归。
