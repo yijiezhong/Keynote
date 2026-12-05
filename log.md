@@ -5350,3 +5350,9 @@ super / `database_data` / `style` / `originalSize` / `mask` / `thumbnailData` / 
 
 kn 已覆盖 image 命令主要项（几何/透明度/边框/阴影/调整/遮罩 `image-mask`）；
 `instantAlphaPath`（即时 Alpha 抠图）未支持（需路径编辑，复杂且收益低）。
+
+## 2026-12-07 23:30 · TSD.ShapeArchive 结构（6 字段）
+
+super（DrawableArchive）/ `style` / `pathsource` / `head_line_end` / `tail_line_end` / `strokePatternOffsetDistance`。
+
+kn 已覆盖前 5 项（fill/stroke/阴影/反射/几何/路径/箭头）；`strokePatternOffsetDistance`（虚线偏移）未暴露（收益低）。
