@@ -5392,3 +5392,10 @@ kn 已用：`parent`（新建样式）、`is_variation`（slide 的 variation）
 
 kn 已用：`char_properties`（font_size/font_name/font_color/bold/italic/underline/highlight）、
 `para_properties`（对齐/行距/缩进）。
+
+## 2026-12-08 00:30 · TSWP.CharacterStylePropertiesArchive 结构（47 字段）
+
+`bold` / `italic` / `font_size` / `font_name` / `font_color` / `language` / `superscript`（kNoScript/kSuperscript/kSubscript）/
+`underline`（kNoUnderline/kSingle/kDouble/kWavy）/ `strikethru`（kNo/kSingle/kDouble/kTriple）/ … 共 47 字段。
+
+kn 的 text-style 已覆盖主要项：size/font/bold/italic/color/underline/strike/baseline（上下标）/tracking/caps/outline。
