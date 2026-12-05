@@ -4998,3 +4998,11 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 
 `chart … style-font=HelveticaNeue` → 自动查样式池匹配字体名并转为索引（此前只接受数字索引）。
 找不到时报「样式池里没有字体「X」（可传索引，或用 `kn chart-styles <deck> <图表引用>` 查看可用字体）」。
+
+## 2026-12-06 18:35 · legend-font 字体名匹配的发现
+
+`legend-font=HelveticaNeue` 报「匹配到多个（224 个），请用数字索引」——已有按**字节模糊匹配**的逻辑（chartcmd 640 行），但**匹配过宽**（224 个）导致基本不可用。
+
+`legend-font=3`（索引）正常。我的改动（747 行的明确报错）作为兜底，不改变行为。
+
+**后续**：可考虑把模糊匹配改为「精确匹配 font_name 字段」——但涉及另一条 style 写入路径，优先级低。

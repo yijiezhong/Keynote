@@ -744,7 +744,11 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                         }
                     }
                 }
-                let idx: usize = legend_font.as_ref().and_then(|s| s.parse().ok()).or(idx_from_legend).unwrap_or(1);
+                let idx: usize = match legend_font.as_ref() {
+                    Some(s) => s.parse::<usize>().map_err(|_| format!(
+                        "legend-font 需要索引（用 `kn chart-styles <deck> <图表引用>` 查看；传字体名会静默失效，故报错）"))?,
+                    None => idx_from_legend.unwrap_or(1),
+                };
                 if let Some(pref) = preset.paragraph_styles.get(idx) {
                     if let Some((sdi, ssi, ssoi)) = write::find_object(&docs, pref.identifier, "") {
                         let sb = docs[sdi].segs[ssi].objs[ssoi].clone();
