@@ -5836,3 +5836,13 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 **可能**：标题是**占位符**（`kKindTitlePlaceholder`），改它的段落样式不一定影响渲染；或 Keynote 侧有缓存。
 
 **待查**（不影响正文 `text-style` 的既有 A 档结论；正文的 size 之前验证过）。
+
+## 2026-12-08 08:20 · text-style --size 对照实验结果
+
+| 目标 | 结果 |
+|---|---|
+| `slide:1/body`（正文） | ✅ **明显变大**（60pt；正文区深色像素 109,863） |
+| `slide:1/title`（标题占位符） | ⚠️ 视觉未变（120pt 写入成功但不渲染） |
+
+**结论**：`text-style --size` 对**正文生效**；**标题占位符不生效**——标题是 `kKindTitlePlaceholder`，
+可能走占位符自己的样式路径（`PlaceholderArchive` 而非 storage 的段落样式），**待查**。
