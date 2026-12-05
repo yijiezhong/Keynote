@@ -6183,3 +6183,10 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 
 **剩余问题**：写入 `attributes.animationAttributes.effect` 后**读回仍是旧值**——可能与 Keynote 的
 「`animationAttributes` 是子消息，写它需要先存在/需 f46 类同步标志」有关。**列待查**（不再深钻）。
+
+## 2026-12-08 16:10 · kn limits 补 set-build 条目（三态同步，13 条）
+
+三个输出形态（默认/`--json`/`--md`）都加入 `set-build effect/delivery` 的 broken 条目——
+`limits --json` 现共 **13 条**。
+
+（首次脚本因纯文本版用的是 `❌` 而非 `⚠️` 而断言失败，已按实际内容重做。）
