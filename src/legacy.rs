@@ -409,6 +409,50 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
     Ok(())
 }
 
+/// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 文件名 + 片段（支持 --json）。
+pub fn search(path: &str, keyword: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
+    if keyword.trim().is_empty() {
+        return Err("关键字不能为空".into());
+    }
+    use prost::Message;
+    let f = File::open(path)?;
+    let mut zip = zip::ZipArchive::new(f)?;
+    let mut rows: Vec<(u64, String, String)> = Vec::new();
+    for i in 0..zip.len() {
+        let name = zip.by_index(i)?.name()?.to_string();
+        if !name.ends_with(".iwa") { continue }
+        let mut buf = Vec::new();
+        zip.by_name(&name)?.read_to_end(&mut buf)?;
+        let payload = match iwa::iwa_unwrap(&buf) { Ok(v) => v, Err(_) => continue };
+        let segs = match iwa::parse_segments(&payload) { Ok(v) => v, Err(_) => continue };
+        for seg in &segs {
+            let seg_id = iwa::ident_of(seg).unwrap_or(0);
+            for obj in &seg.objs {
+                if let Ok(msg) = <tswp::StorageArchive as Message>::decode(obj.as_slice()) {
+                    let text = msg.text.join("");
+                    if text.contains(keyword) {
+                        let snippet: String = text.chars().take(120).collect();
+                        let short = name.rsplit('/').next().unwrap_or(&name).to_string();
+                        rows.push((seg_id, short, snippet));
+                    }
+                }
+            }
+        }
+    }
+    if json {
+        let arr: Vec<_> = rows.iter().map(|(id, file, snip)| serde_json::json!({
+            "ident": id, "file": file, "snippet": snip
+        })).collect();
+        println!("{}", serde_json::json!({"matches": arr, "count": rows.len()}));
+    } else {
+        for (id, file, snip) in &rows {
+            println!("{id:>10}  {file:32} {snip:?}");
+        }
+        println!("匹配 {n} 个文本对象（关键字「{keyword}」）", n = rows.len());
+    }
+    Ok(())
+}
+
 pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     use prost::Message;
     let f = File::open(path)?;
