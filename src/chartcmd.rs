@@ -647,7 +647,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                 // 对照样本实测（2026-12-05）：改预设样式不渲染，
                                 // Keynote 只认「新建段落样式 + 样式表 f5 映射 + preset 指向新样式」。
                                 let legend_ident = chart.legend_style.as_ref().map(|r| r.identifier);
-                                if let Ok(new_id) = clone_para_style_with_color(&mut docs, pref.identifier, rgb, legend_ident) {
+                                if let Ok(new_id) = crate::textstyle::clone_with_color(&mut docs, pref.identifier, rgb, legend_ident) {
                                     docs[sdi].segs[ssi].objs[ssoi] = new_bytes.clone();
                                     // 更新 preset：paragraph_styles[idx] → new_id
                                     if let Some((pdi, psi, psoi)) = write::find_object(&docs, preset_id, "") {
@@ -1190,100 +1190,6 @@ fn set_para_color(buf: &[u8], rgb: (f32, f32, f32)) -> Result<Vec<u8>, String> {
 /// 复刻一个段落样式：新建 ParagraphStyleArchive（parent = 原样式、不带名字）+ f7/f46 颜色，
 /// 并在样式表里加 f5 映射（{f1:原}, {f2:新}）。返回新样式 ident。
 /// 对照样本实测（2026-12-05）：Keynote 改文字颜色只认「新建样式」这条路。
-fn clone_para_style_with_color(
-    docs: &mut [crate::write::Doc],
-    orig_id: u64,
-    rgb: (f32, f32, f32),
-    extra_from: Option<u64>,
-) -> Result<u64, String> {
-    use crate::iwa::{Node, NodeValue};
-    let map = crate::write::ident_map(docs);
-    let (_, ob) = crate::reflect::decode_ident(&map, orig_id)?;
-    let orig: crate::tswp::ParagraphStyleArchive =
-        prost::Message::decode(ob.encode_to_vec().as_slice()).map_err(|e| e.to_string())?;
-    let stylesheet_id = orig.super_.stylesheet.as_ref().map(|r| r.identifier);
-    // 照抄 textstyle::apply 的成功做法：用 prost 从零构造，char_properties 只放颜色
-    let sup = crate::tss::StyleArchive {
-        parent: Some(crate::tsp::Reference { identifier: orig_id, ..Default::default() }),
-        is_variation: Some(true),
-        stylesheet: stylesheet_id.map(|id| crate::tsp::Reference { identifier: id, ..Default::default() }),
-        ..Default::default()
-    };
-    let mut ps_new = crate::tswp::ParagraphStyleArchive { super_: sup, override_count: Some(1), ..Default::default() };
-    let mut cp_min = crate::tswp::CharacterStylePropertiesArchive::default();
-    cp_min.font_color = Some(crate::tsp::Color {
-        model: 1,
-        r: Some(rgb.0),
-        g: Some(rgb.1),
-        b: Some(rgb.2),
-        a: Some(1.0),
-        rgbspace: Some(1),
-        ..Default::default()
-    });
-    ps_new.char_properties = Some(cp_min);
-    let mut ps_blob = ps_new.encode_to_vec();
-    // 补 f11.f46（与 f7 相同的颜色块，缺了 Keynote 不认）
-    if let Ok(mut nodes) = crate::iwa::pb_parse_nodes(&ps_blob) {
-        for n in nodes.iter_mut() {
-            if n.field != 11 { continue }
-            let NodeValue::Bytes(v) = &n.value else { continue };
-            let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
-            if sub.iter().any(|x| x.field == 46) { break }
-            let color_block = vec![
-                Node { field: 1, value: NodeValue::Varint(1) },
-                Node { field: 3, value: NodeValue::F32(rgb.0.to_le_bytes()) },
-                Node { field: 4, value: NodeValue::F32(rgb.1.to_le_bytes()) },
-                Node { field: 5, value: NodeValue::F32(rgb.2.to_le_bytes()) },
-                Node { field: 6, value: NodeValue::F32(1.0f32.to_le_bytes()) },
-                Node { field: 12, value: NodeValue::Varint(1) },
-                Node { field: 13, value: NodeValue::F32(1.0f32.to_le_bytes()) },
-            ];
-            let f46 = vec![Node { field: 1, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) }];
-            sub.push(Node { field: 46, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&f46)) });
-            n.value = NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
-            break;
-        }
-        ps_blob = crate::iwa::pb_serialize_nodes(&nodes);
-    }
-    let new_id = crate::textcmd::max_ident(docs) + 1;
-    let type_id = schema::type_id("TSWP.ParagraphStyleArchive").ok_or("registry 缺 ParagraphStyleArchive")?;
-    let tpl = crate::write::find_object(docs, orig_id, "").map(|(d, s, _)| (d, s));
-    let tpl_obj = tpl.and_then(|(d, s)| docs.get(d).and_then(|x| x.segs.get(s)).cloned());
-    crate::textcmd::append_object(docs, tpl.map(|(d, _)| d).unwrap_or(0), type_id, ps_blob, new_id, tpl_obj.as_ref());
-    // 样式表：加 styles 条目 + f5 映射（textstyle::apply 里有，这里之前漏了）
-    if let Some(ss) = stylesheet_id {
-        if let Some((edi, esi, eoi)) = crate::write::find_object(docs, ss, "") {
-            let mut sheet = <crate::tss::StylesheetArchive as Message>::decode(docs[edi].segs[esi].objs[eoi].as_slice())
-                .map_err(|e| e.to_string())?;
-            sheet.styles.push(crate::tsp::Reference { identifier: new_id, ..Default::default() });
-            docs[edi].segs[esi].objs[eoi] = sheet.encode_to_vec();
-            let blob = docs[edi].segs[esi].objs[eoi].clone();
-            if let Ok(mut nodes) = crate::iwa::pb_parse_nodes(&blob) {
-                let old_ref = vec![Node { field: 1, value: NodeValue::Varint(orig_id) }];
-                let new_ref = vec![Node { field: 1, value: NodeValue::Varint(new_id) }];
-                let entry = vec![
-                    Node { field: 1, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&old_ref)) },
-                    Node { field: 2, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&new_ref)) },
-                ];
-                nodes.push(Node { field: 5, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&entry)) });
-                // 额外映射 LegendStyleArchive → **独立的新段落样式**
-                // 对照样本实测：legend 用的是另一个新样式（2655903），不是原段落样式那个（2655902）
-                if let Some(ef) = extra_from {
-                    let new_id2 = clone_para_style_with_color(docs, orig_id, rgb, None)?;
-                    let ef_ref = vec![Node { field: 1, value: NodeValue::Varint(ef) }];
-                    let nf_ref = vec![Node { field: 1, value: NodeValue::Varint(new_id2) }];
-                    let e2 = vec![
-                        Node { field: 1, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&ef_ref)) },
-                        Node { field: 2, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&nf_ref)) },
-                    ];
-                    nodes.push(Node { field: 5, value: NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&e2)) });
-                }
-                docs[edi].segs[esi].objs[eoi] = crate::iwa::pb_serialize_nodes(&nodes);
-            }
-        }
-    }
-    Ok(new_id)
-}
 
 /// 补 char_properties.f46（与 f7 相同的颜色块）。
 /// 对照样本实测（2026-12-05）：只写 f7 不渲染，f7 + f46 才渲染。
