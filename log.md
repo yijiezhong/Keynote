@@ -5082,3 +5082,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 21:15 · chart type=area3d 渲染验证（A 档）
 
 `chart … type=area3d` → 导出**3D 面积图**（带透视/厚度）——渲染生效（累计 17 种）。
+
+## 2026-12-06 21:25 · chart type=bar3d 渲染验证（A 档）
+
+`chart … type=bar3d` → 导出**3D 条形图**（水平 3D 柱，带阴影）——渲染生效（累计 18 种）。
