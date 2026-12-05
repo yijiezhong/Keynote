@@ -6478,3 +6478,15 @@ kn 的表格命令通过它定位 DataStore 与样式（`table-style` 改 `table
 （`fill-image` 那次误判的教训）。
 
 **下一步**：让用户在 Keynote 里手工隐藏一行，对照导出前后的字节差异，找到真实标志。
+
+## 2026-12-06 03:25 · 条件样式真实结构（ConditionalStyleSetArchive）
+
+```
+TST.ConditionalStyleSetArchive   { ruleCount, rules_prepivot[], rules }
+  └ ConditionalStyleRules        { rule[] }
+      └ ConditionalStyleRule     { predicate, cell_style → TSP.Reference, text_style → TSP.Reference }
+  └ ConditionalStyleRulePrePivot { predicate, cell_style, text_style }
+```
+
+**结论**：条件样式 =「**谓词 → 单元格样式 + 文本样式**」规则集，样式都是 **Reference**（指向样式对象），不是内联值。
+这与 `table-cond-rule` 的实现方向一致——verification-status 里「旧 `table-cond` 改二进制是猜的」的更正成立。
