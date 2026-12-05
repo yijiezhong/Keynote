@@ -111,7 +111,7 @@ fn usage() {
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
   kn export-png <src.key> <out-dir> [dpi] [--pages N-M]   导出 PNG（可只导出指定页）
   kn doctor                                  环境自检（Keynote/pdftoppm/descriptor）
-  kn limits                      列出已知限制（哪些能力不渲染）
+  kn limits [--json]             列出已知限制（--json 机器可读）
   kn version                                 显示版本
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
@@ -622,6 +622,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("limits") => {
+            // --json：机器可读（供 agent/脚本消费）
+            if args.iter().any(|a| a == "--json") {
+                let items = [
+                    ("shape", "fill-image", "broken", "图片填充不渲染", "用 kn image 插入图片对象"),
+                    ("shape", "fill-gradient-radial", "broken", "径向渐变让形状消失", "用 linear + 角度"),
+                    ("text-style", "title-size", "broken", "标题字号不生效（主题控制）", "标题用 Keynote UI；正文可用"),
+                    ("shape-boolean", "render", "partial", "坐标/顶点/合并已修，渲染未完全正确", "用 Keynote UI 做布尔"),
+                    ("shape", "fill-inherited", "partial", "对没有自己 fill 块的形状不生效", "先给形状写自身 fill"),
+                    ("chart", "style-size", "partial", "写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
+                    ("chart", "series-direction", "partial", "写入生效但不重绘", "用 Keynote UI 改"),
+                    ("chart-axis", "width-opacity", "partial", "写入生效但不重绘（--color 正常）", "颜色可用；宽度/透明度用 UI"),
+                    ("media", "shadow", "broken", "视频层不应用（reflection 可用）", "用 reflection 或 UI"),
+                    ("table-style", "text-color", "partial", "样式级被单元格级覆盖", "逐格改或 UI"),
+                ];
+                let arr: Vec<serde_json::Value> = items.iter().map(|(cmd, feat, state, why, alt)| serde_json::json!({
+                    "command": cmd, "feature": feat, "state": state, "reason": why, "workaround": alt
+                })).collect();
+                println!("{}", serde_json::to_string_pretty(&serde_json::json!({"limits": arr}))?);
+                return Ok(());
+            }
             println!("kn 已知限制（这些能力写入成功但 Keynote 不渲染，或部分可用）");
             println!();
             println!("  ❌ shape fill-image            图片填充不渲染 —— 替代：kn image 插入图片对象");

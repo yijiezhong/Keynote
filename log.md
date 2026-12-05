@@ -6018,3 +6018,8 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 - clippy：本周期新增的 2 个警告已修（`map.values()` / 去掉 `Option<Color>` 无谓 clone）→ **0**
 - 命令数：**160 条**（新增 `kn limits`）
 - HANDOVER 四·五十一 已写（shape-boolean 五轮、标题字号 6 轮未解、types --ids 不可行、抽查 pie）
+
+## 2026-12-08 12:30 · kn limits 加 --json（机器可读）
+
+`kn limits --json` 输出 10 条限制的 JSON（`command` / `feature` / `state`（broken|partial）/ `reason` / `workaround`），
+供 agent 或脚本消费。`kn help` 已标注。
