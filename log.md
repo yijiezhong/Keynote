@@ -2135,3 +2135,41 @@ kn merge-cells 表格样本1.key out.key 7031029 1 1 2 2
 | `TSCE.FormulaArchive` | 单个公式 |
 | `TSCE.AstNodeArrayArchive` | AST 节点数组（前序遍历） |
 | `TSCE.FormulaStoreArchive` | 公式存储（含索引） |
+
+## 2026-12-05 10:09 · build 的动画属性（animation_type / effect 是字符串，不是枚举）
+
+**`kn::AnimationAttributesArchive` 完整字段**：
+| tag | 字段 | 类型 | 含义 |
+|---|---|---|---|
+| f1 | `animation_type` | **string** | 动画大类（如 `apple`） |
+| f2 | `effect` | **string** | 具体效果（如 `dissolve`） |
+| f3 | `duration` | double | 时长（秒） |
+| f4 | `direction` | uint32 | 方向（0-3） |
+| f5 | `delay` | double | 延迟（秒） |
+| f6 | `is_automatic` | bool | 自动（与上一动画同时/之后） |
+| f7 | `color` | Color | 动画颜色 |
+| f8/f9 | `custom_effect_timing_curve_1/2` | 消息 | 自定义缓动曲线 |
+| f10+ | … | — | 其他 |
+
+**关键**：`animation_type` 和 `effect` **都是字符串**，不是枚举！
+
+**这解释了**：
+1. `kn build … effect=apple:dissolve` 的**冒号格式**——`apple` 是 `animation_type`，`dissolve` 是 `effect`
+2. 为什么 `builds --json` 里显示 `"apple:dissolve"`——两个字段拼起来的
+3. 为什么能支持任意效果名（Keynote 的效果名是字符串，不校验）
+
+**`BuildAttributesArchive`（外层）**：
+| tag | 字段 | 含义 |
+|---|---|---|
+| f4 | `event_trigger` | 触发方式（点击/自动） |
+| f6 | `delay_automatic_after` | 自动播放「之后」延迟 |
+| f7 | `delay_automatic_with` | 自动播放「同时」延迟 |
+| f14 | `curve_style` | 曲线风格（0-3） |
+| f17 | `chart_rotation3_d` | 3D 旋转（图表专用） |
+| f18 | `animation_attributes` | **上面的动画属性** |
+| f27 | `start_offset` | 起始偏移（0-100） |
+
+**对 kn 的意义**：
+- `kn build` / `add-build` 的参数名（`effect` / `duration` / `delay` / `direction` / `automatic`）
+  **与 proto 字段一一对应**
+- 若要支持「自定义缓动曲线」，需要写 f8/f9（`CustomEffectTimingCurveArchive`）
