@@ -90,7 +90,7 @@
 | `builds` / `transitions` 的写入 | ✅ 2026-12-04 已补：`build` / `build-order` / `transition` 结构验证见 B 档 |
 | `set-transition` | ✅ 2026-12-05 复核：`set-transition … 1 dissolve 1.5` → `transitions` 读回 `effect=dissolve duration=1.5`，`check` 引用完整 |
 | `change-layout` | ✅ 2026-12-05 复核：`change-layout … 1 "仅标题"` → 提示「文本已迁移」，对象 6→2 个，`check` OK；机制与反编译 `infoCorrespondingToTemplateSlideInfo:` 的 placeholder 映射一致 |
-| `comment-add` / `comment-get` | ✅ 2026-12-05 复核：结构正确（`DrawableArchive.comment` → `CommentInfoArchive` → `CommentStorageArchive`），**缺「回复批注」**（`commentParentUUID`，低优先） |
+| `comment-add` / `comment-get` | ✅ **2026-12-05 完整验证**：结构正确（`DrawableArchive.comment` → `CommentInfoArchive` → `CommentStorageArchive`）+ **Keynote 编辑视图显示**（打开后标题旁有黄色批注标记、缩略图有角标）；读回内容一致。**缺「回复批注」**（`commentParentUUID`，低优先） |
 | `zorder` | ✅ 2026-12-05 验证：`zorder … front` 写入成功、check OK；**z 序 = `owned_drawables` 数组顺序**（front=push、back=insert(0)） |
 | `align` | ✅ 2026-12-05 验证：`align … center` 对齐 6 个对象、check OK；**对整页生效**（不是单个对象） |
 | `group` | ✅ 2026-12-05 验证：两形状成组（6→7 对象），子路径变 `group/N/M`、check OK |

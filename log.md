@@ -3942,3 +3942,11 @@ check OK、Keynote 无 -609。图片几何四参数（x/y/w/h/angle）全部视�
 **不渲染**（与 `style-size` 同类：只写属性不重绘）。
 
 **记录**：verification-status 标记 ⚠️；`--color` 仍有效（之前的 ⌘ 记录保留）。
+
+## 2026-12-05 17:20 · comment-add 完整验证（编辑视图显示批注）
+
+`kn comment-add 标准验证样本.key out.key slide:1/title "测试批注：验证渲染"` →
+写入成功、check OK、`comment-get` 读回一致；
+**Keynote 打开后标题旁显示黄色批注标记**（缩略图有角标）——批注渲染验证通过，从 B 档升 A 档。
+
+**仍缺**：回复批注（`commentParentUUID`），低优先。
