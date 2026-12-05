@@ -1891,3 +1891,30 @@ MediaStyleArchive { f1: super_ (TSS.StyleArchive), f10: override_count, f11: med
 2. **已验证**（之前 comment 测试通过）
 3. **缺一项**：`commentParentUUID`（回复批注）未实现——kn 只能建顶层批注，
    不支持「批注回复」。这是**已知限制**，不是 bug（低优先：用户不常用）。
+
+## 2026-12-05 12:38 · 动画/转场命令验证（读+写都正常）
+
+| 命令 | 结果 |
+|---|---|
+| `transitions <deck>` | ✅ 第 1 页 effect=none duration=1（共 1 页有转场） |
+| `builds <deck>` | ✅ 共 0 个构建动画（样本没有动画，正确） |
+| `set-transition … 1 dissolve 1.5` | ✅ 写入成功 → 读回 effect=dissolve duration=1.5 → check OK |
+
+**结构**（proto 定义，已确认）：
+```
+TransitionArchive { f2: attributes: TransitionAttributesArchive }
+  TransitionAttributesArchive {
+    f8: animation_attributes, f9: custom_twist,
+    f10: custom_mosaic_size, f11: custom_mosaic_type,
+    f12: custom_bounce, f13: ...
+  }
+
+BuildArchive {
+  f1: drawable (引用), f2: delivery (string), f3: duration (deprecated),
+  f4: attributes: BuildAttributesArchive, f5: chunk_id_seed
+}
+BuildChunkArchive { f1: build (引用), ... }
+```
+
+**其余动画命令**（`add-build` / `set-build` / `build` / `build-order`）需要带动画的样本才能验证，
+样本库没有 → 已记入 samples-request。
