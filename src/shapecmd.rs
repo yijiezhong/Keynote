@@ -146,6 +146,17 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
                 .and_then(|v| v.as_u64())
                 .ok_or_else(|| format!("{spec} 没有图片数据"))?;
             reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.imagedata.identifier"), &data_id.to_string())?;
+            // 补 ImageFillArchive 的必需字段：technique(0=NaturalSize) / fillsize / interpretsUntagged（2026-12-08）
+            let iw = reflect::get_path(&img_msg, "naturalSize.width").ok().and_then(|v| v.as_f64()).unwrap_or(0.0) as f32;
+            let ih = reflect::get_path(&img_msg, "naturalSize.height").ok().and_then(|v| v.as_f64()).unwrap_or(0.0) as f32;
+            let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.technique"), "0");
+            if iw > 0.0 && ih > 0.0 {
+                let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.fillsize.width"), &iw.to_string());
+                let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.fillsize.height"), &ih.to_string());
+            }
+            let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.interpretsUntaggedImageDataAsGeneric"), "true");
+            // 旧字段 database_imagedata 也指同一数据（部分版本走它渲染）
+            let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.database_imagedata.identifier"), &data_id.to_string());
             // 节点级清空 fill.color——写白色会盖住图片填充（2026-12-05 修复）
             let blob = style_msg.encode_to_vec();
             let cleaned = clear_fill_color(&blob);

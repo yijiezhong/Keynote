@@ -5772,3 +5772,16 @@ kn 给 `shape/0` 写**同样参数** → 导出：**4 个形状的橙红阴影�
 
 **结论**：`fill.image.imagedata` 写进去了但 Keynote 未按图片填充渲染——可能还需要 `fill.image` 的
 frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆向项**（不影响已有功能）。
+
+## 2026-12-08 07:00 · fill-image 仍不渲染（列为已知限制）
+
+按 `TSD.ImageFillArchive` 9 字段逐步补全后仍无效：
+
+| 尝试 | 结果 |
+|---|---|
+| 补 `technique=0`（NaturalSize）+ `fillsize`（400×300）+ `interpretsUntaggedImageDataAsGeneric=true` | 仍纯色 |
+| 再加旧字段 `database_imagedata` 指向同一数据 | 仍纯色（区域标准差 55，无图片细节） |
+
+**结论**：图片填充可能需 `originalimagedata` / `database_originalimagedata`（原始字节）或别的结构；
+`kn shape … fill-image` **列为已知限制**（结构写入完整，但 Keynote 不按图片渲染）。
+图片填充的实用替代：直接用 `kn image` 插入图片对象（已 A 档）。
