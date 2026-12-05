@@ -4963,3 +4963,9 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 文本模式不变。
 
 **测试**：`--test chart` 新增 `chart_styles_json`。
+
+## 2026-12-06 16:55 · 列表命令 JSON 覆盖核对（完整）
+
+核对 `styles` / `transitions` / `builds` / `images` / `charts` / `tables` / `links` / `layouts`（注意是 **`layouts`** 不是 `layout`）——**全部输出 JSON**。
+
+`master` 是「查看单个母版」命令（需要母版名），不是列表命令；`chart-styles` 本轮已补 `--json`。
