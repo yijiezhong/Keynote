@@ -1740,3 +1740,31 @@ let apply_ref_style = |docs, map, ref_field, mutate| {
 **已知行为**：
 - 形状**有** fill 颜色块（`f11.f1` 含 f3/f4/f5） → `shape … fill=` 能改（`set_color_nodes` 的 want_index=0）
 - 形状**没有** fill 颜色块 → 报「样式里没找到颜色块」（正确的提示，因为确实没有）
+
+## 2026-12-05 10:49 · 指南实战验证：30 分钟查到 media 的 4 个 GSSP 属性
+
+**按 `docs/rea-howto.zh-CN.md` 的五步法实战**（查 media 样式的机制）：
+
+**步骤 1**（搜关键词）：
+```bash
+grep -iE 'mediaStyle|movieStyle|mediaProperties' tools/rea/out/TSDrawables-funcs.txt
+→ 8 个函数，挑 saveMediaStylePropertyChangeSetToArchive:archiver:
+```
+
+**步骤 3**（反编译，注意项目版本）：
+- `/tmp/ghidra-draw` 是 **12.2 建的**，用 12.1.4 报「created with a newer version」
+- 改用 **12.2 + JDK25** → 60 秒出结果
+
+**步骤 4**（读伪代码）：
+`TSDMediaStylePropertyChangeSet` 的四个属性：
+| 属性 | 含义 |
+|---|---|
+| `_definedStroke` | 描边 |
+| `_definedOpacity` | 透明度 |
+| `_definedShadow` | 阴影 |
+| `_definedReflection` | 倒影 |
+
+**步骤 5**（验证）：`kn media-props` 需要媒体样本（当前样本库没有），暂未验证。
+
+**指南有效性**：✅ 从「搜关键词」到「找到 4 个属性」**约 30 分钟**（含一次版本不匹配的重跑）。
+**关键教训**：**换 Ghidra 版本必须重新导入项目**（12.1.4 和 12.2 的项目互不兼容）。
