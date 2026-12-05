@@ -89,6 +89,21 @@ fn chart_type_value(name: &str) -> Result<i32, String> {
     })
 }
 
+/// 把「字体名」映射到样式池索引（style-font 支持字体名）。
+fn font_index(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>, chart: &crate::tsch::ChartArchive, font: &str) -> Option<usize> {
+    let preset_id = chart.preset.as_ref()?.identifier;
+    let (_, pb) = map.get(&preset_id)?;
+    let preset = <tsch::ChartStylePreset as prost::Message>::decode(pb.as_slice()).ok()?;
+    for (i, r) in preset.paragraph_styles.iter().enumerate() {
+        let Some((_, sb)) = map.get(&r.identifier) else { continue };
+        let Ok(msg) = crate::reflect::decode_bytes("TSWP.ParagraphStyleArchive", sb.as_slice()) else { continue };
+        let name = crate::reflect::get_path(&msg, "char_properties.font_name").ok()
+            .and_then(|v| v.as_str().map(|s| s.to_string()));
+        if name.as_deref() == Some(font) { return Some(i) }
+    }
+    None
+}
+
 pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<(), String> {
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
@@ -156,7 +171,12 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 chart_legend = Some(matches!(value, "on" | "yes" | "true" | "1"));
             }
             "style-font" => {
-                let idx: usize = value.parse().map_err(|_| "style-font 需要索引（用 `kn chart-styles <deck> <图表引用>` 查）")?;
+                let idx: usize = match value.parse::<usize>() {
+                    Ok(i) => i,
+                    Err(_) => font_index(&map, &chart, value).ok_or_else(|| {
+                        format!("样式池里没有字体「{value}」（可传索引，或用 `kn chart-styles <deck> <图表引用>` 查看可用字体）")
+                    })?,
+                };
                 let cur = style_font.clone();
                 style_font = Some((idx, cur.as_ref().and_then(|c| c.1), cur.as_ref().and_then(|c| c.2.clone())));
             }

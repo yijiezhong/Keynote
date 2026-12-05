@@ -4993,3 +4993,8 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 
 - `slide-props --json` / `doc-props --json` → 纯 JSON（含 archive）
 - `cargo test --release` 全量跑：**25 个测试文件全部 ok**，无 FAILED
+
+## 2026-12-06 18:25 · chart style-font 支持字体名
+
+`chart … style-font=HelveticaNeue` → 自动查样式池匹配字体名并转为索引（此前只接受数字索引）。
+找不到时报「样式池里没有字体「X」（可传索引，或用 `kn chart-styles <deck> <图表引用>` 查看可用字体）」。
