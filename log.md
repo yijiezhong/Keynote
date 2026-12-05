@@ -5856,3 +5856,11 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 **推测**：标题占位符的渲染优先用 `PlaceholderArchive.super.style`（形状级样式），其 `text_style`
 覆盖 storage 的段落样式。下一步可试：在 apply 后**同时**改形状样式的 `text_style`。
+
+## 2026-12-08 08:50 · 标题字号来源未定位（列已知限制）
+
+尝试的路径都报「字段不存在：shape_properties」——`PlaceholderArchive.super`（ShapeInfoArchive）下的
+嵌套层级里，`shape_properties` 不在 `super.super`，标题字号来源需要更细的逐层定位。
+
+**定论（暂）**：`text-style … slide:N/title --size` **不生效**，**列为已知限制**；正文（body）可用。
+需要整份 deck 的标题字号时走主题或 Keynote UI。
