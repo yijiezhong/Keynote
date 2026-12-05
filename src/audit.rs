@@ -144,6 +144,7 @@ pub fn read_notes(path: &str, only_page: Option<usize>, json_out: bool) -> Resul
     let map = write::ident_map(&docs);
     let slides = write::slides(&map);
     let mut n = 0usize;
+    let mut items: Vec<serde_json::Value> = Vec::new();
     for (i, sa) in slides.iter().enumerate() {
         let page = i + 1;
         if let Some(want) = only_page {
@@ -152,13 +153,20 @@ pub fn read_notes(path: &str, only_page: Option<usize>, json_out: bool) -> Resul
         let text = write::note_text(&map, sa).unwrap_or_default();
         if text.is_empty() { continue }
         if json_out {
-            println!("{{\"page\":{page},\"note\":{}}}", serde_json::to_string(&text).unwrap_or_default());
+            items.push(serde_json::json!({"page": page, "note": text}));
         } else {
             println!("--- 第 {page} 页 ---");
             println!("{text}");
         }
         n += 1;
     }
-    if n == 0 { println!("没有演讲者备注"); } else { println!("共 {n} 页有备注"); }
+    if json_out {
+        // 输出标准 JSON 数组（空时是 `[]`），便于脚本直接消费（2026-12-06）
+        println!("{}", serde_json::to_string_pretty(&items).map_err(|e| e.to_string())?);
+    } else if n == 0 {
+        println!("没有演讲者备注");
+    } else {
+        println!("共 {n} 页有备注");
+    }
     Ok(n)
 }
