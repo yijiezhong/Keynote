@@ -5747,3 +5747,14 @@ angle=40.2 / color=#EE220C / offset=25.8 / radius=7 / opacity=0.5 / type=TSDDrop
 
 kn 给 `shape/0` 写**同样参数** → 导出：**4 个形状的橙红阴影完全一致**（方向/模糊/透明度相同）。
 **再次确认 kn 的 shadow 写入与 Keynote 原生等价**。
+
+## 2026-12-08 06:30 · radial 渐变渲染失败（形状消失），加警告
+
+**实测链**：
+1. `fill-gradient=#a,#b,radial`（仅 `type=1`）→ 导出时 **Creator Studio 直接卡死**（-609）
+2. 补 `transformgradient`（start={0.5,0.5} / end={1,1}）→ **形状完全消失**（不渲染）
+
+**结论**：radial 渐变光靠 `type=1 + transformgradient` 不够，还有别的必需结构（可能 `baseNaturalSize`
+或 stops 的分布方式）——暂不投入，**加运行时警告**建议用 linear + 角度。
+
+**顺带确认**：`Creator Studio` 遇到坏结构会**卡死**（后续导出全 -609），需 `pkill -x Keynote` 重启才能恢复。

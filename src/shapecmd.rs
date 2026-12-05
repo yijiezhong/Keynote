@@ -380,6 +380,9 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
     if radial && angle.is_some() {
         return Err("fill-gradient 的 radial 与角度不能同时给".into());
     }
+    if radial {
+        eprintln!("⚠️  radial 渐变在 Keynote 里会渲染成「形状消失」（2026-12-08 实测：补了 transformgradient 仍不行），建议用 linear + 角度");
+    }
     if colors.len() < 2 || colors.len() > 3 {
         return Err("fill-gradient 支持 2-3 个颜色".into());
     }
@@ -412,6 +415,28 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
         let mut ang = DynamicMessage::new(amd);
         ang.set_field_by_name("gradientangle", prost_reflect::Value::F32(a));
         grad.set_field(&af, prost_reflect::Value::Message(ang));
+    }
+    // radial 必须带 transformgradient（start/end 定义圆心与半径）；缺了 Keynote 渲染时卡死（2026-12-08 实测）
+    if radial {
+        let tf = grad.descriptor().get_field_by_name("transformgradient").ok_or("缺 transformgradient")?;
+        let tmd = match tf.kind() {
+            prost_reflect::Kind::Message(md) => md.clone(),
+            _ => return Err("transformgradient 不是结构体".into()),
+        };
+        let mut tg = DynamicMessage::new(tmd);
+        // start / end 都是 TSP.Point
+        for (name, x, y) in [("start", 0.5f32, 0.5f32), ("end", 1.0f32, 1.0f32)] {
+            let pf = tg.descriptor().get_field_by_name(name).ok_or(format!("缺 {name}"))?;
+            let pmd = match pf.kind() {
+                prost_reflect::Kind::Message(md) => md.clone(),
+                _ => return Err(format!("{name} 不是结构体")),
+            };
+            let mut pt = DynamicMessage::new(pmd);
+            pt.set_field_by_name("x", prost_reflect::Value::F32(x));
+            pt.set_field_by_name("y", prost_reflect::Value::F32(y));
+            tg.set_field(&pf, prost_reflect::Value::Message(pt));
+        }
+        grad.set_field(&tf, prost_reflect::Value::Message(tg));
     }
     let stops_field = grad.descriptor().get_field_by_name("stops").ok_or("缺 stops")?;
     let stop_md = match stops_field.kind() {
