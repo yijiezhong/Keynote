@@ -82,3 +82,17 @@ fn search_finds_comments() {
     assert_eq!(c2, 0, "{e2}");
     assert!(out2.contains("批注"), "应搜到批注：{out2}");
 }
+
+#[test]
+fn search_kind_filter() {
+    let (code, out, err) = common::run_kn(&["search", deck(), "验证", "--kind", "正文"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("正文"), "{out}");
+}
+
+#[test]
+fn search_kind_note_only_empty() {
+    let (code, out, _e) = common::run_kn(&["search", deck(), "验证", "--kind", "备注"]);
+    assert_eq!(code, 0);
+    assert!(out.contains("匹配 0 个"), "{out}");
+}

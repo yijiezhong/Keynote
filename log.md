@@ -4075,3 +4075,11 @@ stderr 提示「已导出 5 行 CSV」。
 - **没有缺帮助或坏掉的命令**
 
 结论：命令集健康，参数校验完整。
+
+## 2026-12-05 20:00 · search 增加 --kind（类型过滤）
+
+`kn search <deck> <关键字> --kind 正文|备注|批注` → 只输出指定类型的匹配。
+
+**验证**：`--kind 正文` 2 个匹配；`--kind 备注` 0 个（标准样本无备注）。
+
+**测试**：`--test search` 11/11（新增 `search_kind_filter` / `search_kind_note_only_empty`）。

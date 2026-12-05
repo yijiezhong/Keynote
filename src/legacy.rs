@@ -410,7 +410,7 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
 }
 
 /// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 文件名 + 片段（支持 --json）。
-pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_mode: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_mode: bool, kind: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     if keyword.trim().is_empty() {
         return Err("关键字不能为空".into());
     }
@@ -431,13 +431,14 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
         }
         let sa = &slides[p - 1];
         let mut rows: Vec<(String, String)> = Vec::new();
+        let want = |k: &str| kind.map_or(true, |w| w == k);
         if let Some(t) = placeholder_text(&map, &sa.title_placeholder) {
-            if hit(&t) {
+            if hit(&t) && want("标题") {
                 rows.push(("标题".into(), t.chars().take(120).collect()));
             }
         }
         if let Some(b) = placeholder_text(&map, &sa.body_placeholder) {
-            if hit(&b) {
+            if hit(&b) && want("正文") {
                 rows.push(("正文".into(), b.chars().take(120).collect()));
             }
         }
@@ -490,16 +491,18 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
                 if let Ok(msg) = <tswp::StorageArchive as Message>::decode(obj.as_slice()) {
                     let text = msg.text.join("");
                     if hit(&text) {
-                        let snippet: String = text.chars().take(120).collect();
-                        let short = name.rsplit('/').next().unwrap_or(&name).to_string();
-                        let kind = if note_storage.contains(&seg_id) { "备注" } else { "正文" };
-                        rows.push((seg_id, kind.to_string(), short, snippet));
+                        let k = if note_storage.contains(&seg_id) { "备注" } else { "正文" };
+                        if kind.map_or(true, |w| w == k) {
+                            let snippet: String = text.chars().take(120).collect();
+                            let short = name.rsplit('/').next().unwrap_or(&name).to_string();
+                            rows.push((seg_id, k.to_string(), short, snippet));
+                        }
                     }
                 }
                 // 批注文本存在 TSD.CommentStorageArchive（不是 StorageArchive）
                 if let Ok(cs) = <crate::tsd::CommentStorageArchive as Message>::decode(obj.as_slice()) {
                     let text = cs.text.clone().unwrap_or_default();
-                    if !text.is_empty() && hit(&text) {
+                    if !text.is_empty() && hit(&text) && kind.map_or(true, |w| w == "批注") {
                         let snippet: String = text.chars().take(120).collect();
                         let short = name.rsplit('/').next().unwrap_or(&name).to_string();
                         rows.push((seg_id, "批注".to_string(), short, snippet));
