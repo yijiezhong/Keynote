@@ -2890,3 +2890,21 @@ kn set-image 图片验证样本.key out.key 1222514 "Scrum_Framework.png"
 
 **注意**：`set-image` 的 `ref` 是**图片的 data ident**（`kn images` 输出的 ident），
 不是 drawable ident（`kn refs` 输出的）——这是之前踩过的坑。
+
+## 2026-12-05 19:46 · set-text-style 验证通过（注意参数格式：双横线）
+
+```
+kn set-text-style 标准验证样本.key out.key 1 body --color "#E63946" --size 32 --bold
+→ 第 1 页 body 文字样式已更新（新段落样式 ident=1223288）
+→ check：引用完整性 OK  ✅
+```
+
+**参数格式（注意）**：
+- ✅ `--color "#E63946"` / `--size 32` / `--bold` / `--italic` / `--substr`
+- ❌ `color=#E63946`（报「未知参数」）
+
+**这是 `set-text-style` 与 `table-style`/`chart` 的不同**：
+- `set-text-style`：**双横线 flag**（`--color`）
+- `table-style` / `chart`：**`k=v` 对**（`text-color=#E63946`）
+
+**机制验证**：写入后生成**新段落样式**（1223288），与 `textstyle.rs` 的 f7+f46 机制一致。
