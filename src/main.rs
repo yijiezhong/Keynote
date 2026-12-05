@@ -1145,10 +1145,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("outline") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            {
-                let json = args.iter().any(|a| a == "--json");
-                legacy::outline(p, args.iter().any(|a| a == "--json"), args.iter().any(|a| a == "--md"), args.iter().any(|a| a == "--notes"), args.iter().any(|a| a == "--numbers"))
-            }
+            legacy::outline(p, args.iter().any(|a| a == "--json"), args.iter().any(|a| a == "--md"),
+                args.iter().any(|a| a == "--notes"), args.iter().any(|a| a == "--numbers"))
+                .map_err(|e| e.to_string())?;
+            Ok(())
         }
         Some("del-col") => {
             if args.len() < 5 {
