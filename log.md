@@ -5447,3 +5447,8 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 
 `--copy-style` 后同页 `shape/2`（Keynote 原生带阴影）的 shadow 结构**完全不变**
 （`angle=40.2` / `color=#EE220C` 等一致）——复制样式只影响目标对象，无副作用。
+
+## 2026-12-07 21:05 · --copy-style + shadow-color 组合验证（A 档）
+
+`shape … shadow=on shadow-color=#E63946 --copy-style` → 新样式 2655287 的 `shadow.color.r=0.902`（#E63946）；
+导出**粉色阴影 32,359 像素**——copy 模式下彩色阴影同样生效。
