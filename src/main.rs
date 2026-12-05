@@ -185,7 +185,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("text-style") => {
-            if args.len() < 4 { eprintln!("用法: kn text-style <src> <dst> <ref> [--size N] [--font F] [--bold] [--italic] [--color HEX] [--underline T] [--strike T] [--baseline F] [--tracking F] [--caps T] [--outline F] [--outline-color HEX] [--substr S]"); std::process::exit(2); }
+            if args.len() < 4 { eprintln!("用法: kn text-style <src> <dst> <ref> [--size N] [--font F] [--bold] [--italic] [--color HEX] [--underline T] [--strike T] [--baseline F] [--tracking F] [--caps T] [--outline F] [--outline-color HEX] [--keep-together] [--keep-next] [--substr S]"); std::process::exit(2); }
             let mut o = textcmd::CharOpts::default();
             let mut substr: Option<String> = None;
             let mut i = 4usize;

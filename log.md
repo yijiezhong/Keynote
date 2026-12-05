@@ -5407,3 +5407,8 @@ kn 的 text-style 已覆盖主要项：size/font/bold/italic/color/underline/str
 
 kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-style）；
 `keep_lines_together`（避免段落跨页）、`page_break_before`（段前分页）未暴露（排版常用，可后续加）。
+
+## 2026-12-08 00:50 · text-style 用法补 keep-together/keep-next
+
+`text-style` 的 `keep_together`/`keep_with_next` 实现早已存在（textcmd 780-781 行），但用法字符串漏列；
+已补 `[--keep-together] [--keep-next]`（顺带修正一次误替换导致的语法错误，已回退重做）。
