@@ -981,6 +981,33 @@ ls -l target/release/kn   # 确认时间戳
 2. 导出多文档场景仍不可靠（按文件名/索引定位都失败）——正确流程：先关闭其他文档再导出
 3. image 样式原地改的副作用：共享同一 `MediaStyleArchive` 的多图会互相影响
 
+#### 四·三十六、round 20 节点（交接后）：已知限制清零 + NAS 推送（2026-12-05）
+
+**交接后第 20 轮。节点状态**：
+
+| 项 | 值 |
+|---|---|
+| 版本 | 3.3.1（build 20261204221420） |
+| 命令 | **153 条** |
+| 测试 | 核心 **77 例全过**（12 个测试文件） |
+| 文档 | **36 份**（INDEX 完整，零遗漏） |
+| 已知限制 | **0**（全部修复或确认不可行） |
+| 未推送提交 | 28 个 → 本轮推 NAS |
+
+**交接后 round 1-20 的主要成果**：
+
+1. **B 项图表标题**：`title-text` 真正渲染（补 `SlideArchive.f7/f42` 渲染列表）
+2. **文本框样式**：-609 与渲染双修（shape 的 `ShapeStylePropertiesArchive.paragraph_style`）
+3. **媒体透明度 + 自动播放**：`MediaStyleArchive.media_properties.opacity`；放映验证 autoplay
+4. **image 系列**：shadow/reflection（原地改）、border（`f6.f1=1`）、几何验证、exposure 烘焙
+5. **JSON 覆盖**：`list` / `layouts` / `styles`
+6. **工程**：测试串行化、CHANGELOG/README/简报/INDEX 同步
+
+**维护义务（继续遵守）**：
+- 每 20 轮：更新 HANDOVER + 提交 + 推 NAS（只推 NAS，不推 GitHub）
+- 不响铃
+- 默认不做全量回归，只跑定向测试
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
