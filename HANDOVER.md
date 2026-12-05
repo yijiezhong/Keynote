@@ -1208,6 +1208,20 @@ ls -l target/release/kn   # 确认时间戳
 
 **方法沉淀**：「**Keynote 另存对比**」——先生成种子 `.key`，Keynote 打开另存，再 diff 两边 IWA，可发现缺字段/静默失败。
 
+#### 四·四十九、新 goal 第二周期（round 21-40，2026-12-07 夜）
+
+**目标**：用用户新提供的「原生阴影样本」验证 shadow 等价性，并继续结构逆向。
+
+| 类别 | 内容 |
+|---|---|
+| **用户新样本** | `对照-形状阴影.key` 更新（3 个形状，`shape/2` 为 Keynote 原生阴影：angle=40.2 / color=#EE220C / offset=25.8 / radius=7 / opacity=0.5 / type=TSDDropShadow + `is_variation:true` + `parent:2651163`） |
+| **shadow 等价性（A 档）** | kn 写**同样参数**给 `shape/0` → 渲染与原生 `shape/2` **完全一致** |
+| **`--copy-style` 对齐原生** | 补 `super.super.is_variation=true` + `parent=原样式`；fill 与阴影均正常（无「形状消失」）；无副作用；与 `shadow-color` 组合生效 |
+| **media 记录拆分** | `reflection` **渲染**（视频倒影，A 档）；`shadow` **不渲染**（视频层限制）——此前合并为「都不渲染」已修正 |
+| **结构逆向** | MovieArchive(30) / ImageArchive(23) / ShapeArchive(6) / DrawableArchive(13) / GeometryArchive(4) / StorageArchive(27) / StyleArchive(5) / ParagraphStyleArchive(4) / CharacterStylePropertiesArchive(47) / ParagraphStylePropertiesArchive(42) / SparseReferenceArray(2) / ChartSeriesNonStyleArchive(1) |
+| **用法修正** | `para` 补 `--keep-next`；误改到 `text-style` 的用法已回退 |
+| **关键教训** | `shape` 默认 **inplace**（改共享样式），`--copy-style` 才复制——调试时先确认走哪条分支（本轮曾因此误判「没生效」） |
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
