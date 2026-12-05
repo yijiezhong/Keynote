@@ -4654,3 +4654,8 @@ Keynote 仍无窗口，环境故障持续；`export-png` 报「打开后没有�
 **意义**：此前持续多轮的 Keynote GUI 故障结束，渲染验证恢复可用。
 
 **待复核**：`insert-image` / `insert-image-paste` 等此前因环境故障未重验的项。
+
+## 2026-12-06 08:20 · 环境恢复后重验 text-style（一致）
+
+`text-style 标准验证样本.key out.key slide:1/title --color "#E63946" --size 56` → 导出标题红色像素 **10,582**
+（此前记录 10,589）——**结果一致**，A 档结论仍成立。
