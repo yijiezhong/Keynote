@@ -805,7 +805,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     Ok(())
 }
 
-pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
+pub fn props(path: &str, ref_str: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
@@ -814,6 +814,40 @@ pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
         return Err(format!("{ref_str} 不是图表对象"));
     }
     let chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
+    if json {
+        // 解析标题/标签/图例可见性（ChartNonStyleArchive.f10000 的 f21/f30/f20）
+        let mut title = "默认"; let mut labels = "默认"; let mut legend = "默认";
+        if let Some((_, ns_b)) = chart_non_style_ref(b).and_then(|id| map.get(&id)) {
+            if let Ok(nodes2) = iwa::pb_parse_nodes(ns_b.as_slice()) {
+                for n in nodes2.iter().filter(|n| n.field == 10000) {
+                    if let NodeValue::Bytes(v) = &n.value {
+                        if let Ok(inner) = iwa::pb_parse_nodes(v.as_slice()) {
+                            for x in inner.iter() {
+                                if let NodeValue::Varint(z) = &x.value {
+                                    match x.field {
+                                        21 => title = if *z == 0 { "隐藏" } else { "显示" },
+                                        30 => labels = if *z == 0 { "隐藏" } else { "显示" },
+                                        20 => legend = if *z == 0 { "隐藏" } else { "显示" },
+                                        _ => {}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let rows = chart.grid.as_ref().map(|g| g.grid_row.len()).unwrap_or(0);
+        let cols = chart.grid.as_ref().map(|g| g.column_name.len()).unwrap_or(0);
+        println!("{}", serde_json::json!({
+            "ident": ident,
+            "chart_type": format!("{:?}", chart.chart_type),
+            "series_direction": format!("{:?}", chart.series_direction),
+            "rows": rows, "columns": cols,
+            "title_visible": title, "labels": labels, "legend": legend
+        }));
+        return Ok(());
+    }
     println!("图表 #{ident}");
     println!("类型：{:?}", chart.chart_type);
     println!("系列方向：{:?}", chart.series_direction);
@@ -1400,4 +1434,21 @@ pub fn chart_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>,
     }
     print!("{out}");
     Ok(n)
+}
+
+/// 从 ChartArchive 字节里提取 ChartNonStyleArchive 的引用（f10000.f10.f1）。
+fn chart_non_style_ref(b: &[u8]) -> Option<u64> {
+    let nodes = iwa::pb_parse_nodes(b).ok()?;
+    for n in nodes.iter().filter(|n| n.field == 10000) {
+        let NodeValue::Bytes(v) = &n.value else { continue };
+        let inner = iwa::pb_parse_nodes(v.as_slice()).ok()?;
+        for x in inner.iter().filter(|x| x.field == 10) {
+            let NodeValue::Bytes(r) = &x.value else { continue };
+            let n3 = iwa::pb_parse_nodes(r.as_slice()).ok()?;
+            for y in n3.iter().filter(|y| y.field == 1) {
+                if let NodeValue::Varint(id) = &y.value { return Some(*id); }
+            }
+        }
+    }
+    None
 }

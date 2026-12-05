@@ -4373,3 +4373,10 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 与 `--range` 兼容；JSON 模式不再打印「已导出 N 行 CSV」。
 
 **测试**：`--test table` 新增 `table_csv_json`。
+
+## 2026-12-06 03:15 · chart-props 增加 --json
+
+`kn chart-props <deck> <ref> --json` → `{"ident":…,"chart_type":"Some(1)","series_direction":"Some(1)","rows":2,"columns":4,"title_visible":"隐藏","labels":"默认","legend":"默认"}`；
+新增 `chart_non_style_ref` helper（提取 f10000.f10.f1 引用）。文本模式不变。
+
+**测试**：`--test chart` 新增 `chart_props_json`。

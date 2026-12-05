@@ -134,7 +134,7 @@ fn usage() {
   kn table-move <src> <dst> <ref> <源行> <目标行> 移动表格行
   kn table-move-col <src> <dst> <ident> <源列> <目标列> 移动表格列
   kn chart    <src> <dst> <ref> k=v...      图表类型/方向/标题/标签/图例/样式
-  kn chart-props <deck.key> <ref>           查看图表字段
+  kn chart-props <deck.key> <ref> [--json]   查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
   kn chart-csv <deck> <chart:ident> [--range r1:c1-r2:c2] [--json]  图表数据导出 CSV/JSON
   kn chart-style <src> <dst> <ref> <序号> [--fill HEX] [--stroke HEX] [--opacity F] 图表系列样式
@@ -318,7 +318,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("chart-props") => {
             if args.len() < 3 { eprintln!("用法: kn chart-props <deck.key> <ref>"); std::process::exit(2); }
-            chartcmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            chartcmd::props(&args[1], &args[2], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("slide") => {
