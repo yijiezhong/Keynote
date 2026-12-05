@@ -11,6 +11,7 @@
 | 文档 | 一句话 | 什么时候读 |
 |---|---|---|
 | `kn-guide.zh-CN.md` | 完整使用与操作指南（151 条命令） | **第一次用 kn 必读** |
+| `kn-guide.en.md` | 同上英文版 | 对外分享时 |
 | `kn-ref-formats.zh-CN.md` | ref 与 ident 格式速查表（5 种格式） | **用 kn 时常翻**（最容易踩的坑） |
 | `read-capabilities.zh-CN.md` | 读取能力清单（哪些能读） | 想读某个属性先查这里 |
 | `write-capabilities.zh-CN.md` | 写入能力清单（哪些能写） | 想改某个属性先查这里 |
