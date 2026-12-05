@@ -2262,3 +2262,36 @@ end run
 **替代方案**：`insert-image-paste`（走剪贴板 + ⌘V，也是 AppleScript，但更慢）
 **纯 IWA 方案**：理论上可以直接构造 `TSD.ImageArchive` + 媒体文件，但**未实现**
 （需要处理媒体文件的 Data 存储 + 引用关系，比 AppleScript 复杂得多）
+
+## 2026-12-05 13:30 · 确认一个真 bug：`table-formula … sum` 实际写的是 MERGE 公式
+
+**实测**：
+```
+kn table-formula 表格公式样本.key out.key object:7031029 3 1 sum 1 1 2 2
+→ 已写出（R3C1 = SUM(1,1:2,2)，公式 key=1）   ← 界面说 SUM
+```
+
+**但代码是**：
+```rust
+pub fn sum_formula(...) -> FormulaArchive {
+    merge_formula(...)   // ← 实际生成 MERGE(范围)
+}
+```
+
+**后果**：用户在 R3C1 得到的是 **MERGE 公式**（合并范围），不是 **SUM(范围)**。
+在 Keynote 里打开会显示「=MERGE(...)」或报错，**不是求和**。
+
+**为什么修不了（现在）**：
+- 需要 **SUM 的 `function_index`**（MERGE 是 168，SUM 未知）
+- `TSCalculationEngine` 框架的反编译**之前失败过**（纯 Swift，Ghidra 找不到函数边界）
+- 样本库里**没有真的 SUM 公式**可供读取（`table-formula` 写入的都是 MERGE）
+
+**修复建议（按可行性）**：
+1. **最可靠**：你给我一份「Keynote 里手工写 `=SUM(A1:B2)`」的表格样本，
+  我从 `function_index` 读出真值（2 分钟）
+2. **次优**：反编译 `TSCEFunction` 的内置函数表（需解决 Ghidra 对纯 Swift 的支持）
+3. **保底**：把 `table-formula` 的 `sum` 参数**改名 `merge`**（诚实反映实际行为），
+   并在文档里说明「SUM 未实现」
+
+**当前状态**：**未修改代码**（改名会破坏现有调用；等有样本再修）。
+**已记录在**：本文件 + `docs/samples-request.zh-CN.md`（建议加第 4 份样本）
