@@ -829,8 +829,7 @@ fn set_color_nodes(
     // 用 decode 回填：反射消息无法直接替换字节，走 encode 后 parse 的路径
     prost_reflect::DynamicMessage::decode(new_msg.descriptor().clone(), new_blob.as_slice())
         .map_err(|e| e.to_string())
-        .map(|m| { new_msg = m; })
-        .map_err(|e| e)?;
+        .map(|m| { new_msg = m; })?;
     *style_msg = new_msg;
     Ok(())
 }

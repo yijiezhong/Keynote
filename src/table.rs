@@ -393,7 +393,7 @@ pub fn set_border(src: &str, dst: &str, ident: u64, color: Option<&str>, width: 
     let mut sup = tss::StyleArchive::default();
     sup.parent = Some(tsp::Reference { identifier: base_id, ..Default::default() });
     sup.is_variation = Some(true);
-    sup.stylesheet = base.super_.stylesheet.clone();
+    sup.stylesheet = base.super_.stylesheet;
     let mut props = tst::TableStylePropertiesArchive::default();
     props.table_border_visible = Some(true);
     let st = stroke(r, g, b, w);

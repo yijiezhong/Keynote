@@ -68,8 +68,8 @@ pub fn add_layout(src: &str, dst: &str, name: &str, from: Option<&str>) -> Resul
     node.slide = Some(crate::tsp::Reference { identifier: new_slide_id, ..Default::default() });
     let node_bytes = node.encode_to_vec();
     let node_type = {
-        let t = docs[ndi].segs[nsi].meta[noi].0;
-        t
+        
+        docs[ndi].segs[nsi].meta[noi].0
     };
     crate::textcmd::append_object(&mut docs, ndi, node_type, node_bytes, new_node_id, Some(&node_tpl));
 

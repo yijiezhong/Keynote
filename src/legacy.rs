@@ -255,7 +255,7 @@ pub fn verify(path: &str) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn verify_impl(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
-    let f = File::open(&path).map_err(|e| format!("读取 {path} 失败：{e}"))?;
+    let f = File::open(path).map_err(|e| format!("读取 {path} 失败：{e}"))?;
     let mut zip = zip::ZipArchive::new(f).map_err(|e| format!("{path} 不是有效的 .key（zip）文件：{e}"))?;
     let mut names = Vec::new();
     for i in 0..zip.len() {
@@ -301,7 +301,7 @@ fn verify_impl(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>>
     // 页序：优先 slideTree.slides（扁平），否则 root_slide_node（M6.x 树形）
     use prost::Message;
     let mut slides = 0usize;
-    for (_id, (t, data)) in &idents {
+    for (t, data) in idents.values() {
         if *t != 2 {
             continue; // 2 = KN.ShowArchive
         }
@@ -395,7 +395,7 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
             .into_iter()
             .filter(|(_, _, t)| {
                 (is_cjk(t) || t.chars().count() >= 6)
-                    && keyword.map_or(true, |k| t.contains(k))
+                    && keyword.is_none_or(|k| t.contains(k))
             })
             .collect();
         if !keep.is_empty() {
@@ -481,7 +481,7 @@ pub fn search_dir(dir: &str, keyword: &str) -> Result<(), Box<dyn std::error::Er
     let mut files: Vec<std::path::PathBuf> = std::fs::read_dir(dir)?
         .filter_map(|e| e.ok())
         .map(|e| e.path())
-        .filter(|p| p.extension().map_or(false, |x| x == "key"))
+        .filter(|p| p.extension().is_some_and(|x| x == "key"))
         .collect();
     files.sort();
     let mut total = 0usize;
@@ -517,7 +517,7 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
         }
         let sa = &slides[p - 1];
         let mut rows: Vec<(String, String)> = Vec::new();
-        let want = |k: &str| kind.map_or(true, |w| w == k);
+        let want = |k: &str| kind.is_none_or(|w| w == k);
         if let Some(t) = placeholder_text(&map, &sa.title_placeholder) {
             if hit(&t) && want("标题") {
                 rows.push(("标题".into(), t.chars().take(120).collect()));
@@ -585,7 +585,7 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
                     let text = msg.text.join("");
                     if hit(&text) {
                         let k = if note_storage.contains(&seg_id) { "备注" } else { "正文" };
-                        if kind.map_or(true, |w| w == k) {
+                        if kind.is_none_or(|w| w == k) {
                             let snippet: String = text.chars().take(120).collect();
                             let short = name.rsplit('/').next().unwrap_or(&name).to_string();
                             let page = short.strip_prefix("Slide-").and_then(|x| x.strip_suffix(".iwa"))
@@ -597,7 +597,7 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
                 // 批注文本存在 TSD.CommentStorageArchive（不是 StorageArchive）
                 if let Ok(cs) = <crate::tsd::CommentStorageArchive as Message>::decode(obj.as_slice()) {
                     let text = cs.text.clone().unwrap_or_default();
-                    if !text.is_empty() && hit(&text) && kind.map_or(true, |w| w == "批注") {
+                    if !text.is_empty() && hit(&text) && kind.is_none_or(|w| w == "批注") {
                         let snippet: String = text.chars().take(120).collect();
                         let short = name.rsplit('/').next().unwrap_or(&name).to_string();
                         let page = short.strip_prefix("Slide-").and_then(|x| x.strip_suffix(".iwa"))
@@ -655,7 +655,7 @@ pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error
                 if let Ok(msg) = <tswp::StorageArchive as Message>::decode(obj.as_slice()) {
                     let text = msg.text.join("");
                     if !text.trim().is_empty()
-                        && keyword.map_or(true, |k| text.contains(k))
+                        && keyword.is_none_or(|k| text.contains(k))
                     {
                         let head: String = text.split('\n').filter(|s| !s.trim().is_empty())
                             .collect::<Vec<_>>().join(" ⏎ ").chars().take(70).collect();

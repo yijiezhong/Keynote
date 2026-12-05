@@ -4428,3 +4428,15 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 含近几轮改动：table-formula 5 种统计、replace-text --count、chart-props --json、help 三处修正——**无回归**。
 
 **Keynote 环境**：仍无窗口（进程在，GUI 不可用），渲染验证继续暂停。
+
+## 2026-12-06 04:30 · clippy 首轮修复（94 → 81）
+
+**手动清理**：outline 分支的冗余变量与空块（原有的 unused 警告）。
+
+**`cargo clippy --fix`**：自动修 13 个 warning（**17 个文件、53 行**）——`map_or` 简化、`&mut Vec` → `&mut [_]`、
+`clone` on `Copy` 类型、冗余操作等。
+
+**剩余 81 个**：多为 `too_many_arguments`（8-10 个参数）、`deprecated_storage` 字段、复杂类型告警——
+涉及 API 签名或废弃字段，**不自动修**（风险高、收益低）。
+
+**测试**：text 20 / table 27 / search 13 / outline 3 全过（无回归）。

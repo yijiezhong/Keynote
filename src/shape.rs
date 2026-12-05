@@ -65,7 +65,7 @@ pub fn set_geometry(src: &str, dst: &str, page: usize, path: &str, x: Option<f32
         "TSWP.ShapeInfoArchive" => {
             let mut m = <tswp::ShapeInfoArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
             let g = m.super_.super_.geometry.take().ok_or("形状没有 geometry")?;
-            let out = g.clone();
+            let out = g;
             m.super_.super_.geometry = Some(g);
             docs[di].segs[si].objs[oi] = m.encode_to_vec();
             out
@@ -73,7 +73,7 @@ pub fn set_geometry(src: &str, dst: &str, page: usize, path: &str, x: Option<f32
         "TST.TableInfoArchive" => {
             let mut m = <tst::TableInfoArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
             let g = m.super_.geometry.take().ok_or("表格没有 geometry")?;
-            let out = g.clone();
+            let out = g;
             m.super_.geometry = Some(g);
             docs[di].segs[si].objs[oi] = m.encode_to_vec();
             out
@@ -81,7 +81,7 @@ pub fn set_geometry(src: &str, dst: &str, page: usize, path: &str, x: Option<f32
         "KN.PlaceholderArchive" => {
             let mut m = <kn::PlaceholderArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
             let g = m.super_.super_.super_.geometry.take().ok_or("占位符没有 geometry")?;
-            let out = g.clone();
+            let out = g;
             m.super_.super_.super_.geometry = Some(g);
             docs[di].segs[si].objs[oi] = m.encode_to_vec();
             out

@@ -403,7 +403,7 @@ pub fn set_cell_format(
             let date_matches = format_type != 261
                 || f.date_time_format.as_deref() == Some(date_format.unwrap_or("y/M/d HH:mm"));
             if f.format_type == Some(format_type)
-                && f.decimal_places.map(|d| d as u32) == Some(dec)
+                && f.decimal_places.map(|d| d) == Some(dec)
                 && f.currency_code.clone() == cur
                 && date_matches
             {
@@ -588,7 +588,7 @@ pub fn list_formulas(path: &str, ref_str: &str, json_out: bool) -> Result<usize,
     let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
     let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
     let mut n = 0usize;
-    for (_id, (t, b)) in &map {
+    for (t, b) in map.values() {
         if schema::type_name(*t) != Some("TST.TableDataList") { continue }
         let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
         if tdl.list_type != 3 { continue }  // FORMULA=3
@@ -876,7 +876,7 @@ pub fn table_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>,
     let (ti, si, oi) = write::find_object(&docs, tile_id, "tile").ok_or("未定位 Tile")?;
     let tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
     let mut text_map: std::collections::HashMap<u32, String> = std::collections::HashMap::new();
-    for (_id, (t, b)) in &map {
+    for (t, b) in map.values() {
         if schema::type_name(*t) != Some("TST.TableDataList") { continue }
         let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
         for e in &tdl.entries {
@@ -994,7 +994,7 @@ pub fn list_cells(path: &str, ref_str: &str, json_out: bool, range: Option<(u32,
     let tile = <tst::Tile as Message>::decode(docs[ti].segs[si].objs[oi].as_slice()).map_err(|e| e.to_string())?;
     // 文本格的字符串存在 TableDataList（list_type=3）的 string 字段里，用 Cell 头的值当 key
     let mut text_map: std::collections::HashMap<u32, String> = std::collections::HashMap::new();
-    for (_id, (t, b)) in &map {
+    for (t, b) in map.values() {
         if schema::type_name(*t) != Some("TST.TableDataList") { continue }
         let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
         for e in &tdl.entries {
@@ -1053,7 +1053,7 @@ pub fn list_texts(path: &str, json_out: bool) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut n = 0usize;
-    for (_id, (t, b)) in &map {
+    for (t, b) in map.values() {
         if schema::type_name(*t) != Some("TST.TableDataList") { continue }
         let Ok(tdl) = <tst::TableDataList as Message>::decode(b.as_slice()) else { continue };
         for e in &tdl.entries {

@@ -236,7 +236,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 }))
             } else { None }
         };
-        let ph_id = sa_nodes.iter().filter(|n| n.field == 5).find_map(|n| ref_id(n))
+        let ph_id = sa_nodes.iter().filter(|n| n.field == 5).find_map(&ref_id)
             .ok_or("该页没有标题占位符（模板无标题，title-text 不适用）")?;
         // 3. 占位符的 storage 引用（f2/f4 内嵌 f1）
         let (pdi, psi, poi) = locate_like_map(&docs, ph_id).ok_or("找不到标题占位符对象")?;
@@ -249,7 +249,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }).ok_or("标题占位符结构异常（无 f1）")?;
         let storage_id = ph_shape.iter()
             .filter(|n| (n.field == 2 || n.field == 4) && matches!(&n.value, NodeValue::Bytes(_)))
-            .find_map(|n| ref_id(n))
+            .find_map(&ref_id)
             .ok_or("标题占位符没有 storage 引用")?;
         // 4. 改 Storage 文字（原地改，不新建对象）
         let (st_di, st_si, st_oi) = locate_like_map(&docs, storage_id).ok_or("找不到标题 StorageArchive")?;
@@ -304,19 +304,19 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                 let mut found = false;
                                 for x in inner.iter() {
                                     if x.field == 21 {
-                                        iwa::uvarint_encode(&mut rebuilt, (21 << 3) | 0);
+                                        iwa::uvarint_encode(&mut rebuilt, ((21 << 3)));
                                         iwa::uvarint_encode(&mut rebuilt, if on { 1 } else { 0 });
                                         found = true;
                                     } else {
                                         match &x.value {
-                                            NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 0); iwa::uvarint_encode(&mut rebuilt, *z); }
+                                            NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, ((x.field << 3))); iwa::uvarint_encode(&mut rebuilt, *z); }
                                             NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 2); iwa::uvarint_encode(&mut rebuilt, z.len() as u64); rebuilt.extend_from_slice(z); }
                                             _ => {}
                                         }
                                     }
                                 }
                                 if !found {
-                                    iwa::uvarint_encode(&mut rebuilt, (21 << 3) | 0);
+                                    iwa::uvarint_encode(&mut rebuilt, ((21 << 3)));
                                     iwa::uvarint_encode(&mut rebuilt, if on { 1 } else { 0 });
                                 }
                                 iwa::uvarint_encode(&mut out, (10000 << 3) | 2);
@@ -327,7 +327,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                         }
                     }
                     match &n.value {
-                        NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 0); iwa::uvarint_encode(&mut out, *z); }
+                        NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, ((n.field << 3))); iwa::uvarint_encode(&mut out, *z); }
                         NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 2); iwa::uvarint_encode(&mut out, z.len() as u64); out.extend_from_slice(z); }
                         NodeValue::F32(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 5); out.extend_from_slice(z); }
                         NodeValue::F64(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 1); out.extend_from_slice(z); }
@@ -394,12 +394,12 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                         // f20 只是「图例覆盖位」，不是渲染开关：
                                         // 写 0、删字段两次实测渲染都不变（2026-12-04）。
                                         // 保留写 0/1 的语义，真正的开关位置待对照样本确定。
-                                        iwa::uvarint_encode(&mut rebuilt, (20 << 3) | 0);
+                                        iwa::uvarint_encode(&mut rebuilt, ((20 << 3)));
                                         iwa::uvarint_encode(&mut rebuilt, if chart_legend.unwrap() { 1 } else { 0 });
                                         found = true;
                                     } else {
                                         match &x.value {
-                                            NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 0); iwa::uvarint_encode(&mut rebuilt, *z); }
+                                            NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, ((x.field << 3))); iwa::uvarint_encode(&mut rebuilt, *z); }
                                             NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 2); iwa::uvarint_encode(&mut rebuilt, z.len() as u64); rebuilt.extend_from_slice(z); }
                                             _ => {}
                                         }
@@ -407,7 +407,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                 }
                                 // 原来缺失时 legend=on 什么也不做；补上「显式加 f20=1」
                                 if !found && chart_legend == Some(true) {
-                                    iwa::uvarint_encode(&mut rebuilt, (20 << 3) | 0);
+                                    iwa::uvarint_encode(&mut rebuilt, ((20 << 3)));
                                     iwa::uvarint_encode(&mut rebuilt, 1);
                                 }
                                 iwa::uvarint_encode(&mut out, (10000 << 3) | 2);
@@ -418,7 +418,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                         }
                     }
                     match &n.value {
-                        NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 0); iwa::uvarint_encode(&mut out, *z); }
+                        NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, ((n.field << 3))); iwa::uvarint_encode(&mut out, *z); }
                         NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 2); iwa::uvarint_encode(&mut out, z.len() as u64); out.extend_from_slice(z); }
                         NodeValue::F32(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 5); out.extend_from_slice(z); }
                         NodeValue::F64(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 1); out.extend_from_slice(z); }
@@ -471,19 +471,19 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                             let mut found = false;
                             for x in inner.iter() {
                                 if x.field == 19 {
-                                    iwa::uvarint_encode(&mut rebuilt, (19 << 3) | 0);
+                                    iwa::uvarint_encode(&mut rebuilt, ((19 << 3)));
                                     iwa::uvarint_encode(&mut rebuilt, val);
                                     found = true;
                                 } else {
                                     match &x.value {
-                                        NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 0); iwa::uvarint_encode(&mut rebuilt, *z); }
+                                        NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, ((x.field << 3))); iwa::uvarint_encode(&mut rebuilt, *z); }
                                         NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 2); iwa::uvarint_encode(&mut rebuilt, z.len() as u64); rebuilt.extend_from_slice(z); }
                                         _ => {}
                                     }
                                 }
                             }
                             if !found {
-                                iwa::uvarint_encode(&mut rebuilt, (19 << 3) | 0);
+                                iwa::uvarint_encode(&mut rebuilt, ((19 << 3)));
                                 iwa::uvarint_encode(&mut rebuilt, val);
                             }
                             iwa::uvarint_encode(&mut out, (10000 << 3) | 2);
@@ -494,7 +494,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                     }
                 }
                 match &n.value {
-                    NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 0); iwa::uvarint_encode(&mut out, *z); }
+                    NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, ((n.field << 3))); iwa::uvarint_encode(&mut out, *z); }
                     NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 2); iwa::uvarint_encode(&mut out, z.len() as u64); out.extend_from_slice(z); }
                     NodeValue::F32(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 5); out.extend_from_slice(z); }
                     NodeValue::F64(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 1); out.extend_from_slice(z); }
@@ -659,19 +659,19 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                         let mut found = false;
                                         for x in inner.iter() {
                                             if x.field == 2 {
-                                                iwa::uvarint_encode(&mut rebuilt, (2 << 3) | 0);
+                                                iwa::uvarint_encode(&mut rebuilt, ((2 << 3)));
                                                 iwa::uvarint_encode(&mut rebuilt, idx);
                                                 found = true;
                                             } else {
                                                 match &x.value {
-                                                    NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 0); iwa::uvarint_encode(&mut rebuilt, *z); }
+                                                    NodeValue::Varint(z) => { iwa::uvarint_encode(&mut rebuilt, ((x.field << 3))); iwa::uvarint_encode(&mut rebuilt, *z); }
                                                     NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut rebuilt, (x.field << 3) | 2); iwa::uvarint_encode(&mut rebuilt, z.len() as u64); rebuilt.extend_from_slice(z); }
                                                     _ => {}
                                                 }
                                             }
                                         }
                                         if !found {
-                                            iwa::uvarint_encode(&mut rebuilt, (2 << 3) | 0);
+                                            iwa::uvarint_encode(&mut rebuilt, ((2 << 3)));
                                             iwa::uvarint_encode(&mut rebuilt, idx);
                                         }
                                         iwa::uvarint_encode(&mut out, (10000 << 3) | 2);
@@ -682,7 +682,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                 }
                             }
                             match &n.value {
-                                NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 0); iwa::uvarint_encode(&mut out, *z); }
+                                NodeValue::Varint(z) => { iwa::uvarint_encode(&mut out, ((n.field << 3))); iwa::uvarint_encode(&mut out, *z); }
                                 NodeValue::Bytes(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 2); iwa::uvarint_encode(&mut out, z.len() as u64); out.extend_from_slice(z); }
                                 NodeValue::F32(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 5); out.extend_from_slice(z); }
                                 NodeValue::F64(z) => { iwa::uvarint_encode(&mut out, (n.field << 3) | 1); out.extend_from_slice(z); }

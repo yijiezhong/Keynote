@@ -170,7 +170,7 @@ pub fn find_object(docs: &[Doc], ident: u64, type_hint: &str) -> Option<(usize, 
                 if type_hint == "shapestyle" && <tswp::ShapeStyleArchive as Message>::decode(obj.as_slice()).is_ok() {
                     return Some((di, si, oi));
                 }
-                if type_hint == "" {
+                if type_hint.is_empty() {
                     return Some((di, si, oi));
                 }
             }

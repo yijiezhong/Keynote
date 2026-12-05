@@ -437,7 +437,7 @@ pub fn style_text(
         cp.emphasis_marks_null = Some(e == "none");
     }
     if opts.shadow.is_some() || opts.shadow_color.is_some() || opts.shadow_offset.is_some() || opts.shadow_radius.is_some() || opts.shadow_opacity.is_some() {
-        let mut sh = cp.shadow.clone().unwrap_or_default();
+        let mut sh = cp.shadow.unwrap_or_default();
         if let Some(v) = opts.shadow { sh.is_enabled = Some(v); }
         if let Some(c) = opts.shadow_color { sh.color = Some(color_of(c)); }
         if let Some(v) = opts.shadow_offset { sh.offset = Some(v); }
@@ -776,7 +776,7 @@ pub fn style_para(
         });
     }
     if let Some(v) = opts.line_spacing {
-        let mut ls = pp.line_spacing.clone().unwrap_or_default();
+        let mut ls = pp.line_spacing.unwrap_or_default();
         ls.amount = Some(v);
         if let Some(m) = &opts.line_spacing_mode {
             ls.mode = Some(match m.as_str() {

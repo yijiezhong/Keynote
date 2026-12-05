@@ -57,8 +57,8 @@ pub fn set_movie(src: &str, dst: &str, ident: u64, media: &str) -> Result<(), St
     let docs = write::load_docs(src)?;
     let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到媒体对象")?;
     let type_id = {
-        let t = docs[di].segs[si].meta[oi].0;
-        t
+        
+        docs[di].segs[si].meta[oi].0
     };
     if crate::schema::type_name(type_id) != Some("TSD.MovieArchive") {
         return Err("该 ident 不是影片/音频对象".into());

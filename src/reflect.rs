@@ -283,7 +283,7 @@ fn parse_path(path: &str) -> Result<Vec<Seg>, String> {
     Ok(segs)
 }
 
-fn field_of<'a>(m: &'a DynamicMessage, name: &str) -> Option<prost_reflect::FieldDescriptor> {
+fn field_of(m: &DynamicMessage, name: &str) -> Option<prost_reflect::FieldDescriptor> {
     m.descriptor()
         .get_field_by_name(name)
         .or_else(|| m.descriptor().get_field_by_json_name(name))
@@ -357,7 +357,7 @@ fn parse_scalar(f: &prost_reflect::FieldDescriptor, raw: &str) -> Result<Value, 
             let clean: String = raw.chars().filter(|c| !c.is_whitespace()).collect();
             let mut bytes = Vec::new();
             let cs: Vec<char> = clean.chars().collect();
-            if cs.len() % 2 != 0 { return Err("bytes 需要偶数位十六进制".into()) }
+            if !cs.len().is_multiple_of(2) { return Err("bytes 需要偶数位十六进制".into()) }
             for pair in cs.chunks(2) {
                 let s: String = pair.iter().collect();
                 bytes.push(u8::from_str_radix(&s, 16).map_err(|_| "bytes 需要十六进制".to_string())?);

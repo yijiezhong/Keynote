@@ -129,7 +129,7 @@ pub fn apply(
     // 塞入合并后的全部属性会让 Keynote 拒绝渲染
     // 对照样本实测：char_properties 里只有 f7（颜色）+ f46（同一颜色的副本）
     let mut cp_min = tswp::CharacterStylePropertiesArchive::default();
-    if let Some(c) = cp.font_color.clone() { cp_min.font_color = Some(c); }
+    if let Some(c) = cp.font_color { cp_min.font_color = Some(c); }
     if let Some(v) = cp.font_size { cp_min.font_size = Some(v); }
     if let Some(v) = cp.bold { cp_min.bold = Some(v); }
     if let Some(v) = cp.italic { cp_min.italic = Some(v); }

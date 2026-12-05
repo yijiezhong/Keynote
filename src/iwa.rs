@@ -500,7 +500,7 @@ pub fn append_bytes_at_path(blob: &[u8], path: &[u64], extra: &[u8]) -> Vec<u8> 
                     out.extend_from_slice(&inner);
                 }
                 NodeValue::Varint(v) => {
-                    uvarint_encode(&mut out, (n.field << 3) | 0);
+                    uvarint_encode(&mut out, ((n.field << 3)));
                     uvarint_encode(&mut out, *v);
                 }
                 NodeValue::F32(b) => {
@@ -541,7 +541,7 @@ pub fn replace_bytes_at_path(blob: &[u8], path: &[u64], new_bytes: &[u8]) -> Vec
                     out.extend_from_slice(&inner);
                 }
                 NodeValue::Varint(v) => {
-                    uvarint_encode(&mut out, (n.field << 3) | 0);
+                    uvarint_encode(&mut out, ((n.field << 3)));
                     uvarint_encode(&mut out, *v);
                 }
                 NodeValue::F32(b) => {

@@ -83,7 +83,7 @@ fn rewrite_items(src: &str, dst: &str, image_id: u64, items: &[u64]) -> Result<(
 /// `item_id` 可以是已有的 `TSA.GalleryItem`，也可以是 `TSD.ImageArchive`
 /// （后者会复制画廊里第一个条目作模板、换成该图片 data/thumbnail，自动建一个新条目）。
 pub fn add_item(src: &str, dst: &str, gallery_id: u64, item_id: u64) -> Result<usize, String> {
-    use crate::iwa::{Node, NodeValue};
+    
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let (t, b) = map.get(&gallery_id).ok_or("找不到画廊")?;

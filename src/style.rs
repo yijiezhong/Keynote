@@ -60,7 +60,7 @@ pub fn styles(path: &str, keyword: Option<&str>, json: bool) -> Result<(), Strin
         }
         rows.push((*id, kind.to_string(), name, sid, attrs.join(" ")));
     }
-    rows.sort_by(|a, b| (a.1.clone(), a.2.clone()).cmp(&(b.1.clone(), b.2.clone())));
+    rows.sort_by_key(|a| (a.1.clone(), a.2.clone()));
     if json {
         let arr: Vec<_> = rows.iter().map(|(id, kind, name, sid, attrs)| serde_json::json!({
             "ident": id, "kind": kind, "name": name, "styleIdentifier": sid, "attrs": attrs
