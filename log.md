@@ -4974,3 +4974,8 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 
 - `shape-props --json` / `image-props --json` → 纯 JSON（`{ref,type,ident,archive}` / `{ref,shape_type,style_type,archive}`）
 - 更新过时测试 `gradient_fill_disabled` → `gradient_fill_enabled`（fill-gradient 已修复可用）
+
+## 2026-12-06 17:35 · 完整测试 120 例全过
+
+chart 22 / table 27 / text 21 / search 13 / shapes 8（3 ignored）/ jsonout 6 / image 5 /
+master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **120 例全过**（exit 0）。
