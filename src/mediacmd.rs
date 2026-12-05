@@ -51,10 +51,28 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 style_updates.push(("media_properties.shadow.is_enabled".into(), v.to_string()));
                 // 与 shape 同一坑：只开 is_enabled 时 Keynote 渲染异常，需补 angle/color/type（2026-12-07 实测）
                 if v == "true" {
-                    style_updates.push(("media_properties.shadow.angle".into(), "315".into()));
-                    style_updates.push(("media_properties.shadow.color".into(), "#000000".into()));
+                    let has = |k: &str| pairs.iter().any(|p| p.starts_with(&format!("shadow-{k}=")));
+                    if !has("angle") { style_updates.push(("media_properties.shadow.angle".into(), "315".into())); }
+                    if !has("color") { style_updates.push(("media_properties.shadow.color".into(), "#000000".into())); }
                     style_updates.push(("media_properties.shadow.type".into(), "0".into()));
                 }
+            }
+            "shadow-color" => style_updates.push(("media_properties.shadow.color".into(), value.to_string())),
+            "shadow-offset" => {
+                let v: f32 = value.parse().map_err(|_| "shadow-offset 需要数字")?;
+                style_updates.push(("media_properties.shadow.offset".into(), v.to_string()));
+            }
+            "shadow-radius" => {
+                let v: f32 = value.parse().map_err(|_| "shadow-radius 需要数字")?;
+                style_updates.push(("media_properties.shadow.radius".into(), v.to_string()));
+            }
+            "shadow-angle" => {
+                let v: f32 = value.parse().map_err(|_| "shadow-angle 需要数字")?;
+                style_updates.push(("media_properties.shadow.angle".into(), v.to_string()));
+            }
+            "shadow-opacity" => {
+                let v: f32 = value.parse().map_err(|_| "shadow-opacity 需要数字（0..1）")?;
+                style_updates.push(("media_properties.shadow.opacity".into(), v.to_string()));
             }
             "reflection" => {
                 let v: f32 = value.parse().map_err(|_| "reflection 需要数字（0..1）")?;

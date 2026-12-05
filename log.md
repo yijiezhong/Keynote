@@ -5498,3 +5498,11 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 
 `image … shadow=on shadow-color=#E63946 shadow-offset=20` → 导出**蓝框图 + 右侧红阴影**
 （offset 20 让阴影从图后露出）——image 的彩色阴影渲染生效。
+
+## 2026-12-08 02:20 · media 补齐 shadow 细分参数
+
+`media` 新增 `shadow-color`/`shadow-offset`/`shadow-radius`/`shadow-angle`/`shadow-opacity`（与 image 对齐）；
+`shadow=on` 时若用户显式传 `shadow-color`/`shadow-angle` 则不再覆盖默认值。
+
+**验证**：全部参数写入成功（color.r=0.902 / offset=20 / radius=15 / angle=45 / opacity=0.8）。
+注：视频渲染器仍不应用 shadow（既有定论），这些参数用于结构完整与未来兼容。
