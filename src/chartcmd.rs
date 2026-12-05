@@ -156,7 +156,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 chart_legend = Some(matches!(value, "on" | "yes" | "true" | "1"));
             }
             "style-font" => {
-                let idx: usize = value.parse().map_err(|_| "style-font 需要索引")?;
+                let idx: usize = value.parse().map_err(|_| "style-font 需要索引（用 `kn chart-styles <deck> <图表引用>` 查）")?;
                 let cur = style_font.clone();
                 style_font = Some((idx, cur.as_ref().and_then(|c| c.1), cur.as_ref().and_then(|c| c.2.clone())));
             }

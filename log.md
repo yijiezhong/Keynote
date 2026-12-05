@@ -4951,3 +4951,8 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 | HANDOVER | 第八轮增量（四·四十三）已写 |
 
 下一轮（round 140）执行 `git push nas main`。
+
+## 2026-12-06 16:35 · style-font 错误提示改进
+
+`chart … style-font=HelveticaNeue` 原报「style-font 需要索引」——改为提示「用 `kn chart-styles <deck> <图表引用>` 查索引」，
+避免用户不知道去哪里查样式池索引。
