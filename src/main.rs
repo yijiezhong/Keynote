@@ -1053,7 +1053,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("version") | Some("--version") | Some("-V") => {
-            println!("kn {}（descriptor {} 类型）", env!("CARGO_PKG_VERSION"), reflect::pool().all_messages().count());
+            println!("kn {} ({})（descriptor {} 类型）", env!("CARGO_PKG_VERSION"), build_number(), reflect::pool().all_messages().count());
             Ok(())
         }
         None | Some("help") | Some("--help") | Some("-h") => {
@@ -1771,4 +1771,10 @@ fn parse_range(s: &str) -> Option<(u32, u32, u32, u32)> {
     let (r1, c1) = a.split_once(':')?;
     let (r2, c2) = b.split_once(':')?;
     Some((r1.parse().ok()?, c1.parse().ok()?, r2.parse().ok()?, c2.parse().ok()?))
+}
+
+/// VERSION 文件第二行的构建号（编译时嵌入）。
+fn build_number() -> &'static str {
+    const V: &str = include_str!("../VERSION");
+    V.lines().nth(1).unwrap_or("").trim()
 }

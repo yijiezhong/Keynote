@@ -4233,3 +4233,11 @@ stderr 提示「已导出 5 行 CSV」。
 
 **用法差异**：`insert-image-paste <src> <dst> <页码> <图片>`（**无 x/y**，Keynote 默认放置）；
 `insert-image` 支持 x/y。
+
+## 2026-12-05 23:50 · kn --version 输出 build 号
+
+`kn --version` / `kn version` → `kn 3.3.1 (20261204221420)（descriptor 1074 类型）`。
+
+**实现**：`include_str!("../VERSION")` 编译时嵌入，取第二行作为 build（改 VERSION 后需重新编译）。
+
+**测试**：`--test jsonout` 新增 `version_includes_build`。

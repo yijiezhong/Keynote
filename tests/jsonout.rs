@@ -34,3 +34,12 @@ fn get_without_path_outputs_object() {
     let kind = v["fields"]["kind"].as_str().unwrap_or("");
     assert!(kind.contains("Title"), "应为标题占位符：{kind}");
 }
+
+/// 2026-12-05：--version 输出 x.y.z (build)（符合版本规则）。
+#[test]
+fn version_includes_build() {
+    let (code, out, _e) = common::run_kn(&["--version"]);
+    assert_eq!(code, 0);
+    assert!(out.contains("3.3.1"), "{out}");
+    assert!(out.contains("(2026"), "应含 build 时间戳：{out}");
+}
