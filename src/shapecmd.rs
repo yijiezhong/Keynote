@@ -727,6 +727,8 @@ pub fn boolean(src: &str, dst: &str, ref1: &str, ref2: &str, op: &str) -> Result
         list.push(make_element(elem_md.clone(), 2, *p));
     }
     list.push(make_element(elem_md.clone(), 5, (0.0, 0.0)));
+    // 与原生路径一致：closeSubpath 之后再来一个 moveTo（2026-12-08 对照实测）
+    list.push(make_element(elem_md.clone(), 1, pts[0]));
     container.set_field(&field, prost_reflect::Value::List(list));
     set_child_msg(&mut msg, container_path, container)?;
 
