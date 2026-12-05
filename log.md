@@ -4545,3 +4545,13 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **`build-order` 验证**：`build-order 对照-动画.key out.key 2653222 2` → 「build 2653222 顺序设为 2」、`check` OK。
 
 **Keynote 环境**：仍无窗口（1.4%）。
+
+## 2026-12-06 06:40 · 转场结构分析
+
+**`KN.TransitionArchive`**（1 字段）：`attributes`（`KN.TransitionAttributesArchive`）。
+
+**`KN.TransitionAttributesArchive`**（**17 字段**）：`animation_type` / `effect` / `duration` / `direction` /
+`delay` / `is_automatic` / `color` / `animationAttributes`（`KN.AnimationAttributesArchive`）/
+`custom_twist` / `custom_mosaic_size` / `custom_mosaic_type` / 定制参数等。
+
+**Keynote 环境**：仍无窗口（1.3%）。
