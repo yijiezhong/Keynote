@@ -4887,3 +4887,11 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **结果**：`shadow.color` 现在**完整写入**（r/g/b/a/model/rgbspace）——但**渲染仍黑**（红 0）。
 
 **结论**：Keynote 的 shape 阴影颜色可能由其他字段（`type` / `dropShadow` 子结构）决定——**待更深入逆向**；当前 shadow 本身（黑阴影）渲染正常。
+
+## 2026-12-06 14:40 · 样本缺口：对照-形状阴影.key 无阴影
+
+**发现**：用户样本 `对照-形状阴影.key` 的两个 shape 都**没有 shadow 结构**（`shadow: {}`），也无备注——样本名是「对照」，只提供了**无阴影版**。
+
+**影响**：shadow-color 的渲染逆向（为什么红阴影不生效）**缺少「有阴影」的对照样本**。
+
+**处理**：WAITING 记录需求——「在 Keynote 里给某个形状加阴影并保存」的样本。
