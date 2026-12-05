@@ -84,7 +84,10 @@ pub fn slide_node_ids(map: &HashMap<u64, (u64, Vec<u8>)>) -> Vec<u64> {
     let Some(show) = find_show(map) else { return Vec::new() };
     let mut ids: Vec<u64> = show.slide_tree.slides.iter().map(|r| r.identifier).collect();
     if ids.is_empty() {
-        if let Some(root) = &show.slide_tree.root_slide_node {
+        // root_slide_node 是旧版树形结构字段（现役是 rootSlideNode），旧文件仍需读（2026-12-08）
+        #[allow(deprecated)]
+        let legacy_root = show.slide_tree.root_slide_node.as_ref();
+        if let Some(root) = legacy_root {
             let mut seen = HashSet::new();
             walk_nodes(root.identifier, map, &mut ids, &mut seen);
         }
@@ -96,7 +99,10 @@ pub fn slides(map: &HashMap<u64, (u64, Vec<u8>)>) -> Vec<kn::SlideArchive> {
     let Some(show) = find_show(map) else { return Vec::new() };
     let mut ids: Vec<u64> = show.slide_tree.slides.iter().map(|r| r.identifier).collect();
     if ids.is_empty() {
-        if let Some(root) = &show.slide_tree.root_slide_node {
+        // root_slide_node 是旧版树形结构字段（现役是 rootSlideNode），旧文件仍需读（2026-12-08）
+        #[allow(deprecated)]
+        let legacy_root = show.slide_tree.root_slide_node.as_ref();
+        if let Some(root) = legacy_root {
             let mut seen = HashSet::new();
             walk_nodes(root.identifier, map, &mut ids, &mut seen);
         }
@@ -119,6 +125,8 @@ pub fn title_body_storage_ids(map: &HashMap<u64, (u64, Vec<u8>)>, sa: &kn::Slide
         let r = r.as_ref()?;
         let (_, pb) = map.get(&r.identifier)?;
         let ph = <kn::PlaceholderArchive as Message>::decode(pb.as_slice()).ok()?;
+        // deprecated_storage 是旧版字段，仍需回退读取（2026-12-08）
+        #[allow(deprecated)]
         let st = ph.super_.owned_storage.as_ref().or(ph.super_.deprecated_storage.as_ref())?;
         Some(st.identifier)
     };

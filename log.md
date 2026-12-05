@@ -5609,3 +5609,10 @@ prost 生成的类型动辄几十个字段，惯常写法是 `Default::default()
 | `shapecmd.rs:140` | `Some(value).filter(|_| key == "fill-image")` → `if key == "fill-image" { Some(value) } else { None }` |
 
 `--test table`(27) / `--test shapes`(5) / `--test exporttext`(3) 通过。剩余 13 个。
+
+## 2026-12-08 03:40 · 旧版字段回退路径加 allow（clippy 13 → 10）
+
+`write.rs` 三处旧版字段回退（`root_slide_node` ×2、`deprecated_storage` ×1）加 `#[allow(deprecated)]` 并注明。
+（首轮误改到 `legacy.rs`/`animcmd.rs`，clippy 未变，已 `git checkout` 回退并在正确位置重做。）
+
+`--test exporttext`(3) / `--test outline`(6) / `--test jsonout`(3) 通过。剩余 10 个。
