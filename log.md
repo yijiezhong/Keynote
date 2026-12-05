@@ -3000,3 +3000,36 @@ kn object-props 标准验证样本.key slide:1/shape/1
 **ref 格式**：对象路径（`slide:1/shape/1`）
 
 **今日已验证命令增至 26 条**。
+
+## 2026-12-05 04:06 · shape-props / table-props / chart-props 验证通过
+
+**shape-props**：
+```
+kn shape-props 标准验证样本.key slide:1/shape/1
+→ 形状 slide:1/shape/1（TSWP.ShapeInfoArchive）样式 TSWP.ShapeStyleArchive#1221479
+→ 返回 JSON（override_count 等）
+```
+✅
+
+**table-props**：
+```
+kn table-props 表格样本1.key object:7031029
+→ 表格模型 #7031029（TST.TableModelArchive）
+→ 返回 JSON（base_column_row_uids 等）
+```
+✅
+
+**chart-props**：
+```
+kn chart-props 图表标签样本.key chart:2655295
+→ 图表 #2655295
+→ 类型：Some(1)，系列方向：Some(1)，网格：2 行 × 4 列
+```
+✅
+
+**注意 ref 格式不同**：
+- `shape-props`：对象路径（`slide:1/shape/1`）
+- `table-props`：`object:<ident>`
+- `chart-props`：`chart:<ident>`
+
+**今日已验证命令增至 29 条**。
