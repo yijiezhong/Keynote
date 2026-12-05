@@ -4699,3 +4699,10 @@ Keynote 仍无窗口，环境故障持续；`export-png` 报「打开后没有�
 
 `kn insert-image 标准验证样本.key out.key 1 /tmp/ii-test.png 900 500` → 「第 1 页现有 1 张图片」、`check` OK；
 100dpi 导出**红色像素 43,506**——图片插入渲染成功（A 档稳定）。
+
+## 2026-12-06 09:25 · table-style fill 渲染验证（A 档）
+
+`table-style 日期格式样本.key out.key object:2652665 fill=#E63946` → 写入成功、check OK；
+100dpi 导出**红色像素 1,845,606**——表格**填充渲染生效**。
+
+**区分**：`fill`（填充）**渲染**；`text-color` / `header-text-color`（文字颜色）**不渲染**（C 项定论）。

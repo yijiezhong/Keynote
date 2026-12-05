@@ -85,6 +85,7 @@
 |---|---|
 | `slide` 的渐变背景（含母版） | ✅ 母版渐变正常渲染（补 `inflection`/`advancedGradient` 后） |
 | `table … header-cols=N` | ✅ 表头列正常生效（第 1 列变深蓝） |
+| `table-style` 的 `fill` | ✅ **2026-12-06 视觉验证**：`fill=#E63946` 后 100dpi 导出表格**红色像素 1,845,606**——**填充渲染生效**（与 `text-color` 不渲染形成对比） |
 | `table-style` 的 `text-color` / `header-text-color` | ❌ **2026-12-05 重测：都不渲染**——`日期格式样本.key` 设 `header-text-color=#E63946` + `text-color=#0000FF` 后 100dpi 导出**红/蓝像素都是 0**（文字仍黑）；与 C 项定论一致（单元格字色两种路径都不可行） |
 
 | `builds` / `transitions` 的写入 | ✅ 2026-12-04 已补：`build` / `build-order` / `transition` 结构验证见 B 档 |
