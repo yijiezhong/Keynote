@@ -1170,7 +1170,7 @@ ls -l target/release/kn   # 确认时间戳
 | 维度 | 数字 |
 |---|---|
 | 命令数 | **159 条**（3.3.1） |
-| 测试 | **30 个测试文件**、100+ 用例全过 |
+| 测试 | **74 个测试文件**、200+ 用例全过（2026-12-08 用 `find tests -name '*.rs' -not -path 'tests/samples/*'` 核准；此前写「30 个」是错的） |
 | 文档 | **38 份**（INDEX 齐全） |
 | `chart … type` | **25 种全部渲染验证**（含 3D/多数据/堆叠） |
 | `shape` 参数 | fill / fill-gradient / stroke / stroke-dash / opacity / shadow / reflection / 几何 全部 A 档 |

@@ -6206,3 +6206,10 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
    且 `state` 只能是 `broken` 或 `partial`
 
 `cargo test --release --test limits` → **2/2 通过**。测试文件数增至 **31**。
+
+## 2026-12-08 16:40 · 更正：测试文件数是 74 个（不是 30）
+
+`find tests -name '*.rs' -not -path 'tests/samples/*'` = **74** 个测试文件；此前 HANDOVER（第 1173 行）与多处
+log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --release`：无 FAILED。
+
+**教训**：报数要用可复现的命令，不能凭印象。
