@@ -6223,3 +6223,11 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 | 命令数 | `kn help \| grep -cE '^\s+kn '` = **160** | 159 | ✅ |
 | 文档份数 | `ls docs/*.md \| wc -l` = **37** | 38 | ✅ |
 | 测试文件 | `find tests -name '*.rs' -not -path 'tests/samples/*'` = **74** | 30 | ✅（上轮已修） |
+
+## 2026-12-08 17:00 · 新增 tests/counts.rs（命令数与帮助完整性）
+
+两个用例：
+1. `help_lists_all_commands`——help 里的命令数 **≥ 159**（新增命令忘记写进 help 会失败）
+2. `every_help_line_has_description`——每条命令至少「命令名 + 描述」两段（防止光秃秃的行）
+
+`cargo test --release --test counts` → **2/2 通过**。
