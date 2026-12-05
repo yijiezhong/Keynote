@@ -28,7 +28,15 @@
 **为什么需要**：反编译显示标题属性 `0x464` 是**命令层属性 ID**（不是 protobuf 字段号），
 要拿到字段号必须真机 diff；三条 UI 自动化路径都走不通（sdef 无属性 / 菜单被拒 / layoutitem 无 ref）。
 
-### ② `对照-动画.key`（P1，验证 4 条动画命令）
+### ② ~~`对照-动画.key`~~ ✅ **已收到（2026-12-05 09:48）**
+
+| 项 | 结果 |
+|---|---|
+| **样本** | `tests/samples/对照-动画.key`（2 个构建动画：`apple:move in character` + `apple:bc-appear`） |
+| **验证结果** | ✅ `kn builds` 读出 2 个动画；`kn build … duration=3` 写入后读回 3.0、check 通过 |
+| **附带价值** | **证实了逆向结论**：`effect` 格式是 `animation_type:effect`（冒号拼接） |
+
+### 原需求（已满足，留档）
 
 | 项 | 内容 |
 |---|---|
