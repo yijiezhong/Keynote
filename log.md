@@ -5125,3 +5125,10 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 22:40 · chart type=multi-scatter 渲染验证（类型生效，数据需多组）
 
 `chart … type=multi-scatter` → 导出**多数据散点图**（只有 1 个点，因样本只有单组数据）——类型切换生效。
+
+## 2026-12-06 22:50 · chart type 全部 25 种验证完成（除 undefined）
+
+`chart … type=multi-bubble` → 导出**多数据气泡图**（1 个大蓝圆，样本单组数据）——类型切换生效。
+
+**累计 25 种**：`TSCH.ChartType` 的 27 个枚举中，除 `undefinedChartType=0` 外的 **25 种全部渲染验证**
+（含 3 种多数据图 multi-column/multi-scatter/multi-bubble，样本数据不足时只显示部分数据）。
