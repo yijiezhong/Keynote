@@ -6719,3 +6719,11 @@ JSON：`{"count":2,"matches":[{"file","ident","kind","page","snippet"}]}`
 | HANDOVER | 四·五十五 已写 |
 
 下一轮（round 200）执行 `git push nas main` 并做终点总结。
+
+## 2026-12-06 07:30 · diff 抽查（结构差异对比正常）
+
+`kn text-set` 改标题后 `kn diff 原 新`：
+- **文本**：`~ #1221885 TSWP.StorageArchive（字节 90 → 87，共同前缀 7）` + `差异：新增 0，仅左侧 0，修改 1`
+- **JSON**：`{"added":0,"changed":1,"removed":0,"rows":[{…}]}`
+
+**结论**：diff 能定位到具体对象与字节数变化，JSON 结构完整，可用于回归比对。
