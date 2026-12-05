@@ -110,7 +110,7 @@ pub fn apply(
     if let Some((r, g, b)) = color {
         cp.font_color = Some(tsp::Color { model: 1, r: Some(r), g: Some(g), b: Some(b), a: Some(1.0), rgbspace: Some(1), ..Default::default() });
     }
-    let base = base_char_style(&map);
+    let _base = base_char_style(&map);
     let new_id = max_ident(&docs) + 1;
     // 对照样本实测（2026-12-05）：Keynote 改文字颜色/字号的做法是
     //   ① 新建 ParagraphStyleArchive（parent = 当前段落样式）

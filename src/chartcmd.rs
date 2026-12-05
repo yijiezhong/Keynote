@@ -755,7 +755,6 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                             }
                                         }
                                     }
-                                    label_changed = true;
                                 }
                             }
                             docs[sdi].segs[ssi].objs[ssoi] = new_bytes;
