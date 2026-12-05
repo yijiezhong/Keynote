@@ -4795,3 +4795,9 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 - **结论**：shadow 保持禁用（明确报错），不影响其他功能
 
 **fill-gradient 限制**：只支持 **2 色 + 角度**（`#起,#止[,角度]`）；传 3 色报错（参数解析为「起,止,角度」）。
+
+## 2026-12-06 12:00 · stroke/reflection 验证（新样本）
+
+- `shape … stroke=#0000FF stroke-width=10` → 蓝描边 **91,000 像素**（渲染生效）
+- `shape … reflection=0.5` → 写入 `opacity=0.5`，**fill 未坏**（仍红）
+- 对比：**shadow=on 会改坏 fill**（已禁用），**reflection 安全**

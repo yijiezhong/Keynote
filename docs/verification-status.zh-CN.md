@@ -219,3 +219,5 @@ kn export-png /tmp/after.key /tmp/after-png 50
 
 
 | `set-text-color` / `text-style --color` 对 **title 占位符** | ✅ **2026-12-05 复核：可用**——`text-style … slide:1/title --color "#E63946"` 后导出，标题「标准验证样本」整行变红（标题区域红 **10,589 像素**），check OK。此前的「❌ 不可用」是 2026-12-04 的过时记录（f7+f46 修复在 12-05 凌晨，当时未重测 title 路径） |
+
+| `shape … reflection` | ✅ **2026-12-06 验证**：`reflection=0.5` 写入 opacity，fill 未受影响 |
