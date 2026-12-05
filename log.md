@@ -2456,3 +2456,33 @@ kn build 对照-动画.key out.key 2653006 duration=3
 2. **逆向结论正确**（`animation_type`/`effect` 是字符串，用冒号拼接）
 
 **注意 ref 格式**：`build` 命令要**纯数字**（`2653006`），不是 `build:2653006`。
+
+## 2026-12-05 15:15 · add-build / build-order 验证（用用户的动画样本）
+
+**`add-build`**：
+```
+kn add-build 对照-动画.key out.key 1 slide:1/shape/0 apple:dissolve
+→ 第 1 页：已给 slide:1/shape/0 加构建动画 apple:dissolve（build=2653025）
+→ builds：共 3 个构建动画（原 2 + 新 1）  ✅
+→ check：引用完整性 OK
+```
+**路径格式注意**：`slide:1/shape/0`（**从 0 开始**，不是 `shape:1`）
+
+**`build-order`**：
+```
+kn build-order out.key out2.key 2653025 1
+→ 已写出（build 2653025 顺序设为 1）
+→ check：引用完整性 OK
+```
+**注意**：`builds --json` 的**列表顺序没变**——「顺序」可能存在别的字段
+（`BuildChunkArchive` 的索引？），不是 builds 的返回顺序。
+
+**今日动画命令验证汇总**：
+| 命令 | 状态 |
+|---|---|
+| `builds` / `builds-list` | ✅ 读出（2 个动画） |
+| `build` | ✅ 改 duration（1.0→3.0，读回一致） |
+| `add-build` | ✅ 加动画（2→3 个） |
+| `build-order` | ✅ 写入成功（顺序值），但 builds 列表顺序不变 |
+| `set-build` | 未单独验证（与 build 类似） |
+| `transitions` / `set-transition` | ✅ 之前已验证 |
