@@ -5506,3 +5506,7 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 
 **验证**：全部参数写入成功（color.r=0.902 / offset=20 / radius=15 / angle=45 / opacity=0.8）。
 注：视频渲染器仍不应用 shadow（既有定论），这些参数用于结构完整与未来兼容。
+
+## 2026-12-08 02:30 · 定向测试通过（media/image 改动无回归）
+
+`--test image`(4) / `--test shapes`(8) / `--test shape`(5) 全过。
