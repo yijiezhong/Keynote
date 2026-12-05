@@ -38,7 +38,7 @@
 | `chart … series-direction` | ❌ 2026-12-04 复核：正确基线下 md5 不变，写入但不渲染 |
 | `chart … style-font` | ⚠️ 语义提示：参数是**样式池索引**（数字），不是字体名；传字体名会报「style-font 需要索引」 |
 | `chart … legend-width/height` | ✅ 2026-12-04：`legend-width=300 legend-height=60` 图例框尺寸生效（md5 变化） |
-| `chart … legend-color` | ❌ 2026-12-04 干净导出复核：写入已确认落盘（段落样式 `f11.f7` 变红 RGB=1,0,0），但导出 md5 仍是基线 `0762a1cc` → 图例颜色不读该段落样式；真正位置待查（候选：`LegendStyleArchive.f10000.f5` 的颜色块） |
+| `chart … legend-color` | ✅ **2026-12-05 修复**：**必须同时 `legend=on`**（原样本图例是隐藏的，0 像素是正常的）。机制：①新建段落样式（**prost 从零构造**，char_properties 只放 `f7`+补 `f46`）；②样式表加 `styles.push(new_id)` + **f5 映射 `LegendStyleArchive.ident → 独立的新样式`**（legend 专用，与段落样式那个不同）；③`ChartNonStyleArchive.f10000.f20=1` 打开图例。像素验证：`legend=on legend-color="#E63946"` → **618 红色像素** |
 | `chart … legend-x/y` | 图例从顶部移到右侧 |
 | `gallery-remove` | 画廊显示从第 1 张变第 2 张；✅ 2026-12-04 复核：2→1 条目（剩 #2655933），check OK |
 | `layout-add` | 新版式出现在 layouts 列表、Keynote 打开正常 |
