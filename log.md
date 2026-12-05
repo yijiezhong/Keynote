@@ -4621,3 +4621,16 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **用途**：`slides_of` 优先用 `slide_tree.slides`，为空则从 `root_slide_node` 递归（`walk_nodes`）。
 
 **Keynote 环境**：仍无窗口（1.5%）。
+
+## 2026-12-06 07:55 · SlideArchive 结构分析（41 字段）
+
+**核心字段**（与 kn 操作直接相关）：`style` / `builds` / `buildChunkArchives` / `transition` /
+`titlePlaceholder` / `bodyPlaceholder` / `owned_drawables`（7 个）。
+
+**占位符属性**（6 个）：`titlePlaceholderGeometry` / `titlePlaceholderShapeStyleIndex` /
+`titlePlaceholderTextStyleIndex` / `bodyPlaceholder*`。
+
+**其他**：`name` / `template_slide` / `staticGuides` / `inDocument` / `slideNumberPlaceholder` /
+`slideNumberPlaceholderGeometry` 等。
+
+**Keynote 环境**：仍无窗口（0.1%）。
