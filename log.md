@@ -5132,3 +5132,11 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 
 **累计 25 种**：`TSCH.ChartType` 的 27 个枚举中，除 `undefinedChartType=0` 外的 **25 种全部渲染验证**
 （含 3 种多数据图 multi-column/multi-scatter/multi-bubble，样本数据不足时只显示部分数据）。
+
+## 2026-12-06 23:00 · 多数据图结构逆向
+
+`TSCH.ChartGridArchive`（4 字段）：`row_name` / `column_name` / `grid_row` / `idMap`；
+`TSCH.GridRow` = `value: []TSCH.GridValue`（一行可含多列值）。
+
+多数据图（multi-column / multi-scatter / multi-bubble）需要 **3 维数据**（多组 × 多行 × 多列），
+当前样本只有 2 维（2 系列 × 4 月），故只显示部分数据——**不是 kn 的限制**，`kn chart-csv --json` 可读全部值。
