@@ -6468,3 +6468,13 @@ kn 的表格命令通过它定位 DataStore 与样式（`table-style` 改 `table
 **教训**：盘点「未暴露」前应 `grep 'pub fn'` + `kn help | grep` 双向核实，不能只看 schema 字段就下结论。
 
 **真正未暴露的只剩**：隐藏行列（`number_of_user_hidden_rows/columns`）。
+
+## 2026-12-06 03:15 · 隐藏行列：暂不实现（机制未明，避免假功能）
+
+`TST.TableModelArchive` 里只有 `number_of_hidden_rows/columns`（14/15）和 `number_of_user_hidden_*`（41/42）
+——**都是计数**，没有 hidden_state bitmask；真正的隐藏标志可能在 `TST.DataStore` 的 tile 里（未在前 44 字段）。
+
+**决定**：只改计数**不会真隐藏** → **暂不实现**——避免做「命令说成功但画面没变」的假功能
+（`fill-image` 那次误判的教训）。
+
+**下一步**：让用户在 Keynote 里手工隐藏一行，对照导出前后的字节差异，找到真实标志。
