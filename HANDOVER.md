@@ -974,7 +974,7 @@ ls -l target/release/kn   # 确认时间戳
 | **JSON 覆盖** | `list` / `layouts` / `styles` 补 `--json` | 测试通过 |
 | **测试稳定性** | inserttext 加 `Mutex` 串行化（并行干扰 Keynote） | 2/2 连续两次 |
 
-**已知限制（更新后）**：只剩 `image exposure/contrast`（需生成 `adjustedImageData`，成本高、维持警告）。
+**已知限制（更新后）**：**无**——全部修复或确认不可行（2026-12-05）。
 
 **踩坑记录**：
 1. `find_object`（取第一个 seg）与 `ident_map`（取最后一个）对同一 ident 可能指向不同对象——B 项与文本框样式都踩过，统一用 `locate_like_map`
