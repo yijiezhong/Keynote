@@ -4201,3 +4201,11 @@ stderr 提示「已导出 5 行 CSV」。
 - 图片：`super.super.geometry`（`TSD.ImageArchive` 两层）
 
 **正确写入**：`super.super.geometry.size.width=500` → 读回 500.0。
+
+## 2026-12-05 23:05 · kn get 改进：省略字段路径输出整个对象
+
+`kn get <deck> <ref>`（不带 path）→ 输出整个对象 JSON（与 `kn props` 等价）；带 path 行为不变。
+
+**顺带记录**：标题占位符的 text 路径是 `super.owned_storage.identifier`。
+
+**测试**：`--test jsonout` 新增 `get_without_path_outputs_object`。

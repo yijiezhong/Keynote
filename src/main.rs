@@ -1006,8 +1006,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("get") => {
+            // 无字段路径时输出整个对象（与 props 等价）
+            if args.len() == 3 {
+                propcmd::props(&args[1], &args[2], false).map_err(|e| e.to_string())?;
+                return Ok(());
+            }
             if args.len() < 4 {
-                eprintln!("用法: kn get <deck.key> <ref> <字段路径>");
+                eprintln!("用法: kn get <deck.key> <ref> [字段路径]");
                 std::process::exit(2);
             }
             propcmd::get(&args[1], &args[2], &args[3]).map_err(|e| e.to_string())?;

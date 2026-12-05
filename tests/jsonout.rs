@@ -23,3 +23,14 @@ fn table_cond_rules_json() {
     assert_eq!(code, 0);
     assert!(out.lines().any(|l| l.starts_with('{') && l.contains("\"style\"")), "{out}");
 }
+
+/// 2026-12-05：kn get 省略字段路径时输出整个对象（JSON）。
+#[test]
+fn get_without_path_outputs_object() {
+    let p = "tests/samples/标准验证样本.key";
+    let (code, out, err) = common::run_kn(&["get", p, "slide:1/title"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let kind = v["fields"]["kind"].as_str().unwrap_or("");
+    assert!(kind.contains("Title"), "应为标题占位符：{kind}");
+}
