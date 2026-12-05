@@ -2402,3 +2402,27 @@ KN.SlideArchive.f5 → KN.PlaceholderArchive
   只改 `f2`/`f4`（storage 引用）——**比 prost 构造简单且安全**
 - 次稳：构造一个最小的 `ShapeInfoArchive`（只填 geometry，其他默认）
 - **都要先在副本上验证**，不碰用户文件
+
+## 2026-12-05 23:00 · B 项实现：Storage 写对了，但 Placeholder 挂载未生效
+
+**实测结果**（`kn chart … title=on title-text="销售数据"`）：
+1. ✅ 标题**出现了**（`title=on` 让 Keynote 显示标题区）
+2. ✅ 我写的 `TSWP.StorageArchive`（2655653）的 `f3` **内容正确**：
+   hex `e99480e594aee695b0e68dae` = **"销售数据"**（python 验证）
+3. ❌ 但**显示的仍是「标题」**（Keynote 用自己的默认文字，不是我的 Storage）
+
+**诊断**：
+- Storage 内容对、引用也对（Placeholder.f2/f4 → Storage）
+- 但 **Placeholder 的 geometry 位置是模板的**（960, 334.6）——**不在图表标题的正确位置**
+- Keynote 似乎**不接受**这个 Placeholder（可能因为 `kind` 字段或 geometry 与图表不匹配）
+
+**这个方向的下一个障碍**：
+- `KN.PlaceholderArchive` 的 `f1.super_.super_.super_.f1.f3`（geometry）需要**图表标题的精确位置**
+- 还需要 `kind` 枚举正确（`KKindPlaceholder`？）
+- **可能需要同时改 `ChartNonStyleArchive` 的标题引用**（不只是 f21 开关）
+
+**决策**：**暂停实现**（时间已晚，且这不是目标①的必需项）。
+**已提交的代码**：`title-text` 参数可用但**不保证渲染**（诚实标注）。
+
+**结论**：B 项**逆向已完整**（链路 100% 清楚），但**实现还差 geometry/kind 的精确值**——
+需要再对照样本 diff 一次（对比「title=on 后 Keynote 自己建的 Placeholder」和「我建的」）。
