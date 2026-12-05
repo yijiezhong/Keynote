@@ -6114,3 +6114,10 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 
 **结论**：Keynote 的构建动画存在 **KN.BuildArchive**（不是 TSA），与 kn 的 `set-build`/`add-build` 实现一致；
 `TSA` 的 153 个类型更多是上层动画框架（本样本未用）。
+
+## 2026-12-08 15:00 · KN.BuildArchive 结构（5 字段）
+
+`drawable`（被动画对象）/ **`delivery`（递送方式）** / `duration` / **`attributes`（BuildAttributesArchive）** / `chunk_id_seed`。
+
+**注意**：`delivery` 在**顶层**（不在 attributes 里）——kn 的 `set-build` 写 `delivery` 路径正确；
+`effect`/`animation-type`/`delay`/`direction` 都在 `attributes.animationAttributes` 里，与 kn 的实现一致。
