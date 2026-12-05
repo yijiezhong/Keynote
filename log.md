@@ -3354,3 +3354,18 @@ kn batch tests/samples /tmp/knbatch slides
 逐文件输出「✅ 文件名」或「❌ 文件名 + 错误」。
 
 **今日已验证命令增至 71 条**。
+
+## 2026-12-05 11:56 · edit 验证通过（IWA 字符串替换）
+
+```
+kn edit 标准验证样本.key out.key - "标准验证样本" "测试标题XYZ" --resize
+→ 已替换 1 处
+→ check：引用完整性 OK
+→ text-get 读回：测试标题XYZ  ✅
+```
+
+**用法**：`kn edit <src> <dst> <iwa名|-> <旧串> <新串> [--resize]`
+- `-` = 所有 IWA 文件
+- `--resize` = 允许不等长替换（必须，否则报错）
+
+**今日已验证命令增至 72 条**。
