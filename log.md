@@ -4455,3 +4455,11 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **剩余 43 个**：主要是 `too_many_arguments`（API 签名）、`deprecated_field` 等，不自动修（风险高）。
 
 **测试**：text 20 / table 27 / search 13 / outline 3 全过。
+
+## 2026-12-06 05:05 · 示例速查只读命令抽查（全部可用）
+
+对 `docs/示例速查.zh-CN.md` 的只读命令逐一在标准样本上运行：
+`outline` / `refs` / `verify` / `stats` / `check` / `dump` / `search` / `texts` / `export-text` /
+`images` / `charts` / `tables` / `colors` ——**全部正常**（无 error/用法提示）。
+
+**注意**：`search`/`texts` 的参数顺序是「**文件在前、关键字在后**」（抽查脚本一度写反，示例本身正确）。
