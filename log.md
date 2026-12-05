@@ -6780,3 +6780,17 @@ let kw = args.get(2).map(|s| s.as_str()).filter(|s| !s.starts_with("--"));
 
 **评估**：设计是**全量 dump**（调试用），但对「文档实际用了哪些颜色」**不友好**（人无法读）。
 **建议**：加 `--used`（去重 + 只统计被引用的颜色）或至少 `--limit N`。
+
+## 2026-12-06 08:40 · kn colors 加 --limit（防输出爆炸）
+
+`kn colors` 输出 **3139 条**（样式池全量）——加了 `--limit N` 截断，文本/JSON 两版都生效。
+
+```
+kn colors deck.key --limit 5   # 只显示前 5 条
+```
+
+**踩坑记录**：改 help 行时正则替换把 `println!("` 前缀套进内容 → 双重前缀编译失败；
+用 `git checkout src/main.rs` 恢复后**精确重做**（只替换整行内容 + 保留前缀），才通过。
+这已是本轮系列里第 3 次因 `replace` 破坏字符串——**教训：改 println 行必须整行匹配并验证编译**。
+
+全量测试无 FAILED，clippy 0。

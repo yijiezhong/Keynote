@@ -54,7 +54,7 @@ fn usage() {
     println!("  kn del-chart <src> <dst> <页> <ident>   删除页上的图表
   kn charts <deck.key> [--json]");
     println!("  kn set-chart <src> <dst> <图表ident> <行> <列> <新值>");
-    println!("  kn colors <deck.key> [--json]");
+    println!("  kn colors <deck.key> [--json] [--limit N]   列出内联 RGB 颜色实例（字段量大，建议 --limit）");
     println!("  kn set-color <src> <dst> <序号> <#RRGGBB> [--alpha a]");
     println!("  kn batch <in-dir> <out-dir> <子命令> [参数...]");
     println!("  kn gallery-add <src> <dst> <画廊ident> <图片ident>   往画廊加图");
@@ -1673,7 +1673,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("colors") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            color::colors(p, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
+            color::colors(p, args.iter().any(|a| a == "--json"), limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("set-color") => {
