@@ -2607,3 +2607,29 @@ kn chart 图表标签样本.key out.key chart:2655295 title-text="测试"
 **下一步**：
 1. 用 `kn` 的写入逻辑反推「公式存在哪」（`table-formula` 能写，说明它知道位置）
 2. 验证媒体命令
+
+## 2026-12-05 10:19 · 媒体命令验证（media-props 可用；发现一个缺口）
+
+**`media-props`（读）** ✅：
+```
+kn media-props 对照-媒体.key slide:1/movie/0
+→ 媒体 #2652996
+→ 起止：0.0 → 114.0（114 秒视频），海报帧 0.0
+→ 循环：0，音量：1.0，自动播放：None
+→ 跨页播放：true，纯音频：false
+```
+
+**`media-set`（写）**：是「**替换影片/音频数据**」（不是改透明度）：
+```
+kn media-set <src> <dst> <ident> <文件>
+```
+
+**发现一个缺口**：`media-props` **不读透明度**——
+但 `tsd.MediaStylePropertiesArchive.f2` 就是 `opacity`（逆向已确认）。
+用户样本里改了透明度（50%），但 `media-props` 看不出来。
+
+**建议**：给 `media-props` 加 opacity 输出（改 `MediaStylePropertiesArchive` 的读取）。
+**暂未改**（等确认用户是否需要；当前 `media-props` 已能读起止/循环/音量等核心信息）。
+
+**样本状态**：
+- `对照-媒体.key`（57M，含 114 秒视频）——**已用于验证** ✅
