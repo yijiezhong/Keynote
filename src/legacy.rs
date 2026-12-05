@@ -330,8 +330,21 @@ fn verify_impl(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>>
 
 
 pub fn list(path: &str) -> Result<(), Box<dyn std::error::Error>> {
+    list_json(path, false)
+}
+
+pub fn list_json(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
+    if json {
+        let mut files = Vec::new();
+        for i in 0..zip.len() {
+            let e = zip.by_index(i)?;
+            files.push(serde_json::json!({"name": e.name()?, "size": e.size()}));
+        }
+        println!("{}", serde_json::json!({"entries": zip.len(), "files": files}));
+        return Ok(());
+    }
     println!("entries\t{}", zip.len());
     for i in 0..zip.len() {
         let e = zip.by_index(i)?;

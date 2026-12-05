@@ -3843,3 +3843,16 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 **结论**：`border`（`media_properties.stroke`）只写属性不渲染，标记 B 档。
 **提示**：image 的样式已改为原地改（shadow/reflection 修复），**共享同一 MediaStyleArchive 的多张图片会互相影响**——
 单图场景无碍，多图共享样式时需注意（可后续加 `--copy-style` 选项，像 shape 那样）。
+
+## 2026-12-05 15:20 · JSON 覆盖补齐：list / layouts / styles
+
+**修复**：`kn list <deck> --json` 曾被「套列表样式」分支误判（`args.len()==3` 报参数不足）——
+补 `--json` 分支，输出 `{"entries":N,"files":[{"name","size"}]}`。
+
+**新增**：
+- `kn layouts <deck> --json` → `{"layouts":[{index,label,ident}],"count":N}`
+- `kn styles <deck> [关键字] --json` → `{"styles":[{ident,kind,name,styleIdentifier,attrs}],"count":N}`
+
+**JSON 覆盖现状**：outline/stats/refs/verify/check/builds/transitions/images/charts/links/tables/notes/list/layouts/styles 均支持；`dump` 本身就是结构化输出。
+
+**测试**：master 2 / registry 2 / jsonout 4 全过。

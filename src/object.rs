@@ -367,10 +367,17 @@ pub fn master_slides(map: &HashMap<u64, (u64, Vec<u8>)>) -> Vec<ObjRef> {
     out
 }
 
-pub fn list_masters(path: &str) -> Result<(), String> {
+pub fn list_masters(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let list = master_slides(&map);
+    if json {
+        let arr: Vec<_> = list.iter().enumerate().map(|(i, m)| serde_json::json!({
+            "index": i + 1, "label": m.label, "ident": m.ident
+        })).collect();
+        println!("{}", serde_json::json!({"layouts": arr, "count": list.len()}));
+        return Ok(());
+    }
     for (i, m) in list.iter().enumerate() {
         println!("{:<3} master:{:<28} ident={}", i + 1, m.label, m.ident);
     }

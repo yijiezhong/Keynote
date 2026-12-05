@@ -406,7 +406,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("layouts") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            object::list_masters(p).map_err(|e| e.to_string())?;
+            object::list_masters(p, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("media") => {
@@ -444,6 +444,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // 按参数个数分派，避免「列条目」被「套样式」分支拦死。
             if args.len() == 2 {
                 return legacy::list(&args[1]);
+            }
+            if args.len() == 3 && args[2] == "--json" {
+                return legacy::list_json(&args[1], true);
             }
             if args.len() < 5 {
                 eprintln!("用法: kn list <deck.key>                    列出 zip 条目");
@@ -1408,7 +1411,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("styles") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            style::styles(p, args.get(2).map(|s| s.as_str())).map_err(|e| e.to_string())?;
+            let json = args.iter().any(|a| a == "--json");
+            let kw = args.iter().skip(2).find(|a| !a.starts_with("--")).map(|s| s.as_str());
+            style::styles(p, kw, json).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("set-style") => {

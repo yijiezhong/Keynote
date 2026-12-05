@@ -38,7 +38,7 @@ fn hex(c: &tsp::Color) -> String {
     format!("#{:02X}{:02X}{:02X}", f(c.r), f(c.g), f(c.b))
 }
 
-pub fn styles(path: &str, keyword: Option<&str>) -> Result<(), String> {
+pub fn styles(path: &str, keyword: Option<&str>, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut rows = Vec::new();
@@ -61,6 +61,13 @@ pub fn styles(path: &str, keyword: Option<&str>) -> Result<(), String> {
         rows.push((*id, kind.to_string(), name, sid, attrs.join(" ")));
     }
     rows.sort_by(|a, b| (a.1.clone(), a.2.clone()).cmp(&(b.1.clone(), b.2.clone())));
+    if json {
+        let arr: Vec<_> = rows.iter().map(|(id, kind, name, sid, attrs)| serde_json::json!({
+            "ident": id, "kind": kind, "name": name, "styleIdentifier": sid, "attrs": attrs
+        })).collect();
+        println!("{}", serde_json::json!({"styles": arr, "count": rows.len()}));
+        return Ok(());
+    }
     for (id, kind, name, sid, attrs) in &rows {
         println!("{id:>10}  {kind}  {name:<14} {sid:<44} {attrs}");
     }

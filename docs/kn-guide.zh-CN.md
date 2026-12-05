@@ -99,6 +99,9 @@ cargo build --release
 
 ## 四、查看与分析
 
+> **JSON 输出**：多数读命令支持 `--json`（`list` / `outline` / `stats` / `refs` / `verify` / `check` / `builds` / `transitions` / `images` / `charts` / `links` / `tables` / `notes` / `layouts` / `styles`），
+> `dump` 本身就是结构化输出。适合脚本处理。
+
 ```bash
 ./bin/kn list     文件.key
 ./bin/kn verify   文件.key
