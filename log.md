@@ -6133,3 +6133,13 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 
 **推测**：`delivery` 是**枚举字符串**（样本里是 `"All at Once"`），传 `byParagraph` 不是合法值，Keynote 忽略。
 **待确认**合法值（很可能是 `"All at Once"` / `"By Paragraph"` / `"By Bullet"` 这类英文短语）。
+
+## 2026-12-08 15:20 · set-build 的 delivery 不生效（待查）
+
+`kn set-build … delivery=<任意值>` 写入成功，但 `kn builds --json` **始终读回 "All at Once"**——
+试了 4 种拼写（`By Paragraph` / `By Bullet` / `allAtOnce` / `ByParagraph`）**都不变**。
+
+**可能**：`KN.BuildArchive.delivery` 虽是 string，但 Keynote 有**枚举校验**（非法值被忽略）；
+或 `builds` 读的 `delivery` 与渲染实际使用的不是同一个字段。**列为待查**。
+
+（同命令的 `duration`/`effect` 参数正常。）
