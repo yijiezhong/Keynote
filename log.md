@@ -1868,3 +1868,26 @@ MediaStyleArchive { f1: super_ (TSS.StyleArchive), f10: override_count, f11: med
 ```
 
 **`kn media-props` 应能读这 4 个属性**，但样本库没有媒体文件，**未实测**（已记入 samples-request）。
+
+## 2026-12-05 10:22 · 批注机制：kn 实现已正确（与 TSCollaborationKit 的字段模型一致）
+
+**逆向发现**（`TSCollaborationKit-funcs.txt`）：
+批注模型有三个关键字段：
+| 字段 | 用途 |
+|---|---|
+| `commentID` | 批注唯一 ID |
+| `commentParentUUID` | 回复的父批注 ID（顶层批注为空） |
+| `commentStorageUUID` | 批注正文存储的 UUID |
+
+**kn 的实现**（`src/annotcmd.rs`）：
+- `CommentInfoArchive`（`DrawableArchive.comment` 引用）——含 geometry + is_text_box
+- `CommentStorageArchive`（`CommentInfoArchive.comment_storage` 引用）——含 text
+- **读**：`comment_get` 走 `comment_storage_of`（按对象类型取 comment 引用）
+- **写**：`comment_set` 改已有批注的 text
+- **新建**：`comment_add` 构造两个 archive 并挂到 `DrawableArchive.comment`
+
+**结论**：
+1. **机制正确**（与 `commentStorageUUID` 的模型一致）
+2. **已验证**（之前 comment 测试通过）
+3. **缺一项**：`commentParentUUID`（回复批注）未实现——kn 只能建顶层批注，
+   不支持「批注回复」。这是**已知限制**，不是 bug（低优先：用户不常用）。
