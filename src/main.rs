@@ -116,7 +116,7 @@ fn usage() {
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
   kn theme-colors <deck.key>                列出主题色
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
-  kn table-props <deck.key> <ref>           查看表格模型全字段
+  kn table-props <deck.key> <ref> [--json]  查看表格模型全字段
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn table-sort <src> <dst> <ref> <列> <asc|desc> 表格按列排序
   kn table-format <src> <dst> <ref> <行> <列> <格式> 单元格数字格式

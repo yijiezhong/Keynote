@@ -5286,3 +5286,7 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 `chart … style-font=0 style-color=#FF0000` → `chart-styles` 读回 **#FF0000**——**写入生效**。
 渲染不重绘（与 style-size 同类，Keynote 样式池特性，非 kn 缺陷）。
+
+## 2026-12-07 21:50 · help 一致性：table-props 补 [--json]
+
+`table-props` 的 help 行此前漏标 `[--json]`（替换模式没匹配上），已补；实测 `--json` 输出正常。
