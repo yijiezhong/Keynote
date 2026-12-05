@@ -6794,3 +6794,11 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 这已是本轮系列里第 3 次因 `replace` 破坏字符串——**教训：改 println 行必须整行匹配并验证编译**。
 
 全量测试无 FAILED，clippy 0。
+
+## 2026-12-06 08:50 · colors --limit 验证（冒烟 160/160）
+
+- `kn colors … --limit 5` → 只显示 **5 条** ✅
+- `kn help` 已含 `[--limit N]` ✅
+- 全命令冒烟 **160/160 无 panic** ✅
+
+（上一条提交 `b81fa04` 的测试结果未记录，本轮重跑确认全量无 FAILED。）
