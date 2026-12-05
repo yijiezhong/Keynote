@@ -5062,3 +5062,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 `chart … type=scatter` → 导出**散点图**（4 个蓝点，X/Y 数值轴）——渲染生效。
 
 **累计渲染验证的类型**：column / bar / line / pie / area / stacked-column / donut / radar / column3d / multi-column / two-axis / scatter（**12 种**）。
+
+## 2026-12-06 20:35 · chart type=mixed 渲染验证（A 档）
+
+`chart … type=mixed` → 导出**混合图**（绿柱 + 蓝线）——渲染生效（累计 13 种）。
