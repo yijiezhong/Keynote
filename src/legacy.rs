@@ -412,7 +412,7 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
 /// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 文件名 + 片段（支持 --json）。
 /// 批量搜索：遍历目录下所有 .key，逐个跑 search。
 /// 按 Slide 文件导出完整文字（不截断），Markdown 形式（`## 文件名` + 文本块）。
-pub fn export_text(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn export_text(path: &str, json: bool, only_page: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
     use prost::Message;
     // 文件名 Slide-<ident>.iwa → 页码（按 slides 顺序）
     let page_of: std::collections::HashMap<u64, usize> = match ident_map(path) {
@@ -452,6 +452,9 @@ pub fn export_text(path: &str, json: bool) -> Result<(), Box<dyn std::error::Err
             .and_then(|s| s.strip_suffix(".iwa"))
             .and_then(|s| s.parse::<u64>().ok())
             .and_then(|id| page_of.get(&id).copied());
+        if let Some(want) = only_page {
+            if page != Some(want) { continue }
+        }
         total += blocks.len();
         if json {
             pages.push(serde_json::json!({"file": short, "page": page, "blocks": blocks}));

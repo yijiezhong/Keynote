@@ -4336,3 +4336,9 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 **实现**：`search` 用 `slides_with_ids` 建 `Slide-<ident>.iwa → 页码` 映射，文本输出加 `第N页` 列，JSON 加 `page` 字段。
 
 **测试**：`--test search` 13/13（`search_finds_text` 加页码断言）。
+
+## 2026-12-06 02:10 · export-text 增加 --page N（单页导出）
+
+`kn export-text <deck> --page 1` → 只输出第 1 页；越界页输出「共导出 0 段文字」。
+
+**测试**：`--test exporttext` 3/3（新增 `export_text_page_filter`）。

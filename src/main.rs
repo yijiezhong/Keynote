@@ -9,7 +9,7 @@ fn usage() {
     println!("  kn verify <deck.key> [--json]    IWA / 段 / 对象 / slides 统计");
     println!("  kn text   <deck.key> [关键字]    按对象提取可见字符串");
     println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字
-  kn export-text <deck.key> [--json]  按 Slide 文件导出完整文字
+  kn export-text <deck.key> [--json] [--page N]  按页导出完整文字
   kn search-dir <目录> <关键字>               跨多个 .key 批量搜索
   kn search <deck.key> <关键字> [--json] [--page N] [--regex] [--kind 类型] [--count]  跨对象搜索文字");
     println!("  kn types  <deck.key> [条数] [--json]  对象类型计数（默认全量）
@@ -1107,7 +1107,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("export-text") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            legacy::export_text(p, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
+            let only_page = args.iter().position(|a| a == "--page")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
+            legacy::export_text(p, args.iter().any(|a| a == "--json"), only_page).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("texts") => {

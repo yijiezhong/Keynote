@@ -22,3 +22,15 @@ fn export_text_json() {
     assert!(v["pages"].as_array().map(|a| !a.is_empty()).unwrap_or(false), "{v}");
     assert_eq!(v["pages"][0]["page"].as_u64(), Some(1), "JSON 应含页码：{v}");
 }
+
+/// 2026-12-05 新增：export-text --page N 只导出指定页。
+#[test]
+fn export_text_page_filter() {
+    let p = "tests/samples/标准验证样本.key";
+    let (code, out, _e) = common::run_kn(&["export-text", p, "--page", "1"]);
+    assert_eq!(code, 0);
+    assert!(out.contains("第 1 页"), "{out}");
+    let (c2, out2, _e2) = common::run_kn(&["export-text", p, "--page", "5"]);
+    assert_eq!(c2, 0);
+    assert!(!out2.contains("第 5 页"), "{out2}");
+}
