@@ -3101,3 +3101,22 @@ kn set-bg 标准验证样本.key out.key 1 "#F5F5F7"
 | `slides` | ✅ 共 1 页 + 对象数 + 备注 |
 
 **今日已验证命令增至 44 条**。
+
+## 2026-12-05 10:30 · table-cells / set-table-fill 验证通过
+
+**table-cells**（读单元格）：
+```
+kn table-cells 表格样本1.key object:7031029
+→ R1C1 = 2（36 字节）R1C2 = 2 ... 完整列出
+```
+✅
+
+**set-table-fill**（改表格填充）：
+```
+kn set-table-fill 表格样本1.key out.key 7031029 --body "#FFF2CC" --header "#D9E2F3"
+→ 已写出
+→ check：引用完整性 OK  ✅
+```
+**参数格式**：**双横线**（`--body` / `--header` / `--band`），ident 用**纯数字**
+
+**今日已验证命令增至 46 条**。
