@@ -5252,3 +5252,11 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 单元格级文字样式在 `TST.DataStore`（`base_data_store`），逐格写需改 DataStore 结构（工作量大）。
 **结论**：`table-style text-color` 保持「样式级不渲染」的定论，不投入逐格改。
+
+## 2026-12-07 20:45 · style-font/style-size 写入修复（渲染仍不重绘）
+
+**bug**：`style-font`/`style-size` 只存了局部变量，**从未写入** preset 的段落样式（改前读回仍是 50.0）。
+**修复**：加写入逻辑（改 `ChartStylePreset.paragraph_styles[idx]` 的 `char_properties.font_size/font_name`）——现在读回 96.0。
+
+**渲染**：导出与改前**相同**——Keynote **不重绘**（样式池改了但图表仍用旧渲染）。
+**结论**：此前「不渲染」的记录应修正为「**写入本身也没生效**（已修）**且渲染不重绘**」——两件事叠加。

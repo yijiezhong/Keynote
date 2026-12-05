@@ -795,6 +795,32 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
 
+    // style-font=<idx> + style-size/style-font-name：改 ChartStylePreset.paragraph_styles[idx] 的字号/字体（此前只存变量未写入）
+    if let Some((idx, sz, name)) = &style_font {
+        if sz.is_some() || name.is_some() {
+            let preset_id = chart.preset.as_ref().map(|r| r.identifier).ok_or("图表没有关联样式预设")?;
+            if let Some((_, pb)) = map.get(&preset_id) {
+                if let Ok(preset) = <tsch::ChartStylePreset as prost::Message>::decode(pb.as_slice()) {
+                    if let Some(pref) = preset.paragraph_styles.get(*idx) {
+                        if let Some((sdi, ssi, ssoi)) = write::find_object(&docs, pref.identifier, "") {
+                            let sb = docs[sdi].segs[ssi].objs[ssoi].clone();
+                            if let Ok(mut msg) = crate::reflect::decode_bytes("TSWP.ParagraphStyleArchive", sb.as_slice()) {
+                                if let Some(s) = sz {
+                                    let _ = crate::reflect::set_path(&mut msg, "char_properties.font_size", &s.to_string());
+                                }
+                                if let Some(n) = name {
+                                    let _ = crate::reflect::set_path(&mut msg, "char_properties.font_name", n);
+                                }
+                                docs[sdi].segs[ssi].objs[ssoi] = prost::Message::encode_to_vec(&msg);
+                                label_changed = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // style-color=<idx> #RRGGBB → 改 ChartStylePreset.paragraph_styles[idx] 的字体颜色
     if let Some((idx, hex)) = &style_color {
         let preset_id = chart.preset.as_ref().map(|r| r.identifier).ok_or("图表没有关联样式预设")?;
