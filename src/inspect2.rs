@@ -211,7 +211,7 @@ pub fn set_link(src: &str, dst: &str, ident: u64, url: &str) -> Result<(), Strin
                 }
             }
             match &n.value {
-                crate::iwa::NodeValue::Varint(z) => { crate::iwa::uvarint_encode(&mut out, ((n.field << 3))); crate::iwa::uvarint_encode(&mut out, *z); }
+                crate::iwa::NodeValue::Varint(z) => { crate::iwa::uvarint_encode(&mut out, n.field << 3); crate::iwa::uvarint_encode(&mut out, *z); }
                 crate::iwa::NodeValue::Bytes(z) => { crate::iwa::uvarint_encode(&mut out, (n.field << 3) | 2); crate::iwa::uvarint_encode(&mut out, z.len() as u64); out.extend_from_slice(z); }
                 crate::iwa::NodeValue::F32(z) => { crate::iwa::uvarint_encode(&mut out, (n.field << 3) | 5); out.extend_from_slice(z); }
                 crate::iwa::NodeValue::F64(z) => { crate::iwa::uvarint_encode(&mut out, (n.field << 3) | 1); out.extend_from_slice(z); }

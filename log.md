@@ -4447,3 +4447,11 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 - 完整测试：chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3 / replacetext 2 = **95 例全过**。
 
 **Keynote 环境**：仍无窗口（1.3%），渲染验证暂停。
+
+## 2026-12-06 04:55 · clippy 第二轮修复（81 → 43）
+
+`cargo clippy --fix --lib -p kn -- --no-deps` 自动修 **38 个**（3 个文件、19 行）。
+
+**剩余 43 个**：主要是 `too_many_arguments`（API 签名）、`deprecated_field` 等，不自动修（风险高）。
+
+**测试**：text 20 / table 27 / search 13 / outline 3 全过。
