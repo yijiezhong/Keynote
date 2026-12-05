@@ -4694,3 +4694,8 @@ Keynote 仍无窗口，环境故障持续；`export-png` 报「打开后没有�
 | HANDOVER | 第六轮增量（四·四十一）已写 |
 
 下一轮（round 100）执行 `git push nas main`。
+
+## 2026-12-06 09:15 · 环境恢复后重验 insert-image（一致）
+
+`kn insert-image 标准验证样本.key out.key 1 /tmp/ii-test.png 900 500` → 「第 1 页现有 1 张图片」、`check` OK；
+100dpi 导出**红色像素 43,506**——图片插入渲染成功（A 档稳定）。
