@@ -2959,3 +2959,22 @@ kn set-table-border 表格样本1.key out.key 7031029 color=#E63946 width=4
 - 与 `table-style` 的机制一致（表格样式走「新建样式 + f5」）
 
 **今日已验证命令增至 22 条**。
+
+## 2026-12-05 00:40 · columns / dropcap 验证通过
+
+**columns**（文本分栏）：
+```
+kn columns 标准验证样本.key out.key slide:1/body 2
+→ 已写出（分栏已设置，新样式 ident=1223288）
+→ check：引用完整性 OK  ✅
+```
+
+**dropcap**（首字下沉）：
+```
+kn dropcap 标准验证样本.key out.key slide:1/body on 3
+→ 已写出（首字下沉 已开启，对象 ident=1223288）
+→ check：引用完整性 OK  ✅
+```
+
+**两者都走「新建段落样式 + f5 映射」**（ident=1223288），与 `para` 一致。
+**今日已验证命令增至 24 条**。
