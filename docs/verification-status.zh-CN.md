@@ -142,14 +142,17 @@
 
 ## 重要限制（别踩）
 
-0. **`export-png` 可能导出「当前打开的另一份文档」**（2026-12-04 定位）：
-   `EXPORT_PDF` 的 AppleScript 用 `export document 1`，只要 Keynote 里已有别的文档，
+0. **`export-png` 可能导出「当前打开的另一份文档」**（2026-12-04 定位，2026-12-05 复测）：
+   `EXPORT_PDF` 的 AppleScript 原用 `export document 1`，只要 Keynote 里已有别的文档，
    就会导出那份旧文档，而命令成功返回。实测两个完全不同的样本导出了同一张 PNG
    （md5 相同），这让此前多条「渲染不变」的结论不可信。
-   现在 `export_pdf` 会核对「PDF 页数 vs 源 .key 幻灯片数」，不一致直接报错。
-   **做视觉验证的正确流程**：先用 shell 打开目标文件
-   （`open -b com.apple.Keynote 文件.key`），确认 Keynote 里只开着它，
-   再跑 `kn export-png`。AppleScript 的 `open` 在本机经常 60 秒超时打不开；
+   现在 `export_pdf` 会核对「PDF 页数 vs 源 .key 幻灯片数」，不一致直接报错；
+   并且 AppleScript 已改为**按文件名定位目标文档**（`export document <名字>`）。
+   **但 2026-12-05 复测：多文档场景仍不可靠**——按文件名与按索引都实测失败
+   （两份不同文件导出相同 PNG），只有**单文档场景**正确。
+   **做视觉验证的正确流程**：先关闭 Keynote 里其他文档
+   （`osascript -e 'tell application "Keynote" to close every document saving no'`），
+   再 `open -b com.apple.Keynote 目标.key` → 等 5 秒 → `kn export-png`。
    页数不符会直接报错，这是唯一可靠的护栏。
 
 1. **公式不计算**：`table-formula` 写进去但单元格显示原值
