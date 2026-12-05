@@ -90,6 +90,7 @@ fn usage() {
   kn check  <deck.key> [-v] [--strict] [--json]  对象可解码性 + 引用完整性
   kn text-get <deck.key> <ref>              读任意文本对象
   kn text-set <src> <dst> <ref> <文字>      写任意文本对象
+  kn replace-text <src> <dst> <旧> <新> [--regex]  全文替换（跨所有文本对象）
   kn text-style <src> <dst> <ref> [选项]    字符样式（字号/字体/颜色/下划线/高亮…）
   kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
   kn shapes   <deck.key> [--json] [--page N]  列出形状（加 --page 只看该页）
