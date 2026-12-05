@@ -4503,3 +4503,9 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 | HANDOVER | 第五轮增量（四·四十）已写 |
 
 下一轮（round 80）执行 `git push nas main`。
+
+## 2026-12-06 06:00 · 完整测试 95 例全过（round 80 节点后复查）
+
+chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3 / replacetext 2 = **95 例全过**。
+
+**Keynote 环境**：仍无窗口（1.3%），渲染验证暂停。
