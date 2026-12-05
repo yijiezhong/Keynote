@@ -4785,3 +4785,13 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 **保留**：`shape … fill` / `fill-gradient` 正常（`fill=#00AA00` → 绿 0.6667 验证通过）。
 
 **待深入**：shadow 的写入路径为什么改坏 fill（疑似 `set_path` 对 `shadow.*` 的字段解析撞到 fill）。
+
+## 2026-12-06 11:50 · shadow 根因排除 + fill-gradient 限制确认
+
+**shadow 根因排查**：
+- `props_prefix` 路径正确（`super.shape_properties`）
+- `set_inner` 的 message 创建逻辑正确（有则 clone，无则新建，不会动其他字段）
+- **但** 旧「补默认」版本仍把 fill 写成黑——根因**未定位**（可能是 `shadow.offset`/`radius` 的写入路径，或 Keynote 对 shadow 结构的解析）
+- **结论**：shadow 保持禁用（明确报错），不影响其他功能
+
+**fill-gradient 限制**：只支持 **2 色 + 角度**（`#起,#止[,角度]`）；传 3 色报错（参数解析为「起,止,角度」）。
