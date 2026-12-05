@@ -6510,3 +6510,13 @@ TST.ConditionalStyleSetArchive   { ruleCount, rules_prepivot[], rules }
 从零构造需要同时造样式对象，风险高；复制模板能保证引用有效。
 
 **边界**：样本无规则时**报错**（不静默）——正确的失败方式。
+
+## 2026-12-06 03:55 · 全量测试 + 冒烟 + clippy 三绿
+
+| 检查 | 结果 |
+|---|---|
+| `cargo test --release` | 无 FAILED |
+| 全命令冒烟 | 160/160，无 panic |
+| `cargo clippy --release` | 0 警告 |
+
+本周期（set-transition/add-build k=v、路径校验、冒烟脚本、check-all 修复）改动无回归。
