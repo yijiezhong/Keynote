@@ -6691,3 +6691,17 @@ JSON：`{"count":2,"matches":[{"file","ident","kind","page","snippet"}]}`
 已删除这 14 行死代码，`texts` 输出与 clippy（0 警告）均正常，全量测试无 FAILED。
 
 **教训**：用 `str.replace` 做多文件/多处替换时**必须**检查替换次数（本轮 `old` 命中 2 处，其中 1 处是误伤）。
+
+## 2026-12-06 07:10 · kn texts 加 kind 列（与 search 一致）
+
+**改前**：`  {页码} {文件} {文本}` —— 不分标题/正文。
+**改后**：`  {kind} {页码} {文件} {文本}`，kind 按「该 storage 是否为某页标题占位符的 storage」判定：
+
+```
+正文   第1页   Slide-1221862.iwa   "这是一段用于验证文字样式的正文。…"
+标题   第1页   Slide-1221862.iwa   "标准验证样本"
+正文   第1页   Slide-1862.iwa      "￼"
+```
+
+（`replace` 前的 `old` 只命中 1 处——这次位置正确。）
+全量测试无 FAILED，clippy 0 警告。

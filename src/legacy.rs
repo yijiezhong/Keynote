@@ -654,6 +654,21 @@ pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error
         Ok(map) => slides_with_ids(&map).into_iter().enumerate().map(|(i, (id, _))| (id, i + 1)).collect(),
         Err(_) => std::collections::HashMap::new(),
     };
+    // 收集所有页的标题 storage id，用于 kind 列（2026-12-06）
+    let mut title_storage_ids: std::collections::HashSet<u64> = std::collections::HashSet::new();
+    if let Ok(map) = ident_map(path) {
+        for sa in slides_of(&map) {
+            if let Some(r) = sa.title_placeholder.as_ref() {
+                if let Some((_, pb)) = map.get(&r.identifier) {
+                    if let Ok(ph) = <kn::PlaceholderArchive as Message>::decode(pb.as_slice()) {
+                        if let Some(st) = ph.super_.owned_storage.as_ref().or(ph.super_.deprecated_storage.as_ref()) {
+                            title_storage_ids.insert(st.identifier);
+                        }
+                    }
+                }
+            }
+        }
+    }
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
     let mut rows = 0usize;
@@ -673,6 +688,7 @@ pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error
             Err(_) => continue,
         };
         for seg in &segs {
+            let seg_id = iwa::ident_of(seg).unwrap_or(0);
             for obj in &seg.objs {
                 if let Ok(msg) = <tswp::StorageArchive as Message>::decode(obj.as_slice()) {
                     let text = msg.text.join("");
@@ -685,7 +701,8 @@ pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error
                         let page = short.strip_prefix("Slide-").and_then(|x| x.strip_suffix(".iwa"))
                             .and_then(|x| x.parse::<u64>().ok()).and_then(|id| page_of.get(&id).copied());
                         let p = page.map(|p| format!("第{p}页")).unwrap_or_default();
-                        println!("  {p:5} {short:32} {head:?}");
+                        let kind = if title_storage_ids.contains(&seg_id) { "标题" } else { "正文" };
+                        println!("  {kind:4} {p:5} {short:32} {head:?}");
                         rows += 1;
                     }
                 }
