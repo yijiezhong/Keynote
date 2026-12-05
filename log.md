@@ -5727,3 +5727,15 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 
 kn 的 `fill-gradient=…,radial` 目前只设了 `type=1`，**未写 transformgradient**，
 所以径向渐变渲染**待验证**（当前 Keynote 环境受阻，无法导出）。
+
+## 2026-12-08 06:10 · bundle id 修正 + 渲染验证恢复（用户声明：只用 Keynote Creator Studio）
+
+**用户声明**：`/Applications/Keynote.app` 已删除，**从现在开始只用 `Keynote Creator Studio.app`**。
+
+**实测**：该 app 的 `CFBundleName` = **Keynote**、版本 16.0、`CFBundleIdentifier` = **`com.apple.Keynote`**，
+并自带 `Keynote.sdef`（AppleScript 字典）——**AppleScript 完全可用**（`count windows` 正常）。
+
+**我上轮引入的 bug**：把 26 处 AppleScript 改成了 `com.apple.iWork.Keynote`（**错误的 bundle id**），
+导致 -609/-1728 报错；改为 **`com.apple.Keynote`** 后 `export-png` **立即恢复**（已导出 1 张 PNG）。
+
+**结论**：渲染验证恢复，挂起项（radial 渐变等）可以开验。
