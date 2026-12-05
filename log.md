@@ -4251,3 +4251,12 @@ legendcolor 2 / master 2 / registry 2 / exporttext 2 / outline 2 = **117 例**�
 
 含本轮新增/修改：table-cells --range、table-csv --range、chart-csv --range、
 search 四选项、export-text --json、get 省略路径、version build 号——**无回归**。
+
+## 2026-12-06 00:05 · batch 命令验收（批量写操作）
+
+`kn batch <in-dir> <out-dir> <子命令> [参数]`：对目录下每个 `.key` 执行 `kn <子命令> <src> <dst> <参数>`。
+
+**验收**：`kn batch /tmp/batch-in /tmp/batch-out set-text 1 title "批量标题"` → 2 个文件成功，
+输出目录有对应文件，标题改为「批量标题」。
+
+**注意**：batch 是**批量写操作**（src→dst），**不是导出**——读命令（如 outline）不会产生输出文件。

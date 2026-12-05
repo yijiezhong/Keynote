@@ -201,6 +201,7 @@ kn export-png /tmp/after.key /tmp/after-png 50
 | `table-formulas` / `table-deps` / `table-cond-rules` | ✅ 结构读取正常 |
 | `table-formula` / `table-cond-rule` | ✅ 结构写入；❌ 渲染不生效（引擎不重算） |
 | `charts` | ✅ 行列名 + 数值完整（2×4 表读出 8 个值） |
+| `batch` | ✅ **2026-12-05 验收**：`kn batch <in-dir> <out-dir> <子命令> [参数]` 对目录下每个 `.key` 执行**批量写操作**（src→dst，如 `set-text 1 title "批量标题"`）——2 个文件成功、标题已改；**不是导出命令**（读命令无文件产出） |
 | `kn --version` | ✅ **2026-12-05 改进**：输出 `x.y.z (build)`（build 从 VERSION 文件编译时嵌入，如 `3.3.1 (20261204221420)`）——符合版本规则 |
 | `kn set` 的数组下标 | ✅ **2026-12-05 验证**：`kn set <src> <dst> <ref> "字段[下标]=值"` 可改 repeated 字段——`object:1221885 "text[0]=新文字"` → `text-get` 读回「新文字」、check OK；不带下标报「text 是列表，需要下标」 |
 | `kn get` 省略字段路径 | ✅ **2026-12-05 改进**：`kn get <deck> <ref>` 输出整个对象 JSON（与 props 等价）；带 path 时行为不变。**占位符 text 路径**：`super.owned_storage.identifier` |
