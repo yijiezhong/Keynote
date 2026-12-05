@@ -3270,3 +3270,17 @@ kn chart 图表标签样本.key out.key chart:2655295 title-text="销售数据"
 - `image-mask`：**对象路径**（`slide:1/image/3`）+ 位置参数（x y w h [r]）
 
 **今日已验证命令增至 62 条**。
+
+## 2026-12-05 11:00 · links / link-get / comment-get 验证通过
+
+| 命令 | 结果 |
+|---|---|
+| `links` | ✅ 「共 0 个超链接」（样本无链接，正常） |
+| `link-get … slide:1/shape/1` | ✅ 空（无链接，正常） |
+| `comment-get … slide:1/shape/1` | ✅ 「(无批注)」，exit 0 |
+
+**注意**：
+- **没有 `comments` 列表命令**（只有 `comment-get`/`comment-set`/`comment-add`）
+- `comment-get` 无批注时返回「(无批注)」且 exit 0（不报错）
+
+**今日已验证命令增至 65 条**。
