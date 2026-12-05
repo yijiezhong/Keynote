@@ -5646,3 +5646,11 @@ prost 生成的类型动辄几十个字段，惯常写法是 `Default::default()
 | 5 → 0 | complex type ×3 / deprecated index / large enum variant |
 
 构建 OK；`--test chart`(22) / `--test table`(27) / `--test text`(21) / `--test shapes`(5) 通过。
+
+## 2026-12-08 04:10 · TST.TableStylePropertiesArchive 结构（81 字段）
+
+`banded_rows` / `banded_fill` / **大量 `deprecated_*_stroke`**（旧版边框，20+ 个）/ `behaves_like_spreadsheet` /
+`auto_resize` / 文字与填充属性等，共 **81 字段**。
+
+kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size / text-font / 文字颜色尝试 / 对齐 / 换行 / 内边距）；
+`behaves_like_spreadsheet`（电子表格模式）、`auto_resize` 与旧版边框未暴露（少用，旧边框已被新版 stroke 取代）。
