@@ -4440,3 +4440,10 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 涉及 API 签名或废弃字段，**不自动修**（风险高、收益低）。
 
 **测试**：text 20 / table 27 / search 13 / outline 3 全过（无回归）。
+
+## 2026-12-06 04:45 · verification-status 最后更新同步 + 完整测试 95 例全过
+
+- `verification-status` 的「最后更新」行补第五轮内容（结构化输出补全、help 三处修正、clippy 94→81），并标注「Keynote 故障期间验证以结构为主」。
+- 完整测试：chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3 / replacetext 2 = **95 例全过**。
+
+**Keynote 环境**：仍无窗口（1.3%），渲染验证暂停。
