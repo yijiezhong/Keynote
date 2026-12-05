@@ -6408,3 +6408,17 @@ Error: 路径应为纯数字索引（如 `0` 或 `0/1`），收到 `slide:1/shap
 - `scripts/check-all.sh` 在 `cargo test` 之后**自动跑全命令冒烟**
 
 一键自检顺序：`cargo test` → 全命令冒烟（160 条无 panic）→ 可选渲染回归。
+
+## 2026-12-06 02:30 · check-all.sh 修 PATH（一键自检跑通）
+
+**问题**：脚本 `cargo: command not found`——非交互 shell 的 PATH 不含 `~/.cargo/bin`。
+
+**修复**：`check-all.sh` 里 `export PATH="$HOME/.cargo/bin:$PATH"`。
+
+**跑通结果**：
+```
+== cargo test ==   （全量通过）
+== 全命令冒烟 ==   命令总数 160、正常响应 160、✅ 无 panic
+（跳过渲染回归：未提供 deck 与基准目录）
+退出码 0
+```

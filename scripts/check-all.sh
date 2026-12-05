@@ -5,6 +5,8 @@
 #   不给参数时只跑测试；给了 deck 与基准目录时额外跑渲染回归。
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# 保证 rustup 的 cargo 可见（非交互 shell 的 PATH 常缺 ~/.cargo/bin）
+export PATH="$HOME/.cargo/bin:$PATH"
 
 echo "== cargo test =="
 cargo test --release 2>&1 | tail -5
