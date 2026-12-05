@@ -2007,3 +2007,38 @@ kn chart-axis-opt <src> <dst> <ref> <value|category> k=v...
         min=N / max=N / majorGridlines=N / minorGridlines=N
 ```
 **暂不实现**（等用户有需求再做；当前 `chart-axis` 已覆盖最常用的「改颜色/宽度」）。
+
+## 2026-12-05 12:10 · 图表序列的非样式属性（96 个，按图表类型分组）
+
+**反编译 `saveChartSeriesNonStylePropertyChangeSetToArchive:`（005dcf8c，TSCharts）**：
+
+| 图表类型 | 属性数 | 主要属性 |
+|---|---|---|
+| **Default**（通用） | 38 | 日期/时长格式、误差线（正/负数据）、标签位置等 |
+| **Bubble**（气泡） | 10 | `AdjustmentScale` / `LineType` / `SizeDimension` / `ShowNegativeData` / `ValueLabelsAxis` 等 |
+| **Scatter**（散点） | 9 | 误差线、符号、标签 |
+| **Pie**（饼图） | 8 | 扇区标签、爆炸、引导线 |
+| **Line**（折线） | 6 | 符号、值标签、堆叠标签 |
+| **Area**（面积） | 5 | 符号、值标签、堆叠标签、引导线 |
+| **Bar**（柱形） | 3 | 值标签、堆叠标签、引导线 |
+| **合计** | **96** | — |
+
+**对 kn 的意义**：
+- `kn chart` 的 `labels` / `legend` / `style-color` 等参数**只覆盖了 96 个里的少数几个**
+- **能力缺口**：按图表类型分组的属性（如 Bar 的 `showValueLabels`、Bubble 的 `adjustmentScale`）
+  目前**没有对应命令**
+- 若要补，建议命令形式：
+  ```
+  kn chart-series <src> <dst> <chart-ref> <series-index> k=v...
+    支持：showValueLabels=on|off / stackLabels=on|off / enableCalloutLine=on|off
+          （按图表类型自动校验）
+  ```
+
+**暂不实现**（96 个属性太多，且用户当前需求集中在「颜色/图例/标签显示」，
+`kn chart` 已覆盖这几项；等用户明确要「改某个序列属性」再做）。
+
+**同类**：
+| 符号 | 用途 |
+|---|---|
+| `saveChartSeriesStylePropertyChangeSetToArchive:` | 序列的**样式**属性（颜色等） |
+| `saveChartAxisNonStylePropertyChangeSetToArchive:` | 轴的 19 个非样式属性（已记录） |
