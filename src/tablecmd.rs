@@ -410,7 +410,7 @@ pub fn set_cell_format(
             let date_matches = format_type != 261
                 || f.date_time_format.as_deref() == Some(date_format.unwrap_or("y/M/d HH:mm"));
             if f.format_type == Some(format_type)
-                && f.decimal_places.map(|d| d) == Some(dec)
+                && f.decimal_places == Some(dec)
                 && f.currency_code.clone() == cur
                 && date_matches
             {

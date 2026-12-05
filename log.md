@@ -5599,3 +5599,13 @@ prost 生成的类型动辄几十个字段，惯常写法是 `Default::default()
 `--test shapes`(5) / `--test table`(27) 通过。剩余 17 个：complex type 3 / deprecated 4 / 其他杂项。
 
 **累计**：本 goal 从 45 降到 **17**（修 28 个）。
+
+## 2026-12-08 03:30 · 修 4 个杂项 clippy 警告（17 → 13）
+
+| 位置 | 修改 |
+|---|---|
+| `legacy.rs:127/176` | `parse_fields`/`parse_segments` 只在本文件用 → `pub fn` 改私有 |
+| `tablecmd.rs:413` | `f.decimal_places.map(|d| d)` → `f.decimal_places`（map_identity） |
+| `shapecmd.rs:140` | `Some(value).filter(|_| key == "fill-image")` → `if key == "fill-image" { Some(value) } else { None }` |
+
+`--test table`(27) / `--test shapes`(5) / `--test exporttext`(3) 通过。剩余 13 个。

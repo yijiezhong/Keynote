@@ -137,7 +137,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
             }
             let _ = reflect::set_path(&mut style_msg, &format!("{sl}.type"), "0");
         }
-        if let Some(img_ref) = key.strip_prefix("fill-image=").or_else(|| Some(value).filter(|_| key == "fill-image")) {
+        if let Some(img_ref) = key.strip_prefix("fill-image=").or_else(|| if key == "fill-image" { Some(value) } else { None }) {
             let spec = if key == "fill-image" { value } else { img_ref };
             let img_id = crate::object::resolve(&map, spec)?.ident;
             let (_it, img_msg) = reflect::decode_ident(&map, img_id)?;

@@ -124,7 +124,7 @@ pub fn read_varint(buf: &[u8], mut i: usize) -> Result<(u64, usize), String> {
     }
 }
 
-pub fn parse_fields(buf: &[u8]) -> Result<Vec<(u64, u8, Val)>, String> {
+fn parse_fields(buf: &[u8]) -> Result<Vec<(u64, u8, Val)>, String> {
     let mut out = Vec::new();
     let mut i = 0usize;
     while i < buf.len() {
@@ -173,7 +173,7 @@ struct Seg {
     objs: Vec<ObjRef>,
 }
 
-pub fn parse_segments(payload: &[u8]) -> Result<Vec<Seg>, String> {
+fn parse_segments(payload: &[u8]) -> Result<Vec<Seg>, String> {
     let mut segs = Vec::new();
     let mut i = 0usize;
     while i < payload.len() {
