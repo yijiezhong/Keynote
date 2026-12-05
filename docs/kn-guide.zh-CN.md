@@ -812,7 +812,7 @@ kn text-style 文件.key 输出.key "object:1221432" --size 140
 
 ## 命令索引（全量）
 
-共 152 条命令，按帮助输出顺序排列。
+共 160 条命令，按帮助输出顺序排列。
 
 | 命令 | 用法与说明 |
 |---|---|
@@ -904,6 +904,7 @@ kn text-style 文件.key 输出.key "object:1221432" --size 140
 | `kn export-pdf` | <src.key> <out.pdf> 导出 PDF（预览/验证用） |
 | `kn export-png` | <src.key> <out-dir> [dpi] 导出每页 PNG（验证用） |
 | `kn doctor` | 环境自检（Keynote/pdftoppm/descriptor） |
+| `kn limits` | `[--json\|--md]` 列出已知限制（哪些能力写入但不渲染）+ 替代方案 |
 | `kn version` | 显示版本 |
 | `kn tabs` | <src> <dst> <ref> 制表位列表 段落制表位（坑位:对齐） |
 | `kn dropcap` | <src> <dst> <ref> on|off [行数] 首字下沉 |

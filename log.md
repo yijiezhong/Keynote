@@ -6262,3 +6262,11 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 
 `grep -rn '3\.3\.[0-9]' src/ tests/`（排除 samples）**无结果**——除已动态化的 `version_includes_build` 外，
 代码与测试里没有其他硬编码版本号。
+
+## 2026-12-06 00:35 · guide 文档修正（命令数 152 → 160 + 补 kn limits）
+
+`docs/kn-guide.zh-CN.md` 的「命令索引（全量）」写着**共 152 条命令**（实际 **160**），
+且索引里**没有** `kn limits`——两处都已修：
+
+- 数字改为 160
+- 索引表补 `kn limits` 一行（列出已知限制 + 替代方案）
