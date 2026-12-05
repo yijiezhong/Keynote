@@ -6169,3 +6169,17 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 可能 `save_rewrite` 写错了 segment，或 `attributes.animationAttributes` 的字段位置与实际不符。**列为待查**。
 
 （`duration` 因为**双写**（顶层 + attributes）才生效——这个细节反而印证「attributes 那层写不进去」。）
+
+## 2026-12-08 16:00 · set-build 写入不生效的真因分析（含一次回退）
+
+**关键结构**：`KN.BuildAttributesArchive`（35 字段）**有两套**字段：
+- 旧版：`database_effect`（f2）/ `database_duration`（f8）/ `database_delay`（f5）/ `database_animationType`（f1）
+- 新版：**`animationAttributes`（f18，`KN.AnimationAttributesArchive`）**
+
+**实测**：数据在**新版**里（原实现路径 `attributes.animationAttributes.*` 读得出 `apple:movie-start`）；
+我一度改到 `database_effect`（旧版）→ 读回**空**、duration 也变 0 —— **证明旧版字段是空的**。
+
+**已回退**（git checkout 两文件），恢复原读写路径。
+
+**剩余问题**：写入 `attributes.animationAttributes.effect` 后**读回仍是旧值**——可能与 Keynote 的
+「`animationAttributes` 是子消息，写它需要先存在/需 f46 类同步标志」有关。**列待查**（不再深钻）。
