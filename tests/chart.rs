@@ -372,3 +372,15 @@ fn chart_props_json() {
     assert_eq!(v["ident"].as_u64(), Some(2655295), "{v}");
     assert_eq!(v["columns"].as_u64(), Some(4), "{v}");
 }
+
+/// 2026-12-06：chart-styles --json 结构化。
+#[test]
+fn chart_styles_json() {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/图表标签样本.key");
+    if !p.exists() { return }
+    let (code, out, err) = common::run_kn(&["chart-styles", p.to_str().unwrap(), "chart:2655295", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    assert!(v["count"].as_u64().unwrap_or(0) > 0, "{v}");
+    assert_eq!(v["styles"][0]["font"].as_str(), Some("HelveticaNeue"), "{v}");
+}

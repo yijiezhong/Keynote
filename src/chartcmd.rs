@@ -1200,7 +1200,7 @@ pub fn set_axis_style(
 
 
 /// 列出图表的段落样式池（索引、字体、字号、颜色），供 style-font/style-size 使用。
-pub fn list_styles(path: &str, ref_str: &str) -> Result<(), String> {
+pub fn list_styles(path: &str, ref_str: &str, json: bool) -> Result<(), String> {
     use crate::reflect;
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
@@ -1213,7 +1213,7 @@ pub fn list_styles(path: &str, ref_str: &str) -> Result<(), String> {
     let preset_id = chart.preset.as_ref().map(|r| r.identifier).ok_or("图表没有关联样式预设")?;
     let (_, pb) = map.get(&preset_id).ok_or("找不到样式预设对象")?;
     let preset = <tsch::ChartStylePreset as prost::Message>::decode(pb.as_slice()).map_err(|e| e.to_string())?;
-    println!("图表 {ref_str} 的样式预设 #{preset_id}：{} 条段落样式", preset.paragraph_styles.len());
+    let mut items: Vec<serde_json::Value> = Vec::new();
     for (i, r) in preset.paragraph_styles.iter().enumerate() {
         let Some((_, sb)) = map.get(&r.identifier) else { continue };
         let Ok(msg) = reflect::decode_bytes("TSWP.ParagraphStyleArchive", sb.as_slice()) else { continue };
@@ -1226,6 +1226,18 @@ pub fn list_styles(path: &str, ref_str: &str) -> Result<(), String> {
             let b = c.get("b")?.as_f64()?;
             Some(format!("#{:02X}{:02X}{:02X}", (r*255.0) as u8, (g*255.0) as u8, (b*255.0) as u8))
         }).unwrap_or_default();
+        items.push(serde_json::json!({"index": i, "font": fnm, "size": fs, "color": color}));
+    }
+    if json {
+        println!("{}", serde_json::json!({"preset_id": preset_id, "styles": items, "count": items.len()}));
+        return Ok(());
+    }
+    println!("图表 {ref_str} 的样式预设 #{preset_id}：{} 条段落样式", preset.paragraph_styles.len());
+    for it in &items {
+        let i = it["index"].as_u64().unwrap_or(0);
+        let fnm = it["font"].as_str().unwrap_or("");
+        let fs = it["size"].as_f64();
+        let color = it["color"].as_str().unwrap_or("");
         println!("  [{i:>2}] {fnm:<24} {fs:?} {color}");
     }
     Ok(())

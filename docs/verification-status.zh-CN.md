@@ -135,6 +135,7 @@
 | `add-row` / `del-row` | ✅ 2026-12-05 验证：5→6 / 5→4 行，check OK |
 | `add-col` / `del-col` | ✅ 2026-12-05 验证：4→5 / 4→3 列，check OK |
 | `chart-style` | ✅ 2026-12-05 验证：`--fill` 改系列样式，check OK |
+| `chart-styles [--json]` | ✅ **2026-12-06 增强**：`--json` 输出 `{preset_id,styles:[{index,font,size,color}],count}`；文本模式不变 |
 | `chart-props [--json]` | ✅ **2026-12-05 增强**：`--json` 输出 `{ident,chart_type,series_direction,rows,columns,title_visible,labels,legend}`；文本模式不变 |
 | `chart-csv [--range r1:c1-r2:c2] [--json]` | ✅ **2026-12-05 新增**：图表数据导出 CSV；**`--range` 行列范围**；**`--json` 结构化**（`{columns,series:[{name,values}],count}`）；`图表标签样本.key` 2 系列 × 4 月 |
 | `chart-data` | ✅ 2026-12-05 验证：`"0:0=99"` 改数据点，check OK |

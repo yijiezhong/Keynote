@@ -50,7 +50,7 @@ fn usage() {
     println!("  kn set-shape-geometry <src> <dst> <页> <路径> [x= y= w= h=]");
     println!("  kn styles <deck.key> [关键字]");
     println!("  kn set-style <src> <dst> <样式ident> <属性=值>");
-    println!("  kn chart-styles <deck> <图表引用>    列出图表段落样式池");
+    println!("  kn chart-styles <deck> <图表引用> [--json]  列出图表段落样式池");
     println!("  kn del-chart <src> <dst> <页> <ident>   删除页上的图表
   kn charts <deck.key> [--json]");
     println!("  kn set-chart <src> <dst> <图表ident> <行> <列> <新值>");
@@ -754,7 +754,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("chart-styles") => {
             if args.len() < 3 { eprintln!("用法: kn chart-styles <deck> <图表引用>"); std::process::exit(2); }
-            chartcmd::list_styles(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            chartcmd::list_styles(&args[1], &args[2], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("table-formulas") => {

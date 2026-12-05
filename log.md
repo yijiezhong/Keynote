@@ -4956,3 +4956,10 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 
 `chart … style-font=HelveticaNeue` 原报「style-font 需要索引」——改为提示「用 `kn chart-styles <deck> <图表引用>` 查索引」，
 避免用户不知道去哪里查样式池索引。
+
+## 2026-12-06 16:45 · chart-styles 增加 --json
+
+`kn chart-styles <deck> <图表引用> --json` → `{"preset_id":2651517,"styles":[{"index":0,"font":"HelveticaNeue","size":50.0,"color":"#000000"},…],"count":25}`；
+文本模式不变。
+
+**测试**：`--test chart` 新增 `chart_styles_json`。
