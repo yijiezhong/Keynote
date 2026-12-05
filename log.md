@@ -4241,3 +4241,13 @@ stderr 提示「已导出 5 行 CSV」。
 **实现**：`include_str!("../VERSION")` 编译时嵌入，取第二行作为 build（改 VERSION 后需重新编译）。
 
 **测试**：`--test jsonout` 新增 `version_includes_build`。
+
+## 2026-12-05 23:58 · 完整测试集 117 例全过
+
+17 个测试文件全过（exit 0）：
+chart 19 / text 19 / table 23 / search 13 / shape 5 / shapes 8（3 ignored）/
+image 4 / jsonout 4 / media_refs 4 / link 2 / inserttext 2 / stroke 2 /
+legendcolor 2 / master 2 / registry 2 / exporttext 2 / outline 2 = **117 例**。
+
+含本轮新增/修改：table-cells --range、table-csv --range、chart-csv --range、
+search 四选项、export-text --json、get 省略路径、version build 号——**无回归**。
