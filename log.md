@@ -1518,3 +1518,24 @@ f5 = { f1: 2651505 } → { f2: 2655902 }    ← 原段落样式(2651505) → 新
 1. 新建段落样式（f7+f46 红字）——已有 `textstyle.rs` 的代码可复用
 2. 在样式表加 f5：`{f1: LegendStyleArchive.ident} → {f2: 新样式.ident}`
 3. 同时保留 `{f1: 原段落样式} → {f2: 另一个新样式}`（对照样本有 2 条）
+
+## 2026-12-05 12:52 · 🎯 legend-color 修好了（618 红色像素）
+
+**最终根因（四个叠加）**：
+1. **图例本来是隐藏的**（`ChartNonStyleArchive` 里没 f20）——**0 像素不是 bug，是没图例可显示**
+2. 新样式必须用 **prost 从零构造**（照抄 `textstyle::apply`），不能「复制原样式 + 节点级改 f7」
+3. 样式表要加 **`sheet.styles.push(new_id)`**（之前漏了）
+4. legend 用**独立的新样式**（对照样本是 2655903，与段落样式的 2655902 不同）
+
+**验证**：
+```
+kn chart 图表标签样本.key out.key chart:2655295 legend=on legend-color="#E63946"
+→ 导出 PNG：**618 红色像素** ✅
+```
+
+**代码改动**（`src/chartcmd.rs`）：
+- `clone_para_style_with_color` 重写：prost 构造 + `sheet.styles.push` + f46 补齐
+- `extra_from` 时**递归克隆第二个样式**（legend 专用）
+- `ChartNonStyleArchive` 的 f20 由图例开关控制（`legend=on` 时写）
+
+**教训**：图例颜色测试必须**先打开图例**，否则永远是 0 像素（我因此浪费了几轮）。
