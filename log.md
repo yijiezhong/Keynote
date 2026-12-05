@@ -5510,3 +5510,8 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 ## 2026-12-08 02:30 · 定向测试通过（media/image 改动无回归）
 
 `--test image`(4) / `--test shapes`(8) / `--test shape`(5) 全过。
+
+## 2026-12-08 02:40 · shape 增加 stroke-miter-limit
+
+`TSD.StrokeArchive`（9 字段）中 kn 已支持 color/width/cap/join/pattern(dash)，缺 `miter_limit`；
+新增 `stroke-miter-limit` 参数，`stroke-miter-limit=8` → `miter_limit: 8.0` 写入成功。用法字符串已同步补全省略项。

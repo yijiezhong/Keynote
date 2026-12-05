@@ -30,6 +30,7 @@ fn map_key(key: &str) -> Result<&'static str, String> {
         "stroke-width" => "stroke.width",
         "stroke-cap" => "stroke.cap",
         "stroke-join" => "stroke.join",
+        "stroke-miter-limit" => "stroke.miter_limit",
         "shadow" => "shadow.is_enabled",
         "shadow-color" => "shadow.color",
         "shadow-offset" => "shadow.offset",

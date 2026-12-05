@@ -274,7 +274,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("shape") => {
-            if args.len() < 5 { eprintln!("用法: kn shape <src> <dst> <ref> key=value...（fill/opacity/stroke/stroke-width/stroke-cap/shadow-*/reflection/x/y/w/h/angle）"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn shape <src> <dst> <ref> key=value...（fill/fill-gradient/opacity/stroke/stroke-width/stroke-cap/stroke-join/stroke-miter-limit/stroke-dash/shadow-*/reflection/x/y/w/h/angle）"); std::process::exit(2); }
             // 默认原地改原样式：复制样式（新 ident）会让 Keynote 渲染成「无填充」（形状消失，2026-12-04 实测）。
             // 需要保留原样式时显式加 --copy-style。
             let inplace = !args.iter().any(|a| a == "--copy-style");
