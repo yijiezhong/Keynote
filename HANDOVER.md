@@ -722,6 +722,65 @@ kn append-note … 1 "内容依据：…
 - `docs/verification-status.zh-CN.md`：legend-color ✅、table-cond 废弃
 - `HANDOVER.md`：本段
 
+#### 四·二十九、round 291-300：两个用户样本带来的验证（周六）
+
+**一、用户提供了两份对照样本（关键支持）**
+| 样本 | 时间 | 用途 |
+|---|---|---|
+| `对照-图表标题.key` | 09:44 | **B 项突破** |
+| `对照-动画.key` | 09:48 | **4 条动画命令验证** |
+
+**二、B 项（chart title）：从「不明」到「链路全清」**
+```
+KN.SlideArchive.f5
+  → KN.PlaceholderArchive（f2/f4 → Storage，super_ = ShapeInfo + geometry）
+      → TSWP.StorageArchive
+          f3 = repeated string（标题文字）
+          f5 = table_para_style（段落样式）
+```
+**实现进度**：`title-text="文字"` 已写（Storage 内容 hex 验证正确），
+**但 Keynote 不显示我的文字**（Placeholder 的 geometry/kind 未对齐）。
+代码已提交（不传参数不生效），标记为 wip。
+
+**三、动画命令全部验证通过**
+```
+kn builds 对照-动画.key → 2 个动画（apple:move in character / apple:bc-appear）
+kn build … 2653006 duration=3 → 读回 3.0，check OK
+```
+**重要**：`effect` 格式是 `animation_type:effect`（冒号拼接）——**证实了 10:09 的逆向结论**。
+**ref 格式注意**：`build` 命令要纯数字，不是 `build:2653006`。
+
+**四、今日新增的逆向结论（20 条汇总）**
+1. `set-link` 读写路径（`DrawableArchive.f1.f4`）
+2. `legend-color` 四条件（GSSP + prost + sheet.styles + 独立样式 + legend=on）
+3. C 项终局（表格样式两种路径都不可行）
+4. B 项链路（本文二）
+5. 版式映射（`infoCorrespondingToTemplateSlideInfo:`）
+6. media 4 属性（stroke/opacity/shadow/reflection）
+7. 批注三字段（commentID/parentUUID/storageUUID）
+8. build/transition 结构
+9. shape fill（在 extension，低优先）
+10. placeholder 类型映射（9 项查表）
+11. 图表轴 19 个非样式属性
+12. 图表序列 96 个非样式属性
+13. 合并单元格（MergeOwnerArchive + merge_formula）
+14. 公式 AST 节点类型（20+ 种）
+15. 公式 AST 构造（ColonTract + FunctionNode）
+16. `sum_formula` 名不副实（真 bug，缺 function_index）
+17. `insert-image` 机制（Keynote 原生 AppleScript）
+18. `build` 的 animation_type/effect 是 string
+19. AST 节点类型（与 14 重复，合并）
+20. `table-formula sum` 实际写 MERGE（与 16 同一 bug）
+
+**五、新增文档**
+- `docs/rea-howto.zh-CN.md`（逆向实战指南：5 步 + 4 坑 + 3 案例）
+- `docs/INDEX.zh-CN.md`（32 份文档索引）
+- `docs/samples-request.zh-CN.md`（重写，只缺 2 份）
+- `docs/HOWTO-用户操作指导.zh-CN.md`（重写）
+
+**六、测试状态**
+- 定向测试全过：chart 16 / legendcolor 2 / stroke 2 / table 3 / shapes 1 / link 2 / condrule 2 / condrules 17
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
