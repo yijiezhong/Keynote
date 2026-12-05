@@ -112,7 +112,7 @@ fn usage() {
   kn export-png <src.key> <out-dir> [dpi] [--pages N-M]   导出 PNG（可只导出指定页）
   kn doctor [--json]                         环境自检（Keynote/pdftoppm/Pillow/swiftc/descriptor）
   kn limits [--json|--md]       列出已知限制（--json 机器可读 / --md Markdown 表格）
-  kn version                                 显示版本
+  kn version [--json]                        显示版本（--json 机器可读）
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
   kn theme-colors <deck.key>                列出主题色
@@ -1188,7 +1188,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("version") | Some("--version") | Some("-V") => {
-            println!("kn {} ({})（descriptor {} 类型）", env!("CARGO_PKG_VERSION"), build_number(), reflect::pool().all_messages().count());
+            let desc = reflect::pool().all_messages().count();
+            if args.iter().any(|a| a == "--json") {
+                let out = serde_json::json!({
+                    "name": "kn",
+                    "version": env!("CARGO_PKG_VERSION"),
+                    "build": build_number(),
+                    "descriptor_types": desc,
+                });
+                println!("{}", serde_json::to_string_pretty(&out)?);
+            } else {
+                println!("kn {} ({})（descriptor {} 类型）", env!("CARGO_PKG_VERSION"), build_number(), desc);
+            }
             Ok(())
         }
         None | Some("help") | Some("--help") | Some("-h") => {
