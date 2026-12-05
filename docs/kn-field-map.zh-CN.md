@@ -173,3 +173,35 @@
 - 形状本来**没有描边**时，需要**新建整个 `f11.f2` 结构**（字段见上表）。
 
 **验证数据**：红描边 20pt 渲染成功（红 13580 像素）。
+
+## 8. 图表标题（`chart title-text`）——B 项链路
+
+**2026-12-05 由用户对照样本 `对照-图表标题.key` 破解。**
+
+**完整对象链**（标题文字不在 ChartArchive 里）：
+```
+KN.SlideArchive.f5
+  → KN.PlaceholderArchive
+      f1（super_ 链）→ TSWP.ShapeInfoArchive（含 geometry）
+      f2 / f4 → TSWP.StorageArchive（storage 引用）
+          → TSWP.StorageArchive
+              f3（repeated string）  = 标题文字
+              f5（ObjectAttributeTable）= 段落样式
+```
+
+**对照样本实测值**（`对照-图表标题.key` 的 Placeholder 2652199）：
+| 字段 | 值 |
+|---|---|
+| `f1.f1.f1.f1` | 位置 (95, 85) |
+| `f1.f1.f1.f2` | 尺寸 (825, 113) |
+| `f2.f1` | 2652175（**归属当前 SlideArchive**） |
+
+**关键坑**：
+1. **`title=on` 只是显示开关**（`ChartNonStyleArchive.f10000.f21`）——它**不新建对象**，
+   标题文字来自**模板页**
+2. **新建 Placeholder 的 geometry / 归属必须精确**——改错一层就**崩溃（-609）**
+3. **`f3` 是 `repeated string`**（不是 bytes）；python 验证 hex `e99480e594aee695b0e68dae` = 「销售数据」
+4. **当前实现状态**：`kn chart … title-text="文字"` 可写对象链，但**不保证渲染**
+   （Placeholder 的归属/几何未对齐，**已明确放弃继续调**，避免写坏文件）
+
+**教训**：**没有「只改标题文字」的对照样本，不要猜 geometry**——这就是为什么 B 项停在「安全但不渲染」。
