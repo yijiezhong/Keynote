@@ -1706,3 +1706,21 @@ let apply_ref_style = |docs, map, ref_field, mutate| {
 - **除非**找到第三种方式（比如改 `TableStylePreset` 而不是 `TableModel` 的引用）
 
 **留给用户决定**：是接受「不渲染」的现状，还是试验「改预设」（有崩溃风险）。
+
+## 2026-12-05 08:56 · C 项终局：两种路径都不可行（clone-text 实测崩溃）
+
+**实测**：给 `table-style` 加 `--clone-text=on`（走「新建样式 + f5 映射 + 改引用」路径），
+打开 Keynote 后**直接崩溃**（`-609 连接无效`，进程消失）。
+
+**证据链完整**：
+1. `table-style text-color`（改原样式）→ **不渲染**（0 红色像素）
+2. `table-style clone-text=on text-color`（新建样式 + f5）→ **Keynote 崩溃（-609）**
+3. 代码注释早已写明：「复制+注册路径会导致 Keynote 崩溃」
+
+**C 项结论（最终）**：
+- 机制完全定位（`TableModel.body_text_style` 等 4 个引用 → 段落样式 → `char_properties.f7`）
+- **没有安全的写入路径**：改原样式不渲染，复制+注册会崩
+- **这是 Keynote 表格样式的固有约束**，不是 kn 的缺陷
+- 第三条路（改 `TableStylePreset`）**未试**（理论上有同样风险，且需要先定位预设结构）
+
+**已回滚**（`git checkout -- src/tablecmd.rs`），代码保持干净。
