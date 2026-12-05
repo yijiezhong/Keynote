@@ -196,6 +196,7 @@ kn export-png /tmp/after.key /tmp/after-png 50
 | `table-formulas` / `table-deps` / `table-cond-rules` | ✅ 结构读取正常 |
 | `table-formula` / `table-cond-rule` | ✅ 结构写入；❌ 渲染不生效（引擎不重算） |
 | `charts` | ✅ 行列名 + 数值完整（2×4 表读出 8 个值） |
+| `doc --scale` | ✅ **2026-12-05 验证**：`doc … width=640 height=480 --scale` → 「已按比例缩放 6 个对象、264 个文本样式（1024×768 → 640×480）」；对象宽度 914→571.25（0.625 倍）；check OK。**`--scale` 是布尔开关**（不是 `--scale 0.5`） |
 
 
 | `set-text-color` / `text-style --color` 对 **title 占位符** | ✅ **2026-12-05 复核：可用**——`text-style … slide:1/title --color "#E63946"` 后导出，标题「标准验证样本」整行变红（标题区域红 **10,589 像素**），check OK。此前的「❌ 不可用」是 2026-12-04 的过时记录（f7+f46 修复在 12-05 凌晨，当时未重测 title 路径） |
