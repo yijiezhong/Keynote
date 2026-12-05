@@ -324,3 +324,15 @@ fn chart_title_text_writes_title_placeholder() {
     let (code, _o, err) = common::run_kn(&["check", dst.to_str().unwrap()]);
     assert_eq!(code, 0, "check 失败：{err}");
 }
+
+/// 2026-12-05 新增：图表数据导出 CSV（表头 + 每系列一行）。
+#[test]
+fn chart_csv_export() {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/图表标签样本.key");
+    if !p.exists() { return }
+    let (code, out, err) = common::run_kn(&["chart-csv", p.to_str().unwrap(), "chart:2655295"]);
+    assert_eq!(code, 0, "{err}");
+    let lines: Vec<&str> = out.lines().filter(|l| !l.is_empty()).collect();
+    assert_eq!(lines.len(), 3, "应为表头 + 2 行：{out}");
+    assert!(lines[0].contains("四月"), "表头缺列名：{out}");
+}

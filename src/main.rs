@@ -133,6 +133,7 @@ fn usage() {
   kn chart    <src> <dst> <ref> k=v...      图表类型/方向/标题/标签/图例/样式
   kn chart-props <deck.key> <ref>           查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
+  kn chart-csv <deck> <chart:ident>        图表数据导出 CSV
   kn chart-style <src> <dst> <ref> <序号> [--fill HEX] [--stroke HEX] [--opacity F] 图表系列样式
   kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] 图表轴/网格线
   kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/显隐（默认原地改，--copy-style 才复制）
@@ -503,6 +504,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn table-style <src> <dst> <ref> k=v...（text-size/text-color/text-bold/text-font/header-text-*/fill/header-fill）"); std::process::exit(2); }
             tablecmd::apply_style(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（表格文字/填充样式已更新）", args[2]);
+            Ok(())
+        }
+        Some("chart-csv") => {
+            if args.len() < 3 { eprintln!("用法: kn chart-csv <deck> <chart:ident>"); std::process::exit(2); }
+            let n = chartcmd::chart_csv(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            eprintln!("已导出 {n} 行 CSV");
             Ok(())
         }
         Some("chart-data") => {

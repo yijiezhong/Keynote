@@ -4011,3 +4011,21 @@ kn outline 标准验证样本.key --md
 stderr 提示「已导出 5 行 CSV」。
 
 **测试**：`--test table` 新增 `table_csv_export`。
+
+## 2026-12-05 18:50 · 新增命令 `kn chart-csv`（图表数据导出 CSV）
+
+**用法**：`kn chart-csv <deck> <chart:ident>` → 首行空 + 列名，之后每行「行名 + 数值」。
+
+**示例**（图表标签样本）：
+```
+,四月,五月,六月,七月
+区域 1,17,26,53,96
+区域 2,55,43,70,58
+已导出 2 行 CSV
+```
+
+**踩坑**：
+- `ChartArchive.grid` 是**内嵌** `ChartGridArchive`（不是 TSP.Reference）
+- 第一次 python 补丁因 `&&` 链/判断条件**没落盘**——改用独立的 `/tmp/patch.py` 文件方式重做才生效
+
+**命令数**：155 → **156**；`--test chart chart_csv` 通过。

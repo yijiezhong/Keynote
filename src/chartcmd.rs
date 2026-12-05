@@ -1338,3 +1338,43 @@ fn set_legend_opacity(buf: &[u8], op: f32) -> Result<Vec<u8>, String> {
     }
     down(buf, &[10000, 3], op)
 }
+
+/// 图表数据导出 CSV：首行空 + 列名，之后每行「行名 + 数值」。
+pub fn chart_csv(path: &str, ref_str: &str) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (t, b) = map.get(&ident).ok_or("图表不存在")?;
+    if schema::type_name(*t) != Some("TSCH.ChartDrawableArchive") {
+        return Err(format!("{ref_str} 不是图表对象"));
+    }
+    let chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
+    let grid = chart.grid.as_ref().ok_or("图表没有网格数据")?;
+    let esc = |s: &str| -> String {
+        if s.contains(',') || s.contains('"') || s.contains('\n') {
+            format!("\"{}\"", s.replace('"', "\"\""))
+        } else {
+            s.to_string()
+        }
+    };
+    let mut out = String::new();
+    out.push_str(&esc(""));
+    for c in &grid.column_name {
+        out.push(',');
+        out.push_str(&esc(c));
+    }
+    out.push('\n');
+    for (ri, row) in grid.grid_row.iter().enumerate() {
+        let name = grid.row_name.get(ri).map(|s| s.as_str()).unwrap_or("");
+        out.push_str(&esc(name));
+        for v in &row.value {
+            out.push(',');
+            if let Some(n) = v.numeric_value {
+                out.push_str(&format!("{n}"));
+            }
+        }
+        out.push('\n');
+    }
+    print!("{out}");
+    Ok(grid.grid_row.len())
+}
