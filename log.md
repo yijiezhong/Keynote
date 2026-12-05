@@ -5070,3 +5070,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 20:45 · chart type=bubble 渲染验证（A 档）
 
 `chart … type=bubble` → 导出**气泡图**（4 个大小不一的蓝圆）——渲染生效（累计 14 种）。
+
+## 2026-12-06 20:55 · chart type=pie3d 渲染验证（A 档）
+
+`chart … type=pie3d` → 导出**3D 饼图**（带厚度/阴影）——渲染生效（累计 15 种）。
