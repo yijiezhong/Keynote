@@ -726,7 +726,7 @@ pub fn slides(path: &str, json: bool, only_page: Option<usize>) -> Result<(), Bo
     Ok(())
 }
 
-pub fn outline(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn outline(path: &str, json: bool, md: bool) -> Result<(), Box<dyn std::error::Error>> {
     let map = ident_map(path)?;
     let slides = slides_of(&map);
     if slides.is_empty() {
@@ -740,6 +740,26 @@ pub fn outline(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>>
             serde_json::json!({ "page": i + 1, "title": title, "body": body })
         }).collect();
         println!("{}", serde_json::to_string_pretty(&rows)?);
+        return Ok(());
+    }
+    if md {
+        // Markdown 大纲：`## 标题` + 正文段落；无标题的页用「第 N 页」
+        for (i, sa) in slides.iter().enumerate() {
+            let title = placeholder_text(&map, &sa.title_placeholder).unwrap_or_default();
+            let body = placeholder_text(&map, &sa.body_placeholder).unwrap_or_default();
+            let head = title.trim();
+            if head.is_empty() {
+                println!("## 第 {} 页", i + 1);
+            } else {
+                println!("## {head}");
+            }
+            println!();
+            let b = body.trim();
+            if !b.is_empty() {
+                println!("{b}");
+                println!();
+            }
+        }
         return Ok(());
     }
     println!("共 {} 页\n", slides.len());
