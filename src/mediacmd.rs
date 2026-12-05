@@ -21,7 +21,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
     let mut msg = movie_msg(&map, ident)?;
-    let mut opacity: Option<f32> = None;
+    let mut style_updates: Vec<(String, String)> = Vec::new();
 
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
@@ -43,7 +43,16 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 reflect::set_path(&mut msg, "audioOnly", v)?;
             }
             "opacity" => {
-                opacity = Some(value.parse().map_err(|_| "opacity 需要数字（0..1）")?);
+                let v: f32 = value.parse().map_err(|_| "opacity 需要数字（0..1）")?;
+                style_updates.push(("media_properties.opacity".into(), v.to_string()));
+            }
+            "shadow" => {
+                let v = match value { "on" | "yes" => "true", "off" | "no" => "false", o => o };
+                style_updates.push(("media_properties.shadow.is_enabled".into(), v.to_string()));
+            }
+            "reflection" => {
+                let v: f32 = value.parse().map_err(|_| "reflection 需要数字（0..1）")?;
+                style_updates.push(("media_properties.reflection.opacity".into(), v.to_string()));
             }
             "loop" => {
                 let n = match value {
@@ -58,13 +67,15 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
     let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到媒体对象")?;
-    if let Some(op) = opacity {
-        // 媒体透明度在 MediaStyleArchive.media_properties.opacity（2026-12-05 定位）
+    if !style_updates.is_empty() {
+        // 媒体样式属性在 MediaStyleArchive.media_properties（opacity/shadow/reflection）
         let style_id = crate::reflect::get_path(&msg, "style.identifier")
             .ok().and_then(|v| v.as_u64())
             .ok_or("该媒体没有样式引用")?;
         let (_t, mut style_msg) = crate::reflect::decode_ident(&map, style_id)?;
-        crate::reflect::set_path(&mut style_msg, "media_properties.opacity", &op.to_string())?;
+        for (path, val) in &style_updates {
+            crate::reflect::set_path(&mut style_msg, path, val)?;
+        }
         let (sdi, ssi, soi) = write::find_object(&docs, style_id, "").ok_or("找不到媒体样式")?;
         docs[sdi].segs[ssi].objs[soi] = style_msg.encode_to_vec();
         docs[di].segs[si].objs[oi] = msg.encode_to_vec();

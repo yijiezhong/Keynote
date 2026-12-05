@@ -3910,3 +3910,11 @@ JSON 覆盖、测试串行化）**无回归**。
 **结果**：写入成功、check OK、Keynote 可打开（**无 -609**），但 100dpi 导出**无图片填充**（形状仍是纯色）。
 
 **记录**：B 档；可能需额外 fill 标志（FillArchive.image 的完整结构）。
+
+## 2026-12-05 16:40 · media 新增 shadow/reflection 参数
+
+**实现**：`kn media … shadow=on reflection=0.5` → `MediaStyleArchive.media_properties.shadow.is_enabled` /
+`reflection.opacity`（与 opacity 走同一路径，`style_updates` 列表统一写）。
+
+**验证**：写入读回一致（props 确认 shadow.is_enabled=true / reflection.opacity=0.5）、check OK；
+60dpi 导出平均亮度与默认相同（113.8）——视频画面上的阴影/倒影不显著，**渲染未确认**（B 档）。
