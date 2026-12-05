@@ -4483,3 +4483,9 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 - `image … opacity=0.5` ✅
 
 **示例速查的写命令抽查完成**（除需 Keynote 的 `insert-image`/`insert-image-paste`，等环境恢复后验证）。
+
+## 2026-12-06 05:35 · slide 用法核对
+
+`kn slide` 的用法提示与 help 行均为 `<slide:N>`（ref 形式），与示例速查修正后的写法（`slide:1`）一致。
+
+**Keynote 环境**：仍无窗口（1.3%）。
