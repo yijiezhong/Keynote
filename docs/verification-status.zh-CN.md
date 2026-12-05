@@ -1,7 +1,9 @@
 # kn 命令实机验证状态
 
 > 依据：`log.md` 与 `log-archive.md` 里的视觉验证记录（导出 PNG 目检）。
-> 最后更新：2026-12-06（真实日期；此前多处 log/文档误写为 12-07 或 12-08，以本条为准）——最新内容：`kn limits` 三态输出（13 条限制）、`kn doctor --json`、shadow 三字段根因、`fill-image` 更正为不渲染
+> 最后更新：2026-12-06（真实日期；此前多处 log/文档误写为 12-07 或 12-08，以本条为准）
+> 主要内容：`kn limits` 三态（13 条限制）、`kn doctor --json`、`kn version --json`、`kn audit --json`（修复）、
+> `add-build` 路径校验（修静默错位）、全命令冒烟脚本、`tests/jsonall.rs`（17 条命令的 JSON 合法性）
 
 ## 分三档
 
