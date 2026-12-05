@@ -401,3 +401,23 @@ fn table_cells_range() {
     assert!(out.contains("项目"), "{out}");
     assert!(out.contains("共 3 个非空单元格"), "{out}");
 }
+
+/// 2026-12-05 新增：table-import --range 只导入指定行列范围。
+#[test]
+fn table_import_range() {
+    let p = "tests/samples/对照-求和公式.key";
+    if !std::path::Path::new(p).exists() { return }
+    let dir = common::temp_dir("table-import-range");
+    let csv = dir.join("in.csv");
+    std::fs::write(&csv, "99,88,77\n66,55,44\n").unwrap();
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-import", p, dst.to_str().unwrap(), "7031029", csv.to_str().unwrap(), "--range", "1:1-2:2",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c2, back, e2) = common::run_kn(&["table-csv", dst.to_str().unwrap(), "object:7031029"]);
+    assert_eq!(c2, 0, "{e2}");
+    let first: Vec<&str> = back.lines().next().unwrap_or("").split(',').collect();
+    assert_eq!(&first[..2], &["99", "88"], "前两列应为 99/88：{back}");
+    assert_eq!(first[2], "5", "第 3 列不应被改：{back}");
+}

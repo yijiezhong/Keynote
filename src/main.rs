@@ -124,7 +124,7 @@ fn usage() {
   kn table-cells <deck> <ref> [--json]     读取单元格数值
   kn table-text <deck> [--json]
   kn table-csv <deck> <ref> [--range r1:c1-r2:c2]  表格导出 CSV（可指定范围）
-  kn table-import <src> <dst> <ident> <csv>  CSV 导入表格（只改数字格）            列出表格文字
+  kn table-import <src> <dst> <ident> <csv> [--range r1:c1-r2:c2]  CSV 导入表格（只改数字格）            列出表格文字
   kn table-formulas <deck> <ref>           列出表格里的公式
   kn table-formula <src> <dst> <ref> <行> <列> <sum|avg|max|min|count> <r1> <c1> <r2> <c2>  设置公式（kn 自算结果）
   kn table-deps <deck>                     列出公式依赖记录
@@ -836,7 +836,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
             if pos.len() < 4 { eprintln!("用法: kn table-import <src> <dst> <表格ident> <csv文件>"); std::process::exit(2); }
             let ident: u64 = pos[2].parse().map_err(|_| "表格 ident 不是整数")?;
-            let (w, s) = tablecmd::import_csv(pos[0], pos[1], ident, pos[3]).map_err(|e| e.to_string())?;
+            let range = args.iter().position(|a| a == "--range")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| parse_range(v));
+            let (w, s) = tablecmd::import_csv(pos[0], pos[1], ident, pos[3], range).map_err(|e| e.to_string())?;
             println!("已写出 {}（{w} 格写入、{s} 格跳过）", pos[1]);
             Ok(())
         }

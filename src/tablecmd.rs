@@ -932,14 +932,19 @@ fn csv_escape(s: &str) -> String {
 }
 
 /// CSV 导入表格：逐格调用 set_cell（链式 dst），只改数字格；文本格跳过并计数。
-pub fn import_csv(src: &str, dst: &str, ident: u64, csv_path: &str) -> Result<(usize, usize), String> {
+pub fn import_csv(src: &str, dst: &str, ident: u64, csv_path: &str, range: Option<(u32, u32, u32, u32)>) -> Result<(usize, usize), String> {
     let csv = std::fs::read_to_string(csv_path).map_err(|e| format!("读 CSV 失败：{e}"))?;
     let mut cur = src.to_string();
     let mut written = 0usize;
     let mut skipped = 0usize;
     let mut idx = 0usize;
+    let (r1, c1, r2, c2) = range.unwrap_or((1, 1, u32::MAX, u32::MAX));
     for (ri, line) in csv.lines().filter(|l| !l.trim().is_empty()).enumerate() {
+        let r = ri as u32 + 1;
+        if r < r1 || r > r2 { continue }
         for (ci, val) in line.split(',').enumerate() {
+            let c = ci as u32 + 1;
+            if c < c1 || c > c2 { continue }
             let v = val.trim().trim_matches('"');
             if v.is_empty() { continue }
             idx += 1;

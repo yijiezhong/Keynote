@@ -4266,3 +4266,11 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 `kn outline <deck.key> --md --numbers` → `## 1. 标题`（默认不带页码）。
 
 **测试**：`--test outline` 新增 `outline_md_numbers`。
+
+## 2026-12-06 00:25 · table-import 增加 --range（导入范围）
+
+`kn table-import <src> <dst> <ident> <csv> --range 1:1-2:2` → 只导入指定行列范围。
+
+**验证**：`对照-求和公式.key` 导入 `99,88 / 66,55` 到前 2×2 → 读回 99,88,5,6 / 66,55,7,8（第 3-4 列不变）。
+
+**测试**：`--test table` 新增 `table_import_range`。
