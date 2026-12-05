@@ -4877,3 +4877,13 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3 / flagtext 3 / replacetext 2 = **99 例全过**。
 
 文档数：37 份（INDEX 一致）；Keynote 窗口 2（可用）。
+
+## 2026-12-06 14:30 · shadow-color 写入改进（渲染仍未生效）
+
+**改进**：
+1. `set_path` 的 Color 简写**补 `rgbspace=srgb`**（此前缺失，stroke 有而 shadow 没有）
+2. `shadow-color` 改用 `set_path` 写 `shadow.color`（此前节点级找不到目标，只警告）
+
+**结果**：`shadow.color` 现在**完整写入**（r/g/b/a/model/rgbspace）——但**渲染仍黑**（红 0）。
+
+**结论**：Keynote 的 shape 阴影颜色可能由其他字段（`type` / `dropShadow` 子结构）决定——**待更深入逆向**；当前 shadow 本身（黑阴影）渲染正常。

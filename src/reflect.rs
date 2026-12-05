@@ -397,6 +397,10 @@ fn parse_scalar(f: &prost_reflect::FieldDescriptor, raw: &str) -> Result<Value, 
                 } else if md.get_field_by_name("a").is_some() {
                     c.set_field_by_name("a", Value::F32(1.0));
                 }
+                // rgbspace 默认 srgb(1)：Keynote 的渲染需要它（shadow.color 缺它会不生效）
+                if md.get_field_by_name("rgbspace").is_some() {
+                    c.set_field_by_name("rgbspace", Value::EnumNumber(1));
+                }
                 Value::Message(c)
             } else {
                 return Err(format!("{} 是结构体，请下沉到子字段（如 {}.x）", f.name(), f.name()));

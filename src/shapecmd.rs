@@ -187,7 +187,11 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
             // 描边宽度在节点树 f1.f11.f2.f2（descriptor 的 stroke.width 路径不可靠）
             let w: f32 = value.parse().map_err(|_| "stroke-width 不是数字")?;
             set_stroke_width_nodes(&mut style_msg, w)?;
-        } else if matches!(key, "fill" | "stroke" | "shadow-color") {
+        } else if key == "shadow-color" {
+            // shadow 的 color 用 set_path 直接写（TSP.Color 简写，含完整 model）——
+            // 多数样本没有 shadow 颜色块，节点级改法找不到目标
+            reflect::set_path(&mut style_msg, &path, value)?;
+        } else if matches!(key, "fill" | "stroke") {
             // 节点级写颜色：set_path 会把 TSP.Color 的层压平（丢 f13 等子节点），
             // 导致 Keynote 判定「无填充」（形状消失）。这里只在原节点上换 RGB 三个 f32。
             let (r, g, b) = parse_hex_rgb(value)?;
