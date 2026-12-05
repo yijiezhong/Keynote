@@ -4323,3 +4323,10 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 **测试**：`--test table` 新增 `table_csv_headers`。
 
 **背景**：Keynote GUI 环境故障（无窗口），本轮只做纯结构功能与测试。
+
+## 2026-12-06 01:50 · export-text 输出页码（slides_with_ids 映射）
+
+**实现**：新增 `slides_with_ids`（同 slides_of 但保留 SlideArchive ident）；
+`export-text` 用 `Slide-<ident>.iwa` 反查页码，输出 `## 第 1 页（Slide-1221862.iwa）`；JSON 加 `page` 字段。
+
+**测试**：`--test exporttext` 2/2（断言「第 1 页」与 JSON `page=1`）。

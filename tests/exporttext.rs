@@ -9,6 +9,7 @@ fn export_text_lists_slide_text() {
     assert!(out.contains("标准验证样本"), "应含标题文字：{out}");
     assert!(out.contains("这是一段用于验证文字样式的正文"), "应含正文：{out}");
     assert!(!out.contains("TemplateSlide"), "不应包含模板页：{out}");
+    assert!(out.contains("第 1 页"), "应含页码：{out}");
 }
 
 #[test]
@@ -19,4 +20,5 @@ fn export_text_json() {
     let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
     assert!(v["count"].as_u64().unwrap_or(0) >= 1, "{v}");
     assert!(v["pages"].as_array().map(|a| !a.is_empty()).unwrap_or(false), "{v}");
+    assert_eq!(v["pages"][0]["page"].as_u64(), Some(1), "JSON 应含页码：{v}");
 }

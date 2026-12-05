@@ -414,6 +414,11 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
 /// 按 Slide 文件导出完整文字（不截断），Markdown 形式（`## 文件名` + 文本块）。
 pub fn export_text(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     use prost::Message;
+    // 文件名 Slide-<ident>.iwa → 页码（按 slides 顺序）
+    let page_of: std::collections::HashMap<u64, usize> = match ident_map(path) {
+        Ok(map) => slides_with_ids(&map).into_iter().enumerate().map(|(i, (id, _))| (id, i + 1)).collect(),
+        Err(_) => std::collections::HashMap::new(),
+    };
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
     let mut files: Vec<String> = (0..zip.len())
@@ -441,12 +446,21 @@ pub fn export_text(path: &str, json: bool) -> Result<(), Box<dyn std::error::Err
         }
         if blocks.is_empty() { continue }
         let short = name.rsplit('/').next().unwrap_or(name);
+        // 从 Slide-<ident>.iwa 提取 ident 查页码
+        let page = short
+            .strip_prefix("Slide-")
+            .and_then(|s| s.strip_suffix(".iwa"))
+            .and_then(|s| s.parse::<u64>().ok())
+            .and_then(|id| page_of.get(&id).copied());
         total += blocks.len();
         if json {
-            pages.push(serde_json::json!({"file": short, "blocks": blocks}));
+            pages.push(serde_json::json!({"file": short, "page": page, "blocks": blocks}));
             continue;
         }
-        println!("## {short}");
+        match page {
+            Some(p) => println!("## 第 {p} 页（{short}）"),
+            None => println!("## {short}"),
+        }
         println!();
         for b in &blocks {
             println!("{}", b.trim());
@@ -779,6 +793,33 @@ pub fn slides_of(
         let Some((_, sb)) = map.get(&slide.identifier) else { continue };
         if let Ok(sa) = <kn::SlideArchive as Message>::decode(sb.as_slice()) {
             out.push(sa);
+        }
+    }
+    out
+}
+
+/// 与 slides_of 相同，但保留每个 SlideArchive 的 ident（用于文件名→页码映射）。
+pub fn slides_with_ids(
+    map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
+) -> Vec<(u64, kn::SlideArchive)> {
+    use prost::Message;
+    let Some(show) = find_show(map) else { return Vec::new() };
+    let mut node_ids: Vec<u64> = show.slide_tree.slides.iter().map(|r| r.identifier).collect();
+    if node_ids.is_empty() {
+        if let Some(root) = &show.slide_tree.root_slide_node {
+            let mut seen = std::collections::HashSet::new();
+            walk_nodes(root.identifier, map, &mut node_ids, &mut seen);
+        }
+    }
+    let mut out = Vec::new();
+    for id in node_ids {
+        let Some((_, nb)) = map.get(&id) else { continue };
+        let Ok(node) = <kn::SlideNodeArchive as Message>::decode(nb.as_slice()) else { continue };
+        let Some(slide) = &node.slide else { continue };
+        let slide_id = slide.identifier;
+        let Some((_, sb)) = map.get(&slide_id) else { continue };
+        if let Ok(sa) = <kn::SlideArchive as Message>::decode(sb.as_slice()) {
+            out.push((slide_id, sa));
         }
     }
     out

@@ -92,7 +92,7 @@
 | `change-layout` | ✅ 2026-12-05 复核：`change-layout … 1 "仅标题"` → 提示「文本已迁移」，对象 6→2 个，`check` OK；机制与反编译 `infoCorrespondingToTemplateSlideInfo:` 的 placeholder 映射一致 |
 | `outline [--json\|--md] [--notes] [--numbers]` | ✅ **2026-12-05 新增 `--md`**（Markdown 大纲）、**`--notes`**（`> 备注：…`）、**`--numbers`**（`## 1. 标题` 带页码）；`--json` 原有 |
 | `search <deck> <关键字> [--json] [--page N] [--regex] [--kind 类型] [--count]` | ✅ **2026-12-05 新增**：遍历 StorageArchive 搜索文字，输出 ident + **正文/备注/批注** + 文件名 + 片段（批注扫 `TSD.CommentStorageArchive`）；空关键字报错、无匹配输出「匹配 0 个」；`--json` 结构化；**`--page N` 只搜该页标题/正文**（越界报错）；**`--regex` 正则匹配**（非法正则报错）、**`--kind 正文/备注/批注` 类型过滤**、**`--count` 只输出数量**。备注通过 `NoteArchive.containedStorage` 反查标记 |
-| `export-text <deck> [--json]` | ✅ **2026-12-05 新增**：按 Slide 文件导出**完整文字**（不截断，Markdown `## 文件名` + 文本块；排除 `TemplateSlide-*` 模板页）；`--json` 结构化（`{"pages":[{file,blocks}],"count":N}`）；图片对象输出为 `￼` 占位符 |
+| `export-text <deck> [--json]` | ✅ **2026-12-05 增强**：按页导出完整文字（排除 `TemplateSlide-*`）；**输出页码** `## 第 N 页（Slide-<ident>.iwa）`（`slides_with_ids` 建立 ident→页码映射）；`--json` 含 `page` 字段；图片对象输出 `￼` 占位符 |
 | `search-dir <目录> <关键字>` | ✅ **2026-12-05 新增**：遍历目录下所有 `.key` 批量跑 `search`（逐文件输出 + 汇总「共搜 N 个文件」）；目录大时较慢（每文件全量解析） |
 | `comment-add` / `comment-get` | ✅ **2026-12-05 完整验证**：结构正确（`DrawableArchive.comment` → `CommentInfoArchive` → `CommentStorageArchive`）+ **Keynote 编辑视图显示**（打开后标题旁有黄色批注标记、缩略图有角标）；读回内容一致。**缺「回复批注」**（`commentParentUUID`，低优先） |
 | `zorder` | ✅ 2026-12-05 验证：`zorder … front` 写入成功、check OK；**z 序 = `owned_drawables` 数组顺序**（front=push、back=insert(0)） |
