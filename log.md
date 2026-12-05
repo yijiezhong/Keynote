@@ -5178,3 +5178,7 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 `kn table`（结构/表头表尾/行高列宽/交替行色）、`table-style`（样式/填充）、`table-sort`、`table-format`、
 `table-cell(s)`、`table-text`、`table-csv`、`table-import`、`table-formula(s)`、`table-deps`——
 **表格 85 字段的主要可写项全覆盖**（行高列宽/表头/冻结/隐藏/样式/公式/CSV 双向）。
+
+## 2026-12-07 00:20 · 全部测试通过（30 个测试文件，0 失败）
+
+`cargo test --release` 全量跑：全部 `ok`，0 失败（含 chart 22 / table 27 / text 21 / search 13 等）。
