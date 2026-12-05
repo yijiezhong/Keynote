@@ -105,6 +105,28 @@
 | `set-bg` | ✅ 2026-12-05 验证：背景样式 → #F5F5F7、check OK |
 | `theme-colors` | ✅ 2026-12-05 验证：列出 5 个主题色 |
 | `table-formulas` | ✅ 2026-12-05 增强：输出节点类型和函数索引（`t67`/`fn168`） |
+| `table-cells` / `table-cell` | ✅ 2026-12-05 验证：读出单元格值（`R1C1 = 2`） |
+| `table-sort` | ✅ 2026-12-05 验证：按列升序排序，check OK |
+| `table-move` | ✅ 2026-12-05 验证：行移动，check OK |
+| `add-row` / `del-row` | ✅ 2026-12-05 验证：5→6 / 5→4 行，check OK |
+| `add-col` / `del-col` | ✅ 2026-12-05 验证：4→5 / 4→3 列，check OK |
+| `chart-style` | ✅ 2026-12-05 验证：`--fill` 改系列样式，check OK |
+| `chart-data` | ✅ 2026-12-05 验证：`"0:0=99"` 改数据点，check OK |
+| `add-slide` / `dup-slide` / `del-slide` / `move-slide` | ✅ 2026-12-05 验证：增/复制/删/移动，check OK |
+| `dup-shape` | ✅ 2026-12-05 验证：复制形状（新 ident），check OK |
+| `set-shape-geometry` | ✅ 2026-12-05 验证：`x= y= w= h=` 改几何，check OK |
+| `del-shape` | ✅ 2026-12-05 **修复后验证**：`path.contains('/')` bug 已修，移除 drawable 成功 |
+| `set-shape` | ⚠️ 2026-12-05：只支持有纯色填充的形状（无填充时报「该形状不是纯色填充」） |
+| `image-info` | ✅ 2026-12-05 验证：`data=4600 bytes=213` |
+| `image-mask` | ✅ 2026-12-05 验证：图像遮罩设置成功，check OK |
+| `new` | ✅ 2026-12-05 验证：基本白色主题 1 页，check OK |
+| `batch` | ✅ 2026-12-05 验证：目录批量执行子命令，逐文件 ✅/❌ |
+| `edit` | ✅ 2026-12-05 验证：IWA 字符串替换（`--resize` 允许不等长），读回正确 |
+| `export-pdf` | ✅ 2026-12-05 验证：导出 29K PDF |
+| `set-note` / `notes` / `append-note` | ✅ 2026-12-05 验证：写/读/追加（**只追加不改写**） |
+| `check-notes` | ✅ 2026-12-05 验证：要求「内容依据/设计依据」，补齐后通过 |
+| `gallery` | ✅ 2026-12-05 验证：无画廊时正确提示 |
+| `links` / `link-get` / `comment-get` | ✅ 2026-12-05 验证：无链接/批注时正确返回 |
 | `image` 的即时 Alpha | 无样本 |
 | 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取；`media` 的寻址已在 2026-12-04 补上（见 B 档） |
 
