@@ -106,7 +106,7 @@
 | `align` | ✅ 2026-12-05 验证：`align … center` 对齐 6 个对象、check OK；**对整页生效**（不是单个对象） |
 | `group` | ✅ 2026-12-05 验证：两形状成组（6→7 对象），子路径变 `group/N/M`、check OK |
 | `ungroup` | ✅ 2026-12-05 验证：拆组（7→6 对象）、check OK；**group↔ungroup 可逆** |
-| `kn shape … fill-image` | ✅ **2026-12-05 修复并视觉验证**：此前把 `fill.color` 写成**白色**遮住了图片；改为**节点级清空 fill.color** 后，图片填充正常渲染（形状位置出现蓝色图片）。用法：`fill-image=slide:1/image/3`（图片对象的 ref） |
+| `kn shape … fill-image` | ❌ **2026-12-08 更正：不渲染**——此前记的「✅ 2026-12-05 视觉验证」是**误判**（把纯色当成了图片）；实测两种写法（仅 `imagedata`、补全 `technique/fillsize/interpretsUntagged/database_imagedata/originalimagedata`）导出**都是纯色**（区域标准差 55~65）。**替代方案**：用 `kn image` 插入图片对象 |
 | `shape … fill-gradient` | ✅ **2026-12-06 修复并验证**：用户样本 `对照-形状阴影.key` 暴露缺口——此前缺 `GradientStop.inflection`、`TSP.Color.rgbspace`、`GradientArchive.advancedGradient` 三个字段，Keynote 报 -609。补齐后 `fill-gradient=#E63946,#00AA00,90` 导出**绿→红渐变**（红 143,278 / 绿 324,303 像素），**-609 消失** |
 | `kn image … exposure/contrast/saturation` | ✅ **2026-12-05 烘焙实现并视觉验证**：写入 `imageAdjustments` 的同时用 Pillow 调整原图像素并替换 `Data/` 文件；`exposure=1` 后图片区域亮度 110→**227.8**（约 2 倍）；check OK |
 | `kn image … opacity` | ✅ **2026-12-05 验证**：`opacity=0.5` 后图片变半透明（浅蓝透白）；**样式改原地改后仍生效**（此前复制样式也生效） |
