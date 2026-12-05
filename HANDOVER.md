@@ -1110,6 +1110,20 @@ ls -l target/release/kn   # 确认时间戳
 
 **用户样本**：`tests/samples/对照-形状阴影.key`（shape/0 纯色、shape/1 渐变）。
 
+#### 四·四十三、第八轮 round 1-20（2026-12-06 下午）：复核与细节验证
+
+**目标**：继续验证 + 补齐细节；以「先导出原样本做基线」的方法复核既有结论。
+
+| 类别 | 内容 |
+|---|---|
+| **验证（A 档）** | `stroke-dash`（虚线，蓝 44,372）、`opacity`（半透明，RGB 230/246/230）、`table-style text-font`（数字等宽 Courier New）、`chart title=off` / `labels=off` / `type=pie` / `legend-color` 复核、`text-style --bold` 复核 |
+| **改进** | `set_path` 的 Color 简写**补 `rgbspace=srgb`**；`shadow-color` 改用 `set_path` 写 `shadow.color`（写入完整：r/g/b/a/model/rgbspace） |
+| **已知限制** | `shadow-color` **渲染仍黑**（写入成功）——Keynote 的 shape 阴影颜色可能由其他字段（type/dropShadow）决定；`shadow=on` 本身渲染正常 |
+| **样本缺口** | 用户样本 `对照-形状阴影.key` 的**两个 shape 都无阴影结构**（只提供了「对照」无阴影版）——WAITING 已记录「需有阴影的形状样本」 |
+| **测试** | 完整测试 **99 例全过**（chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3 / flagtext 3 / replacetext 2） |
+
+**方法教训**：判断「写入改坏」前，**先导出未修改的原样本**做基线对比（shadow 的误判因此更正）。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
