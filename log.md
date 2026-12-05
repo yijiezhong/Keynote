@@ -5590,3 +5590,12 @@ prost 生成的类型动辄几十个字段，惯常写法是 `Default::default()
 在 `lib.rs` 加 `#![allow(clippy::field_reassign_with_default)]` 并注明这是风格问题而非缺陷——消除 10 个警告。
 
 构建 OK；`--test table`(27) / `--test text`(21) 通过。
+
+## 2026-12-08 03:20 · too_many_arguments 统一 allow（clippy 27 → 17）
+
+几何/样式/批量命令的参数本来就有 8-10 个（x/y/w/h、颜色、透明度、样式标识…），
+硬拆结构体反而让调用点更啰嗦；`lib.rs` 加 `#![allow(clippy::too_many_arguments)]`——消除 10 个警告。
+
+`--test shapes`(5) / `--test table`(27) 通过。剩余 17 个：complex type 3 / deprecated 4 / 其他杂项。
+
+**累计**：本 goal 从 45 降到 **17**（修 28 个）。

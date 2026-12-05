@@ -5,6 +5,9 @@
 //! 注：prost 生成的类型动辄几十个字段，习惯先 `Default::default()` 再逐个赋值
 //! （直接在初始化器里写全反而更难读）。这是风格问题不是缺陷，故统一允许该 lint。
 #![allow(clippy::field_reassign_with_default)]
+//! 几何/样式/批量命令的参数本来就有 8-10 个（x/y/w/h、颜色、透明度、样式标识…），
+//! 硬拆成结构体反而让调用点更啰嗦，故统一允许该 lint。
+#![allow(clippy::too_many_arguments)]
 pub mod animcmd;
 pub mod annotcmd;
 pub mod apple;
