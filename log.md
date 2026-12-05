@@ -4260,3 +4260,9 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 输出目录有对应文件，标题改为「批量标题」。
 
 **注意**：batch 是**批量写操作**（src→dst），**不是导出**——读命令（如 outline）不会产生输出文件。
+
+## 2026-12-06 00:15 · outline 增加 --numbers（Markdown 大纲带页码）
+
+`kn outline <deck.key> --md --numbers` → `## 1. 标题`（默认不带页码）。
+
+**测试**：`--test outline` 新增 `outline_md_numbers`。

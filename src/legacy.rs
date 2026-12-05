@@ -851,7 +851,7 @@ pub fn slides(path: &str, json: bool, only_page: Option<usize>) -> Result<(), Bo
     Ok(())
 }
 
-pub fn outline(path: &str, json: bool, md: bool, notes: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn outline(path: &str, json: bool, md: bool, notes: bool, numbers: bool) -> Result<(), Box<dyn std::error::Error>> {
     let map = ident_map(path)?;
     let slides = slides_of(&map);
     if slides.is_empty() {
@@ -873,7 +873,13 @@ pub fn outline(path: &str, json: bool, md: bool, notes: bool) -> Result<(), Box<
             let title = placeholder_text(&map, &sa.title_placeholder).unwrap_or_default();
             let body = placeholder_text(&map, &sa.body_placeholder).unwrap_or_default();
             let head = title.trim();
-            if head.is_empty() {
+            if numbers {
+                if head.is_empty() {
+                    println!("## {} 第 {} 页", i + 1, i + 1);
+                } else {
+                    println!("## {}. {head}", i + 1);
+                }
+            } else if head.is_empty() {
                 println!("## 第 {} 页", i + 1);
             } else {
                 println!("## {head}");

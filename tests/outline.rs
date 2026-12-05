@@ -25,3 +25,12 @@ fn outline_md_with_notes() {
     assert_eq!(c2, 0, "{err}");
     assert!(out.contains("> 备注：页备注测试"), "{out}");
 }
+
+/// 2026-12-05 新增：outline --md --numbers 带页码。
+#[test]
+fn outline_md_numbers() {
+    let p = "tests/samples/标准验证样本.key";
+    let (code, out, err) = common::run_kn(&["outline", p, "--md", "--numbers"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("## 1. 标准验证样本"), "{out}");
+}

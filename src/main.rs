@@ -15,7 +15,7 @@ fn usage() {
     println!("  kn types  <deck.key> [条数] [--json]  对象类型计数（默认全量）
   kn registry [模块|关键字]         列出 IWA 类型注册表");
     println!("  kn slides  <deck.key> [--json] [--page N]  列出幻灯片（加 --page 看单页详情）
-  kn outline <deck.key> [--json|--md] [--notes]  按页导出标题/正文（--md 输出 Markdown 大纲）");
+  kn outline <deck.key> [--json|--md] [--notes] [--numbers]  按页导出标题/正文");
     println!("  kn set-text <src> <dst> <页> <title|body> <文本>");
     println!("  kn skip <src> <dst> <页码|1-3,7> [--off]");
     println!("  kn skip-many <src> <dst> <表达式> [--off]");
@@ -1132,7 +1132,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let p = args.get(1).ok_or("缺少文件")?;
             {
                 let json = args.iter().any(|a| a == "--json");
-                legacy::outline(p, args.iter().any(|a| a == "--json"), args.iter().any(|a| a == "--md"), args.iter().any(|a| a == "--notes"))
+                legacy::outline(p, args.iter().any(|a| a == "--json"), args.iter().any(|a| a == "--md"), args.iter().any(|a| a == "--notes"), args.iter().any(|a| a == "--numbers"))
             }
         }
         Some("del-col") => {
