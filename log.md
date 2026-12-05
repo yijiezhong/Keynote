@@ -4852,3 +4852,9 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 | HANDOVER | 第七轮增量（四·四十二）已写 |
 
 下一轮（round 120）执行 `git push nas main`。
+
+## 2026-12-06 13:30 · shape stroke-dash 验证（A 档）
+
+`stroke=#0000FF stroke-width=8 stroke-dash=6,4` → 导出**蓝色虚线描边 44,372 像素**（约实线 91,000 的一半）——**虚线渲染生效**。
+
+**用法**：`stroke-dash=6,4`（逗号分隔的长度序列，不能传 "dash" 等字符串）。
