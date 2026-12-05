@@ -9,6 +9,7 @@ fn usage() {
     println!("  kn verify <deck.key> [--json]    IWA / 段 / 对象 / slides 统计");
     println!("  kn text   <deck.key> [关键字]    按对象提取可见字符串");
     println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字
+  kn export-text <deck.key>        按 Slide 文件导出完整文字（Markdown）
   kn search-dir <目录> <关键字>               跨多个 .key 批量搜索
   kn search <deck.key> <关键字> [--json] [--page N] [--regex] [--kind 类型] [--count]  跨对象搜索文字");
     println!("  kn types  <deck.key> [条数] [--json]  对象类型计数（默认全量）
@@ -1078,6 +1079,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
             if pos.len() < 2 { eprintln!("用法: kn search-dir <目录> <关键字>"); std::process::exit(2); }
             legacy::search_dir(pos[0], pos[1]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("export-text") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            legacy::export_text(p).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("texts") => {

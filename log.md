@@ -4137,3 +4137,13 @@ stderr 提示「已导出 5 行 CSV」。
 **验证**：`fill-image=slide:1/image/3` 后 100dpi 导出——形状位置出现**图片填充**（蓝色长条，图片按形状尺寸拉伸）。
 
 **测试**：check OK。
+
+## 2026-12-05 21:35 · 新增命令 `kn export-text`（按页导出完整文字）
+
+`kn export-text <deck.key>` → 按 Slide 文件输出 `## Slide-XXX.iwa` + 完整文本块（不截断）。
+
+**注意**：排除 `TemplateSlide-*`（模板页）；图片对象输出为 `￼`（U+FFFC 对象替换符）。
+
+**测试**：`--test exporttext` 1/1。
+
+**命令数**：158 → **159**。
