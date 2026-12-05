@@ -5370,3 +5370,12 @@ kn 覆盖：几何（所有写命令）、`locked`/`aspect_ratio_locked`/`access
 `position`（TSP.Point）/ `size`（TSP.Size）/ `flags`（uint32）/ `angle`（float）。
 
 kn 覆盖 `position`/`size`/`angle`（shape/媒体/图片/文本/表格的几何命令）；`flags` 是内部标志（不建议写）。
+
+## 2026-12-08 00:00 · TSWP.StorageArchive 结构（27 字段）
+
+`kind`（BODY/HEADER/FOOTNOTE/TEXTBOX/NOTE/CELL/…）/ `style_sheet` / `text`（[]string）/ `has_itext` /
+`table_para_style` / `table_para_data` / `table_list_style` / `table_char_style` / `table_attachment` / `in_document` /
+`table_smartfield` / `table_layout_style` / `table_para_starts` / `table_bookmark` 等。
+
+kn 覆盖：`text` 读写（set-text/get/export-text）、`table_char_style`/`table_para_style`（text-style）、`table_attachment`（图片/表格引用）；
+`table_para_starts`（段落起点）用于范围定位；`table_bookmark`/`table_smartfield` 未支持（少用）。
