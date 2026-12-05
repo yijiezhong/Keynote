@@ -1,7 +1,7 @@
 # kn 命令实机验证状态
 
 > 依据：`log.md` 与 `log-archive.md` 里的视觉验证记录（导出 PNG 目检）。
-> 最后更新：2026-12-05（B 项 `chart title-text` 渲染通过；`insert-image-paste`/`image` 系列渲染验证；文本框样式/媒体透明度/image 烘焙修复；新增 `search`/`table-csv`/`chart-csv`/`table-import`/`export-text` 等命令的验证）
+> 最后更新：2026-12-06（结构化输出补全：`table-csv`/`chart-csv`/`chart-props` 的 `--json`、`replace-text --count`、help 三处修正；clippy 94→81；测试 95 例全过。**Keynote GUI 故障期间验证以结构为主，渲染项待重启后复核**）
 
 ## 分三档
 
