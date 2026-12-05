@@ -560,9 +560,14 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
             }
         }
     }
+    // 文件名 Slide-<ident>.iwa → 页码
+    let page_of: std::collections::HashMap<u64, usize> = match ident_map(path) {
+        Ok(map) => slides_with_ids(&map).into_iter().enumerate().map(|(i, (id, _))| (id, i + 1)).collect(),
+        Err(_) => std::collections::HashMap::new(),
+    };
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
-    let mut rows: Vec<(u64, String, String, String)> = Vec::new();
+    let mut rows: Vec<(u64, String, String, String, Option<usize>)> = Vec::new();
     for i in 0..zip.len() {
         let name = zip.by_index(i)?.name()?.to_string();
         if !name.ends_with(".iwa") { continue }
@@ -580,7 +585,9 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
                         if kind.map_or(true, |w| w == k) {
                             let snippet: String = text.chars().take(120).collect();
                             let short = name.rsplit('/').next().unwrap_or(&name).to_string();
-                            rows.push((seg_id, k.to_string(), short, snippet));
+                            let page = short.strip_prefix("Slide-").and_then(|x| x.strip_suffix(".iwa"))
+                                .and_then(|x| x.parse::<u64>().ok()).and_then(|id| page_of.get(&id).copied());
+                            rows.push((seg_id, k.to_string(), short, snippet, page));
                         }
                     }
                 }
@@ -590,7 +597,9 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
                     if !text.is_empty() && hit(&text) && kind.map_or(true, |w| w == "批注") {
                         let snippet: String = text.chars().take(120).collect();
                         let short = name.rsplit('/').next().unwrap_or(&name).to_string();
-                        rows.push((seg_id, "批注".to_string(), short, snippet));
+                        let page = short.strip_prefix("Slide-").and_then(|x| x.strip_suffix(".iwa"))
+                            .and_then(|x| x.parse::<u64>().ok()).and_then(|id| page_of.get(&id).copied());
+                        rows.push((seg_id, "批注".to_string(), short, snippet, page));
                     }
                 }
             }
@@ -599,13 +608,14 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
     if count_only {
         println!("{}", rows.len());
     } else if json {
-        let arr: Vec<_> = rows.iter().map(|(id, kind, file, snip)| serde_json::json!({
-            "ident": id, "kind": kind, "file": file, "snippet": snip
+        let arr: Vec<_> = rows.iter().map(|(id, kind, file, snip, page)| serde_json::json!({
+            "ident": id, "kind": kind, "file": file, "page": page, "snippet": snip
         })).collect();
         println!("{}", serde_json::json!({"matches": arr, "count": rows.len()}));
     } else {
-        for (id, kind, file, snip) in &rows {
-            println!("{id:>10}  {kind}  {file:32} {snip:?}");
+        for (id, kind, file, snip, page) in &rows {
+            let p = page.map(|p| format!("第{p}页")).unwrap_or_default();
+            println!("{id:>10}  {kind}  {p:5} {file:32} {snip:?}");
         }
         println!("匹配 {n} 个文本对象（关键字「{keyword}」）", n = rows.len());
     }

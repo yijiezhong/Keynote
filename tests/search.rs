@@ -9,6 +9,7 @@ fn search_finds_text() {
     assert_eq!(code, 0, "{err}");
     assert!(out.contains("匹配 2 个"), "{out}");
     assert!(out.contains("标准验证样本"), "{out}");
+    assert!(out.contains("第1页"), "应含页码：{out}");
 }
 
 #[test]

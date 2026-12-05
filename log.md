@@ -4330,3 +4330,9 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 `export-text` 用 `Slide-<ident>.iwa` 反查页码，输出 `## 第 1 页（Slide-1221862.iwa）`；JSON 加 `page` 字段。
 
 **测试**：`--test exporttext` 2/2（断言「第 1 页」与 JSON `page=1`）。
+
+## 2026-12-06 02:00 · search 输出页码
+
+**实现**：`search` 用 `slides_with_ids` 建 `Slide-<ident>.iwa → 页码` 映射，文本输出加 `第N页` 列，JSON 加 `page` 字段。
+
+**测试**：`--test search` 13/13（`search_finds_text` 加页码断言）。
