@@ -594,18 +594,26 @@ pub fn list_formulas(path: &str, ref_str: &str, json_out: bool) -> Result<usize,
         if tdl.list_type != 3 { continue }  // FORMULA=3
         for e in &tdl.entries {
             let Some(f) = &e.formula else { continue };
+            // 2026-12-05：输出每个节点的类型和函数索引（用于查 SUM 的 function_index）
+            let nodes_desc: Vec<String> = f.ast_node_array.ast_node.iter().map(|nd| {
+                let ty = nd.ast_node_type;
+                if ty == 16 { format!("fn{}", nd.ast_function_node_index.unwrap_or(0)) }
+                else { format!("t{}", ty) }
+            }).collect();
             if json_out {
-                println!("{{\"key\":{},\"nodes\":{},\"host_row\":{:?},\"host_column\":{:?}}}",
-                    e.key, f.ast_node_array.ast_node.len(), f.host_row, f.host_column);
+                println!("{{\"key\":{},\"nodes\":{},\"host_row\":{:?},\"host_column\":{:?},\"node_types\":[{}]}}",
+                    e.key, f.ast_node_array.ast_node.len(), f.host_row, f.host_column,
+                    nodes_desc.iter().map(|x| format!("\"{}\"", x)).collect::<Vec<_>>().join(","));
                 n += 1;
                 continue;
             }
             println!(
-                "公式 key={} 节点数={} host=({:?},{:?})",
+                "公式 key={} 节点数={} host=({:?},{:?}) 节点=[{}]",
                 e.key,
                 f.ast_node_array.ast_node.len(),
                 f.host_row,
-                f.host_column
+                f.host_column,
+                nodes_desc.join(", ")
             );
             n += 1;
         }
