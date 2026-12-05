@@ -1080,6 +1080,22 @@ ls -l target/release/kn   # 确认时间戳
 **环境**：Keynote Creator Studio **GUI 故障持续**（进程在、无窗口）——渲染验证暂停，纯结构工作继续。
 **用户需**：手动重启 Keynote 或 macOS。
 
+#### 四·四十一、第六轮 round 1-20（2026-12-06 上午）：参数健壮性修复与结构逆向
+
+**目标**：继续逆向 + 修复缺口；中途经历 Keynote 环境故障与恢复。
+
+| 类别 | 内容 |
+|---|---|
+| **参数健壮性（重要）** | 修复 **5 处同类静默写坏 bug**：文本型位置参数被 `--flag` 覆盖——`set-transition`（`--effect`）、`set-text`（`--force`）、`append-note`、`comment-add`、`insert-text`；统一改为「以 `--` 开头报用法错误」 |
+| **结构逆向** | 构建动画（`BuildArchive` 5 / `BuildAttributesArchive` 35 字段）、转场（`TransitionAttributesArchive` 17 字段）、幻灯片树（Show 16 / Tree 2 / Node 31）、`SlideArchive` 41 字段、`DocumentArchive`/`PlaceholderArchive` |
+| **环境故障与恢复** | Keynote GUI 故障期间（无窗口）只做纯结构工作；恢复后重验 `text-style`（红 10,582 像素）、`image shadow`（13,471 像素）、`chart title-text`（渲染成功）——**结果一致** |
+| **两项 ⚠️ 更新** | `export-pdf/export-png` 环境恢复；`table-cells` 文本格复核正确（项目/金额/占比…） |
+| **渲染补充验证** | `batch` 批量修改 → 标题「批量渲染测试」渲染成功（A 档） |
+| **测试** | 结构测试 95 例 + `flagtext` 3 例（参数健壮性） |
+
+**踩坑**：截图「上部白色占比」判断 Keynote 窗口**不可靠**（浏览器窗口也会高）——改用 `osascript count windows`。
+**待复核**：无（A/B 档均已在环境恢复后重验或维持）。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
