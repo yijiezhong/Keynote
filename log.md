@@ -5470,3 +5470,8 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 
 `text-style … --size 60` → 「新段落样式 ident=1223288」——**总是 copy 模式**（新建 `TSWP.ParagraphStyleArchive`），
 与 shape 的默认 inplace 不同。渲染已由 A 档验证；`--copy-style` 对 text-style 无意义（本就 copy）。
+
+## 2026-12-08 01:30 · text-style 新段落样式已正确设置变体字段
+
+`text-style` 新建的段落样式（1223288）：`super.is_variation=true` / `super.parent.identifier=1220771` /
+`super.stylesheet.identifier=1222101`——**本来就正确**（shape 的 copy 分支此前漏了，已补）——两处实现现已一致。
