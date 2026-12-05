@@ -5556,3 +5556,9 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 
 4 处 `&mut Vec<Node>` → `&mut [Node]`（`color.rs:114`、`shapecmd.rs:809/948/991`），`ptr_arg` 警告**归零**；
 构建 OK，`--test shapes`(8) / `--test shape`(5) 通过，总警告 41。
+
+## 2026-12-08 02:40 · media-props 改用现役字段 autoPlay（消除 deprecated）
+
+`mediacmd` 读的是 deprecated 的 `m.auto_play`，改为 `reflect::get_path(..., "autoPlay")` 并格式化为「是/否/未设置」。
+
+**验证**：`media-props` 输出「自动播放：否」（此前显示 `None`）；clippy 41 → **40**。

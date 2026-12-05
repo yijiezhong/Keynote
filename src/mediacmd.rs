@@ -119,9 +119,13 @@ pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
         return Err("不是影片/音频对象".into());
     }
     let m = <tsd::MovieArchive as Message>::decode(b.as_slice()).map_err(|e| e.to_string())?;
+    // autoPlay 是现役字段，auto_play 在 schema 里已标 deprecated（2026-12-08）
+    let (_, auto_play) = reflect::decode_ident(&map, ident)?;
+    let auto_play_v = reflect::get_path(&auto_play, "autoPlay").ok().and_then(|v| v.as_bool());
+    let auto_play_v = auto_play_v.map(|b| if b { "是" } else { "否" }).unwrap_or("未设置");
     println!("媒体 #{ident}");
     println!("起止：{:?} → {:?}，海报帧 {:?}", m.start_time, m.end_time, m.poster_time);
-    println!("循环：{:?}，音量：{:?}，自动播放：{:?}", m.loop_option, m.volume, m.auto_play);
+    println!("循环：{:?}，音量：{:?}，自动播放：{:?}", m.loop_option, m.volume, auto_play_v);
     println!("跨页播放：{:?}，纯音频：{:?}", m.plays_across_slides, m.audio_only);
     Ok(())
 }
