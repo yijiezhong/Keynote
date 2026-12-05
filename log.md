@@ -5532,3 +5532,8 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 避免被同名 app 抢解析；但真 Keynote 不在，导出无法验证——**待用户恢复 Keynote.app**。
 
 （本轮另完成：`fill-gradient` 新增 `radial` 关键字 → `GradientArchive.type=1`，写入成功，渲染待环境恢复后验证。）
+
+## 2026-12-08 02:10 · apple.rs bundle id 改动后全量测试通过
+
+`cargo test --release` 全量：**无 FAILED**——AppleScript 改用显式 bundle id 的 26 处替换无回归。
+（Keynote.app 仍缺失，渲染类验证继续挂起。）
