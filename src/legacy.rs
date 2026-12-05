@@ -415,9 +415,28 @@ pub fn search(path: &str, keyword: &str, json: bool) -> Result<(), Box<dyn std::
         return Err("关键字不能为空".into());
     }
     use prost::Message;
+    // 第一遍：收集备注 storage id（NoteArchive.containedStorage），用于给匹配项标「正文/备注」
+    let f0 = File::open(path)?;
+    let mut z0 = zip::ZipArchive::new(f0)?;
+    let mut note_storage: std::collections::HashSet<u64> = std::collections::HashSet::new();
+    for i in 0..z0.len() {
+        let name = z0.by_index(i)?.name()?.to_string();
+        if !name.ends_with(".iwa") { continue }
+        let mut buf = Vec::new();
+        z0.by_name(&name)?.read_to_end(&mut buf)?;
+        let Ok(payload) = iwa::iwa_unwrap(&buf) else { continue };
+        let Ok(segs) = iwa::parse_segments(&payload) else { continue };
+        for seg in &segs {
+            for obj in &seg.objs {
+                if let Ok(note) = <crate::kn::NoteArchive as Message>::decode(obj.as_slice()) {
+                    note_storage.insert(note.contained_storage.identifier);
+                }
+            }
+        }
+    }
     let f = File::open(path)?;
     let mut zip = zip::ZipArchive::new(f)?;
-    let mut rows: Vec<(u64, String, String)> = Vec::new();
+    let mut rows: Vec<(u64, String, String, String)> = Vec::new();
     for i in 0..zip.len() {
         let name = zip.by_index(i)?.name()?.to_string();
         if !name.ends_with(".iwa") { continue }
@@ -433,20 +452,21 @@ pub fn search(path: &str, keyword: &str, json: bool) -> Result<(), Box<dyn std::
                     if text.contains(keyword) {
                         let snippet: String = text.chars().take(120).collect();
                         let short = name.rsplit('/').next().unwrap_or(&name).to_string();
-                        rows.push((seg_id, short, snippet));
+                        let kind = if note_storage.contains(&seg_id) { "备注" } else { "正文" };
+                        rows.push((seg_id, kind.to_string(), short, snippet));
                     }
                 }
             }
         }
     }
     if json {
-        let arr: Vec<_> = rows.iter().map(|(id, file, snip)| serde_json::json!({
-            "ident": id, "file": file, "snippet": snip
+        let arr: Vec<_> = rows.iter().map(|(id, kind, file, snip)| serde_json::json!({
+            "ident": id, "kind": kind, "file": file, "snippet": snip
         })).collect();
         println!("{}", serde_json::json!({"matches": arr, "count": rows.len()}));
     } else {
-        for (id, file, snip) in &rows {
-            println!("{id:>10}  {file:32} {snip:?}");
+        for (id, kind, file, snip) in &rows {
+            println!("{id:>10}  {kind}  {file:32} {snip:?}");
         }
         println!("匹配 {n} 个文本对象（关键字「{keyword}」）", n = rows.len());
     }

@@ -3966,3 +3966,11 @@ kn search 标准验证样本.key 验证
 **边界**：空关键字报错；无匹配输出「匹配 0 个」。
 
 **命令数**：153 → **154**（README/guide 已同步）。
+
+## 2026-12-05 17:50 · search 增强：正文/备注标签
+
+**实现**：第一遍收集 `NoteArchive.containedStorage` 的 storage id，第二遍匹配时标记「正文/备注」。
+
+**验证**：`append-note` 加备注后搜索——3 个匹配（2 正文 + **1 备注**「备注里的验证文字」）。
+
+**测试**：`--test search` 4/4（新增 `search_labels_note_text`）。

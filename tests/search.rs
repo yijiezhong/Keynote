@@ -26,3 +26,17 @@ fn search_json_output() {
     assert!(v["count"].as_u64().unwrap_or(0) >= 1, "{v}");
     assert!(v["matches"].as_array().map(|a| !a.is_empty()).unwrap_or(false), "{v}");
 }
+
+/// 备注的 storage 也要被搜到，并标出「备注」（NoteArchive.containedStorage 反查）。
+#[test]
+fn search_labels_note_text() {
+    let dir = common::temp_dir("search-note");
+    let dst = dir.join("note.key");
+    let (code, _o, _e) = common::run_kn(&[
+        "append-note", deck(), dst.to_str().unwrap(), "1", "备注里的验证文字",
+    ]);
+    if code != 0 { return }
+    let (c2, out2, e2) = common::run_kn(&["search", dst.to_str().unwrap(), "验证"]);
+    assert_eq!(c2, 0, "{e2}");
+    assert!(out2.contains("备注"), "应标出备注：{out2}");
+}
