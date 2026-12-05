@@ -23,6 +23,8 @@ const ROWS: &[Row] = &[
     Row { group: "chart", prop: "legend-opacity", object: "LegendStyleArchive", field: "f10000.f3", note: "f32 0..1，整体透明度" },
     Row { group: "chart", prop: "chart-axis --color", object: "ChartAxisStyleArchive", field: "f10000 内颜色块（f17/f23…）", note: "网格线/轴线色" },
     Row { group: "chart", prop: "轴线色（样式库）", object: "ChartStyleArchive", field: "f10000.f12.1", note: "x 轴基线色" },
+    // 2026-12-05 B 项突破：图表标题的完整对象链
+    Row { group: "chart", prop: "title-text 标题文字", object: "KN.SlideArchive.f5 → KN.PlaceholderArchive → TSWP.StorageArchive", field: "StorageArchive.f3（repeated string）", note: "需 geometry 对齐才渲染（实现待完善）" },
     // 已排除
     Row { group: "chart", prop: "（已排除）labels 旧位置", object: "ChartNonStyleArchive", field: "f10000.f30", note: "无效，别再用" },
     Row { group: "chart", prop: "（已排除）legend-color", object: "—", field: "—", note: "已排除 7 组候选，需对照样本" },
@@ -33,6 +35,10 @@ const ROWS: &[Row] = &[
     Row { group: "text", prop: "分栏", object: "ShapeStylePropertiesArchive", field: "columns_null(f3) + columns(f4)", note: "columns 命令" },
     Row { group: "text", prop: "首字下沉", object: "同上", field: "同 columns", note: "dropcap 命令" },
     Row { group: "text", prop: "placeholder 样式", object: "PlaceholderArchive", field: "super.super.style.identifier", note: "少一层会报「字段不存在：style」" },
+    // 2026-12-05 突破：颜色必须双写 f7 + f46
+    Row { group: "text", prop: "字符色（双写）", object: "ParagraphStyleArchive", field: "f11.f7 + f11.f46", note: "Keynote 读 f46；只写 f7 不渲染（2026-12-05 验证 1730 像素）" },
+    // 2026-12-05 突破：描边渲染靠 f6.f1=1
+    Row { group: "shape", prop: "描边", object: "ShapeStyleArchive", field: "f1.f11.f2（颜色块）+ f6.f1=1", note: "f6.f1 必须为 1 才渲染（2026-12-05 修复）" },
     // 表格
     Row { group: "table", prop: "header-rows", object: "TableModel", field: "number_of_header_rows", note: "table header-rows=N" },
     Row { group: "table", prop: "header-cols", object: "TableModel", field: "number_of_header_columns", note: "table header-cols=N" },

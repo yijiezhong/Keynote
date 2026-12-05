@@ -3284,3 +3284,16 @@ kn chart 图表标签样本.key out.key chart:2655295 title-text="销售数据"
 - `comment-get` 无批注时返回「(无批注)」且 exit 0（不报错）
 
 **今日已验证命令增至 65 条**。
+
+## 2026-12-05 11:10 · field-map 补充今天的三条关键发现（目标①「更新字段映射」）
+
+**新增 3 条**（`src/fieldmap.rs`）：
+| group | 属性 | 对象 | 字段 | 说明 |
+|---|---|---|---|---|
+| chart | `title-text` 标题文字 | `SlideArchive.f5 → PlaceholderArchive → StorageArchive` | `StorageArchive.f3` | B 项链路（需 geometry 对齐才渲染） |
+| text | 字符色（双写） | `ParagraphStyleArchive` | **`f11.f7` + `f11.f46`** | **Keynote 读 f46**；只写 f7 不渲染（1730 像素验证） |
+| shape | 描边 | `ShapeStyleArchive` | `f1.f11.f2` + **`f6.f1=1`** | `f6.f1` 必须为 1 才渲染 |
+
+**验证**：`kn field-map | grep -cE 'title-text|f46|描边'` = **3** ✅
+
+**这是目标①「更新字段映射与验证状态」的直接落实。**
