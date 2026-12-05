@@ -77,7 +77,8 @@
 | `kn set-raw <src> <dst> <ref> 路径=值` | ✅ 新增（2026-12-04）：按原始节点树写任意字段（`10000.39=0` 整数/布尔；`0.9` 小数按 f32 写），字段不存在时报错；labels（f39）与系列颜色实验都靠它 |
 | `add-build` / `set-build` | ✅ 2026-12-04：`add-build` 给指定形状加构建（12→13 个，`check` 只余原有的 2 处悬空引用）；`set-build` 现在接受 **build ident**（自动映射到 BuildChunkArchive），并改 `BuildArchive` 的 duration / `is_automatic`，`builds --json` 读回 2.0；`tests/anim.rs` 新增用例 |
 | `refs --kind movie`（兜底寻址） | ✅ 2026-12-04：影片/音频不在 slide 的可寻址图里，`refs` 现在按类型扫全量对象、补 `object:<ident>` ref；`图片验证样本.key` 列出 2 个 |
-| `media … shadow/reflection` | ❌ **2026-12-05 确认：不渲染**——正确链（`set` 缩小视频到 800×450 + 移到 (100,100) + `media shadow=on`）导出后视频正确缩放/移动但**边缘无阴影**；`MediaStyleArchive.media_properties.shadow` 对**视频对象不渲染**（`image` 用同一字段则生效——媒体渲染器不应用 shadow）。写入/读回均正确 |
+| `media … shadow` | ❌ **2026-12-07 复核：不渲染**——补 `angle/color/type` 三字段（与 shape 一致）后，缩小视频到 800×450 导出仍**无边缘阴影**；视频渲染器不应用 `MediaStyleArchive.shadow`（写入/读回正确） |
+| `media … reflection` | ✅ **2026-12-07 渲染验证（A 档）**：`reflection=0.5`（缩小视频）→ 导出**下方倒影**——**视频层支持 reflection**（与 shadow 不同） |
 | `media` / `media-props` | ✅ 全属性一次写入并读回一致；`check` 引用完整性 OK。**2026-12-05 新增 `opacity`**：`media … opacity=0.5` → `MediaStyleArchive.media_properties.opacity`，60dpi 导出画面明显半透明（平均亮度 183.7 vs 默认 113.8）；`--test media_refs` 4 个用例。**2026-12-05 放映验证（用户提供的真实视频样本）**：`autoplay=on` 后启动放映，连续截图帧差异 43 万/1 万像素——**视频自动播放生效**；起止/循环/音量仍为结构验证（放映中无法从截图判断音量与循环） |
 
 ## C 档：未验证
