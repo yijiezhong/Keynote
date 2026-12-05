@@ -18,8 +18,6 @@ fn master_bad_name_fails() {
     assert_ne!(code, 0);
     assert!(!err.is_empty());
 }
-//! master 命令：查看单个母版。
-mod common;
 
 #[test]
 fn master_json_output() {
