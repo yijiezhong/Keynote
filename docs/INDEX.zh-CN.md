@@ -30,6 +30,7 @@
 | 文档 | 一句话 | 什么时候读 |
 |---|---|---|
 | `kn-field-map.zh-CN.md` | **字段映射表**（对象 → 字段号 → 语义） | **改底层字段必读** |
+| [kn-parameter-formats](kn-parameter-formats.zh-CN.md) | 参数格式速查（四种格式 + ref 对照 + 常见错误修正） |
 | `registry-coverage.zh-CN.md` | IWA 类型注册表覆盖（1074 类型） | 查某类型是否已登记 |
 | `AppleKeynoteFormatReport.md` | `.key` 文件格式分析报告（zip + IWA + snappy） | 想理解文件格式 |
 | `AppleKeynoteFormatReport.en.md` | 同上英文版 | 对外分享时 |
