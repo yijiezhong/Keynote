@@ -5265,3 +5265,9 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 `series-direction=by-column` → 读回 `Some(2)`；`by-row` → `Some(1)`——**写入生效**。
 渲染（此前 md5 证明）不重绘——与 style-size 同类（Keynote 特性，非 kn 缺陷）。
+
+## 2026-12-07 21:05 · media shadow 补三字段后仍不渲染（视频渲染器限制）
+
+`media … shadow=on` 现在写全 `is_enabled/angle/color/type`（与 shape 一致）——缩小视频到 800×450 后导出**仍无边缘阴影**。
+
+**结论**：**视频渲染器不应用 `MediaStyleArchive.shadow`**（此前定论正确）；补字段是必要的（结构正确），但渲染由 Keynote 视频层决定。

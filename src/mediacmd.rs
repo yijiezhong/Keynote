@@ -49,6 +49,12 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
             "shadow" => {
                 let v = match value { "on" | "yes" => "true", "off" | "no" => "false", o => o };
                 style_updates.push(("media_properties.shadow.is_enabled".into(), v.to_string()));
+                // 与 shape 同一坑：只开 is_enabled 时 Keynote 渲染异常，需补 angle/color/type（2026-12-07 实测）
+                if v == "true" {
+                    style_updates.push(("media_properties.shadow.angle".into(), "315".into()));
+                    style_updates.push(("media_properties.shadow.color".into(), "#000000".into()));
+                    style_updates.push(("media_properties.shadow.type".into(), "0".into()));
+                }
             }
             "reflection" => {
                 let v: f32 = value.parse().map_err(|_| "reflection 需要数字（0..1）")?;
