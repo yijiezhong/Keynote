@@ -5537,3 +5537,17 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 
 `cargo test --release` 全量：**无 FAILED**——AppleScript 改用显式 bundle id 的 26 处替换无回归。
 （Keynote.app 仍缺失，渲染类验证继续挂起。）
+
+## 2026-12-08 02:20 · clippy 自动修复（45 → 44）
+
+`cargo clippy --fix --allow-dirty` 修掉 1 处（`chartcmd.rs`），剩余 44 个警告：
+
+| 警告类型 | 数量 |
+|---|---|
+| field assignment outside initializer | 10 |
+| too many arguments | 5+3+2 |
+| `&mut Vec` → `&mut [_]` | 4 |
+| deprecated field | 4+2 |
+| very complex type | 3 |
+
+构建 OK、`--test chart` 22/22 通过。
