@@ -40,8 +40,15 @@ fn get_without_path_outputs_object() {
 fn version_includes_build() {
     let (code, out, _e) = common::run_kn(&["--version"]);
     assert_eq!(code, 0);
-    assert!(out.contains("3.3.1"), "{out}");
-    assert!(out.contains("(2026"), "应含 build 时间戳：{out}");
+    // 动态读 VERSION，避免每次升版本都要改测试（2026-12-06）
+    let ver_file = std::fs::read_to_string("VERSION").expect("应有 VERSION 文件");
+    let mut lines = ver_file.lines();
+    let ver = lines.next().unwrap_or("").trim();
+    let build = lines.next().unwrap_or("").trim();
+    assert!(!ver.is_empty(), "VERSION 第一行应为版本号");
+    assert!(out.contains(ver), "输出应含版本 {ver}：{out}");
+    assert!(out.contains(build), "输出应含 build {build}：{out}");
+    assert!(build.starts_with("2026"), "build 应是时间戳：{build}");
 }
 
 /// 2026-12-05：colors --json 输出合法 JSON。
