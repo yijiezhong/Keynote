@@ -3091,3 +3091,13 @@ kn set-bg 标准验证样本.key out.key 1 "#F5F5F7"
 | `verify` | ✅ entries=85 iwa=56 segments=1076 objects=1082 |
 
 **今日已验证命令增至 41 条**。
+
+## 2026-12-05 11:34 · types / registry / slides 验证通过
+
+| 命令 | 输出 |
+|---|---|
+| `types` | ✅ 对象总数 1082 + 类型分布（ParagraphStyleArchive 258 / StandinCaptionArchive 152 / CellStyleArchive 102...） |
+| `registry` | ✅ 类型注册表（KN.DocumentArchive / KN.ShowArchive / KN.UIStateArchive...） |
+| `slides` | ✅ 共 1 页 + 对象数 + 备注 |
+
+**今日已验证命令增至 44 条**。
