@@ -1343,7 +1343,7 @@ fn set_legend_opacity(buf: &[u8], op: f32) -> Result<Vec<u8>, String> {
 }
 
 /// 图表数据导出 CSV：首行空 + 列名，之后每行「行名 + 数值」。
-pub fn chart_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>) -> Result<usize, String> {
+pub fn chart_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>, json: bool) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
@@ -1365,6 +1365,18 @@ pub fn chart_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>)
     let (r1, c1, r2, c2) = range.unwrap_or((1, 1, rows.max(1), cols.max(1)));
     if r1 == 0 || c1 == 0 || r2 < r1 || c2 < c1 {
         return Err(format!("range 无效：{r1}:{c1}-{r2}:{c2}"));
+    }
+    if json {
+        let cols: Vec<&String> = grid.column_name.iter().skip(c1 as usize - 1).take((c2 - c1 + 1) as usize).collect();
+        let mut series = Vec::new();
+        for (ri, row) in grid.grid_row.iter().enumerate().skip(r1 as usize - 1).take((r2 - r1 + 1) as usize) {
+            let name = grid.row_name.get(ri).map(|s| s.as_str()).unwrap_or("");
+            let vals: Vec<Option<f64>> = row.value.iter().skip(c1 as usize - 1).take((c2 - c1 + 1) as usize)
+                .map(|v| v.numeric_value).collect();
+            series.push(serde_json::json!({"name": name, "values": vals}));
+        }
+        println!("{}", serde_json::json!({"columns": cols, "series": series, "count": series.len()}));
+        return Ok(series.len());
     }
     let mut out = String::new();
     out.push_str(&esc(""));

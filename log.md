@@ -4359,3 +4359,10 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 **2. texts 输出页码**：与 `search`/`export-text` 一致，用 `slides_with_ids` 建立 `Slide-<ident>.iwa → 页码` 映射，输出 `第N页` 列。
 
 **测试**：`--test text` 新增 `texts_outputs_page`（20 例）。`--test search` 13/13、`--test exporttext` 3/3。
+
+## 2026-12-06 02:55 · chart-csv 增加 --json（结构化图表数据）
+
+`kn chart-csv <deck> <chart:ident> --json` → `{"columns":["四月",…],"series":[{"name":"区域 1","values":[17,26,53,96]},…],"count":2}`；
+与 `--range` 兼容；JSON 模式不再打印「已导出 N 行 CSV」提示。
+
+**测试**：`--test chart` 新增 `chart_csv_json`。
