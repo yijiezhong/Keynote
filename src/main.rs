@@ -122,10 +122,9 @@ fn usage() {
   kn table-formulas <deck> <ref>           列出表格里的公式
   kn table-formula <src> <dst> <ref> <行> <列> <sum|avg|max|min|count> <r1> <c1> <r2> <c2>  设置公式（kn 自算结果）
   kn table-deps <deck>                     列出公式依赖记录
-  kn table-cond <src> <dst> <ref> <行> <列> on|off   单元格条件高亮标记
+  kn table-cond <src> <dst> <ref> <行> <列> on|off   单元格条件高亮标记（已废弃：会破坏单元格数据，改用 table-cond-rule）
   kn table-cond-rules <deck>               列出条件高亮规则
   kn table-cond-rule <src> <dst> <阈值> [运算符]  添加条件高亮规则
-  kn table-cond <src> <dst> <ref> <行> <列> on|off 单元格条件高亮标记
   kn table-move <src> <dst> <ref> <源行> <目标行> 移动表格行
   kn table-move-col <src> <dst> <ident> <源列> <目标列> 移动表格列
   kn chart    <src> <dst> <ref> k=v...      图表类型/方向/标题/标签/图例/样式
