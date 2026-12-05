@@ -66,6 +66,7 @@ pub fn kind_of(type_name: &str) -> Option<&'static str> {
     })
 }
 
+#[allow(dead_code)]
 fn short(s: &str, n: usize) -> String {
     let t: String = s.chars().take(n).collect();
     if s.chars().count() > n {

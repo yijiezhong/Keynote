@@ -57,6 +57,7 @@ fn base_char_style(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>) -> Opti
     first
 }
 
+#[allow(dead_code)]
 fn apply_range(tbl: &mut tswp::ObjectAttributeTable, start: usize, end: usize, style_id: u64, text_len: usize) {
     let mut cur: Vec<(u32, u64)> = tbl.entries.iter().map(|e| (e.character_index, e.object.as_ref().map(|r| r.identifier).unwrap_or(0))).collect();
     cur.sort();

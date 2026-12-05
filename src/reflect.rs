@@ -186,6 +186,7 @@ pub fn decode_ident(
     Ok((name, msg))
 }
 
+#[allow(dead_code)]
 fn enum_name(v: &Value) -> Option<String> {
     match v {
         Value::EnumNumber(n) => Some(n.to_string()),

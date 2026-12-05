@@ -49,6 +49,7 @@ pub fn diff(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<usi
     diff_impl(a, b, type_filter, page_filter, false)
 }
 
+#[allow(dead_code)]
 pub fn diff_json_out(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<usize>) -> Result<(), String> {
     diff_impl(a, b, type_filter, page_filter, true)
 }
@@ -127,6 +128,7 @@ fn diff_impl(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<us
     Ok(())
 }
 
+#[allow(dead_code)]
 fn short(v: &Value) -> String {
     let s = serde_json::to_string(v).unwrap_or_default();
     if s.chars().count() > 80 {
@@ -138,6 +140,7 @@ fn short(v: &Value) -> String {
 
 
 /// 递归比较两个 JSON 值，打印变化路径（最多 3 层，避免刷屏）。
+#[allow(dead_code)]
 fn diff_json(path: &str, a: &Value, b: &Value, depth: usize) {
     if a == b || depth > 3 { return }
     match (a, b) {

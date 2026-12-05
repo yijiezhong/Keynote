@@ -247,6 +247,7 @@ pub fn make_char_style(
 }
 
 /// 写 ObjectAttributeTable 的范围（start..end 用 style_id，其余保留）。
+#[allow(dead_code)]
 pub fn apply_range(tbl: &mut tswp::ObjectAttributeTable, start: usize, end: usize, style_id: u64, text_len: usize) {
     use std::collections::BTreeMap;
     let mut cur: Vec<(u32, u64)> = tbl

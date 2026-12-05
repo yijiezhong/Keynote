@@ -23,6 +23,7 @@ fn locate_like_map(docs: &[write::Doc], id: u64) -> Option<(usize, usize, usize)
     hit
 }
 
+#[allow(dead_code)]
 fn parse_hex_color(s: &str) -> Result<(f32, f32, f32), String> {
     let t = s.trim().trim_start_matches('#');
     if t.len() != 6 { return Err("颜色应为 #RRGGBB".into()) }
@@ -908,6 +909,7 @@ pub fn set_data(src: &str, dst: &str, ref_str: &str, spec: &str) -> Result<usize
 }
 
 /// 从一段字节里取 series 样式项（field 2，内含名称与 20 字节颜色）。
+#[allow(dead_code)]
 fn series_items(v: &[u8]) -> Option<Vec<usize>> {
     let items = iwa::pb_parse_nodes(v).ok()?;
     let mut out = Vec::new();
@@ -929,6 +931,7 @@ fn series_items(v: &[u8]) -> Option<Vec<usize>> {
 }
 
 /// 在节点列表里找 series 列表：返回 (容器路径, 容器字节, 项索引)。
+#[allow(dead_code)]
 fn find_series(nodes: &[iwa::Node], prefix: &[usize]) -> Option<(Vec<usize>, Vec<u8>, Vec<usize>)> {
     for (i, n) in nodes.iter().enumerate() {
         let iwa::NodeValue::Bytes(v) = &n.value else { continue };

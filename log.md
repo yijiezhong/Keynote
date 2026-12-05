@@ -4342,3 +4342,12 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 `kn export-text <deck> --page 1` → 只输出第 1 页；越界页输出「共导出 0 段文字」。
 
 **测试**：`--test exporttext` 3/3（新增 `export_text_page_filter`）。
+
+## 2026-12-06 02:25 · 编译警告清零（未使用函数加 allow）
+
+给 10 个未使用函数加 `#[allow(dead_code)]`（保留备用，不删）：
+`parse_hex_color` / `series_items` / `find_series`（chartcmd）、`diff_json_out` / `short` / `diff_json`（dumpcmd）、
+`short`（object）、`enum_name`（reflect）、`read_pt`（shapecmd）、`apply_range`（textcmd + textstyle）。
+
+**结果**：`cargo build --release` **0 个 never-used 警告**；结构测试 50 例全过；冒烟正常。
+（Keynote 环境故障持续，本轮为纯代码质量工作。）

@@ -650,6 +650,7 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>) -> Result<usiz
         let mut pos = None;
         let mut size = None;
         // geometry 路径：shape.f1(DrawableArchive).f1(geometry).f1(pos)/f2(size)
+#[allow(dead_code)]
         fn read_pt(buf: &[u8]) -> (f32, f32) {
             let mut x = 0.0; let mut y = 0.0;
             if let Ok(ns) = crate::iwa::pb_parse_nodes(buf) {
