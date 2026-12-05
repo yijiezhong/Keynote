@@ -34,6 +34,17 @@
 - 图表内嵌标题 `0x464`：Keynote 运行时默认值，文件无存储
 - TSCalculationEngine：空壳框架（仅 2 个导出符号）；TSUtility：dyld cache 解析内存不足（暂缓）
 
+### 追加（2026-12-05 晚，第二轮）
+
+- **`search <deck> <关键字> [--json] [--page N] [--regex] [--kind 正文|备注|批注] [--count]`**：
+  跨对象文字搜索（遍历 `StorageArchive` + `TSD.CommentStorageArchive`），输出 ident + 类型 + 文件 + 片段
+- **`search-dir <目录> <关键字>`**：遍历目录下所有 `.key` 批量搜索
+- **`table-csv <deck> <ref>`**：表格导出 CSV（文本格/数字格/空单元格都正确）
+- **`chart-csv <deck> <chart:ident>`**：图表数据导出 CSV（列名 + 行名 + 数值）
+- **`table-import <src> <dst> <ident> <csv>`**：CSV 导入表格（只改数字格；文本格跳过并提示）
+- **`outline [--md] [--notes]`**：Markdown 大纲导出（含备注 `> 备注：…`）
+- **`shape fill-gradient` 禁用**：写入会让 Keynote 报 -609（GradientArchive 缺必需字段），需对照样本再实现
+
 ### 已知限制
 
 无——全部修复或确认不可行（2026-12-05）。
