@@ -2754,3 +2754,23 @@ f11.f2 = {
 - 描边和文字颜色的**渲染机制不同**：
   - 文字：需要 `f7` + `f46` **双写**（Keynote 读 f46）
   - 描边：只需一个颜色块 + `f6.f1=1`（虚线结构有效）
+
+## 2026-12-05 15:11 · 媒体透明度的位置：不在 MediaStyleArchive（样本里没有该类型）
+
+**查 `对照-媒体.key`（57M）**：
+- `MovieArchive`（2652996）的引用字段 f10/f11 都指向 `TSD.StandinCaptionArchive`（空）——不是样式
+- **`kn types` 里没有 `MediaStyleArchive`**（0 个）
+- 有 32 个 `TSWP.ShapeStyleArchive`
+
+**结论**：
+- 媒体**没有独立的 `MediaStyleArchive`**——透明度可能存在 `TSWP.ShapeStyleArchive`（媒体继承 shape 样式）
+  或 `MovieArchive` 的某个 extension 字段
+- `kn media-props` 不读透明度，**暂时无法补**（位置未确定）
+
+**下一步（如果继续）**：
+- 在 `TSWP.ShapeStyleArchive` 里找 `opacity`（`ShapeStylePropertiesArchive` 有 `opacity` 吗？之前看是 `shrink_to_fit` 等）
+- 或用 `kn raw` 搜样本里的 `f32 0.5`（50% 透明度）在哪个对象
+
+**本轮（goal round 31）状态**：
+- 排除了 `MediaStyleArchive`（不存在）
+- 透明度位置仍未知，**不瞎猜**（避免又一次写坏）
