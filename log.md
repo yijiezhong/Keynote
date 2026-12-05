@@ -3141,3 +3141,16 @@ kn set-table-fill 表格样本1.key out.key 7031029 --body "#FFF2CC" --header "#
 | `del-col … 7031029 2` | ✅ 删除第 2 列，4 → 3 列，check OK |
 
 **今日已验证命令增至 53 条**。
+
+## 2026-12-05 11:30 · chart-style / chart-data 验证通过
+
+| 命令 | 结果 |
+|---|---|
+| `chart-style … chart:2655295 0 --fill "#E63946"` | ✅ 系列 1 样式已修改，check OK |
+| `chart-data … chart:2655295 "0:0=99"` | ✅ 1 个数据点已更新，check OK |
+
+**参数格式**：
+- `chart-style`：**双横线**（`--fill` / `--stroke` / `--opacity`），**系列序号 0 基**
+- `chart-data`：**字符串映射**（`"0:0=12,0:1=34"`，行:列=值）
+
+**今日已验证命令增至 55 条**。
