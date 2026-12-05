@@ -4801,3 +4801,13 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 - `shape … stroke=#0000FF stroke-width=10` → 蓝描边 **91,000 像素**（渲染生效）
 - `shape … reflection=0.5` → 写入 `opacity=0.5`，**fill 未坏**（仍红）
 - 对比：**shadow=on 会改坏 fill**（已禁用），**reflection 安全**
+
+## 2026-12-06 12:15 · shadow 结构深挖（未定位，保持禁用）
+
+**发现**：
+- `TSWP.ShapeInfoArchive`（5 字段）：super（`TSD.ShapeArchive`）/ deprecated_storage / text_flow / owned_storage / is_text_box
+- shape 的 override（`shape_properties`）在 **super 下**，不是 TSWP 顶层；`kn set slide:1/shape/0 shape_properties...` 报「字段不存在」
+- style（`TSWP.ShapeStyleArchive#2651163`）的 fill 是**黑**（f3=0），而 shape 的 override fill 是**红**（0.9019）——**渲染以 override 为准**
+- `shadow=on` 写的是 **style 层** shadow（`is_enabled=true`，无 color/offset/radius）——Keynote 渲染成**整块黑**
+
+**结论**：shadow 的正确写法需要同时处理 override/style 两层，**根因仍未完全定位**，保持禁用（明确报错）。
