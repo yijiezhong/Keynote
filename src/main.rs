@@ -336,7 +336,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("doc") => {
-            if args.len() < 4 { eprintln!("用法: kn doc <src> <dst> key=value...（width/height/slide-numbers/loop/autoplay-delay/mode/language）"); std::process::exit(2); }
+            if args.len() < 4 { eprintln!("用法: kn doc <src> <dst> key=value...（width/height/slide-numbers/loop/autoplay/autoplay-delay/mode/language/hyperlinks/idle-timer/idle-delay）"); std::process::exit(2); }
             let scale = args.iter().any(|a| a == "--scale");
             let pairs: Vec<String> = args[3..].iter().filter(|a| !a.starts_with("--")).cloned().collect();
             doccmd::apply(&args[1], &args[2], &pairs, scale).map_err(|e| e.to_string())?;

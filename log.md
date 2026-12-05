@@ -5703,3 +5703,9 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 但用法只列了 `duration` / `automatic`——已补全（help 与用法字符串两处）。
 
 注：这些参数写在 **build** 对象上，不属于 `transition`（此前误以为在 transition 里）。
+
+## 2026-12-08 05:30 · doc 用法补全 4 个漏项
+
+`doc` 实现支持 11 个参数，用法漏了 `autoplay`（自动播放）/ `hyperlinks`（超链接可点）/ `idle-timer`（空闲计时）/ `idle-delay`——已补。
+
+**验证**：`idle-timer=on` 写入成功（`doc-props` 正常返回）。
