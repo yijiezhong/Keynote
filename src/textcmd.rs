@@ -5,6 +5,20 @@ use prost_reflect::ReflectMessage;
 use crate::{iwa, object, reflect, schema, tsp, tss, tswp, write};
 
 /// 解析任意文本对象到 TSWP.StorageArchive 的 ident。
+/// 按 ident 定位对象：取「最后一个 ident 匹配的 seg 的第一个对象」，
+/// 与 `write::ident_map`（ref 解析用的）语义一致（find_object 取第一个，可能不同）。
+fn locate_like_map(docs: &[write::Doc], id: u64) -> Option<(usize, usize, usize)> {
+    let mut hit = None;
+    for (di, d) in docs.iter().enumerate() {
+        for (si, seg) in d.segs.iter().enumerate() {
+            if crate::iwa::ident_of(seg) == Some(id) && !seg.objs.is_empty() {
+                hit = Some((di, si, 0));
+            }
+        }
+    }
+    hit
+}
+
 pub fn storage_of(
     map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
     ident: u64,
@@ -507,7 +521,34 @@ pub fn style_text(
                 }
                 let para_type_id = schema::type_id("TSWP.ParagraphStyleArchive").unwrap_or(0);
                 if para_type_id != 0 {
-                    let para_blob = new_para.encode_to_vec();
+                    let mut para_blob = new_para.encode_to_vec();
+                    // 颜色：节点级写 f11.f7（font_color）+ f11.f46（同色副本）——reflect 无法直接写 Color message
+                    if let Some((r0, g0, b0)) = opts.color {
+                        if let Ok(mut pnodes) = crate::iwa::pb_parse_nodes(&para_blob) {
+                            for n in pnodes.iter_mut() {
+                                if n.field != 11 { continue }
+                                let crate::iwa::NodeValue::Bytes(v) = &n.value else { continue };
+                                let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
+                                let color_block = vec![
+                                    crate::iwa::Node { field: 1, value: crate::iwa::NodeValue::Varint(1) },
+                                    crate::iwa::Node { field: 3, value: crate::iwa::NodeValue::F32(r0.to_le_bytes()) },
+                                    crate::iwa::Node { field: 4, value: crate::iwa::NodeValue::F32(g0.to_le_bytes()) },
+                                    crate::iwa::Node { field: 5, value: crate::iwa::NodeValue::F32(b0.to_le_bytes()) },
+                                    crate::iwa::Node { field: 6, value: crate::iwa::NodeValue::F32(1.0f32.to_le_bytes()) },
+                                    crate::iwa::Node { field: 12, value: crate::iwa::NodeValue::Varint(1) },
+                                    crate::iwa::Node { field: 13, value: crate::iwa::NodeValue::F32(1.0f32.to_le_bytes()) },
+                                ];
+                                sub.retain(|x| x.field != 7);
+                                sub.push(crate::iwa::Node { field: 7, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) });
+                                sub.retain(|x| x.field != 46);
+                                let f46 = vec![crate::iwa::Node { field: 1, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) }];
+                                sub.push(crate::iwa::Node { field: 46, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&f46)) });
+                                n.value = crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+                                break;
+                            }
+                            para_blob = crate::iwa::pb_serialize_nodes(&pnodes);
+                        }
+                    }
                     let tpl2 = write::find_object(&docs, para_ref, "").map(|(d2, s2, _)| (d2, s2));
                     let tpl_obj = tpl2.and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
                     append_object(&mut docs, di, para_type_id, para_blob, new_para_id, tpl_obj.as_ref());
@@ -517,10 +558,108 @@ pub fn style_text(
                             first.object = Some(tsp::Reference { identifier: new_para_id, ..Default::default() });
                         }
                     }
+                    // 文本框：shape 的 shape_properties.paragraph_style 也指向新样式（渲染入口，2026-12-05 定位）
+                    if let Some((shdi, shsi, shoi)) = locate_like_map(&docs, ident) {
+                        if schema::type_name(docs[shdi].segs[shsi].meta[shoi].0) == Some("TSWP.ShapeInfoArchive") {
+                            if let Ok(sinfo) = <tswp::ShapeInfoArchive as Message>::decode(docs[shdi].segs[shsi].objs[shoi].as_slice()) {
+                                if let Some(style_ref) = &sinfo.super_.style {
+                                    let sid2 = style_ref.identifier;
+                                    if let Some((stdi, stsi, stoi)) = locate_like_map(&docs, sid2) {
+                                        if let Ok(mut sstyle) = <tswp::ShapeStyleArchive as Message>::decode(docs[stdi].segs[stsi].objs[stoi].as_slice()) {
+                                            if let Some(sp) = sstyle.shape_properties.as_mut() {
+                                                if sp.paragraph_style.as_ref().map(|r| r.identifier) == Some(para_ref) {
+                                                    sp.paragraph_style = Some(tsp::Reference { identifier: new_para_id, ..Default::default() });
+                                                    docs[stdi].segs[stsi].objs[stoi] = sstyle.encode_to_vec();
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     } else {
+        // ① 文本框路径（2026-12-05 定位）：insert-text 的 shape，渲染走
+        //    ShapeStylePropertiesArchive.paragraph_style（f11.f10），不是 storage.table_para_style。
+        //    做法：新建段落样式（parent=原样式，只放改动属性）+ 改 shape 的引用。
+        let mut handled_shape = false;
+        if let Some((shdi, shsi, shoi)) = locate_like_map(&docs, ident) {
+            let is_shape = schema::type_name(docs[shdi].segs[shsi].meta[shoi].0) == Some("TSWP.ShapeInfoArchive");
+            if is_shape {
+                if let Ok(sinfo) = <tswp::ShapeInfoArchive as Message>::decode(docs[shdi].segs[shsi].objs[shoi].as_slice()) {
+                    if let Some(style_ref) = &sinfo.super_.style {
+                        let style_id = style_ref.identifier;
+                        if let Some((stdi, stsi, stoi)) = write::find_object(&docs, style_id, "") {
+                            if let Ok(mut sstyle) = <tswp::ShapeStyleArchive as Message>::decode(docs[stdi].segs[stsi].objs[stoi].as_slice()) {
+                                let old_para = sstyle.shape_properties.as_ref()
+                                    .and_then(|p| p.paragraph_style.as_ref()).map(|r| r.identifier);
+                                if let Some(old_para) = old_para {
+                                    let pid = max_ident(&docs) + 2;
+                                    let old_stylesheet = map.get(&old_para)
+                                        .and_then(|(_t, b)| <tswp::ParagraphStyleArchive as Message>::decode(b.as_slice()).ok())
+                                        .and_then(|p| p.super_.stylesheet.as_ref().map(|r| r.identifier));
+                                    let mut sup = tss::StyleArchive::default();
+                                    sup.parent = Some(tsp::Reference { identifier: old_para, ..Default::default() });
+                                    sup.is_variation = Some(true);
+                                    sup.stylesheet = old_stylesheet.map(|id| tsp::Reference { identifier: id, ..Default::default() });
+                                    let mut pstyle = tswp::ParagraphStyleArchive { super_: sup, override_count: Some(1), ..Default::default() };
+                                    let mut cp_min = tswp::CharacterStylePropertiesArchive::default();
+                                    if let Some((r, g, b)) = opts.color { cp_min.font_color = Some(color_of((r, g, b))); }
+                                    if let Some(v) = opts.size { cp_min.font_size = Some(v); }
+                                    if let Some(v) = opts.bold { cp_min.bold = Some(v); }
+                                    if let Some(v) = opts.italic { cp_min.italic = Some(v); }
+                                    pstyle.char_properties = Some(cp_min);
+                                    let mut ps_blob = pstyle.encode_to_vec();
+                                    if let Some((r0, g0, b0)) = opts.color {
+                                        if let Ok(mut nodes) = crate::iwa::pb_parse_nodes(&ps_blob) {
+                                            for n in nodes.iter_mut() {
+                                                if n.field != 11 { continue }
+                                                let crate::iwa::NodeValue::Bytes(v) = &n.value else { continue };
+                                                let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
+                                                if sub.iter().any(|x| x.field == 46) { break }
+                                                let color_block = vec![
+                                                    crate::iwa::Node { field: 1, value: crate::iwa::NodeValue::Varint(1) },
+                                                    crate::iwa::Node { field: 3, value: crate::iwa::NodeValue::F32(r0.to_le_bytes()) },
+                                                    crate::iwa::Node { field: 4, value: crate::iwa::NodeValue::F32(g0.to_le_bytes()) },
+                                                    crate::iwa::Node { field: 5, value: crate::iwa::NodeValue::F32(b0.to_le_bytes()) },
+                                                    crate::iwa::Node { field: 6, value: crate::iwa::NodeValue::F32(1.0f32.to_le_bytes()) },
+                                                    crate::iwa::Node { field: 12, value: crate::iwa::NodeValue::Varint(1) },
+                                                    crate::iwa::Node { field: 13, value: crate::iwa::NodeValue::F32(1.0f32.to_le_bytes()) },
+                                                ];
+                                                let f46 = vec![crate::iwa::Node { field: 1, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) }];
+                                                sub.push(crate::iwa::Node { field: 46, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&f46)) });
+                                                n.value = crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+                                                break;
+                                            }
+                                            ps_blob = crate::iwa::pb_serialize_nodes(&nodes);
+                                        }
+                                    }
+                                    if let Some(tid) = schema::type_id("TSWP.ParagraphStyleArchive") {
+                                        append_object(&mut docs, shdi, tid, ps_blob, pid, None);
+                                        if let Some(sp) = sstyle.shape_properties.as_mut() {
+                                            sp.paragraph_style = Some(tsp::Reference { identifier: pid, ..Default::default() });
+                                        }
+                                        docs[stdi].segs[stsi].objs[stoi] = sstyle.encode_to_vec();
+                                        let tbl2 = st.table_para_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+                                        tbl2.entries.push(tswp::object_attribute_table::ObjectAttribute {
+                                            character_index: 0,
+                                            object: Some(tsp::Reference { identifier: pid, ..Default::default() }),
+                                        });
+                                        para_for_shape = Some(pid);
+                                        handled_shape = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // ② 原逻辑（非文本框 / 文本框路径未命中）：补建 storage 段落样式
+        if !handled_shape {
         // 没有段落样式：补建「最小改动」段落样式（-609 修复 + 渲染修复）。
         // 2026-12-05 从 textstyle::apply（body 生效路径）移植：
         //   ① 不设名字、is_variation=true
@@ -570,6 +709,7 @@ pub fn style_text(
                 object: Some(tsp::Reference { identifier: pid, ..Default::default() }),
             });
             para_for_shape = Some(pid);
+        }
         }
     }
     docs[di].segs[si].objs[oi] = st.encode_to_vec();
