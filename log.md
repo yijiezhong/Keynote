@@ -5048,3 +5048,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 19:55 · chart type=stacked-column 渲染验证（A 档）
 
 `chart … type=stacked-column` → 导出**堆叠柱状图**（蓝+绿堆叠，Y 轴自动到 160）——渲染生效。
+
+## 2026-12-06 20:05 · chart type=area 渲染验证（A 档）
+
+`chart … type=area` → 导出**面积图**（蓝+绿面积）——渲染生效。
