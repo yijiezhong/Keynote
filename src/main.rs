@@ -1611,6 +1611,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(2);
             }
             let page: usize = args[3].parse().map_err(|_| "页码不是整数")?;
+            if args[4].starts_with("--") {
+                eprintln!("用法: kn set-transition <src> <dst> <页> <effect> [duration]（effect 是位置参数，不是 --effect）");
+                std::process::exit(2);
+            }
             let dur = args.get(5).and_then(|s| s.parse::<f64>().ok());
             inspect2::set_transition(&args[1], &args[2], page, &args[4], dur).map_err(|e| e.to_string())?;
             Ok(())

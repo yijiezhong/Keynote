@@ -4555,3 +4555,14 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 `custom_twist` / `custom_mosaic_size` / `custom_mosaic_type` / 定制参数等。
 
 **Keynote 环境**：仍无窗口（1.3%）。
+
+## 2026-12-06 06:55 · 修复 set-transition 静默写坏（--effect 被当值）
+
+**bug**：`kn set-transition src dst 1 --effect apple:dissolve` 把 `--effect` 当成 effect 值写入
+（输出「effect=--effect」），静默写坏转场。
+
+**修复**：effect 以 `--` 开头时报用法错误（提示「effect 是位置参数，不是 --effect」）。
+
+**验证**：错误用法被拒；正确用法 `set-transition … 1 apple:dissolve 1.5` → `effect=apple:dissolve duration=1.5`。
+
+**测试**：`--test transitions` 1/1。
