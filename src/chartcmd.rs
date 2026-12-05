@@ -100,6 +100,8 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     let mut chart_title: Option<bool> = None;
     let mut chart_title_text: Option<String> = None;
     let mut label_changed = false;
+    let mut warned_direction = false;
+    let mut warned_style = false;
     let mut chart_labels: Option<bool> = None;
     let mut style_font: Option<(usize, Option<f32>, Option<String>)> = None;
     let mut style_color: Option<(usize, String)> = None;
@@ -120,6 +122,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                     "column" | "col" | "by-column" => 2,
                     other => return Err(format!("未知系列方向：{other}")),
                 });
+                if !warned_direction {
+                    eprintln!("⚠️  series-direction 只写入属性，Keynote 不重绘（2026-12-04 实测 md5 不变）");
+                    warned_direction = true;
+                }
             }
             "title" => {
                 chart_title = Some(matches!(value, "on" | "yes" | "true" | "1"));
@@ -157,6 +163,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 let sz: f32 = value.parse().map_err(|_| "style-size 需要数字")?;
                 let cur = style_font.clone();
                 style_font = Some((cur.as_ref().map(|c| c.0).unwrap_or(0), Some(sz), cur.as_ref().and_then(|c| c.2.clone())));
+                if !warned_style {
+                    eprintln!("⚠️  style-size/style-color 只改样式池，Keynote 不重绘（2026-12-04 实测 md5 不变）");
+                    warned_style = true;
+                }
             }
             "style-name" => {
                 let cur = style_font.clone();
@@ -166,6 +176,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 let cur = style_font.clone();
                 let idx = cur.as_ref().map(|c| c.0).unwrap_or(0);
                 style_color = Some((idx, value.to_string()));
+                if !warned_style {
+                    eprintln!("⚠️  style-size/style-color 只改样式池，Keynote 不重绘（2026-12-04 实测 md5 不变）");
+                    warned_style = true;
+                }
             }
             "legend-x" => {
                 let n: f32 = value.parse().map_err(|_| "legend-x 需要数字")?;

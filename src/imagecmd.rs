@@ -84,6 +84,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
     let prefix = props_prefix(&style_type)?;
 
     let mut style_changed = false;
+    let mut adjust_warned = false;
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
         let key = key.trim();
@@ -93,6 +94,11 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
         }
         if let Some(p) = adjust_key(key) {
             reflect::set_path(&mut img_msg, &format!("imageAdjustments.{p}"), value)?;
+            if !adjust_warned {
+                eprintln!("⚠️  imageAdjustments（exposure/contrast/saturation 等）只写入属性，Keynote 不渲染；");
+                eprintln!("    要真正改画面：先用图像工具调好，再 kn set-image 替换（已知限制见 verification-status）");
+                adjust_warned = true;
+            }
             continue;
         }
         if let Some(sub) = style_key(key) {

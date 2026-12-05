@@ -23,3 +23,4 @@ tools/rea/thin/*
 # 大对照样本（>10MB，本地保留不入库；需要时用户手工放回）
 tests/samples/对照-动画.key
 tests/samples/对照-媒体.key
+tests/samples/对照-媒体-播放.key

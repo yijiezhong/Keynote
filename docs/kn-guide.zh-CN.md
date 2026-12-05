@@ -432,6 +432,11 @@ echo "完成：$OUT"
 ./bin/kn charts    文件.key
 ./bin/kn set-chart 输入.key 输出.key 7031018 0 0 100
 
+# 图表完整参数（key=value 格式）
+./bin/kn chart 输入.key 输出.key chart:7031018 \
+  type=bar title=on title-text="销售数据" labels=on legend=on \
+  legend-font=5 legend-size=72 legend-color="#E63946" legend-opacity=0.5
+
 # 图片：列出、查看、替换、插入
 ./bin/kn images 文件.key
 ./bin/kn image-info 文件.key 7034153
@@ -456,6 +461,11 @@ echo "完成：$OUT"
 - `set-image` 替换已有图片的 `Data/` 素材，并同步 natural/original 尺寸。
 - `image-info` 显示单张图片的 data 字节数与编码尺寸，换图前先用它确认目标。
 - `add-build` 的对象路径从 0 开始，需要文件里已有可复制的构建模板。
+- **`title-text`（2026-12-05 新增，已渲染验证）**：写目标页的**标题占位符**并把占位符补进
+  `SlideArchive` 的 `f7`/`f42` 渲染列表；目标页必须已有标题占位符（模板标题），否则报错。
+- **以下参数只写入不重绘**（命令会打印 ⚠️ 警告）：
+  `series-direction` / `style-size` / `style-color`（图表），`exposure` / `contrast` / `saturation` 等（图片）。
+  图片要真正改画面：先用图像工具调好，再 `kn set-image` 替换。
 
 ---
 
@@ -786,7 +796,7 @@ kn text-style 文件.key 输出.key "object:1221432" --size 140
 |---|---|---|
 | 文本框 / 占位符 / 形状文字 | `text-style` | 字号、字体、颜色、粗体、斜体、下划线、删除线、基线、字距、大小写、描边、描边色 |
 | 表格单元格（正文 / 表头行 / 表头列 / 表尾） | `table-style` | 字号、颜色、粗体、字体 |
-| 图表图例 | `chart … legend-font/legend-size/legend-opacity` | 字体、字号、整体透明度（`legend-color` 暂不可用） |
+| 图表图例 | `chart … legend-font/legend-size/legend-color/legend-opacity` | 字体、字号、颜色（2026-12-05 修复：需同时 `legend=on`）、整体透明度 |
 | 图表其他文字 | `chart … style-font=<索引> style-size/style-name/style-color` | 字体、字号、颜色（索引先用 `chart-styles` 查）。**实测：改 `ChartArchive.paragraph_styles` 不生效，改预设（`chart.preset`）才对；但预设里的索引与元素对应关系未建表** |
 
 图例定位规则：图表样式池里「font_name 不属于 Helvetica 系」的那个段落样式。
@@ -797,7 +807,7 @@ kn text-style 文件.key 输出.key "object:1221432" --size 140
 
 ## 命令索引（全量）
 
-共 133 条命令，按帮助输出顺序排列。
+共 152 条命令，按帮助输出顺序排列。
 
 | 命令 | 用法与说明 |
 |---|---|
