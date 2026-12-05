@@ -1938,3 +1938,43 @@ int placeholderTypeFromTextType:(int)textType {
   （价值一般：kn 已有 `kn text` / `kn set-text` 能按 title/body 定位）
 
 **相关**：`textTypeFor:placeholderType:`（反向映射）、`textBodyForPlaceholderType:slideLayout:`
+
+## 2026-12-05 09:56 · 图表轴的非样式属性（19 个，chart-axis 的依据）
+
+**反编译 `saveChartAxisNonStylePropertyChangeSetToArchive:`（005d5400，TSCharts）**：
+
+**Category 轴（5 个）**：
+| 属性 | 含义 |
+|---|---|
+| `_definedCategoryPlotToEdges` | 类别贴边 |
+| `_definedCategoryShowLabels` | 显示标签 |
+| `_definedCategoryShowSeriesLabels` | 显示序列标签 |
+| `_definedCategoryShowTitle` | 显示轴标题 |
+| `_definedCategoryTitle` | 轴标题文字 |
+
+**Value 轴（5 个）**：
+| 属性 | 含义 |
+|---|---|
+| `_definedValueNumberOfDecades` | 数量级段数（对数轴） |
+| `_definedValueNumberOfMajorGridlines` | 主网格线数 |
+| `_definedValueNumberOfMinorGridlines` | 次网格线数 |
+| `_definedValueScale` | 轴刻度类型 |
+| `_definedValueShowLabels` | 显示标签 |
+
+**默认值（9 个）**：`_definedDefault`、`_definedDefaultDateFormat`、`_definedDefaultDurationFormat`、
+`_definedDefaultLabelExplosion`、`_definedDefaultNumberFormat`、`_definedDefaultNumberFormatType`、
+`_definedDefaultShowLabels`、`_definedDefaultUserMax`、`_definedDefaultUserMin`
+
+**多数据（1 个）**：`_definedMultiDataShowSeriesLabels`
+
+**对 kn 的意义**：
+- `kn chart-axis` 的 `showLabels` / `showTitle` / `title` / `min` / `max` / `gridlines` 等参数
+  **都应落在这 19 个属性里**（GSSP 编码后写入 `ChartAxisNonStyleArchive`）
+- **`_definedDefaultUserMin` / `_definedDefaultUserMax`** 对应「轴的固定最小/最大值」
+- **`_definedValueScale`** 对应「线性/对数」
+
+**同类函数**（可继续挖）：
+| 符号 | 用途 |
+|---|---|
+| `saveChartAxisStylePropertyChangeSetToArchive:`（005d6bf0） | 轴的**样式**属性（颜色/字体等） |
+| `saveChartSeriesNonStylePropertyChangeSetToArchive:`（005dcf8c） | 序列的非样式属性 |
