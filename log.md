@@ -5306,3 +5306,8 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 `TSP.SparseReferenceArray`（2 字段）：`count`（总数）+ `entries`（[]Entry：index + reference）。
 
 图表样本：`series_private_styles`（f18）count=0；`series_non_styles`（f19）count=2（两个系列的稀疏引用）。
+
+## 2026-12-07 22:30 · ChartSeriesNonStyleArchive（1 字段，扩展在 f10000）
+
+`TSCH.ChartSeriesNonStyleArchive` 只有 `super`（TSS.StyleArchive）——系列级属性（如 labels 开关 `f10000.f39`）
+在 **protobuf 扩展 f10000 的节点树**里，不在 schema 字段中（与 chart_non_style / legend_non_style 同类）。
