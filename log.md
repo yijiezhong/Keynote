@@ -3728,3 +3728,27 @@ text-style --color → para --align → columns 2 → tabs → dropcap on 3
 改 shape 的 ShapeStyleArchive），需进一步逆向。
 
 **测试**：`--test text` 19/19、`--test inserttext` 通过。
+
+## 2026-12-05 13:45 · 文本框样式渲染路径定位（-609 之外的关键发现）
+
+**结论**：`insert-text` 创建的文本框，其渲染样式**不在 storage 的 `table_para_style`**，
+而在 **shape 的 `ShapeStylePropertiesArchive.paragraph_style`（f11.f10）**：
+
+```
+slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
+  f2 → 1220814 (TSWP.ShapeStyleArchive)
+         f11 = shape_properties (TSWP.ShapeStylePropertiesArchive)
+           f10 = {f1: 1220775}        ← paragraph_style 引用
+1220775 = TSWP.ParagraphStyleArchive "text-5-paragraphstyle-Body"
+           f11 = char_properties（f3=30 字号、f5=HelveticaNeue、f7=颜色块）
+```
+
+**这解释了为什么改 storage.table_para_style 不渲染**：文本框走 shape 的样式引用，不是 storage。
+
+**修复方向（下一轮）**：
+1. 新建段落样式（复制 1220775 + 改 char_properties 的颜色/字号）
+2. 改 shape 的 `shape_properties.paragraph_style` 指向新样式
+3. 样式表映射（f5 = 原 → 新）
+4. 导出验证渲染
+
+**注意**：1220775 是共享样式（`text-5-paragraphstyle-Body`），不能直接改（会影响其他对象），必须新建 + 改引用。
