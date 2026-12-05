@@ -4664,3 +4664,12 @@ Keynote 仍无窗口，环境故障持续；`export-png` 报「打开后没有�
 
 1. **export-pdf/export-png**：⚠️ → ✅（Keynote 重启后导出正常，此前 -1712 是 CUPS 打印任务阻塞的环境故障）。
 2. **table-cells 文本格**：⚠️ → ✅（`日期格式样本` 读出 项目/金额/占比、甲/1234/25、乙/5645——此前「同列相同内容」的告警已过时）。
+
+## 2026-12-06 08:45 · 环境恢复后重验两项 A 档（一致）
+
+1. **`image … shadow`**：`shadow=on shadow-color=#E63946 shadow-offset=20` → 红阴影 **13,471 像素**（与此前一致）。
+2. **`chart … title-text`**：`chart 标准验证样本.key out.key chart:1223203 title-text="季度营收测试"` → 导出标题**渲染成功**、check OK。
+
+**结论**：环境恢复后，此前的 A 档结论稳定（Keynote 重启未影响 kn 的写入机制）。
+
+**注意**：标准样本的图表 ident 是 **1223203**（`charts` 命令可查）。
