@@ -5006,3 +5006,10 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 `legend-font=3`（索引）正常。我的改动（747 行的明确报错）作为兜底，不改变行为。
 
 **后续**：可考虑把模糊匹配改为「精确匹配 font_name 字段」——但涉及另一条 style 写入路径，优先级低。
+
+## 2026-12-06 18:50 · 发现 chart type 实际支持 27 种（文档说 13 种）
+
+`TSCH.ChartType` 枚举有 **27 种**；kn 的 `chart_type_value` 映射全部覆盖（短名：`column3d`/`multi-column`/`bubble`/`donut`/`radar` 等）。
+实测 `type=column3d`、`type=multi-column`、`type=donut`、`type=radar` 均写入成功。
+
+**更正**：verification-status 原先「支持 13 种」过时。

@@ -37,7 +37,7 @@
 | **`shape … stroke` / `stroke-width`** | ✅ **2026-12-05 修复**：字段是 `ShapeStyleArchive.f1.f11.f2`（f1=颜色块 f3/f4/f5/f6、f2=宽度、f5=线型、f6=虚线），**`f6.f1` 必须是 1**（否则不渲染）。像素验证：红描边 20pt 渲染成功（红 13580 像素） |
 | `insert-text`（2026-12-04 新增） | ✅ 目检：插入的文本框在指定位置正常渲染（`refs` 出现新 shape、导出图可见文字）；**但后续用 `text-style` 改它会让 Keynote 打不开（-609），见已知限制** |
 | `shadow` / `reflection`（`shape`） | ✅ 2026-12-04：`opacity=0.5` 红变灰蓝半透明；`reflection=0.3`、`shadow=on` 读回一致 |
-| `chart … type` | ✅ 2026-12-04 复核：`type=line` 把柱状图变成折线图（md5 `f1adae74`→`6428f7b3`）；支持 column/bar/line/area/pie/stacked-*/scatter/mixed/two-axis/3d 等 13 种 |
+| `chart … type` | ✅ **2026-12-06 更正**：`TSCH.ChartType` 枚举共 **27 种**，kn 全部支持（短名：`column`/`bar`/`line`/`area`/`pie`/`stacked-*`/`scatter`/`mixed`/`two-axis`/`*3d`/`multi-column`/`multi-bar`/`bubble`/`multi-scatter`/`multi-bubble`/`donut`/`radar`）；实测 `type=column3d`/`multi-column`/`donut`/`radar` 均写入成功（此前记录「13 种」过时） |
 | `chart … label-color` | ✅ **2026-12-06 视觉验证**：`label-color=black` → 绿柱上的数据标签「55」由白变黑（渲染生效）；**只支持 black/white**（传 HEX 报「只支持 black/white」） |
 | `chart … style-size` | ❌ 2026-12-04 复核：正确基线下 md5 不变（`f1adae74`），写入但不渲染 |
 | `chart … series-direction` | ❌ 2026-12-04 复核：正确基线下 md5 不变，写入但不渲染 |
