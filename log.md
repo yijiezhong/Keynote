@@ -5452,3 +5452,16 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 
 `shape … shadow=on shadow-color=#E63946 --copy-style` → 新样式 2655287 的 `shadow.color.r=0.902`（#E63946）；
 导出**粉色阴影 32,359 像素**——copy 模式下彩色阴影同样生效。
+
+## 2026-12-07 21:15 · round 40 节点前检查（准备就绪）
+
+| 项 | 值 |
+|---|---|
+| 未推送提交 | 19 个 |
+| 工作区 | 干净 |
+| 版本 | 3.3.1 (20261204221420) |
+| 命令 | 159 条 |
+| Keynote | **可用**（窗口 1） |
+| 测试 | 39 例通过（chart 22 / shapes 8[3 ignored] / shape 5 / image 4） |
+
+下一轮（round 40）执行 `git push nas main`。
