@@ -866,7 +866,7 @@ pub fn add_cond_rule(src: &str, dst: &str, threshold: f64, op: &str) -> Result<u
 
 /// 读取表格的单元格值（数字格取 int32 / 文本格取字符串引用）。
 /// 表格导出 CSV：每行一句，逗号分隔；含逗号/引号/换行的字段加引号转义。
-pub fn table_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>) -> Result<usize, String> {
+pub fn table_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>, headers: bool) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let model_id = resolve_model(&map, ref_str)?;
@@ -912,6 +912,9 @@ pub fn table_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>)
     let (r1, c1, r2, c2) = range.unwrap_or((1, 1, rows.len() as u32, max_cols as u32));
     if r1 == 0 || c1 == 0 || r2 < r1 || c2 < c1 {
         return Err(format!("range 无效：{r1}:{c1}-{r2}:{c2}"));
+    }
+    if headers {
+        println!("# header_rows={} header_columns={}", tm.number_of_header_rows.unwrap_or(0), tm.number_of_header_columns.unwrap_or(0));
     }
     let mut n = 0usize;
     for r in rows.iter().skip(r1 as usize - 1).take((r2 - r1 + 1) as usize) {

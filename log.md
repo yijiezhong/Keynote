@@ -4313,3 +4313,13 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 **结论**：Keynote/系统环境故障，**非 kn 代码缺陷**（此前 export-png 多次稳定成功）。
 **影响**：本机暂时无法做渲染验证；需手动重启 Keynote 或 macOS。
 **注意**：排查过程中取消了 CUPS 打印任务并强杀过 Keynote 进程——如影响用户未保存工作，需用户确认。
+
+## 2026-12-06 01:35 · table-csv 增加 --headers（表头行/列数标记）
+
+`kn table-csv <deck> <ref> --headers` → 首行输出 `# header_rows=1 header_columns=0`（来自 TableModel），数据照常。
+
+**验证**：`日期格式样本` → `# header_rows=1 header_columns=0` + `项目,金额,占比`。
+
+**测试**：`--test table` 新增 `table_csv_headers`。
+
+**背景**：Keynote GUI 环境故障（无窗口），本轮只做纯结构功能与测试。

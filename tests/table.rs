@@ -421,3 +421,14 @@ fn table_import_range() {
     assert_eq!(&first[..2], &["99", "88"], "前两列应为 99/88：{back}");
     assert_eq!(first[2], "5", "第 3 列不应被改：{back}");
 }
+
+/// 2026-12-05 新增：table-csv --headers 输出表头行/列数注释。
+#[test]
+fn table_csv_headers() {
+    let p = "tests/samples/日期格式样本.key";
+    if !std::path::Path::new(p).exists() { return }
+    let (code, out, err) = common::run_kn(&["table-csv", p, "object:2652665", "--headers"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.starts_with("# header_rows=1 header_columns=0"), "{out}");
+    assert!(out.contains("项目,金额,占比"), "{out}");
+}

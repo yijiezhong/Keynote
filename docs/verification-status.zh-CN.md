@@ -196,7 +196,7 @@ kn export-png /tmp/after.key /tmp/after-png 50
 | `table-cells [--range r1:c1-r2:c2]` | ✅ **2026-12-05 增强**：读单元格值（数字准确、文本格按长度识别）；**`--range` 限定行列范围**；`--json` 结构化（`{"row","column","text"/"int","bytes"}`） |
 | `table-import [--range r1:c1-r2:c2]` | ✅ **2026-12-05 新增**：CSV 导入表格（逐格 `set-cell` 链式写入，只改数字格；文本格跳过并提示；全文本 CSV 报错）；**`--range` 限定导入范围**（如 `1:1-2:2` 只写前 2×2） |
 | 表格**文本格**读取 | ✅ **2026-12-05 更正：已验证**——`日期格式样本.key`（表头「项目/金额/占比」+ 数字 + 空单元格）、`长文字表格样本.key`（24 字节长文本）都能被 `table-cells` / `table-csv` 正确读出（空单元格输出空）。**写入仍只支持数字格**（`set-cell`） |
-| `table-csv [--range r1:c1-r2:c2]` | ✅ **2026-12-05 新增**：表格导出 CSV（逗号分隔、引号转义、文本格/空单元格正确）；**`--range` 指定行列范围**（如 `1:1-2:3` 只导出前 2 行前 3 列） |
+| `table-csv [--range r1:c1-r2:c2] [--headers]` | ✅ **2026-12-05 新增**：表格导出 CSV（文本格/空单元格正确）；**`--range` 行列范围**；**`--headers` 输出 `# header_rows=N header_columns=M` 注释行** |
 | `table-text` | ✅ 完整列出表格文字（样例.key 读出 42 条） |
 | `table-formulas` / `table-deps` / `table-cond-rules` | ✅ 结构读取正常 |
 | `table-formula` / `table-cond-rule` | ✅ 结构写入；❌ 渲染不生效（引擎不重算） |

@@ -123,7 +123,7 @@ fn usage() {
   kn table-cell <deck> <ref> <行> <列>     读取单个单元格
   kn table-cells <deck> <ref> [--json]     读取单元格数值
   kn table-text <deck> [--json]
-  kn table-csv <deck> <ref> [--range r1:c1-r2:c2]  表格导出 CSV（可指定范围）
+  kn table-csv <deck> <ref> [--range r1:c1-r2:c2] [--headers]  表格导出 CSV
   kn table-import <src> <dst> <ident> <csv> [--range r1:c1-r2:c2]  CSV 导入表格（只改数字格）            列出表格文字
   kn table-formulas <deck> <ref>           列出表格里的公式
   kn table-formula <src> <dst> <ref> <行> <列> <sum|avg|max|min|count> <r1> <c1> <r2> <c2>  设置公式（kn 自算结果）
@@ -855,7 +855,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let range = args.iter().position(|a| a == "--range")
                 .and_then(|i| args.get(i + 1))
                 .and_then(|v| parse_range(v));
-            let n = tablecmd::table_csv(pos[0], pos[1], range).map_err(|e| e.to_string())?;
+            let headers = args.iter().any(|a| a == "--headers");
+            let n = tablecmd::table_csv(pos[0], pos[1], range, headers).map_err(|e| e.to_string())?;
             eprintln!("已导出 {n} 行 CSV");
             Ok(())
         }
