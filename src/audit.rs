@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use crate::{iwa, write};
 
-pub fn audit(path: &str) -> Result<(), String> {
+pub fn audit(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let mut segments = 0usize;
     let mut objects = 0usize;
@@ -37,18 +37,30 @@ pub fn audit(path: &str) -> Result<(), String> {
         if text_of(b).trim().is_empty() { empty_body += 1 }
         if write::note_text(&map, sa).unwrap_or_default().trim().is_empty() { no_note += 1 }
     }
-    println!("内容体检：空标题 {empty_title} 页，空正文 {empty_body} 页，无备注 {no_note} 页");
-
     let dups: Vec<u64> = idents.iter().filter(|(_, c)| **c > 1).map(|(id, _)| *id).collect();
-    println!("IWA 文档：{} 个", docs.len());
-    println!("段：{segments}，对象：{objects}，页面：{}", slides.len());
-    if dups.is_empty() {
-        println!("结构检查：通过（identifier 无重复）");
-        Ok(())
+    if json {
+        let out = serde_json::json!({
+            "empty_title_pages": empty_title,
+            "empty_body_pages": empty_body,
+            "pages_without_notes": no_note,
+            "iwa_docs": docs.len(),
+            "segments": segments,
+            "objects": objects,
+            "pages": slides.len(),
+            "duplicate_identifiers": dups,
+        });
+        println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
     } else {
-        println!("结构检查：发现 {} 个重复 identifier：{:?}", dups.len(), dups);
-        Err("identifier 重复".into())
+        println!("内容体检：空标题 {empty_title} 页，空正文 {empty_body} 页，无备注 {no_note} 页");
+        println!("IWA 文档：{} 个", docs.len());
+        println!("段：{segments}，对象：{objects}，页面：{}", slides.len());
+        if dups.is_empty() {
+            println!("结构检查：通过（identifier 无重复）");
+        } else {
+            println!("结构检查：发现 {} 个重复 identifier：{:?}", dups.len(), dups);
+        }
     }
+    if dups.is_empty() { Ok(()) } else { Err("identifier 重复".into()) }
 }
 
 pub fn check_notes(path: &str, requires: &[String]) -> Result<(), String> {

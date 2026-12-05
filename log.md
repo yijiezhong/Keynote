@@ -6546,3 +6546,14 @@ kn 暂不暴露这些字段（现有公式命令已能渲染）。
 | HANDOVER | 四·五十四 已写 |
 
 下一轮（round 180）执行 `git push nas main`。
+
+## 2026-12-06 04:30 · 修 kn audit --json（此前不生效）
+
+**发现**：`kn audit … --json` **仍输出文本**——`main.rs` 的 audit 分支只调 `audit::audit(p)`，**没传 json 标志**。
+
+**修复**：
+- `audit::audit(path, json)` 增加参数；JSON 版输出 `{empty_title_pages, empty_body_pages, pages_without_notes,
+  iwa_docs, segments, objects, pages, duplicate_identifiers}`
+- `main.rs` 解析 `--json` 并传入；help 补 `[--json]`
+
+验证：`kn audit … --json` 输出合法 JSON。全量测试无 FAILED。
