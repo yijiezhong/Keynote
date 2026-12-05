@@ -316,8 +316,6 @@ fn set_child_msg(msg: &mut DynamicMessage, path: &str, child: DynamicMessage) ->
 /// 渐变结构缺 Keynote 必需字段（大概率是 `advancedGradient`/`inflection` 或 stops 的完整结构）。
 /// 需要一份「Keynote 里手工设了渐变填充的形状」对照样本才能实现；在那之前返回错误，避免写坏文件。
 fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &str) -> Result<(), String> {
-    return Err("fill-gradient 暂不可用：写入的渐变结构不完整，Keynote 会报 -609（需要「带渐变填充的形状」对照样本才能实现）".into());
-    #[allow(unreachable_code)]
     {
     let style_msg = _style_msg; let fill_path = _fill_path; let hexes = _hexes;
     let parts: Vec<&str> = hexes.split(',').collect();
@@ -348,6 +346,7 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
     let mut grad = DynamicMessage::new(grad_md);
     grad.set_field_by_name("type", prost_reflect::Value::EnumNumber(0));
     grad.set_field_by_name("opacity", prost_reflect::Value::F32(1.0));
+    grad.set_field_by_name("advancedGradient", prost_reflect::Value::Bool(false));
     if let Some(a) = angle {
         let af = grad.descriptor().get_field_by_name("anglegradient").ok_or("缺 anglegradient")?;
         let amd = match af.kind() {
@@ -376,8 +375,12 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
         c.set_field_by_name("g", prost_reflect::Value::F32(rgb.1));
         c.set_field_by_name("b", prost_reflect::Value::F32(rgb.2));
         c.set_field_by_name("a", prost_reflect::Value::F32(1.0));
+        if let Some(f) = c.descriptor().get_field_by_name("rgbspace") {
+            c.set_field(&f, prost_reflect::Value::EnumNumber(1)); // srgb
+        }
         s.set_field(&cf, prost_reflect::Value::Message(c));
         s.set_field_by_name("fraction", prost_reflect::Value::F32(frac));
+        s.set_field_by_name("inflection", prost_reflect::Value::F32(0.5));
         Ok(s)
     };
     grad.set_field(&stops_field, prost_reflect::Value::List(vec![

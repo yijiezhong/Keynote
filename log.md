@@ -4758,3 +4758,18 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 **修复**：shadow-color 无颜色块时**警告**（「该形状没有阴影颜色块，可先 shadow=on」）而非报错。
 
 **验证**：`fill=#00AA00 shadow=on shadow-color=#E63946` → fill **绿色 602,496 像素**、无红色覆盖；shadow-color 警告合理。
+
+## 2026-12-06 11:20 · fill-gradient 修复（用户样本 + 3 字段补全，-609 消失）
+
+**背景**：此前 `shape … fill-gradient` 被禁用（写入的渐变结构缺字段，Keynote 报 -609）。
+
+**用户样本**：`对照-形状阴影.key` 的 shape/1 是**真实渐变**（Linear、2 stops、angle 90°），结构清晰。
+
+**对比找出 3 处缺口**：
+1. `GradientStop.inflection`（0.5）——样本有，实现没写
+2. `TSP.Color.rgbspace`（srgb=1）——样本有，实现没写
+3. `GradientArchive.advancedGradient`（false）——样本显式有，实现没写
+
+**修复**：补齐三字段 + 移除禁用 return。
+
+**验证**：`fill-gradient=#E63946,#00AA00,90` → 导出**绿→红渐变**（红 143,278 / 绿 324,303 像素）、**无 -609**、原 shape/1 蓝渐变不受影响。
