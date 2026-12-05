@@ -111,7 +111,7 @@ pub fn set_color(src: &str, dst: &str, index: usize, rgb: &str, alpha: Option<f3
     let hit = hits[index - 1].clone();
     let mut nodes = iwa::pb_parse_nodes(&docs[hit.doc].segs[hit.seg].objs[hit.obj])
         .map_err(|e| e.to_string())?;
-    fn set_at(nodes: &mut Vec<Node>, path: &[usize], r: f32, g: f32, b: f32, alpha: Option<f32>) -> Result<tsp::Color, String> {
+    fn set_at(nodes: &mut [Node], path: &[usize], r: f32, g: f32, b: f32, alpha: Option<f32>) -> Result<tsp::Color, String> {
         if path.len() == 1 {
             let NodeValue::Bytes(bytes) = &nodes[path[0]].value else { return Err("路径不是字段".into()) };
             let mut c = <tsp::Color as Message>::decode(bytes.as_slice()).map_err(|e| e.to_string())?;

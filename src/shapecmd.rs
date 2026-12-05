@@ -806,7 +806,7 @@ fn set_color_nodes(
     let blob = style_msg.encode_to_vec();
     let mut nodes = crate::iwa::pb_parse_nodes(&blob).map_err(|e| e.to_string())?;
     let mut changed = false;
-    fn walk(nodes: &mut Vec<Node>, depth: usize, r: f32, g: f32, b: f32, changed: &mut bool, want: &usize, seen: &mut usize) {
+    fn walk(nodes: &mut [Node], depth: usize, r: f32, g: f32, b: f32, changed: &mut bool, want: &usize, seen: &mut usize) {
         for n in nodes.iter_mut() {
             if let NodeValue::Bytes(v) = &n.value {
                 if let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) {
@@ -945,7 +945,7 @@ fn fix_stroke_dash_flag(style_msg: &mut prost_reflect::DynamicMessage) -> Result
     use crate::iwa::NodeValue;
     let blob = style_msg.encode_to_vec();
     let mut nodes = crate::iwa::pb_parse_nodes(&blob).map_err(|e| e.to_string())?;
-    fn walk(nodes: &mut Vec<crate::iwa::Node>, changed: &mut bool) {
+    fn walk(nodes: &mut [crate::iwa::Node], changed: &mut bool) {
         for n in nodes.iter_mut() {
             if let NodeValue::Bytes(v) = &n.value {
                 if let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) {
@@ -988,7 +988,7 @@ fn set_stroke_width_nodes(style_msg: &mut prost_reflect::DynamicMessage, w: f32)
     use crate::iwa::NodeValue;
     let blob = style_msg.encode_to_vec();
     let mut nodes = crate::iwa::pb_parse_nodes(&blob).map_err(|e| e.to_string())?;
-    fn find_mut<'a>(nodes: &'a mut Vec<crate::iwa::Node>, path: &[u64]) -> Option<&'a mut crate::iwa::Node> {
+    fn find_mut<'a>(nodes: &'a mut [crate::iwa::Node], path: &[u64]) -> Option<&'a mut crate::iwa::Node> {
         let (head, rest) = path.split_first()?;
         if rest.is_empty() {
             return nodes.iter_mut().find(|n| n.field == *head);

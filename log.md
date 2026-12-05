@@ -5551,3 +5551,8 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 | very complex type | 3 |
 
 构建 OK、`--test chart` 22/22 通过。
+
+## 2026-12-08 02:30 · clippy 修 ptr_arg（44 → 41）
+
+4 处 `&mut Vec<Node>` → `&mut [Node]`（`color.rs:114`、`shapecmd.rs:809/948/991`），`ptr_arg` 警告**归零**；
+构建 OK，`--test shapes`(8) / `--test shape`(5) 通过，总警告 41。
