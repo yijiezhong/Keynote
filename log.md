@@ -2173,3 +2173,48 @@ kn merge-cells 表格样本1.key out.key 7031029 1 1 2 2
 - `kn build` / `add-build` 的参数名（`effect` / `duration` / `delay` / `direction` / `automatic`）
   **与 proto 字段一一对应**
 - 若要支持「自定义缓动曲线」，需要写 f8/f9（`CustomEffectTimingCurveArchive`）
+
+## 2026-12-05 10:36 · 公式 AST 的构造方式（merge_formula 解剖 + 一个命名问题）
+
+**`merge_formula`（src/table.rs:445）的完整构造**：
+```rust
+FormulaArchive {
+    ast_node_array: AstNodeArrayArchive {
+        ast_node: vec![
+            // 1) 范围节点：A1:B2
+            AstNodeArchive {
+                ast_node_type: ColonTractNode,          // 范围
+                ast_cross_table_reference_extra_info: {table_id},
+                ast_sticky_bits: {全部 absolute},
+                ast_colon_tract: {absolute_column, absolute_row, preserve_rectangular},
+            },
+            // 2) 函数节点：MERGE(...)
+            AstNodeArchive {
+                ast_node_type: FunctionNode,
+                ast_function_node_index: Some(168),     // ← MERGE 函数
+                ast_function_node_num_args: Some(1),
+            },
+        ],
+    },
+}
+```
+
+**关键**：
+1. **AST 是前序遍历的数组**（`[范围, 函数]` = `MERGE(范围)`）
+2. **`function_index = 168`** 是 MERGE 函数的索引（TSCE 内置函数表）
+3. `AstStickyBits` 全 `absolute` = 绝对引用（`$A$1:$B$2` 而不是 `A1:B2`）
+
+**⚠️ 发现一个命名问题**：
+```rust
+pub fn sum_formula(...) -> FormulaArchive {
+    merge_formula(...)   // ← 直接调用 merge！
+}
+```
+`sum_formula` **实际上生成的是 MERGE 公式，不是 SUM**。名字误导。
+**暂不修改**（没有调用点会出错，改了反而可能引入回归），但**记录在此**，
+将来若要真实现 SUM，需要另一个 `function_index`（SUM 的索引）。
+
+**对 `table-formula` 的意义**：
+- 支持 `=SUM(A1:B2)` 这类公式需要：`ColonTractNode` + 对应 `function_index`
+- 当前只实现了 MERGE（168），**SUM/AVERAGE/COUNT 等未实现**
+- 若要补，需要先查 TSCE 的内置函数表（`function_index` ↔ 函数名）
