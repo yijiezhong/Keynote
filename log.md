@@ -4706,3 +4706,10 @@ Keynote 仍无窗口，环境故障持续；`export-png` 报「打开后没有�
 100dpi 导出**红色像素 1,845,606**——表格**填充渲染生效**。
 
 **区分**：`fill`（填充）**渲染**；`text-color` / `header-text-color`（文字颜色）**不渲染**（C 项定论）。
+
+## 2026-12-06 09:35 · table-style header-fill / text-size 渲染验证（A 档）
+
+`table-style 日期格式样本.key out.key object:2652665 text-size=40 header-fill=#0000FF` →
+check OK、导出：**表头蓝色背景 612,206 像素**、表头文字明显大于正文（「项目」比「甲」大）——**两项均渲染生效**。
+
+**table-style 渲染能力小结**：`fill` / `header-fill` / `text-size` **渲染**；`text-color` / `header-text-color` **不渲染**。
