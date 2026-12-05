@@ -5237,3 +5237,11 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 `shadow=on shadow-angle=45 shadow-offset=20 shadow-radius=20 shadow-opacity=0.8` → 导出**大而明显的阴影**（右下方向）——
 `angle`/`offset`/`radius`/`opacity` **全部渲染生效**。
+
+## 2026-12-07 20:20 · table-style text-color 写法分析（仍不渲染）
+
+`table-style … text-color` 写的是 `body_text_style`（样式引用）的 `char_properties.font_color`；
+但 Keynote 渲染以**单元格自己的** `text_style` 为准（每格独立），故样式级字色不生效。
+
+与 shadow 不同：shadow 是**缺字段**（已修）；text-color 是**渲染优先级**问题（单元格级覆盖样式级）。
+要真正生效需逐格写 `text_style`（工作量大，暂不做）。
