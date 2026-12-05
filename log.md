@@ -5039,3 +5039,8 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 | HANDOVER | 第九轮增量（四·四十四）已写 |
 
 下一轮（round 160）执行 `git push nas main`。
+
+## 2026-12-06 19:45 · chart type=multi-column 渲染验证（类型生效，数据需多组）
+
+`chart … type=multi-column` → 导出**多数据柱状图**（区域 1 / 区域 2 两个柱、只有「四月」一组）——
+类型切换生效；但多数据图需要多组数据结构（当前样本只有单组，故只显示一个类别）。
