@@ -155,7 +155,7 @@ fn usage() {
   kn diff     <a.key> <b.key> [--json]      对象级差异
   kn layout-add <src> <dst> <名字>    新建版式（复制现有）
   kn layouts  <deck.key>                   列出版式/母版（master:名字）
-  kn master   <deck.key> <母版名>          查看单个母版全字段
+  kn master   <deck.key> <母版名> [--json]  查看单个母版全字段
   kn media    <src> <dst> <ref> k=v...      影片/音频播放属性
   kn media-props <deck.key> <ref>           查看媒体字段
   kn media-set <src> <dst> <ident> <文件>    替换影片/音频数据
@@ -899,12 +899,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             };
             let o = object::resolve(&map, &ref_str).map_err(|e| e.to_string())?;
             let (tn, msg) = reflect::decode_ident(&map, o.ident).map_err(|e| e.to_string())?;
-            println!("{tn}  ident={}", o.ident);
-            // 列出母版里的占位符（方便用 text-style 改样式）
+            let json_flag = args.iter().any(|a| a == "--json");
+            // 占位符列表（文本与 JSON 共用）
+            let mut placeholders: Vec<serde_json::Value> = Vec::new();
             if tn == "KN.SlideArchive" {
                 let j0 = reflect::message_to_json(&msg, false);
                 if let Some(arr) = j0.get("owned_drawables").and_then(|x| x.as_array()) {
-                    println!("占位符（改样式时用 object:<ident>）：");
                     for it in arr {
                         let Some(id) = it.get("identifier").and_then(|x| x.as_u64()) else { continue };
                         let Some((t2, _b2)) = map.get(&id) else { continue };
@@ -918,8 +918,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             Some("kKindObjectPlaceholder") => "对象",
                             _ => "其它",
                         };
-                        println!("  object:{id}  {label}");
+                        placeholders.push(serde_json::json!({"ident": id, "kind": label}));
                     }
+                }
+            }
+            if json_flag {
+                let j = reflect::message_to_json(&msg, false);
+                println!("{}", serde_json::to_string_pretty(&serde_json::json!({
+                    "type": tn, "ident": o.ident, "placeholders": placeholders, "archive": j
+                })).unwrap_or_default());
+                return Ok(());
+            }
+            println!("{tn}  ident={}", o.ident);
+            if !placeholders.is_empty() {
+                println!("占位符（改样式时用 object:<ident>）：");
+                for p in &placeholders {
+                    println!("  object:{}  {}", p["ident"].as_u64().unwrap_or(0), p["kind"].as_str().unwrap_or(""));
                 }
             }
             let j = reflect::message_to_json(&msg, false);
