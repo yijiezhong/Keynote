@@ -28,6 +28,13 @@ pub fn add_build(src: &str, dst: &str, page: usize, path: &str, effect: &str) ->
     let map = write::ident_map(&docs);
     let slides = write::slides(&map);
     if page == 0 || page > slides.len() { return Err(format!("页码越界：1..{}", slides.len())); }
+    // resolve 只认纯数字索引（如 `0` 或 `0/1`），不识别 `slide:N/shape:M` 形式——
+    // 传后者会被部分采纳导致静默错位，这里提前校验并给出正确写法（2026-12-06）
+    if !path.chars().all(|c| c.is_ascii_digit() || c == '/') || path.trim_matches('/').is_empty() {
+        return Err(format!(
+            "路径应为纯数字索引（如 `0` 或 `0/1`），收到 `{path}`——用 kn builds/kn refs 看顺序，或改用 kn set-build 按 ident 指定"
+        ));
+    }
     let target = shape::resolve_path(&map, &slides[page - 1], path).ok_or("找不到形状路径")?;
 
     let mut tmpl: Option<(kn::BuildArchive, kn::BuildChunkArchive)> = None;

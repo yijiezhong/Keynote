@@ -6363,3 +6363,18 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 **但**：读回该构建的 `drawable` = **2652199（title）**，而 `refs` 显示该文件**没有** `shape/1`（只有 `shape/0` + `movie/3`）。
 
 **结论**：`add-build` 对**不存在的 ref 静默回退**到某个默认对象，**应报错**——**列为待修**。
+
+## 2026-12-06 01:50 · add-build 静默回退已修（path 必须是纯数字索引）
+
+**根因**：`shape::resolve` 用 `path.split('/').filter_map(|s| s.parse().ok())` **只取数字**——
+`slide:1/shape/1` 被切成 `["slide:1","shape","1"]`，只有 `1` 能解析，于是被当成**索引 1**（body），
+既不报错也不对。而 `slide:1` 里的 `1` 是**页码**不是索引，`shape/1` 的 `1` 是**子索引**，语义完全不同。
+
+**修复**：`add-build` 现在**校验 path 必须纯数字**（`0` 或 `0/1`），否则报错并提示替代写法：
+
+```
+Error: 路径应为纯数字索引（如 `0` 或 `0/1`），收到 `slide:1/shape/1`——用 kn builds/kn refs 看顺序，
+       或改用 kn set-build 按 ident 指定
+```
+
+合法路径 `0` 正常工作。全量测试全绿。
