@@ -5442,3 +5442,8 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 导出**fill 正常 + 橙红阴影正常**（无「形状消失」）。
 
 **结论**：默认 inplace 与 Keynote 原生（对象级变体）行为不同但渲染一致；需逐字段对齐原生时用 `--copy-style`。
+
+## 2026-12-07 20:55 · --copy-style 无副作用确认
+
+`--copy-style` 后同页 `shape/2`（Keynote 原生带阴影）的 shadow 结构**完全不变**
+（`angle=40.2` / `color=#EE220C` 等一致）——复制样式只影响目标对象，无副作用。
