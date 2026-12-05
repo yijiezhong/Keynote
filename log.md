@@ -5709,3 +5709,12 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 `doc` 实现支持 11 个参数，用法漏了 `autoplay`（自动播放）/ `hyperlinks`（超链接可点）/ `idle-timer`（空闲计时）/ `idle-delay`——已补。
 
 **验证**：`idle-timer=on` 写入成功（`doc-props` 正常返回）。
+
+## 2026-12-08 05:40 · 用法核对续（note / comment / gallery / master 一致）
+
+- `set-note` / `append-note`（`note` 是别名）：参数一致
+- `comment-get` / `comment-set` / `comment-add`：都在 help 中，用法与实际参数一致
+- `gallery` / `master`：只读命令（列表/切换），无 `key=value` 参数
+
+用法核对覆盖：**12 个 key=value 类命令**已全部核对（shape/media/table/image/slide/chart/doc/build/object/para/text-style/transition），
+其中 7 个补全了漏项、5 个本来就完整。
