@@ -2062,3 +2062,28 @@ kn chart-axis-opt <src> <dst> <ref> <value|category> k=v...
 **类似问题**（同一类）：`chart … labels` / `style-size` / `series-direction` 都是「写入生效、渲染不生效」。
 **共同点**：它们都改 `ChartStylePreset` 或 `ChartNonStyleArchive`，而 Keynote 渲染时可能读**别的地方**
 （与 legend-color 的教训一致：改预设不渲染，改 GSSP 属性 + f5 映射才渲染）。
+
+## 2026-12-05 09:39 · 合并单元格机制核对（kn 实现已正确）
+
+**反编译**（`TSTTableModel::mergedRangeForBaseCellCoord:`，00029e4c）：
+```objc
+- (TSUModelCellRect)mergedRangeForBaseCellCoord:(coord) {
+    return [*(id *)(self + _mergeOwner) mergedRangeForBaseCellCoord:coord];
+}
+```
+→ 合并范围由 `_mergeOwner` 对象管理（`MergeOwnerArchive`）。
+
+**kn 的实现**（`src/table.rs::merge_cells`，529 行）：
+1. 读合并范围的文字（每行 tab 连接）
+2. 写字符串到 `TableDataList`（`next_list_id` 递增）
+3. 左上角单元格指向新字符串
+4. **删除被合并的单元格**（`drop_cells`，保留槽位数）
+5. **写 `MergeOwnerArchive`**：`formula_store.formulas.push(merge_formula(...))` + `next_formula_index`
+
+**结论**：**kn 已用正确机制**（`MergeOwnerArchive` + `merge_formula`），
+与反编译的 `_mergeOwner` 完全对应。`merge-cells` 命令**无需修改**。
+
+**附带确认**：
+- `MergeOwnerArchive { owner_id: cfuuid, formula_store: FormulaStoreArchive }`
+- 合并用**公式**描述（`merge_formula` 生成 `TSCE.FormulaArchive`），不是简单的范围标记
+- 这解释了为什么「合并后不能直接改单元格」——被合并的格子已从 Tile 删除
