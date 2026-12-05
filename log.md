@@ -4838,3 +4838,17 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 ## 2026-12-06 13:05 · shape opacity 验证（A 档）
 
 `fill=#00AA00 opacity=0.3` → 导出形状区域平均 RGB **[230.1, 246.4, 230.1]**（浅绿）——**半透明渲染生效**。
+
+## 2026-12-06 13:15 · round 120 节点前检查（准备就绪）
+
+| 项 | 值 |
+|---|---|
+| 未推送提交 | 20 个 |
+| 工作区 | 干净 |
+| 版本 | 3.3.1 (20261204221420) |
+| 命令 | 159 条 |
+| Keynote | **可用**（窗口 1） |
+| 测试 | 78 例全过（exporttext 3 / flagtext 3 / jsonout 6 / outline 3 / replacetext 2 / search 13 / table 27 / text 21） |
+| HANDOVER | 第七轮增量（四·四十二）已写 |
+
+下一轮（round 120）执行 `git push nas main`。
