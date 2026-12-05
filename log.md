@@ -6270,3 +6270,14 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 
 - 数字改为 160
 - 索引表补 `kn limits` 一行（列出已知限制 + 替代方案）
+
+## 2026-12-06 00:40 · 新增 tests/guide.rs（文档命令数一致性）+ 修正两处匹配
+
+**新测试** `guide_command_count_matches_help`：guide 里「共 N 条命令」必须等于 `kn help` 实际命令数。
+
+**过程中发现**：`kn help` 首行 `kn (Rust) — Apple Keynote .key 工具` 被 `starts_with("kn ")` **误认成命令**（数出 161）。
+已把 guide/counts 两个测试的匹配改成「**两个空格缩进**的 `  kn ` 行」。
+
+**同时修正 guide 头部**：`Rust 3.1，100+ 条命令` → `Rust 3.3.2，160 条命令`（这行本身也过时）。
+
+全量测试恢复全绿。
