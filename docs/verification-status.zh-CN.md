@@ -39,8 +39,8 @@
 | `shadow` / `reflection`（`shape`） | ✅ 2026-12-04：`opacity=0.5` 红变灰蓝半透明；`reflection=0.3`、`shadow=on` 读回一致 |
 | `chart … type` | ✅ **2026-12-06 更正**：`TSCH.ChartType` 枚举共 **27 种**，kn 全部支持（短名：`column`/`bar`/`line`/`area`/`pie`/`stacked-*`/`scatter`/`mixed`/`two-axis`/`*3d`/`multi-column`/`multi-bar`/`bubble`/`multi-scatter`/`multi-bubble`/`donut`/`radar`）。**已渲染验证 25 种（除 undefined 外全部）**：column/bar/line/pie/area/stacked-column/stacked-bar/stacked-area/donut/radar/scatter/mixed/bubble/multi-column/multi-scatter/multi-bubble/two-axis/column3d/bar3d/line3d/area3d/pie3d/stacked-column3d/stacked-bar3d/stacked-area3d（此前记录「13 种」过时） |
 | `chart … label-color` | ✅ **2026-12-06 视觉验证**：`label-color=black` → 绿柱上的数据标签「55」由白变黑（渲染生效）；**只支持 black/white**（传 HEX 报「只支持 black/white」） |
-| `chart … style-size` | ❌ 2026-12-04 复核：正确基线下 md5 不变（`f1adae74`），写入但不渲染 |
-| `chart … series-direction` | ❌ 2026-12-04 复核：正确基线下 md5 不变，写入但不渲染 |
+| `chart … style-size` | ⚠️ **2026-12-07 更正**：此前「写入」其实是**没写进 preset**（`style-font`/`style-size` 只存局部变量，读回仍 50.0）——**已修**（现读回 96.0）；但渲染**仍不重绘**（导出与基线相同，Keynote 样式池特性） |
+| `chart … series-direction` | ⚠️ **2026-12-07 复核**：写入**正常**（`by-column` 读回 `Some(2)`、`by-row` → `Some(1)`）；渲染不重绘（md5 不变，Keynote 特性） |
 | `chart … style-font` | ⚠️ 语义提示：参数是**样式池索引**（数字），不是字体名；传字体名会报「style-font 需要索引」 |
 | `chart … legend-width/height` | ✅ 2026-12-04：`legend-width=300 legend-height=60` 图例框尺寸生效（md5 变化） |
 | `chart … legend-color` | ✅ **2026-12-05 修复**：**必须同时 `legend=on`**（原样本图例是隐藏的，0 像素是正常的）。机制：①新建段落样式（**prost 从零构造**，char_properties 只放 `f7`+补 `f46`）；②样式表加 `styles.push(new_id)` + **f5 映射 `LegendStyleArchive.ident → 独立的新样式`**（legend 专用，与段落样式那个不同）；③`ChartNonStyleArchive.f10000.f20=1` 打开图例。像素验证：`legend=on legend-color="#E63946"` → **618 红色像素** |
@@ -69,7 +69,7 @@
 | `chart … labels=on/off` | ✅ **有效**（2026-12-04 定位）：真实开关是**每个系列**的 `ChartSeriesNonStyleArchive.f10000.f39`（1 显示 / 0 隐藏）。导出验证：基线 `f1adae74` → off `d29f3b45`（标签全消失）→ on 回到 `f1adae74`。旧 `ChartNonStyleArchive.f30` 写法无效，已弃用 |
 | `chart-style … --fill` | ✅ **有效**（2026-12-04 定位）：真实位置是**每个系列**的 `ChartSeriesStyleArchive.f10000.f13.1.{3,4,5}`（RGB）。`--fill "#E61515"` 后系列 1 柱子变红、系列 2 保持绿色，md5 `f1adae74`→`c2745bd9`。旧实现改 `ChartStyleArchive` 的系列列表，渲染不认 |
 | `chart … style-color` | ❌ **无效**（同上）：`style-color="#FF0000"` 后渲染 md5 与原始相同 |
-| `chart-axis … --width/--opacity` | ⚠️ **2026-12-05 复核：不渲染**——`--width 8 --opacity 0.3` 写入成功、check OK，但 100dpi 导出网格线区域平均灰度与基线**完全相同**（253.4）；与 style-size 同类（只写属性不重绘） |
+| `chart-axis … --width/--opacity` | ⚠️ **2026-12-07 复核（同结论）**：`--width 8 --opacity 0.3` 写入成功、check OK，但导出网格线仍细（与基线相同）——**写入但不重绘**（同 style-size） |
 | `chart-axis … --color` | ✅ 2026-12-04 干净导出复核：`chart-axis … value --color "#FF0000"` 后水平网格线（100/75/50/25）变红，md5 `f1adae74`→`08054b79`；写入 `ChartAxisStyleArchive.f10000` 的颜色块（f17/f23 等） |
 | `chart … label-color=black/white` | ✅ 2026-12-04 干净导出复核：`label-color=black` 后数据标签由白变黑，md5 `f1adae74`→`e2200229`；字段 `ChartSeriesStyleArchive.f10000.f19` |
 | `chart … legend=on/off` | ✅ **有效**（2026-12-04 重测）：`legend=on` 后图例从无到有（顶部「区域 1 / 区域 2」色块）。之前的「无效」是导出错文档造成的假象；同时修了保存条件漏 `chart_legend` 的真 bug |
