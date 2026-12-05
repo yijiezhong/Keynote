@@ -4644,3 +4644,13 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 
 **状态更正**：截图上部白色 52.8% 是 **Edge 浏览器窗口**（DeepSeek 聊天页），**不是 Keynote**——
 Keynote 仍无窗口，环境故障持续；`export-png` 报「打开后没有文档（等待 60 秒）」。
+
+## 2026-12-06 08:15 · Keynote 环境恢复！
+
+**确认**：
+- 进程 PID 57431（重启过），`open -b com.apple.Keynote` 后窗口数 1、文档数 1（标准验证样本.key）
+- `kn export-png` **成功**（640×854 PNG）
+
+**意义**：此前持续多轮的 Keynote GUI 故障结束，渲染验证恢复可用。
+
+**待复核**：`insert-image` / `insert-image-paste` 等此前因环境故障未重验的项。
