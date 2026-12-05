@@ -6107,3 +6107,10 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 ## 2026-12-08 14:40 · 全量测试 + clippy 双绿（limits --md 无回归）
 
 `cargo test --release` 全量：无 FAILED；`cargo clippy --release`：0 警告。
+
+## 2026-12-08 14:50 · 动画样本类型分布（KN.BuildArchive 为主）
+
+`对照-动画.key` 实际类型：**3 × `KN.BuildArchive`** + **3 × `KN.BuildChunkArchive`** + 1 × `TSA.FunctionBrowserStateArchive`。
+
+**结论**：Keynote 的构建动画存在 **KN.BuildArchive**（不是 TSA），与 kn 的 `set-build`/`add-build` 实现一致；
+`TSA` 的 153 个类型更多是上层动画框架（本样本未用）。
