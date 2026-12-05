@@ -4509,3 +4509,17 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3 / replacetext 2 = **95 例全过**。
 
 **Keynote 环境**：仍无窗口（1.3%），渲染验证暂停。
+
+## 2026-12-06 06:10 · 构建动画结构分析（对照-动画.key）
+
+`kn builds-list --json` 输出每个构建动画：
+```json
+{"delivery":"All at Once","drawable":2653211,"duration":0.5,"effect":"apple:movie-start","ident":2653222,"page":1}
+{"delivery":"All at Once","drawable":2652214,"duration":1.0,"effect":"apple:move in character","ident":2653006,"page":1}
+{"delivery":"All at Once","drawable":2652199,"duration":1.0,"effect":"apple:bc-appear","ident":2652958,"page":1}
+```
+
+**字段**：`effect`（apple:movie-start / apple:move in character / apple:bc-appear）、`delivery`、`duration`、`drawable`（对象 ident）、`page`。
+**样本**：3 个动画（1 页），含影片启动/字符移动/出现效果。
+
+**Keynote 环境**：仍无窗口（1.3%）。
