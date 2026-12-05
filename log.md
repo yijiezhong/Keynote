@@ -3672,3 +3672,22 @@ kn insert-chart … 2 700 200 600 300
 **3. 文档**：`kn-guide` 补 `chart title-text` 用法与不重绘警告（命令数 152）；WAITING/HOWTO 待办清空
 
 **4. 测试**：`--test chart` 17/17（60.9s）全过；`--test text` 19/19
+
+## 2026-12-05 13:05 · 用户提供真实媒体样本：放映验证完成
+
+**样本**：`tests/samples/对照-媒体-播放.key`（57M，含 114 秒真实监控视频；与 `对照-媒体.key` md5 相同，是副本）
+
+**验证**：
+| 项 | 结果 |
+|---|---|
+| `media … volume=0.5 loop=back-and-forth autoplay=on start-time=5 end-time=30` | 读回一致、check OK |
+| 60dpi 导出 | 显示真实视频帧（2024-07-02 监控画面） |
+| **放映**（Keynote 全屏） | 启动放映后用 `screencapture` 连续采帧：**autoplay=on 生效**（1 秒间隔帧差异 43.7 万/1.05 万像素，视频在播放） |
+| 音量 / 循环 | 结构验证（截图无法判断音量与循环） |
+
+**踩坑**：
+- `osascript stop slideshow` 在放映已结束时仍报 `-1708`（未播放文稿），但实际已停
+- 第一次截图（间隔 3 秒）差异 0 是**时机问题**（放映刚开始/视频在起始帧），连续采帧后确认在播放
+- agent-desktop `press option+return` 未能启动放映（Keynote 未激活成功），最终用 `osascript start slideshow of document` 完成验证（仅验证手段，非功能实现）
+
+**处理**：57M 大文件误入 git，已 `reset --soft` 重写未推送历史去掉并加入 `.gitignore`。
