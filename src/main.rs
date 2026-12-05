@@ -322,7 +322,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("slide") => {
-            if args.len() < 5 { eprintln!("用法: kn slide <src> <dst> <slide:N> key=value...（bg/bg-gradient/title-visible/body-visible/number-visible/object-visible）"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn slide <src> <dst> <slide:N> key=value...（bg/bg-gradient/bg-image/none/title-visible/body-visible/number-visible/object-visible/page-number-x/page-number-y/page-number-w/page-number-h）"); std::process::exit(2); }
             // 默认原地改原样式：复制样式（新 ident）Keynote 不认，背景/渐变改不动（与 shape fill 同类）
             let inplace = !args.iter().any(|a| a == "--copy-style");
             let pairs: Vec<String> = args[4..].iter().filter(|a| !a.starts_with("--")).cloned().collect();

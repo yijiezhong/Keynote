@@ -5668,3 +5668,11 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 `width`/`height`/`rotation`/`border-width`/`highlights`/`denoise`/`enhance`/`sharpness`/`temperature`/`tint`。
 
 **验证**：`rotation=90` 写入成功（此前只能靠猜参数名）。
+
+## 2026-12-08 04:40 · slide 用法补全 5 个漏项
+
+`slide` 实际支持 12 个参数，用法只列了 6 个——补上
+`bg-image` / `none` / `page-number-x` / `page-number-y` / `page-number-w` / `page-number-h`。
+
+**验证**：`page-number-w=400 page-number-h=60` → `slideNumberPlaceholderGeometry.size.width` 读回 **400.0**
+（同时印证此前修的「inplace 分支丢失 slide_msg」修复有效）。
