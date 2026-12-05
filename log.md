@@ -6080,3 +6080,7 @@ kn 通过遍历 `tiles` 读单元格（`table-cells` 已 A 档）；`tile_size` 
 - `TST.HeaderStorage`：2 字段 `bucketHashFunction` + `buckets`（表头哈希桶）
 
 kn 的行高/列宽读写走 `default_row_height`/`default_column_width` 与 tree 查询，未直接暴露这两个结构（够用）。
+
+## 2026-12-08 14:00 · 全量测试 + clippy 双绿
+
+`cargo test --release` 全量：**无 FAILED**；`cargo clippy --release`：**0 警告**——本周期 doctor/limits 等改动无回归。
