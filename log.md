@@ -4926,3 +4926,9 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 ## 2026-12-06 15:50 · table-formula max 复核（可用）
 
 `table-formula … max 1 1 4 1` → R5C1 = 56（公式 key=5），`check` OK——`max` 统计可用（与 sum/avg 一致）。
+
+## 2026-12-06 16:00 · table-formula min/count 复核（5 种统计齐了）
+
+- `min` → R5C1 = 2
+- `count` → R5C1 = 4
+- 加上 `sum`（已验证）/ `avg`（已验证）/ `max`（56）——**5 种统计全部可用**。
