@@ -1008,6 +1008,26 @@ ls -l target/release/kn   # 确认时间戳
 - 不响铃
 - 默认不做全量回归，只跑定向测试
 
+#### 四·三十七、第二轮 round 1-20（2026-12-05 晚）：搜索/导出一族命令
+
+**目标**：继续逆向 + 开发新能力。本周期成果：
+
+| 类别 | 内容 |
+|---|---|
+| **新命令** | `search`（跨对象文字搜索：正文/备注/批注 + `--page` / `--regex` / `--kind` / `--json`）、`table-csv`（表格导出 CSV）、`chart-csv`（图表导出 CSV）、`table-import`（CSV 导入表格，只改数字格） |
+| **outline 增强** | `--md`（Markdown 大纲导出） |
+| **修复/防护** | `fill-gradient` **禁用**（写入会坏文件、Keynote -609；需「带渐变填充的形状」样本）；shape 测试依赖外部模板的历史失败标记 `#[ignore]` |
+| **验证** | image `angle`（45° 旋转成菱形，A 档）；`comment-add` 编辑视图显示批注（B→A）；`doc --scale` 对象等比缩放（914→571.25）；`table-style text-color` 不渲染（C 项确认）；`chart-axis --width/--opacity` 不渲染 |
+| **文档** | 命令数 **153 → 157**；README / guide / CHANGELOG / verification-status 同步；全命令冒烟 156 条健康 |
+| **测试** | search 11 例 / table 20 例 / chart 18 例 / image 4 例 等全过 |
+
+**踩坑记录（重要）**：
+1. `fill-gradient` 的 GradientArchive 缺 Keynote 必需字段 → 打开报 **-609**；已禁用待样本
+2. python 补丁因 `&&` 链短路/条件判断**没落盘**（打印成功但文件未变）——改用独立 `/tmp/patch.py` 文件方式重做
+3. `ChartArchive.grid` 是**内嵌** `ChartGridArchive`（不是 `TSP.Reference`）
+4. 批注文本在 `TSD.CommentStorageArchive.text`（`Option<String>`），不在 `StorageArchive`
+5. 标准样本的表格（1222729）被图表遮挡、导出不可见——表格验证改用 `对照-求和公式.key`
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
