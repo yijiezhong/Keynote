@@ -89,6 +89,7 @@
 
 | `builds` / `transitions` 的写入 | ✅ 2026-12-04 已补：`build` / `build-order` / `transition` 结构验证见 B 档 |
 | `set-transition` | ✅ 2026-12-05 复核：`set-transition … 1 dissolve 1.5` → `transitions` 读回 `effect=dissolve duration=1.5`，`check` 引用完整 |
+| `set-text` 的参数形式 | ✅ **2026-12-05 修复**：文本以 `--` 开头时报用法错误（此前 `--force` 会被**静默写进标题**）；正确用法是位置参数（如确实要以 -- 开头，前置一个空格） |
 | `set-transition` 的参数形式 | ✅ **2026-12-05 修复**：effect 以 `--` 开头时报用法错误（此前 `--effect apple:dissolve` 会把 `--effect` 当值写入）；正确用法是位置参数 `<effect> [duration]` |
 | `change-layout` | ✅ 2026-12-05 复核：`change-layout … 1 "仅标题"` → 提示「文本已迁移」，对象 6→2 个，`check` OK；机制与反编译 `infoCorrespondingToTemplateSlideInfo:` 的 placeholder 映射一致 |
 | `outline [--json\|--md] [--notes] [--numbers]` | ✅ **2026-12-05 新增 `--md`**（Markdown 大纲）、**`--notes`**（`> 备注：…`）、**`--numbers`**（`## 1. 标题` 带页码）；`--json` 原有 |

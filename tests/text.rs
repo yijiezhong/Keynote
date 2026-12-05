@@ -284,3 +284,14 @@ fn texts_outputs_page() {
     assert_eq!(code, 0, "{err}");
     assert!(out.contains("第1页"), "应含页码：{out}");
 }
+
+/// 2026-12-05：set-text 拒绝 -- 开头的文本（此前会被静默写入）。
+#[test]
+fn set_text_rejects_flag_form() {
+    let p = "tests/samples/标准验证样本.key";
+    let (code, _o, err) = common::run_kn(&[
+        "set-text", p, "/tmp/kn-settext-test.key", "1", "title", "--force",
+    ]);
+    assert_ne!(code, 0);
+    assert!(err.contains("位置参数"), "{err}");
+}

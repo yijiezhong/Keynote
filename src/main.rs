@@ -1776,6 +1776,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(2);
             }
             let page: usize = args[3].parse().map_err(|_| "页码不是整数")?;
+            if args[5].starts_with("--") {
+                eprintln!("用法: kn set-text <src> <dst> <页码> <title|body> <新文本>（文本是位置参数；如确实要以 -- 开头，前置一个空格）");
+                std::process::exit(2);
+            }
             write::set_storage_text(&args[1], &args[2], page, &args[4], &args[5]).map_err(|e| e.to_string())?;
             println!("已写出 {}", args[2]);
             Ok(())

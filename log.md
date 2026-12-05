@@ -4566,3 +4566,12 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **验证**：错误用法被拒；正确用法 `set-transition … 1 apple:dissolve 1.5` → `effect=apple:dissolve duration=1.5`。
 
 **测试**：`--test transitions` 1/1。
+
+## 2026-12-06 07:05 · 修复 set-text 静默写坏（-- 开头文本）
+
+**bug**：`kn set-text src dst 1 title --force` 把 `--force` 当成新文本写入（读回 `--force`）——
+与 set-transition 同类（位置参数被 `--flag` 覆盖）。
+
+**修复**：文本以 `--` 开头时报用法错误，提示「文本是位置参数；如确实要以 -- 开头，前置一个空格」。
+
+**测试**：`--test text` 新增 `set_text_rejects_flag_form`。
