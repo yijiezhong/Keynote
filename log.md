@@ -4932,3 +4932,8 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 - `min` → R5C1 = 2
 - `count` → R5C1 = 4
 - 加上 `sum`（已验证）/ `avg`（已验证）/ `max`（56）——**5 种统计全部可用**。
+
+## 2026-12-06 16:10 · table-cond-rule 复核（可用）
+
+`table-cond-rule 表格条件高亮样本.key out.key 50 ">"` → 「新增规则：单元格 > 50，改动 1 组」、`check` OK；
+`table-cond-rules` 读回 **2 组**（原有 1 + 新增 1）——条件高亮规则可用（自动处理 `TST.ConditionalStyleSetArchive`）。
