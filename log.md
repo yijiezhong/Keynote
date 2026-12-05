@@ -6321,3 +6321,16 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 
 **结论**：动画样本里唯一的 TSA 类型是 UI 状态，说明 `TSA` 的 153 个类型中绝大多数是**编辑器 UI 状态**——
 真正的内容动画在 `KN.BuildArchive`（已验证）。
+
+## 2026-12-06 01:20 · set-transition 支持 k=v 写法（两种形式都可用）
+
+**起因**：抽查时发现 `set-transition … effect=apple:push duration=1.5` 读回 `effect=effect=apple:push`、duration 不变。
+**实情**：不是 bug——`set-transition` 原本用**位置参数**（`<页> <effect> [duration]`），是我传错了。
+
+**改进**：现在**两种写法都支持**：
+- `kn set-transition src dst 1 effect=apple:push duration=1.5`（k=v，与其他命令一致）
+- `kn set-transition src dst 1 apple:push 1.5`（位置参数，向后兼容）
+
+验证：两种写法都读回 `effect=apple:push duration=1.5`。
+
+**插曲**：改 help 行时漏了结尾引号导致编译失败，已补——再次说明「字符串替换后必须编译验证」。

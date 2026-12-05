@@ -67,7 +67,7 @@ fn usage() {
     println!("  kn builds <deck.key> [--json]   列出构建块");
     println!("  kn builds-list <deck.key>       builds 的别名");
     println!("  kn set-link <src> <dst> <ident> <url>");
-    println!("  kn set-transition <src> <dst> <页> <effect> [duration]");
+    println!("  kn set-transition <src> <dst> <页> <effect> [duration]   转场（也支持 effect=… duration=…）");
     println!("  kn add-build <src> <dst> <页> <路径> [effect]");
     println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true] [effect=…] [animation-type=…] [delay=…] [direction=…] [delivery=…]");
     println!("  kn transitions <deck.key> [--json]");
@@ -1734,12 +1734,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(2);
             }
             let page: usize = args[3].parse().map_err(|_| "页码不是整数")?;
-            if args[4].starts_with("--") {
-                eprintln!("用法: kn set-transition <src> <dst> <页> <effect> [duration]（effect 是位置参数，不是 --effect）");
-                std::process::exit(2);
+            // 既支持位置参数（<effect> [duration]），也支持 k=v 形式（effect=… duration=…）
+            let mut effect: Option<String> = None;
+            let mut dur: Option<f64> = None;
+            for a in &args[4..] {
+                if let Some(v) = a.strip_prefix("effect=") {
+                    effect = Some(v.to_string());
+                } else if let Some(v) = a.strip_prefix("duration=") {
+                    dur = v.parse::<f64>().ok();
+                } else if a.starts_with("--") {
+                    eprintln!("用法: kn set-transition <src> <dst> <页> <effect> [duration]（或 effect=… duration=…）");
+                    std::process::exit(2);
+                } else if effect.is_none() {
+                    effect = Some(a.clone());
+                } else if dur.is_none() {
+                    dur = a.parse::<f64>().ok();
+                }
             }
-            let dur = args.get(5).and_then(|s| s.parse::<f64>().ok());
-            inspect2::set_transition(&args[1], &args[2], page, &args[4], dur).map_err(|e| e.to_string())?;
+            let effect = effect.ok_or("缺少 effect")?;
+            inspect2::set_transition(&args[1], &args[2], page, &effect, dur).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("add-build") => {
