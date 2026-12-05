@@ -462,6 +462,8 @@ echo "完成：$OUT"
 - `insert-image` 与 `insert-image-paste` 都由 Keynote 完成；后者走剪贴板与 Command-V，
   需要「辅助功能」和「自动化 Keynote」权限。
 - `set-image` 替换已有图片的 `Data/` 素材，并同步 natural/original 尺寸。
+- **`shape … fill-image=<图片对象的 ref>`**（如 `slide:1/image/3`）可把图片设为形状填充；
+  实测写入成功但**渲染无变化**（B 档），暂建议用 `set-image` + 图片形状代替。
 - `image-info` 显示单张图片的 data 字节数与编码尺寸，换图前先用它确认目标。
 - `add-build` 的对象路径从 0 开始，需要文件里已有可复制的构建模板。
 - **`title-text`（2026-12-05 新增，已渲染验证）**：写目标页的**标题占位符**并把占位符补进

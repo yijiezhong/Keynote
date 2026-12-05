@@ -3901,3 +3901,12 @@ JSON 覆盖、测试串行化）**无回归**。
 标记 `#[ignore]` 并写明原因；`gradient_fill` 测试改为验证禁用报错。
 
 **测试**：shapes 8 passed/3 ignored、shape 5 passed、stroke 2 passed。
+
+## 2026-12-05 16:25 · shape fill-image 验证：写入不渲染（B 档）
+
+**正确用法**：`kn shape … fill-image=slide:1/image/3`（**图片对象的 ref**，不是 data ident 也不是文件路径；
+传 data ident 会报「无法解析 ref」）。
+
+**结果**：写入成功、check OK、Keynote 可打开（**无 -609**），但 100dpi 导出**无图片填充**（形状仍是纯色）。
+
+**记录**：B 档；可能需额外 fill 标志（FillArchive.image 的完整结构）。
