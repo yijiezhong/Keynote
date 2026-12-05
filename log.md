@@ -2925,3 +2925,22 @@ kn text-style 标准验证样本.key out.key slide:1/body --color "#0071E3"
 
 **两者都走同一个底层**（`textstyle.rs` 的 f7+f46 机制），生成新段落样式（1223288）。
 **参数格式**：都是**双横线 flag**（`--color`）。
+
+## 2026-12-05 22:10 · para 验证通过
+
+```
+kn para 标准验证样本.key out.key slide:1/body --align center
+→ 已写出（新段落样式 ident=1223288）
+→ check：引用完整性 OK  ✅
+```
+
+**说明**：
+- `para` 改的是**段落样式**（对齐/行距/缩进等），不是字符样式
+- 与 `text-style` 一样生成**新段落样式**（1223288），走 f5 映射
+- **参数格式也是双横线 flag**（`--align`）
+
+**今日已切实验证的命令（完整清单）**：
+`zorder` / `align` / `group` / `ungroup` / `image-props` / `set-image` /
+`set-text-style` / `text-style` / `para` / `set-link` / `legend-color` /
+`table-formulas` / `build` / `add-build` / `build-order` / `media-props` /
+`merge-cells` / `change-layout` / `set-transition` / `transitions` / `builds` = **21 条**
