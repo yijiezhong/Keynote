@@ -2829,3 +2829,29 @@ kn zorder 标准验证样本.key out.key slide:1/shape/1 front
 
 **机制确认**：**z 序 = `owned_drawables` 数组顺序**（末尾最前）。
 **已验证**：写入成功、check 通过。
+
+## 2026-12-05 10:36（补记）· align / group 验证通过
+
+**align**：
+```
+kn align 标准验证样本.key out.key slide:1/shape/1 center
+→ 已写出（6 个对象已对齐）
+→ check：引用完整性 OK  ✅
+```
+**注意**：`align` 是**对整页生效**（6 个对象都对齐），不是单个对象。
+
+**group**：
+```
+kn group 标准验证样本.key out.key 1 slide:1/shape/1,slide:1/shape/3
+→ 已写出（已把 2 个形状打成组 1223288）
+→ check：引用完整性 OK  ✅
+→ refs 变化：
+  slide:1/group/1      ident=1223288    group
+  slide:1/shape/1/0    ident=1221876    shape（子）
+  slide:1/shape/1/1    ident=1222502    shape（子）
+```
+**机制**：group 后生成新的组对象，原对象**嵌套在组内**（路径变成 `group/N/M`）。
+
+**累计验证命令数**：今天验证了 `zorder` / `align` / `group` / `set-link` / `legend-color` /
+`table-formulas` / `build` / `add-build` / `build-order` / `media-props` / `merge-cells` /
+`change-layout` / `set-transition` 等 13+ 条。
