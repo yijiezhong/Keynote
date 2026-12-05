@@ -5661,3 +5661,10 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 `header-cols-frozen` / `name-visible` / `name-height` / `hidden-rows` / `hidden-cols`。
 
 **验证**：`hidden-cols=1` → `number_of_hidden_columns` 读回 **1**（此前只能靠猜参数名）。
+
+## 2026-12-08 04:30 · image 用法补全 10 个漏项
+
+`image` 实际支持 25+ 个参数，用法只列了 12 个——补上
+`width`/`height`/`rotation`/`border-width`/`highlights`/`denoise`/`enhance`/`sharpness`/`temperature`/`tint`。
+
+**验证**：`rotation=90` 写入成功（此前只能靠猜参数名）。
