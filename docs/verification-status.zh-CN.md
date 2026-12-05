@@ -21,6 +21,7 @@
 | `table-format date` | 显示 `2026/4/5 00:00`；✅ 2026-12-04 复核：数值 `2` → `2001/1/1`（**2001 纪元**，非 Unix） |
 | `table-cond on/off` | ⚠️ **2026-12-05 废弃**：旧实现改单元格二进制（44↔36 字节）是猜的，与真实机制（`TST.ConditionalStyleSetArchive` 的条件→样式规则）不符，会破坏单元格数据。改用 `table-cond-rule` |
 | `shape-boolean`（union / intersect） | 顶点数正确、形状合并后形状可见；✅ 2026-12-04 复核：union 得 7 顶点、第二对象删除、md5 变化（样本形状被图表遮挡，未目检轮廓） |
+| `text-style` 对 `insert-text` 文本框 | ✅ **2026-12-05 修复并视觉验证**：文本框渲染入口是 shape 的 `ShapeStylePropertiesArchive.paragraph_style`（f11.f10）；改样式时同步改该引用 + `f11.f7/f46` 双写颜色块。`--color #E63946 --size 40` 后红 **2,693 像素**，Keynote 无 -609、check OK |
 | `insert-image` | ✅ **2026-12-05 视觉验证**：插入 400×200 红框图后 100dpi 导出，图片渲染在页面右侧（覆盖图表）；`refs` 新增 image 对象、`check` 引用完整性 OK；3.8 秒 |
 | `insert-image-paste` | ✅ **2026-12-05 结构验证**：剪贴板方式插入后 refs 有 image 对象、`check` OK（9.3 秒）；渲染未单独目检（与 `insert-image` 同机制） |
 | `shape … head-arrow/tail-arrow --inplace` | none 去箭头、换 `filled circle` 右端变圆点 |

@@ -3752,3 +3752,24 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 4. 导出验证渲染
 
 **注意**：1220775 是共享样式（`text-5-paragraphstyle-Body`），不能直接改（会影响其他对象），必须新建 + 改引用。
+
+## 2026-12-05 14:10 · 文本框样式修复完成（insert-text + text-style 渲染生效）
+
+**机制定位**：`insert-text` 创建的文本框，渲染入口是 **shape 的 `ShapeStylePropertiesArchive.paragraph_style`（f11.f10）**，
+不是 storage 的 `table_para_style`。原 `style_text` 的 `if` 分支只改了 storage 引用，所以颜色/字号不渲染。
+
+**修复**（`src/textcmd.rs`）：
+1. `style_text` 的 `if let Some(para_ref)` 分支（storage 有段落样式的场景）：
+   - 新建段落样式（复制原样式 + 只放改动属性）
+   - 颜色**节点级写 `f11.f7` + `f11.f46`**（同色副本；reflect 写不了 Color message）
+   - 改 storage 的 `table_para_style` 引用
+   - **新增：改 shape 的 `shape_properties.paragraph_style` 指向新样式**（渲染入口）
+2. `else` 分支（storage 无段落样式）：补建段落样式 + 同样改 shape 引用
+3. 新增 `locate_like_map`：同一 ident 多 seg 时与 ref 解析（ident_map）一致
+
+**验证**：
+- `kn insert-text …` → `kn text-style … slide:1/shape/6 --color "#E63946" --size 40`
+- Keynote **可正常打开**（无 -609）；`check` 引用完整性 OK
+- 100dpi 导出：「测试文字」变红、字号变大（文本框区域红 **2,693 像素**）
+- `--test inserttext` 2 例通过（新增回归 `insert_text_then_text_style_keeps_file_valid`）
+- `--test text` 19/19
