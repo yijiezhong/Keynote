@@ -4489,3 +4489,17 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 `kn slide` 的用法提示与 help 行均为 `<slide:N>`（ref 形式），与示例速查修正后的写法（`slide:1`）一致。
 
 **Keynote 环境**：仍无窗口（1.3%）。
+
+## 2026-12-06 05:45 · round 80 节点前检查（准备就绪）
+
+| 项 | 值 |
+|---|---|
+| 未推送提交 | 22 个 |
+| 工作区 | 干净 |
+| 版本 | 3.3.1 (20261204221420) |
+| 命令 | 159 条 |
+| Keynote | 仍无窗口（GUI 故障持续） |
+| 测试 | 最近完整跑 95 例全过 |
+| HANDOVER | 第五轮增量（四·四十）已写 |
+
+下一轮（round 80）执行 `git push nas main`。
