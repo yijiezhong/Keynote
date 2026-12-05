@@ -649,20 +649,6 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
 pub fn texts(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     use prost::Message;
     // 收集所有页的标题 storage id，用于把「标题」与「正文」区分开（2026-12-06）
-    let mut title_storage_ids: std::collections::HashSet<u64> = std::collections::HashSet::new();
-    if let Ok(map) = ident_map(path) {
-        for sa in slides_of(&map) {
-            if let Some(r) = sa.title_placeholder.as_ref() {
-                if let Some((_, pb)) = map.get(&r.identifier) {
-                    if let Ok(ph) = <kn::PlaceholderArchive as Message>::decode(pb.as_slice()) {
-                        if let Some(st) = ph.super_.owned_storage.as_ref().or(ph.super_.deprecated_storage.as_ref()) {
-                            title_storage_ids.insert(st.identifier);
-                        }
-                    }
-                }
-            }
-        }
-    }
     // 文件名 Slide-<ident>.iwa → 页码
     let page_of: std::collections::HashMap<u64, usize> = match ident_map(path) {
         Ok(map) => slides_with_ids(&map).into_iter().enumerate().map(|(i, (id, _))| (id, i + 1)).collect(),

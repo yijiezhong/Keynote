@@ -6684,3 +6684,10 @@ JSON：`{"count":2,"matches":[{"file","ident","kind","page","snippet"}]}`
 
 **连带**：同样的收集逻辑也进到了 `texts` 函数（`kn texts`），`clippy` **0 警告**说明它确实被用到。
 全量测试无 FAILED。
+
+## 2026-12-06 07:00 · 清理 texts 里的死代码（14 行）
+
+改 `search` 的 kind 时，同样的「收集标题 storage id」代码块被**误插入到 `texts` 函数**（未使用）。
+已删除这 14 行死代码，`texts` 输出与 clippy（0 警告）均正常，全量测试无 FAILED。
+
+**教训**：用 `str.replace` 做多文件/多处替换时**必须**检查替换次数（本轮 `old` 命中 2 处，其中 1 处是误伤）。
