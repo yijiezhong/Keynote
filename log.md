@@ -6383,3 +6383,12 @@ Error: 路径应为纯数字索引（如 `0` 或 `0/1`），收到 `slide:1/shap
 
 `add_build_then_set_build_by_build_ident` 原本用 `slide:2/shape/2`——被新校验拦住后改为 `1`（第 2 个 drawable）
 + `effect=apple:appear`。`--test anim` 5/5 通过，全量测试恢复全绿。
+
+## 2026-12-06 02:00 · 路径解析排查（object::resolve 严格，隐患只有一处）
+
+- **`object::resolve`**（大多数命令用）：`kind:ident` 要求 ident **纯数字**、`slide:` 留给页码语义——**严格**
+- **`shape::resolve`**（shape 相关）：用 `filter_map(parse)` 会**丢段**（`slide:1/shape/1` → 只剩 `1`）——
+  已在 `add-build` 入口加**纯数字校验**（上一轮）
+
+**全仓 grep** 确认 `filter_map(|s| s.parse().ok())` **只有 `shape.rs:44` 一处**，无其他同类隐患。
+（`shape`/`image`/`media` 等命令走 `object::resolve`，不受影响。）
