@@ -4725,3 +4725,9 @@ check OK、导出：**表头蓝色背景 612,206 像素**、表头文字明显�
 
 发现 `chart … labels=on/off` 有两条冲突记录：28 行（⚠️ 旧写法 `ChartNonStyleArchive.f30` 无效）与 69 行（✅ 真实开关 `ChartSeriesNonStyleArchive.f10000.f39` 有效）。
 已将 28 行标注为「旧写法」并指向 69 行，避免读者误判。
+
+## 2026-12-06 10:10 · verification-status 去重（check-notes）
+
+`check-notes` 有两条**完全相同**的记录（153/159 行），已删除重复。
+
+`table-formulas`（3 条）与 `batch`（2 条）是不同角度的补充（读回 / 节点类型增强 / 批量写操作），**非矛盾**，保留。
