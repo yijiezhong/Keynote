@@ -924,6 +924,38 @@ fn csv_escape(s: &str) -> String {
     }
 }
 
+/// CSV 导入表格：逐格调用 set_cell（链式 dst），只改数字格；文本格跳过并计数。
+pub fn import_csv(src: &str, dst: &str, ident: u64, csv_path: &str) -> Result<(usize, usize), String> {
+    let csv = std::fs::read_to_string(csv_path).map_err(|e| format!("读 CSV 失败：{e}"))?;
+    let mut cur = src.to_string();
+    let mut written = 0usize;
+    let mut skipped = 0usize;
+    let mut idx = 0usize;
+    for (ri, line) in csv.lines().filter(|l| !l.trim().is_empty()).enumerate() {
+        for (ci, val) in line.split(',').enumerate() {
+            let v = val.trim().trim_matches('"');
+            if v.is_empty() { continue }
+            idx += 1;
+            let tmp = format!("{dst}.tmp{idx}");
+            match crate::table::set_cell(&cur, &tmp, ident, ri as u32 + 1, ci as u32 + 1, v) {
+                Ok(()) => {
+                    cur = tmp;
+                    written += 1;
+                }
+                Err(e) => {
+                    skipped += 1;
+                    eprintln!("⚠️  第 {} 行第 {} 列「{}」跳过：{}", ri + 1, ci + 1, v, e);
+                }
+            }
+        }
+    }
+    if written == 0 {
+        return Err("CSV 没有可导入的数字格".into());
+    }
+    std::fs::rename(&cur, dst).map_err(|e| format!("重命名 {cur} → {dst} 失败：{e}"))?;
+    Ok((written, skipped))
+}
+
 pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);

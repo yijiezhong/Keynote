@@ -332,3 +332,37 @@ fn table_csv_export() {
     assert_eq!(lines.len(), 5, "应为 5 行：{out}");
     assert!(lines[0].contains(','), "应为逗号分隔：{out}");
 }
+
+/// 2026-12-05 新增：CSV 导入表格（数字格写入、读回一致）。
+#[test]
+fn table_import_csv() {
+    let p = "tests/samples/对照-求和公式.key";
+    if !std::path::Path::new(p).exists() { return }
+    let dir = common::temp_dir("table-import");
+    let csv = dir.join("in.csv");
+    std::fs::write(&csv, "11,12,13,14\n").unwrap();
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-import", p, dst.to_str().unwrap(), "7031029", csv.to_str().unwrap(),
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c2, back, e2) = common::run_kn(&["table-csv", dst.to_str().unwrap(), "object:7031029"]);
+    assert_eq!(c2, 0, "{e2}");
+    assert!(back.starts_with("11,12,13,14"), "导入未生效：{back}");
+}
+
+/// 全文本 CSV 应报错（只支持数字格）。
+#[test]
+fn table_import_text_only_rejected() {
+    let p = "tests/samples/对照-求和公式.key";
+    if !std::path::Path::new(p).exists() { return }
+    let dir = common::temp_dir("table-import-text");
+    let csv = dir.join("in.csv");
+    std::fs::write(&csv, "a,b\nc,d\n").unwrap();
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&[
+        "table-import", p, dst.to_str().unwrap(), "7031029", csv.to_str().unwrap(),
+    ]);
+    assert_ne!(code, 0);
+    assert!(err.contains("没有可导入的数字格"), "{err}");
+}

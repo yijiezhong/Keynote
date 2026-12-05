@@ -4054,3 +4054,14 @@ stderr 提示「已导出 5 行 CSV」。
 **验证**：`comment-add` 后搜索「批注」→ `1223288 批注 Slide-… "批注文字测试"`。
 
 **测试**：`--test search` 9/9（新增 `search_finds_comments`）。
+
+## 2026-12-05 19:40 · 新增命令 `kn table-import`（CSV 导入表格）
+
+**用法**：`kn table-import <src> <dst> <表格ident> <csv文件>` → 逐格调用 `table::set_cell`（链式 dst），
+只改数字格；文本格跳过并提示「新值不是数字」；全文本 CSV 报错「CSV 没有可导入的数字格」。
+
+**验证**：CSV `11,12,13,14` 导入后 `table-csv` 读回一致；check OK。
+
+**测试**：`--test table` 20/20（新增 `table_import_csv` / `table_import_text_only_rejected`）。
+
+**命令数**：156 → **157**。

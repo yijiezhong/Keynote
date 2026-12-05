@@ -191,6 +191,7 @@ kn export-png /tmp/after.key /tmp/after-png 50
 |---|---|
 | `table-cells`（数字格） | ✅ 与导出 PNG 对照一致（R1C1=43 等） |
 | `table-cells`（文本格） | ⚠️ 能读出文字，但同列可能显示相同内容（key 映射不精确） |
+| `table-import` | ✅ **2026-12-05 新增**：CSV 导入表格（逐格 `set-cell` 链式写入，只改数字格；文本格跳过并提示「新值不是数字」；全文本 CSV 报错「没有可导入的数字格」） |
 | `table-csv` | ✅ **2026-12-05 新增**：表格导出 CSV（每行一句、逗号分隔、含逗号/引号/换行的字段加引号转义）；`对照-求和公式.key` 5 行导出正确 |
 | `table-text` | ✅ 完整列出表格文字（样例.key 读出 42 条） |
 | `table-formulas` / `table-deps` / `table-cond-rules` | ✅ 结构读取正常 |
