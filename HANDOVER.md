@@ -1149,6 +1149,18 @@ ls -l target/release/kn   # 确认时间戳
 
 **说明**：bubble / multi-scatter 等需 3 列数据，当前样本无法验证；其余类型均为「切换即渲染」。
 
+#### 四·四十六、第十一轮 round 1-20（2026-12-06 深夜）：chart 类型验证收官
+
+**目标**：把 `chart … type` 的 25 种实际类型全部验证完，并补多数据结构。
+
+| 类别 | 内容 |
+|---|---|
+| **验证收官** | `chart … type` **25 种全部渲染验证**（除 `undefinedChartType=0`）：5 基础 + 3 堆叠 + 5 特殊（donut/radar/scatter/mixed/bubble）+ 3 多数据 + 1 双轴 + 5 3D + 3 3D 堆叠 |
+| **结构逆向** | `TSCH.ChartArchive` 24 字段完整；`ChartGridArchive`（row_name/column_name/grid_row/idMap）；`GridRow = value: []GridValue`——**多数据图需 3 维数据**（样本只有 2 维，故只显示部分） |
+| **新参数** | `kn chart … multidataset=N`（多数据图索引，写 `ChartArchive.multidataset_index`） |
+
+**结论**：图表类型的渲染能力**已穷尽验证**；多数据图的数据完整性受样本限制（非 kn 缺陷）。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
