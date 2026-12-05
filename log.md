@@ -3069,3 +3069,14 @@ kn set-bg 标准验证样本.key out.key 1 "#F5F5F7"
 **`theme-colors` 验证**：列出 5 个主题色（#FFFFFF / #D5D5D5 / #929292 / #5E5E5E / #000000）。
 
 **今日已验证命令增至 33 条**。
+
+## 2026-12-05 09:06 · text-get / texts / outline / dump 验证通过
+
+| 命令 | 结果 |
+|---|---|
+| `text-get <deck> slide:1/title` | ✅ 返回「标准验证样本」 |
+| `texts <deck>` | ✅ 列出所有文本（含模板页的「演示文稿标题」等） |
+| `outline <deck>` | ✅ 按页列出标题（「共 1 页 / 标题: 标准验证样本」） |
+| `dump <deck>` | ✅ 返回 JSON（`{"deck":..., "objects":6, ...}`） |
+
+**今日已验证命令增至 37 条**。
