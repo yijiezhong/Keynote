@@ -826,7 +826,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("table-cells") => {
             let pos: Vec<&String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).collect();
             if pos.len() < 2 { eprintln!("用法: kn table-cells <deck> <ref> [--json]"); std::process::exit(2); }
-            tablecmd::list_cells(pos[0], pos[1], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
+            let range = args.iter().position(|a| a == "--range")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| parse_range(v));
+            tablecmd::list_cells(pos[0], pos[1], args.iter().any(|a| a == "--json"), range).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("table-import") => {

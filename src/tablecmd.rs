@@ -963,7 +963,7 @@ pub fn import_csv(src: &str, dst: &str, ident: u64, csv_path: &str) -> Result<(u
     Ok((written, skipped))
 }
 
-pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, String> {
+pub fn list_cells(path: &str, ref_str: &str, json_out: bool, range: Option<(u32, u32, u32, u32)>) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let model_id = resolve_model(&map, ref_str)?;
@@ -981,11 +981,16 @@ pub fn list_cells(path: &str, ref_str: &str, json_out: bool) -> Result<usize, St
             if let Some(sv) = &e.string { text_map.insert(e.key, sv.clone()); }
         }
     }
+    let (r1, c1, r2, c2) = range.unwrap_or((1, 1, u32::MAX, u32::MAX));
     let mut n = 0usize;
     for (ri, row) in tile.row_infos.iter().enumerate() {
+        let r = ri as u32 + 1;
+        if r < r1 || r > r2 { continue }
         let offs = row.cell_offsets.as_ref().unwrap_or(&row.cell_offsets_pre_bnc);
         let buf = row.cell_storage_buffer.as_ref().unwrap_or(&row.cell_storage_buffer_pre_bnc);
         for c in 0..row.cell_count as usize {
+            let cnum = c as u32 + 1;
+            if cnum < c1 || cnum > c2 { continue }
             if c * 2 + 1 >= offs.len() { break }
             let s = u16::from_le_bytes([offs[c * 2], offs[c * 2 + 1]]) as usize;
             if s == 0xFFFF { continue }

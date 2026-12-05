@@ -4217,3 +4217,11 @@ stderr 提示「已导出 5 行 CSV」。
 **示例**：`kn set 标准验证样本.key out.key object:1221885 "text[0]=新文字"` → `text-get` 读回「新文字」、check OK。
 
 **注意**：不带下标报「text 是列表，需要下标」——这是设计而非 bug。
+
+## 2026-12-05 23:30 · table-cells 增强：--range 行列范围
+
+`kn table-cells <deck> <ref> --range 1:1-1:3` → 只读指定范围（`日期格式样本` 第 1 行 3 格：项目/金额/占比）。
+
+**顺带验证**：`table-cells --json` 文本格输出正确（`{"row":1,"column":1,"text":"项目","bytes":24}`）。
+
+**测试**：`--test table` 新增 `table_cells_range`。

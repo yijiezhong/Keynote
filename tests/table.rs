@@ -390,3 +390,14 @@ fn table_csv_range() {
     assert_eq!(lines.len(), 2, "应只导出 2 行：{out}");
     assert_eq!(lines[0], "项目,金额,占比", "{out}");
 }
+
+/// 2026-12-05 新增：table-cells --range 行列范围读取。
+#[test]
+fn table_cells_range() {
+    let p = "tests/samples/日期格式样本.key";
+    if !std::path::Path::new(p).exists() { return }
+    let (code, out, err) = common::run_kn(&["table-cells", p, "object:2652665", "--range", "1:1-1:3"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("项目"), "{out}");
+    assert!(out.contains("共 3 个非空单元格"), "{out}");
+}
