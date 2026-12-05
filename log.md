@@ -5342,3 +5342,11 @@ Keynote 另存**未补字段**（`reflection` 结构已完整，只有 opacity�
 
 kn 已覆盖**主要用户可调项**：start-time/end-time/poster-time/volume/autoplay/plays-across-slides/audio-only/loop/opacity/shadow/reflection；
 `playableState`/`flags` 是内部状态，不建议写。
+
+## 2026-12-07 23:20 · TSD.ImageArchive 结构（23 字段）
+
+super / `database_data` / `style` / `originalSize` / `mask` / `thumbnailData` / `flags` / `naturalSize` /
+`instantAlphaPath` / `data` / `originalData` 等。
+
+kn 已覆盖 image 命令主要项（几何/透明度/边框/阴影/调整/遮罩 `image-mask`）；
+`instantAlphaPath`（即时 Alpha 抠图）未支持（需路径编辑，复杂且收益低）。
