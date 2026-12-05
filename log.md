@@ -6098,3 +6098,8 @@ kn 的 `storage_of` 用 `owned_storage`（回退 `deprecated_storage`）读文�
 `super`（DrawableArchive，含几何）/ `pathsource`（遮罩形状路径）——**遮罩本质就是一个形状路径**。
 
 kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验证裁剪生效）。
+
+## 2026-12-08 14:30 · kn limits 加 --md（Markdown 表格）
+
+`kn limits --md` 输出可直接贴进交付文档的 Markdown 表格（命令/功能/状态/替代方案），共 11 行。
+与 `--json`（机器可读）互补；`kn help` 已同步。
