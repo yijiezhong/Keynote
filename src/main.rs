@@ -300,7 +300,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("table") => {
-            if args.len() < 5 { eprintln!("用法: kn table <src> <dst> <ref> key=value...（header-rows/header-cols/footer-rows/header-rows-frozen/row-height/col-width/name/banded-rows/banded-fill）"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn table <src> <dst> <ref> key=value...（header-rows/header-cols/footer-rows/header-rows-frozen/header-cols-frozen/row-height/col-width/name/name-visible/name-height/hidden-rows/hidden-cols/banded-rows/banded-fill）"); std::process::exit(2); }
             let id = tablecmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（表格模型 ident={id}）", args[2]);
             Ok(())

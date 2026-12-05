@@ -5654,3 +5654,10 @@ prost 生成的类型动辄几十个字段，惯常写法是 `Default::default()
 
 kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size / text-font / 文字颜色尝试 / 对齐 / 换行 / 内边距）；
 `behaves_like_spreadsheet`（电子表格模式）、`auto_resize` 与旧版边框未暴露（少用，旧边框已被新版 stroke 取代）。
+
+## 2026-12-08 04:20 · table 用法补全 5 个漏项
+
+`kn table` 实际支持 14 个参数，用法字符串只列了 9 个——补上
+`header-cols-frozen` / `name-visible` / `name-height` / `hidden-rows` / `hidden-cols`。
+
+**验证**：`hidden-cols=1` → `number_of_hidden_columns` 读回 **1**（此前只能靠猜参数名）。
