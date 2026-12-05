@@ -6422,3 +6422,18 @@ Error: 路径应为纯数字索引（如 `0` 或 `0/1`），收到 `slide:1/shap
 （跳过渲染回归：未提供 deck 与基准目录）
 退出码 0
 ```
+
+## 2026-12-06 02:40 · 自检链第三段（渲染回归）检查
+
+`scripts/render-check.sh`（逐页 PNG 对比）+ `scripts/render-diff.py`（差异比例，退出码 0/1/2）依赖：
+kn / Keynote / pdftoppm / Pillow——本机**齐全**（`kn doctor` 已验证）。
+
+**用法**：`scripts/render-check.sh <deck.key> <基准目录> [--threshold 0.005] [--update]`；
+`--update` 用当前渲染覆盖基准（建基线）。
+
+**自检链现状**：
+| 段 | 耗时 | 何时跑 |
+|---|---|---|
+| `cargo test` | 约 1 分钟 | 每轮改码后 |
+| 全命令冒烟 | 几秒 | 每轮改码后（已并入 check-all） |
+| 渲染回归 | 数分钟（需 Keynote 导出） | 改渲染相关代码 / 发布前 |
