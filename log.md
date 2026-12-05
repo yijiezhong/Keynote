@@ -4187,3 +4187,17 @@ stderr 提示「已导出 5 行 CSV」。
 
 **结论**：`MediaStyleArchive.media_properties.shadow` 对**视频对象不渲染**（`image` 用同一字段则生效）——
 媒体渲染器不应用 shadow。reflection 同理（未单独验证）。属性写入/读回都正确。
+
+## 2026-12-05 22:55 · kn set 错误处理验证（健壮）+ 几何路径知识
+
+**错误处理**：
+- 无效字段 → 「字段不存在：不存在的字段」
+- 类型错误（f32 ← "abc"）→ 「width 需要数字」
+- 无效 ref → 「第 99 页没有 title 占位符」
+
+**几何路径**（按对象类型不同）：
+- shape：`super.super.geometry`（`TSWP.ShapeInfoArchive` 两层 super）
+- 媒体：`super.geometry`（`TSD.DrawableArchive` 一层）
+- 图片：`super.super.geometry`（`TSD.ImageArchive` 两层）
+
+**正确写入**：`super.super.geometry.size.width=500` → 读回 500.0。
