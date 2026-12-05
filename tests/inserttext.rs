@@ -1,8 +1,14 @@
 //! insert-text：插入文本框（需要 Keynote）。
 mod common;
 
+use std::sync::Mutex;
+
+/// 两个测试都通过 AppleScript 操作 Keynote，并行会互相干扰（实测文字丢失）——串行化。
+static KEYNOTE_LOCK: Mutex<()> = Mutex::new(());
+
 #[test]
 fn insert_text_runs() {
+    let _guard = KEYNOTE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/标准验证样本.key");
     if !p.exists() { return }
     let dir = common::temp_dir("insert-text");
@@ -27,6 +33,7 @@ fn insert_text_runs() {
 /// 且 shape 的 shape_properties.paragraph_style 会被更新（渲染入口）。
 #[test]
 fn insert_text_then_text_style_keeps_file_valid() {
+    let _guard = KEYNOTE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/samples/标准验证样本.key");
     if !p.exists() { return }
     let dir = common::temp_dir("insert-text-style");

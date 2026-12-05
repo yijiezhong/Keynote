@@ -3856,3 +3856,13 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 **JSON 覆盖现状**：outline/stats/refs/verify/check/builds/transitions/images/charts/links/tables/notes/list/layouts/styles 均支持；`dump` 本身就是结构化输出。
 
 **测试**：master 2 / registry 2 / jsonout 4 全过。
+
+## 2026-12-05 15:30 · 修复 inserttext 测试并行干扰（文字丢失假失败）
+
+**现象**：`--test inserttext` 偶发 1 例失败（`text-get` 读回空文字「文字丢失：」），手动复现全部正常。
+
+**根因**：两个测试都通过 AppleScript 操作 Keynote，cargo 默认并行跑 → 互相干扰（一个测试关闭/替换了另一个的文档）。
+
+**修复**：测试内加 `Mutex` 串行化（同进程共享锁）。连续两次 `--test inserttext` 2/2 通过。
+
+**健康检查**（本轮）：`kn doctor` 六项全绿；`kn verify` 标准样本正常；VERSION/Cargo.toml/`kn --version` 三方一致（3.3.1）。
