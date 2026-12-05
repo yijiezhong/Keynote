@@ -1675,3 +1675,34 @@ TSTCategoryTranslator::defaultTextStyleForCellID:
 3. 把 `body_text_style`（等）引用**改指向新样式**
 
 **C 项准确状态**：机制已完全定位，**实现就差「新建样式 + f5」这一层**（30-60 分钟）。
+
+## 2026-12-05 15:50 · C 项的真实约束：表格样式「复制+注册」会让 Keynote 崩溃
+
+**看 `apply_ref_style` 的代码注释（src/tablecmd.rs:161）**：
+```rust
+// 直接改原样式对象（表格样式通常由本表独占；复制+注册路径会导致 Keynote 崩溃）
+let apply_ref_style = |docs, map, ref_field, mutate| {
+    let id = reflect::get_path(&model, &format!("{ref_field}.identifier"))...?;
+    let (_stype, mut smsg) = reflect::decode_ident(map, id)?;
+    mutate(&mut smsg)?;
+    docs[di].segs[si].objs[oi] = smsg.encode_to_vec();
+    ...
+};
+```
+
+**这推翻了之前的判断**：
+- body/title 和 legend-color 都靠「新建样式 + f5 映射」生效
+- **但表格样式不能这么干**——复制+注册会让 Keynote 崩溃（之前踩过）
+- 所以 `table-style` 只能**直接改原样式**
+
+**这解释了为什么 `table-style text-color` 实测 0 像素**：
+- 改原样式的 `char_properties.font_color` **不渲染**（Keynote 不认）
+- 但**也不能**改成「新建样式 + f5」（会崩溃）
+- **这是一个两难**：要么不渲染，要么崩溃
+
+**C 项结论（2026-12-05 15:50）**：
+- 机制完全定位（`TableModel` 4 个 `text_style` 引用）
+- **但没有安全的实现路径**（两种做法都有硬问题）
+- **除非**找到第三种方式（比如改 `TableStylePreset` 而不是 `TableModel` 的引用）
+
+**留给用户决定**：是接受「不渲染」的现状，还是试验「改预设」（有崩溃风险）。
