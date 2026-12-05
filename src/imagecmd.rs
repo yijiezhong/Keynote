@@ -168,13 +168,20 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
     }
 }
 
-pub fn list_props(path: &str, ref_str: &str) -> Result<(), String> {
+pub fn list_props(path: &str, ref_str: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
     let (type_name, msg) = reflect::decode_ident(&map, ident)?;
+    let archive = reflect::message_to_json(&msg, false);
+    if json {
+        println!("{}", serde_json::to_string_pretty(&serde_json::json!({
+            "ref": ref_str, "type": type_name, "ident": ident, "archive": archive
+        })).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
     println!("{ref_str}（{type_name}）");
-    println!("{}", serde_json::to_string_pretty(&reflect::message_to_json(&msg, false)).map_err(|e| e.to_string())?);
+    println!("{}", serde_json::to_string_pretty(&archive).map_err(|e| e.to_string())?);
     Ok(())
 }
 

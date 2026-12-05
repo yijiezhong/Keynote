@@ -245,7 +245,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
     }
 }
 
-pub fn list_props(path: &str, ref_str: &str) -> Result<(), String> {
+pub fn list_props(path: &str, ref_str: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let shape_ident = object::resolve(&map, ref_str)?.ident;
@@ -255,8 +255,16 @@ pub fn list_props(path: &str, ref_str: &str) -> Result<(), String> {
         .and_then(|v| v.as_u64())
         .ok_or("该形状没有样式引用")?;
     let (style_type, style_msg) = reflect::decode_ident(&map, style_ident)?;
+    let archive = reflect::message_to_json(&style_msg, false);
+    if json {
+        println!("{}", serde_json::to_string_pretty(&serde_json::json!({
+            "ref": ref_str, "shape_type": shape_type, "shape_ident": shape_ident,
+            "style_type": style_type, "style_ident": style_ident, "archive": archive
+        })).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
     println!("形状 {ref_str}（{shape_type}）样式 {style_type}#{style_ident}");
-    println!("{}", serde_json::to_string_pretty(&reflect::message_to_json(&style_msg, false)).map_err(|e| e.to_string())?);
+    println!("{}", serde_json::to_string_pretty(&archive).map_err(|e| e.to_string())?);
     Ok(())
 }
 

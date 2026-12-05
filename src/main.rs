@@ -98,9 +98,9 @@ fn usage() {
   kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
   kn shapes   <deck.key> [--json] [--page N]  列出形状（加 --page 只看该页）
   kn shape    <src> <dst> <ref> k=v...      形状填充/描边/阴影/透明度/几何
-  kn shape-props <deck.key> <ref>           查看形状样式全字段
+  kn shape-props <deck.key> <ref> [--json]           查看形状样式全字段
   kn image    <src> <dst> <ref> k=v...      图像几何/透明度/边框/阴影/调整
-  kn image-props <deck.key> <ref>           查看图像全字段
+  kn image-props <deck.key> <ref> [--json]  查看图像全字段
   kn image-mask <src> <dst> <ref> x y w h [r] 图像矩形遮罩/裁剪
   kn path     <src> <dst> <ref> <点序号> [x=] [y=] 编辑形状路径点
   kn object   <src> <dst> <ref> k=v...      锁定/无障碍/题注显隐/翻转
@@ -284,8 +284,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("shape-props") => {
-            if args.len() < 3 { eprintln!("用法: kn shape-props <deck.key> <ref>"); std::process::exit(2); }
-            shapecmd::list_props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            if args.len() < 3 { eprintln!("用法: kn shape-props <deck.key> <ref> [--json]"); std::process::exit(2); }
+            shapecmd::list_props(&args[1], &args[2], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("image") => {
@@ -296,7 +296,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("image-props") => {
             if args.len() < 3 { eprintln!("用法: kn image-props <deck.key> <ref>"); std::process::exit(2); }
-            imagecmd::list_props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            imagecmd::list_props(&args[1], &args[2], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("table") => {

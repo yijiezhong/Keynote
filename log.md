@@ -4969,3 +4969,8 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 核对 `styles` / `transitions` / `builds` / `images` / `charts` / `tables` / `links` / `layouts`（注意是 **`layouts`** 不是 `layout`）——**全部输出 JSON**。
 
 `master` 是「查看单个母版」命令（需要母版名），不是列表命令；`chart-styles` 本轮已补 `--json`。
+
+## 2026-12-06 17:20 · shape-props/image-props 加 --json + 过时测试更新
+
+- `shape-props --json` / `image-props --json` → 纯 JSON（`{ref,type,ident,archive}` / `{ref,shape_type,style_type,archive}`）
+- 更新过时测试 `gradient_fill_disabled` → `gradient_fill_enabled`（fill-gradient 已修复可用）

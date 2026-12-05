@@ -93,17 +93,20 @@ fn style_copy_does_not_touch_siblings() {
 }
 
 #[test]
-fn gradient_fill_disabled() {
-    // 2026-12-05：渐变写入会让 Keynote 报 -609（结构缺必需字段），已禁用并明确报错。
+fn gradient_fill_enabled() {
+    // 2026-12-06：补 GradientStop.inflection / TSP.Color.rgbspace / GradientArchive.advancedGradient
+    // 后修复启用（此前 Keynote 报 -609）。
     let Some(deck) = rich() else { return };
     let dir = common::temp_dir("shape-grad");
     let dst = dir.join("out.key");
-    let (code, _out, err) = common::run_kn(&[
+    let (code, out, err) = common::run_kn(&[
         "shape", deck.to_str().unwrap(), dst.to_str().unwrap(), "slide:1/shape/1",
         "fill-gradient=#FF0000,#0000FF,45",
     ]);
-    assert_ne!(code, 0);
-    assert!(err.contains("暂不可用"), "{err}");
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("已写出"), "{out}");
+    let (c2, _o2, e2) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "{e2}");
 }
 
 #[test]
