@@ -5399,3 +5399,11 @@ kn 已用：`char_properties`（font_size/font_name/font_color/bold/italic/under
 `underline`（kNoUnderline/kSingle/kDouble/kWavy）/ `strikethru`（kNo/kSingle/kDouble/kTriple）/ … 共 47 字段。
 
 kn 的 text-style 已覆盖主要项：size/font/bold/italic/color/underline/strike/baseline（上下标）/tracking/caps/outline。
+
+## 2026-12-08 00:40 · TSWP.ParagraphStylePropertiesArchive 结构（42 字段）
+
+`alignment`（TATvalue0-4）/ `decimal_tab` / `default_tab_stops` / `fill` / `first_line_indent` / `hyphenate` /
+`keep_lines_together` / `keep_with_next` / `left_indent` / `line_spacing`（LineSpacingArchive）/ `page_break_before` … 共 42 字段。
+
+kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-style）；
+`keep_lines_together`（避免段落跨页）、`page_break_before`（段前分页）未暴露（排版常用，可后续加）。
