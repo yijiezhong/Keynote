@@ -6312,3 +6312,12 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 | HANDOVER | 四·五十三 已写 |
 
 下一轮（round 160）执行 `git push nas main`。
+
+## 2026-12-06 01:10 · TSA.FunctionBrowserStateArchive（UI 状态，非内容）
+
+4 字段：`recent_functions` / `back_functions` / `forward_functions` / `current_function`——
+这是**「动画函数浏览器」的导航状态**（最近/后退/前进/当前），与幻灯片内容**无关**，
+属于 Keynote 编辑器 UI 的持久化状态。
+
+**结论**：动画样本里唯一的 TSA 类型是 UI 状态，说明 `TSA` 的 153 个类型中绝大多数是**编辑器 UI 状态**——
+真正的内容动画在 `KN.BuildArchive`（已验证）。
