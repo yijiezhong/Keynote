@@ -3918,3 +3918,8 @@ JSON 覆盖、测试串行化）**无回归**。
 
 **验证**：写入读回一致（props 确认 shadow.is_enabled=true / reflection.opacity=0.5）、check OK；
 60dpi 导出平均亮度与默认相同（113.8）——视频画面上的阴影/倒影不显著，**渲染未确认**（B 档）。
+
+## 2026-12-05 16:50 · image angle 验证（A 档）
+
+`kn image … slide:1/image/3 angle=45` → 100dpi 导出：蓝色矩形**旋转成菱形（45°）**；
+check OK、Keynote 无 -609。图片几何四参数（x/y/w/h/angle）全部视觉验证通过。
