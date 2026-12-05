@@ -904,6 +904,39 @@ ls -l target/release/kn   # 确认时间戳
 **六、今日提交**
 - 272 个，全部推 NAS
 
+#### 四·三十三、round 321-330：命令验证收官与文档盘点（第 80 轮交接）
+
+**一、本轮完成**
+| 项 | 内容 |
+|---|---|
+| 命令验证 | 新增 20+ 条（文本/表格/图表/幻灯片/形状/图片/备注/批量/导出/元数据/诊断），**累计 74 条** |
+| 文档盘点 | 33 份，INDEX 完整（32/32，索引自身不算） |
+| 测试 | 定向 64 例全过（8 个测试文件） |
+| 验证状态 | 补 24 项记录到 `docs/verification-status.zh-CN.md` |
+
+**二、本轮修的真 bug**
+- `del-shape`：`path.contains('/')` 对 `slide:N/xxx` 永远为真 → 命令完全不可用；已修为 `split('/').count() > 3`
+
+**三、⚠️ 重大环境坑（已写入前文）**
+- `cargo` 不在 PATH（`~/.cargo/bin`），`cargo build 2>&1 | grep '^error'` 会把 `command not found` 过滤掉
+- **硬性要求**：`export PATH="$HOME/.cargo/bin:$PATH"` + 看二进制时间戳
+
+**四、参数格式总结（踩坑记录）**
+| 格式 | 命令示例 |
+|---|---|
+| 双横线 flag | `set-text-style` / `text-style` / `para` / `columns` / `dropcap` / `set-table-fill` / `chart-style` |
+| k=v 对 | `table-style` / `chart` / `set-table-border` / `set-shape-geometry` / `slide bg=` |
+| 纯数字 ident | `set-table-fill` / `set-table-border` / `image-info` / `set-image` |
+| 对象路径 | `text-style` / `para` / `columns` / `dropcap` / `shape-props` / `del-shape` / `image-mask` |
+| `object:<ident>` | `table-props` / `table-formulas` / `table-sort` / `table-move` |
+| `chart:<ident>` | `chart-props` / `chart-style` / `chart-data` |
+| `slide:N` | `slide-props` |
+
+**五、已明确的负面结论（不再浪费时间）**
+- 媒体透明度：`MovieArchive` 无样式引用，媒体可能不支持透明度
+- B 项图表标题：3 次尝试 2 次写坏，实现明确放弃（链路已完整记录在 `docs/kn-field-map.zh-CN.md` 第 8 节）
+- C 项单元格字色：两种路径都不可行
+
 #### 五、下一步
 
 1. `legend-color` / `style-color` 等对照样本（见 `WAITING.md` 第 0 项）
