@@ -5300,3 +5300,9 @@ kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单�
 
 `shape … stroke=#0000FF stroke-width=20` 写入成功；`shape-props` 的 JSON 不暴露 `stroke.width`（字段在节点 `f1.f11.f2.f2`），
 渲染已由 A 档验证（蓝 91,000 像素）——读回需 `raw`。
+
+## 2026-12-07 22:20 · TSP.SparseReferenceArray 结构
+
+`TSP.SparseReferenceArray`（2 字段）：`count`（总数）+ `entries`（[]Entry：index + reference）。
+
+图表样本：`series_private_styles`（f18）count=0；`series_non_styles`（f19）count=2（两个系列的稀疏引用）。
