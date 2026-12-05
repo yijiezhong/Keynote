@@ -2855,3 +2855,16 @@ kn group 标准验证样本.key out.key 1 slide:1/shape/1,slide:1/shape/3
 **累计验证命令数**：今天验证了 `zorder` / `align` / `group` / `set-link` / `legend-color` /
 `table-formulas` / `build` / `add-build` / `build-order` / `media-props` / `merge-cells` /
 `change-layout` / `set-transition` 等 13+ 条。
+
+## 2026-12-05 13:44 · ungroup 验证通过
+
+```
+kn ungroup /tmp/knv-g.key out.key 1 slide:1/group/1
+→ 已写出（已拆组 1223288，释放 2 个形状）
+→ check：引用完整性 OK  ✅
+→ refs：回到 6 个对象（group 消失，两个 shape 恢复为 slide:1/shape/1 和 /2）
+```
+
+**验证 group ↔ ungroup 可逆**：
+- group：6 → 7 个对象（新增 group，2 个 shape 嵌套）
+- ungroup：7 → 6 个对象（group 消失，2 个 shape 恢复）
