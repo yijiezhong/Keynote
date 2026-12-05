@@ -6446,3 +6446,16 @@ kn / Keynote / pdftoppm / Pillow——本机**齐全**（`kn doctor` 已验证�
 
 kn 的表格命令通过它定位 DataStore 与样式（`table-style` 改 `table_style` 指向的样式对象）。
 其余约 69 个字段主要是行列尺寸/合并/文本方向等细项，**未逐一逆向**（现有命令够用）。
+
+## 2026-12-06 03:00 · TableModelArchive 中间字段（17-44，含两个未暴露能力）
+
+| 字段 | kn 状态 |
+|---|---|
+| `default_column_width` | ✅ `table-style` |
+| `body_cell_style` / `header_row_style` / … | ✅ 只读 |
+| **`body_text_style` / `header_row_text_style` / …（24-27）** | ✅ `table-style text-color` 改这里（**被单元格覆盖** → 已知限制） |
+| `preset_index` / `table_name_enabled` / `repeating_header_*` | ❌ 未暴露 |
+| **`number_of_user_hidden_rows/columns`（41/42）** | ❌ **未暴露** |
+| **`sort_order`（44）** | ❌ **未暴露** |
+
+**候选新能力（低风险，不影响渲染）**：隐藏行列（41/42）、排序（44）——可作为下轮功能。
