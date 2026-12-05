@@ -1222,6 +1222,23 @@ ls -l target/release/kn   # 确认时间戳
 | **用法修正** | `para` 补 `--keep-next`；误改到 `text-style` 的用法已回退 |
 | **关键教训** | `shape` 默认 **inplace**（改共享样式），`--copy-style` 才复制——调试时先确认走哪条分支（本轮曾因此误判「没生效」） |
 
+#### 四·五十、新 goal 第五周期（round 81-100，2026-12-08）
+
+**环境变更（用户明确）**：`/Applications/Keynote.app` 已删除，**改用 `Keynote Creator Studio.app`**
+（`CFBundleName`=Keynote、v16.0、`CFBundleIdentifier`=`com.apple.Keynote`、自带 `Keynote.sdef`）。
+
+| 类别 | 内容 |
+|---|---|
+| **bundle id 教训** | 我一度误写 `com.apple.iWork.Keynote`（导致 -609/-1728）；正确值 **`com.apple.Keynote`** 后 `export-png` 立即恢复 |
+| **radial 渐变** | `fill-gradient=…,radial` 会让形状消失（补 `transformgradient` 仍不行）——已加运行时警告；**linear + 角度可靠**（A 档） |
+| **fill-image** | **更正为不渲染**：补全 `ImageFillArchive` 5 字段后仍纯色——此前的「✅ 视觉验证」是误判；替代用 `kn image` |
+| **shape inplace 影响范围** | 默认 inplace 改**共享样式**→ 同样式的所有形状一起变（4 个形状齐现倒影）；帮助里已写明，`--copy-style` 只改单个 |
+| **title 的 text-style** | `--color` **有效**（红 10,782）、`--size` **无效**（字号由主题控制）；正文 `--size` 有效 |
+| **抽查确认** | `shape reflection` / `image shadow`（右下黑阴影）/ `table-style fill`（1,845,606 像素）均 A 档成立 |
+| **环境副作用** | Creator Studio 遇到坏结构会**卡死**（后续导出全 -609），需 `pkill -x Keynote` 重启 |
+
+**方法沉淀**：「先抽查再相信记录」——本周期靠抽查纠正了 `fill-image` 的误判，并发现 `fill` 对继承样式形状不生效。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
