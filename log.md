@@ -5515,3 +5515,8 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 
 `TSD.StrokeArchive`（9 字段）中 kn 已支持 color/width/cap/join/pattern(dash)，缺 `miter_limit`；
 新增 `stroke-miter-limit` 参数，`stroke-miter-limit=8` → `miter_limit: 8.0` 写入成功。用法字符串已同步补全省略项。
+
+## 2026-12-08 02:50 · TSD.FillArchive 结构（3 字段，kn 全覆盖）
+
+`color`（纯色）/ `gradient`（渐变）/ `image`（图片填充）——kn 的 `fill` / `fill-gradient` / `fill-image`
+**三种全支持**（fill-gradient 还支持 3 色 + 角度）。
