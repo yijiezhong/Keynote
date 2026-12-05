@@ -5981,3 +5981,13 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 `text-style … slide:N/title --size` 为何写入成功却不渲染。
 
 **下一步**：让 `text-style … slide:N/title` 自动找到并改这个 Title 样式（`title_body_storage_ids` 之后走样式表查询）。
+
+## 2026-12-08 11:40 · 标题字号仍未生效（round 112 判断需复核）
+
+`text-style … title --size 120` 现在会**同时**改样式表的 `text-0-paragraphstyle-Title`（1220770）——
+写入确认 `font_size=120.0`，**但导出标题仍 82pt**（sha 与 round 93/112 的图**完全相同**）。
+
+**自我更正**：round 112 我判断「直接改 1220770 → 标题明显变大」**很可能是误判**（同一 sha 的图我当时看成变大了）。
+
+**结论**：标题渲染字号来自更深层（可能是 `TSWP.ShapeStylePropertiesArchive.paragraph_style` 或主题缓存），
+**列为已知限制**；正文的 `--size` 确实有效（那一组图 sha 不同、像素差异明显）。

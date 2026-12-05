@@ -22,6 +22,34 @@ fn max_ident(docs: &[write::Doc]) -> u64 {
     top
 }
 
+/// 在样式表的 identifier_to_style_map 里按名字片段找样式，返回 (样式对象 ident, 名字)。
+fn find_named_para_style(
+    map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,
+    frag: &str,
+) -> Option<(u64, String)> {
+    for (_id, (t, b)) in map.iter() {
+        if crate::schema::type_name(*t) != Some("TSS.StylesheetArchive") {
+            continue;
+        }
+        if let Ok(ss) = <tss::StylesheetArchive as Message>::decode(b.as_slice()) {
+            for e in &ss.identifier_to_style_map {
+                if e.identifier.contains(frag) {
+                    return Some((e.style.identifier, e.identifier.clone()));
+                }
+            }
+        }
+    }
+    None
+}
+
+/// 读某个段落样式的字符属性（含父链合并）。
+fn char_props_of(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>, style_id: u64) -> tswp::CharacterStylePropertiesArchive {
+    match style_of(map, style_id) {
+        Some(ps) => merged_props(map, Some(&ps)),
+        None => tswp::CharacterStylePropertiesArchive::default(),
+    }
+}
+
 fn style_of(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>, id: u64) -> Option<tswp::ParagraphStyleArchive> {
     let (_t, b) = map.get(&id)?;
     <tswp::ParagraphStyleArchive as Message>::decode(b.as_slice()).ok()
@@ -104,6 +132,41 @@ pub fn apply(
         .and_then(|e| e.object.as_ref()).map(|r| r.identifier).ok_or("该文本没有段落样式记录")?;
     let ps = style_of(&map, para_id);
     let stylesheet = ps.as_ref().and_then(|p| p.super_.stylesheet.as_ref()).map(|r| r.identifier);
+    // 标题的「渲染字号」来自样式表里按名字登记的 Title 样式（2026-12-08 发现）——
+    // storage 的 table_para_style 只影响局部，Keynote 渲染标题时优先用这个名字样式。
+    if which == "title" {
+        if std::env::var("KN_DEBUG_TITLE").is_ok() {
+            eprintln!("DEBUG title: 查 Title 样式 → {:?}", find_named_para_style(&map, "paragraphstyle-Title"));
+        }
+        if let Some((tsid, _tname)) = find_named_para_style(&map, "paragraphstyle-Title") {
+            let mut tcp = char_props_of(&map, tsid);
+            if let Some(v) = size { tcp.font_size = Some(v); }
+            if let Some(v) = bold { tcp.bold = Some(v); }
+            if let Some(v) = italic { tcp.italic = Some(v); }
+            if let Some((r, g, b)) = color {
+                tcp.font_color = Some(tsp::Color { model: 1, r: Some(r), g: Some(g), b: Some(b), a: Some(1.0), rgbspace: Some(1), ..Default::default() });
+            }
+            if let Some((tdi, tsi, toi)) = write::find_object(&docs, tsid, "") {
+                let raw = docs[tdi].segs[tsi].objs[toi].clone();
+                if let Ok(mut tm) = <tswp::ParagraphStyleArchive as Message>::decode(raw.as_slice()) {
+                    // char_properties 为 None 时也要创建（否则静默跳过）
+                    let mut c = tm.char_properties.take().unwrap_or_default();
+                    let mut changed = false;
+                    if let Some(v) = tcp.font_size { c.font_size = Some(v); changed = true; }
+                    if let Some(v) = tcp.bold { c.bold = Some(v); changed = true; }
+                    if let Some(v) = tcp.italic { c.italic = Some(v); changed = true; }
+                    if let Some(v) = tcp.font_color.clone() { c.font_color = Some(v); c.font_color_null = Some(false); changed = true; }
+                    if std::env::var("KN_DEBUG_TITLE").is_ok() {
+                        eprintln!("DEBUG title: 写 Title 样式 changed={changed} size={:?}", c.font_size);
+                    }
+                    if changed {
+                        tm.char_properties = Some(c);
+                        docs[tdi].segs[tsi].objs[toi] = tm.encode_to_vec();
+                    }
+                }
+            }
+        }
+    }
     let mut cp = merged_props(&map, ps.as_ref());
     if let Some(v) = size { cp.font_size = Some(v); }
     if let Some(v) = bold { cp.bold = Some(v); }
