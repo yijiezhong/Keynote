@@ -4937,3 +4937,17 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 
 `table-cond-rule 表格条件高亮样本.key out.key 50 ">"` → 「新增规则：单元格 > 50，改动 1 组」、`check` OK；
 `table-cond-rules` 读回 **2 组**（原有 1 + 新增 1）——条件高亮规则可用（自动处理 `TST.ConditionalStyleSetArchive`）。
+
+## 2026-12-06 16:20 · round 140 节点前检查（准备就绪）
+
+| 项 | 值 |
+|---|---|
+| 未推送提交 | 18 个 |
+| 工作区 | 干净 |
+| 版本 | 3.3.1 (20261204221420) |
+| 命令 | 159 条 |
+| Keynote | **可用**（窗口 1） |
+| 测试 | 78 例全过 |
+| HANDOVER | 第八轮增量（四·四十三）已写 |
+
+下一轮（round 140）执行 `git push nas main`。
