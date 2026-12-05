@@ -933,6 +933,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let py: i32 = args[5].parse().map_err(|_| "y 不是整数")?;
             let pw: i32 = args[6].parse().map_err(|_| "宽不是整数")?;
             let ph: i32 = args[7].parse().map_err(|_| "高不是整数")?;
+            if args[8].starts_with("--") {
+                eprintln!("用法: kn insert-text <src> <dst> <页> <x> <y> <宽> <高> <文字>（文字是位置参数，不能以 -- 开头）");
+                std::process::exit(2);
+            }
             let txt = args[8..].join(" ");
             apple::insert_text(&args[1], &args[2], page, px, py, pw, ph, &txt).map_err(|e| e.to_string())?;
             println!("已写出 {}（第 {page} 页已插入文本框）", args[2]);

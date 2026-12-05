@@ -4585,3 +4585,13 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **累计**：同类 bug 已修 **4 处**（set-transition / set-text / append-note / comment-add）。
 
 **测试**：`--test flagtext` 2/2。
+
+## 2026-12-06 07:25 · 修复 insert-text 的同类静默写坏（累计 5 处）
+
+**bug**：`insert-text … --force` 把 `--force` 写进新文本框（`texts` 读回 "--force"）。
+
+**修复**：文字以 `--` 开头时报用法错误。
+
+**累计同类 bug**：`set-transition` / `set-text` / `append-note` / `comment-add` / `insert-text` ——**5 处**。
+
+**测试**：`--test flagtext` 3/3。
