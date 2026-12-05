@@ -4169,3 +4169,11 @@ stderr 提示「已导出 5 行 CSV」。
 **验证**：`1:1-2:2` → `,四月,五月` / `区域 1,17,26` / `区域 2,55,43`。
 
 **测试**：`--test chart chart_csv_range` 通过。
+
+## 2026-12-05 22:30 · media shadow/reflection 渲染确认中止（B 档维持）
+
+**尝试**：用 `kn set` 把视频位置/尺寸调整到画布内（`super.geometry.position/size=…`）后加 `shadow=on`，
+但导出图与调整前 **sha256 完全相同**（`300cdd9…`）——尺寸写入未生效；`shadow-offset` 也不被 `media` 命令支持。
+
+**结论**：media 的 shadow/reflection **结构写入正确**（读回一致、check OK），**渲染未确认**（B 档）。
+视频对象的宿主裁切/尺寸语义与图片不同，深挖成本高于价值；用户场景优先用 `image … shadow`（已 A 档）。
