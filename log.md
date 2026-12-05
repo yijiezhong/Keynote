@@ -1918,3 +1918,23 @@ BuildChunkArchive { f1: build (引用), ... }
 
 **其余动画命令**（`add-build` / `set-build` / `build` / `build-order`）需要带动画的样本才能验证，
 样本库没有 → 已记入 samples-request。
+
+## 2026-12-05 16:07 · placeholder 类型映射（小发现，9 项查表）
+
+**反编译 `PBPlaceholder::placeholderTypeFromTextType:`（00ecb4ac）**：
+```objc
+int placeholderTypeFromTextType:(int)textType {
+    if (textType < 9) return DAT_01698a74[textType];  // 9 项 int 查表
+    return -1;
+}
+```
+
+**机制**：`textType`（0-8，共 9 种）→ `placeholderType`，用**静态查表**（`DAT_01698a74`）。
+
+**对 kn 的意义**：
+- 这是「文本框类型 → 占位符类型」的映射
+- 9 种 text type 对应 Keynote 的 9 种文本用途（标题/正文/副标题/图表标签等）
+- 具体数值需要读二进制数据段（`DAT_01698a74` 在 `__DATA` 段），未继续深挖
+  （价值一般：kn 已有 `kn text` / `kn set-text` 能按 title/body 定位）
+
+**相关**：`textTypeFor:placeholderType:`（反向映射）、`textBodyForPlaceholderType:slideLayout:`
