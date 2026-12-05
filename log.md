@@ -4913,3 +4913,8 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 ## 2026-12-06 15:20 · chart legend=on 复核（图例出现）
 
 `chart … legend=on` → 导出柱状图**顶部出现图例**（区域 1 蓝色块 / 区域 2 绿色块），与既有记录一致。
+
+## 2026-12-06 15:30 · chart legend-x/y 复核（移动生效，但需合理值）
+
+`legend=on legend-x=100 legend-y=600` → 图例**从顶部移走**（导出图不可见图例）——位置生效，但 (100,600) 落在图表可视区外。
+既有记录「移到右侧」用的是合理坐标；使用时需按图表尺寸选坐标。
