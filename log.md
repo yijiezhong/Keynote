@@ -6008,3 +6008,7 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 | ⚠️ | `shape-boolean` 渲染、`shape fill`（继承 fill）、`chart style-size/series-direction`、`chart-axis --width/--opacity`、`table-style text-color` |
 
 已加入 `kn help`（doctor 之后）。这是**交付友好**的设计——用户/agent 一眼看到边界。
+
+## 2026-12-08 12:10 · chart type=pie 抽查（A 档可复现）
+
+`chart … type=pie` → 导出**饼图**（24% / 76% 两块）——A 档结论可复现。
