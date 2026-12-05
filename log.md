@@ -5676,3 +5676,9 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 
 **验证**：`page-number-w=400 page-number-h=60` → `slideNumberPlaceholderGeometry.size.width` 读回 **400.0**
 （同时印证此前修的「inplace 分支丢失 slide_msg」修复有效）。
+
+## 2026-12-08 04:50 · chart 用法补全 4 个漏项
+
+`chart` 实际支持 20 个参数，用法漏了 `legend-color` / `multidataset` / `style-name` / `value-labels`——已补。
+
+**验证**：`style-name=TestStyle` 写入成功。
