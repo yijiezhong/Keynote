@@ -1,9 +1,25 @@
 # 需要你配合的事项
 
-> 最后更新：2026-12-05 12:50（全部样本已收到，无待办）
+> 最后更新：2026-12-08 05:45（**Keynote.app 缺失，渲染验证受阻**）
 > 处理完的条目移到「已解决」
 
 ## 待处理
+
+### 🔴 0. 恢复 Apple Keynote（**必需**，2026-12-08）
+
+**现状**：`/Applications/Keynote.app` **已不存在**；`/Applications/` 里只有一个
+`Keynote Creator Studio.app`（root 所有，2026-11-19 创建），它的 `CFBundleIdentifier`
+**冒用 `com.apple.Keynote`**。`open -b com.apple.Keynote` 打开的是它，AppleScript 报 **-609（连接无效）**。
+
+**影响**：**所有渲染类验证全部受阻**（`export-png` 失败）——包括挂起的 `fill-gradient … radial` 径向渐变、
+以及后续任何 A 档像素级验证。
+
+**需要你做**：从 App Store 或原安装源**恢复 Apple Keynote**（或确认 `Keynote Creator Studio` 是你有意装的，
+那就需要把它改名/改 bundle id，否则两者会冲突）。
+
+**kn 侧已加固**：`apple.rs` 的 26 处 AppleScript 从 `tell application "Keynote"` 改为**显式 bundle id**，
+即使以后再有同名 app 也不会被抢解析（但真 Keynote 不在时仍无法导出）。
+
 
 ### 0. 有纯色填充的形状样本（可选，2026-12-06）
 
