@@ -630,7 +630,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("text-style", "title --size", "❌ 不生效", "标题用 Keynote UI；正文可用"),
                     ("shape-boolean", "渲染", "⚠️ 部分可用", "用 Keynote UI 做布尔"),
                     ("shape", "fill（继承 fill）", "⚠️ 部分可用", "先给形状写自身 fill"),
-                    ("chart", "style-size / series-direction", "⚠️ 写入不重绘", "改主题或用 Keynote UI"),
+                    ("chart", "style-size", "⚠️ 写入不重绘", "改主题或用 Keynote UI"),
+                    ("chart", "series-direction", "⚠️ 写入不重绘", "用 Keynote UI 改"),
                     ("chart", "style-color", "❌ 不重绘", "改主题或用 Keynote UI"),
                     ("chart", "style-font", "⚠️ 参数是索引", "先 kn chart-styles 查索引"),
                     ("chart-axis", "--width / --opacity", "⚠️ 写入不重绘", "颜色可用；宽度/透明度用 UI"),
@@ -675,7 +676,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("  ❌ text-style title --size     标题字号不生效（由主题控制）—— 正文有效，标题请用 Keynote UI");
             println!("  ⚠️  shape-boolean               坐标/顶点/合并已修好，最终渲染仍不完全正确");
             println!("  ⚠️  shape fill（继承 fill 的形状） 对没有自己 fill 块的形状不生效");
-            println!("  ⚠️  chart style-size/series-direction  写入生效但 Keynote 不重绘");
+            println!("  ⚠️  chart style-size             写入生效但 Keynote 不重绘");
+            println!("  ⚠️  chart series-direction       写入生效但 Keynote 不重绘");
             println!("  ⚠️  chart-axis --width/--opacity        同上传写不重绘（--color 正常）");
             println!("  ❌ media shadow                 视频层不应用（reflection 可用）");
             println!("  ❌ table-style text-color       样式级被单元格级覆盖，实测不渲染 —— 用 Keynote UI");
