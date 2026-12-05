@@ -81,6 +81,9 @@
 | `table … header-cols=N` | ✅ 表头列正常生效（第 1 列变深蓝） |
 | `table-style` 的表头列文字样式 | ⚠️ 逻辑正确，样本里与表头行共享样式，看不出差异 |
 | `builds` / `transitions` 的写入 | ✅ 2026-12-04 已补：`build` / `build-order` / `transition` 结构验证见 B 档 |
+| `set-transition` | ✅ 2026-12-05 复核：`set-transition … 1 dissolve 1.5` → `transitions` 读回 `effect=dissolve duration=1.5`，`check` 引用完整 |
+| `change-layout` | ✅ 2026-12-05 复核：`change-layout … 1 "仅标题"` → 提示「文本已迁移」，对象 6→2 个，`check` OK；机制与反编译 `infoCorrespondingToTemplateSlideInfo:` 的 placeholder 映射一致 |
+| `comment-add` / `comment-get` | ✅ 2026-12-05 复核：结构正确（`DrawableArchive.comment` → `CommentInfoArchive` → `CommentStorageArchive`），**缺「回复批注」**（`commentParentUUID`，低优先） |
 | `image` 的即时 Alpha | 无样本 |
 | 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取；`media` 的寻址已在 2026-12-04 补上（见 B 档） |
 
