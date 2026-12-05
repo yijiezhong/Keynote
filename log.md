@@ -6143,3 +6143,16 @@ kn 的 `image-mask` 通过创建/替换 mask 对象实现（此前 A 档已验�
 或 `builds` 读的 `delivery` 与渲染实际使用的不是同一个字段。**列为待查**。
 
 （同命令的 `duration`/`effect` 参数正常。）
+
+## 2026-12-08 15:30 · round 140 前检查（准备就绪）
+
+| 项 | 值 |
+|---|---|
+| 未推送提交 | 19 个 |
+| 工作区 | 干净 |
+| 版本 | 3.3.1 |
+| 命令 | **160 条** |
+| clippy | 0 |
+| HANDOVER | 四·五十二 已写（limits 三态/doctor json/两个待查） |
+
+下一轮（round 140）执行 `git push nas main`。

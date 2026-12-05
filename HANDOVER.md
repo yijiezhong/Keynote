@@ -1255,6 +1255,21 @@ ls -l target/release/kn   # 确认时间戳
 2. **投入超过 3 轮就收手**——标题字号、shape-boolean 都触发了这条，如实记为已知限制比硬啃更负责。
 3. **`kn limits` 的设计**——让边界清晰可见，比散落在 38 份文档里更有用。
 
+#### 四·五十二、新 goal 第七周期（round 121-140，2026-12-08 下午）
+
+**主题**：把「能力边界」做成可消费的产品面（`kn limits` / `kn doctor` 三态输出）。
+
+| 类别 | 内容 |
+|---|---|
+| **`kn limits` 三态** | 默认（人类可读分组）/ `--json`（`command`/`feature`/`state`/`reason`/`workaround`）/ `--md`（Markdown 表格，写文档直接贴）——共 **12 条**限制 |
+| **`kn doctor --json`** | `{version, keynote_app, pdftoppm, pdfinfo, pillow, swiftc, descriptor_types, shape_bool}` |
+| **doctor 补检查** | `pdfinfo`（grep 出 kn 依赖的全部外部工具后补漏）、`shape_bool`（shape-boolean 依赖，向上查找） |
+| **limits 与记录对齐** | 核对 verification-status，补 `chart style-color`（broken）、`chart style-font`（partial），改 `table-style text-color` 为 broken |
+| **两个待查** | `set-build … delivery` 4 种拼写都不生效（duration/effect 正常）；`kn types --ids` 技术不可行 |
+| **结构逆向** | `TST.DataStore`(22) / `TST.TileStorage`(3) / `TST.TableRBTree`(1) / `TST.HeaderStorage`(2) / `TSWP.ShapeInfoArchive`(5) / `TSD.MaskArchive`(2) / `KN.BuildArchive`(5) |
+
+**方法论**：把「逆向得到的边界」直接变成命令输出（而不是只写在文档里）——用户和后续 agent 都能即时消费。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
