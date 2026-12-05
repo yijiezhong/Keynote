@@ -3257,3 +3257,16 @@ kn chart 图表标签样本.key out.key chart:2655295 title-text="销售数据"
 
 **注意**：`chart` 命令**不在 `kn help` 列表里**（help 只列 insert-chart/del-chart/set-chart），
 它的参数提示在**参数不足时**才打印。
+
+## 2026-12-05 10:50 · image-info / image-mask 验证通过
+
+| 命令 | 结果 |
+|---|---|
+| `image-info … 1222514` | ✅ `image 1222514: data=4600 bytes=213` |
+| `image-mask … slide:1/image/3 0.1 0.1 0.5 0.5` | ✅ 图像遮罩已设置，check OK |
+
+**参数格式**：
+- `image-info`：**纯数字 data ident**
+- `image-mask`：**对象路径**（`slide:1/image/3`）+ 位置参数（x y w h [r]）
+
+**今日已验证命令增至 62 条**。
