@@ -1539,3 +1539,31 @@ kn chart 图表标签样本.key out.key chart:2655295 legend=on legend-color="#E
 - `ChartNonStyleArchive` 的 f20 由图例开关控制（`legend=on` 时写）
 
 **教训**：图例颜色测试必须**先打开图例**，否则永远是 0 像素（我因此浪费了几轮）。
+
+## 2026-12-05 14:30 · E 项：条件高亮读取成功（之前是我 ref 传错）
+
+**样本**：`tests/samples/表格条件高亮样本.key`（有 1 个 `TST.ConditionalStyleSetArchive`，ident=7033485，
+藏在 `Index/Tables/DataList-7031987-2.iwa` 子目录里）
+
+**正确用法**：
+```
+kn table-cond-rules 表格条件高亮样本.key object:7031987
+→ 条件高亮 #7033485：ruleCount=1 rules=1
+→ [0] 样式 #7033487，谓词节点 3 个
+→ 共 1 组规则
+```
+
+**之前报「没有条件高亮规则」的原因**：我传的 ref 是**另一个表格**（`object:7031029`，普通表格样本），
+不是这个带条件高亮的表格（7031987）。
+
+**结构**（`kn raw object:7033485`）：
+- `f1 = 1`（rule_count）
+- `f2 = <104 字节>`（rules）：`f1`=谓词（AST）、`f2`=5、`f3`/`f4`/`f5`/`f6`/`f7` 是参数
+  - `f2.f2 = 7033487`（cell_style 引用）
+  - `f2.f3 = 7033486`（另一个引用）
+- `f3 = <170 字节>`（更多数据）
+
+**结论**：
+- **读取端已经工作**（`table-cond-rules` 能正确列出）
+- **写入端**（`table-cond`）仍写别的位置，需要按这个结构改
+- **IWA 解析注意**：表格数据在 `Index/Tables/` 子目录（`DataList-*.iwa`），不在 `Index/*.iwa`
