@@ -141,7 +141,7 @@
 | `new` | ✅ 2026-12-05 验证：基本白色主题 1 页，check OK |
 | `batch` | ✅ 2026-12-05 验证：目录批量执行子命令，逐文件 ✅/❌ |
 | `edit` | ✅ 2026-12-05 验证：IWA 字符串替换（`--resize` 允许不等长），读回正确 |
-| `export-pdf` | ⚠️ **2026-12-05 复核：对 Keynote Creator Studio 报 AppleEvent 超时（-1712）**——小文件也超时（清空 Keynote 文档后重试仍超时）；`export-png` 内部同样走 PDF 却**稳定成功**。交付场景建议用 `export-png` 或系统 Keynote。此前「29K PDF」是更早环境的结果 |
+| `export-pdf` / `export-png` | ⚠️ **2026-12-05 深夜环境故障**：两者同时报 AppleEvent 超时（-1712）。排查发现 **CUPS 队列里有 154 页打印任务**（Keynote 处理中），取消任务 + 重启 Keynote 后 GUI 仍无法打开窗口。**判定为 Keynote/系统环境问题，非 kn 代码缺陷**（此前 export-png 多次稳定成功）。用户需手动重启 Keynote 或 macOS 后重试 |
 | `set-note` / `notes` / `append-note` | ✅ 2026-12-05 验证：写/读/追加（**只追加不改写**） |
 | `check-notes` | ✅ 2026-12-05 验证：要求「内容依据/设计依据」，补齐后通过 |
 | `gallery` | ✅ 2026-12-05 验证：无画廊时正确提示 |

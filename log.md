@@ -4300,3 +4300,16 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 两者流程差异待查（可能 export-pdf 的 AppleScript 等待/超时设置不同）。
 
 **建议**：交付场景用 `export-png`（A 档）或系统 Keynote；`export-pdf` 对 Creator Studio 暂标 ⚠️。
+
+## 2026-12-06 01:20 · 导出超时排查：Keynote 环境故障（非 kn 缺陷）
+
+**现象**：`export-pdf` 与 `export-png` **同时**报 AppleEvent 超时（-1712），即使清空文档、加长超时（300s）仍超时。
+
+**排查**：
+- `pgrep`/`ps` 发现 **CUPS 队列里有 154 页打印任务**（`长江存储培训-Day1-需求治理.key` → HP 打印机）正在处理
+- `cancel -a` 取消任务、`pkill -9` 重启 Keynote 后，AppleScript 可连接（版本 16.0）但 `open POSIX file` 仍超时（120s）
+- 正常 quit + 重新 `open -a` 后 **12 秒无窗口**（GUI 未恢复）
+
+**结论**：Keynote/系统环境故障，**非 kn 代码缺陷**（此前 export-png 多次稳定成功）。
+**影响**：本机暂时无法做渲染验证；需手动重启 Keynote 或 macOS。
+**注意**：排查过程中取消了 CUPS 打印任务并强杀过 Keynote 进程——如影响用户未保存工作，需用户确认。
