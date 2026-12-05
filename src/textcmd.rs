@@ -30,11 +30,15 @@ pub fn storage_of(
         "TSWP.StorageArchive" => Ok(ident),
         "TSWP.ShapeInfoArchive" => {
             let si = <tswp::ShapeInfoArchive as Message>::decode(b.as_slice()).map_err(|e| e.to_string())?;
+            // 旧版字段回退（2026-12-08）
+            #[allow(deprecated)]
             get_ref(&si.owned_storage).or_else(|| get_ref(&si.deprecated_storage))
                 .ok_or_else(|| "该形状没有文本存储".to_string())
         }
         "KN.PlaceholderArchive" => {
             let ph = <crate::kn::PlaceholderArchive as Message>::decode(b.as_slice()).map_err(|e| e.to_string())?;
+            // 旧版字段回退（2026-12-08）
+            #[allow(deprecated)]
             get_ref(&ph.super_.owned_storage).or_else(|| get_ref(&ph.super_.deprecated_storage))
                 .ok_or_else(|| "该占位符没有文本存储".to_string())
         }

@@ -83,6 +83,8 @@ fn text_label(map: &HashMap<u64, (u64, Vec<u8>)>, ident: u64) -> String {
         return String::new();
     }
     let Ok(si) = <tswp::ShapeInfoArchive as Message>::decode(b.as_slice()) else { return String::new() };
+    // deprecated_storage 是旧版 Keynote 的字段，仍需回退读取（2026-12-08）
+    #[allow(deprecated)]
     let Some(st) = si.owned_storage.as_ref().or(si.deprecated_storage.as_ref()) else { return String::new() };
     let Some((_, sb)) = map.get(&st.identifier) else { return String::new() };
     let Ok(storage) = <tswp::StorageArchive as Message>::decode(sb.as_slice()) else { return String::new() };

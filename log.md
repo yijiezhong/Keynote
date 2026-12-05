@@ -5562,3 +5562,10 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 `mediacmd` 读的是 deprecated 的 `m.auto_play`，改为 `reflect::get_path(..., "autoPlay")` 并格式化为「是/否/未设置」。
 
 **验证**：`media-props` 输出「自动播放：否」（此前显示 `None`）；clippy 41 → **40**。
+
+## 2026-12-08 02:50 · deprecated_storage 加 allow（clippy 40 → 37）
+
+`deprecated_storage` 是**旧版 Keynote 字段**，仍作为回退读取路径保留（`object.rs:86`、`textcmd.rs:33/38`）——
+加 `#[allow(deprecated)]` 并注明原因，消除 3 个警告。
+
+构建 OK；`--test outline`(3) / `--test text`(21) 通过。
