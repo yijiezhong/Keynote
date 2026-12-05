@@ -9,7 +9,7 @@ fn usage() {
     println!("  kn verify <deck.key> [--json]    IWA / 段 / 对象 / slides 统计");
     println!("  kn text   <deck.key> [关键字]    按对象提取可见字符串");
     println!("  kn texts  <deck.key> [关键字]    按文本对象列出文字
-  kn search <deck.key> <关键字> [--json] [--page N] [--regex] [--kind 类型]  跨对象搜索文字");
+  kn search <deck.key> <关键字> [--json] [--page N] [--regex] [--kind 类型] [--count]  跨对象搜索文字");
     println!("  kn types  <deck.key> [条数] [--json]  对象类型计数（默认全量）
   kn registry [模块|关键字]         列出 IWA 类型注册表");
     println!("  kn slides  <deck.key> [--json] [--page N]  列出幻灯片（加 --page 看单页详情）
@@ -1069,7 +1069,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let kind = args.iter().position(|a| a == "--kind")
                 .and_then(|i| args.get(i + 1))
                 .map(|s| s.as_str());
-            legacy::search(p, kw, json, page, regex_mode, kind).map_err(|e| e.to_string())?;
+            let count_only = args.iter().any(|a| a == "--count");
+            legacy::search(p, kw, json, page, regex_mode, kind, count_only).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("texts") => {

@@ -410,7 +410,7 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
 }
 
 /// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 文件名 + 片段（支持 --json）。
-pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_mode: bool, kind: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
+pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_mode: bool, kind: Option<&str>, count_only: bool) -> Result<(), Box<dyn std::error::Error>> {
     if keyword.trim().is_empty() {
         return Err("关键字不能为空".into());
     }
@@ -442,7 +442,9 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
                 rows.push(("正文".into(), b.chars().take(120).collect()));
             }
         }
-        if json {
+        if count_only {
+            println!("{}", rows.len());
+        } else if json {
             let arr: Vec<_> = rows.iter().map(|(kind, snip)| serde_json::json!({
                 "page": p, "kind": kind, "snippet": snip
             })).collect();
@@ -511,7 +513,9 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
             }
         }
     }
-    if json {
+    if count_only {
+        println!("{}", rows.len());
+    } else if json {
         let arr: Vec<_> = rows.iter().map(|(id, kind, file, snip)| serde_json::json!({
             "ident": id, "kind": kind, "file": file, "snippet": snip
         })).collect();

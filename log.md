@@ -4091,3 +4091,9 @@ stderr 提示「已导出 5 行 CSV」。
 **验证**：`append-note` 加备注后输出 `> 备注：页备注测试`。
 
 **测试**：`--test outline` 2/2（新增 `outline_md_with_notes`）。
+
+## 2026-12-05 20:30 · search --count + 表格文本格限制记录
+
+- `kn search … --count`：只输出匹配数量（全搜与 `--page` 都支持）。`--test search` 12/12。
+- **表格文本格**：样本表格都是数字格或空表（标准样本的表格 0 个非空单元格），文本格读取/写入无样本可验证；
+  已记录到 verification-status 与 WAITING（需要「含文字单元格」的表格样本）。

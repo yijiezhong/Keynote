@@ -91,7 +91,7 @@
 | `set-transition` | ✅ 2026-12-05 复核：`set-transition … 1 dissolve 1.5` → `transitions` 读回 `effect=dissolve duration=1.5`，`check` 引用完整 |
 | `change-layout` | ✅ 2026-12-05 复核：`change-layout … 1 "仅标题"` → 提示「文本已迁移」，对象 6→2 个，`check` OK；机制与反编译 `infoCorrespondingToTemplateSlideInfo:` 的 placeholder 映射一致 |
 | `outline [--json\|--md] [--notes]` | ✅ **2026-12-05 新增 `--md`**（Markdown 大纲：`## 标题` + 正文，无标题页用「第 N 页」）**与 `--notes`**（输出 `> 备注：…`）；`--json` 原有 |
-| `search <deck> <关键字> [--json] [--page N] [--regex]` | ✅ **2026-12-05 新增**：遍历 StorageArchive 搜索文字，输出 ident + **正文/备注/批注** + 文件名 + 片段（批注扫 `TSD.CommentStorageArchive`）；空关键字报错、无匹配输出「匹配 0 个」；`--json` 结构化；**`--page N` 只搜该页标题/正文**（越界报错）；**`--regex` 正则匹配**（非法正则报错）、**`--kind 正文/备注/批注` 类型过滤**。备注通过 `NoteArchive.containedStorage` 反查标记 |
+| `search <deck> <关键字> [--json] [--page N] [--regex]` | ✅ **2026-12-05 新增**：遍历 StorageArchive 搜索文字，输出 ident + **正文/备注/批注** + 文件名 + 片段（批注扫 `TSD.CommentStorageArchive`）；空关键字报错、无匹配输出「匹配 0 个」；`--json` 结构化；**`--page N` 只搜该页标题/正文**（越界报错）；**`--regex` 正则匹配**（非法正则报错）、**`--kind 正文/备注/批注` 类型过滤**、**`--count` 只输出数量**。备注通过 `NoteArchive.containedStorage` 反查标记 |
 | `comment-add` / `comment-get` | ✅ **2026-12-05 完整验证**：结构正确（`DrawableArchive.comment` → `CommentInfoArchive` → `CommentStorageArchive`）+ **Keynote 编辑视图显示**（打开后标题旁有黄色批注标记、缩略图有角标）；读回内容一致。**缺「回复批注」**（`commentParentUUID`，低优先） |
 | `zorder` | ✅ 2026-12-05 验证：`zorder … front` 写入成功、check OK；**z 序 = `owned_drawables` 数组顺序**（front=push、back=insert(0)） |
 | `align` | ✅ 2026-12-05 验证：`align … center` 对齐 6 个对象、check OK；**对整页生效**（不是单个对象） |
@@ -192,6 +192,7 @@ kn export-png /tmp/after.key /tmp/after-png 50
 | `table-cells`（数字格） | ✅ 与导出 PNG 对照一致（R1C1=43 等） |
 | `table-cells`（文本格） | ⚠️ 能读出文字，但同列可能显示相同内容（key 映射不精确） |
 | `table-import` | ✅ **2026-12-05 新增**：CSV 导入表格（逐格 `set-cell` 链式写入，只改数字格；文本格跳过并提示「新值不是数字」；全文本 CSV 报错「没有可导入的数字格」） |
+| 表格**文本格**读取 | ⚠️ **2026-12-05 记录：无样本可验证**——样本表格都是数字格或空表（`标准验证样本` 的表格 0 个非空单元格）；`set-cell` 也只支持数字格。需要一份「含文字单元格」的表格样本 |
 | `table-csv` | ✅ **2026-12-05 新增**：表格导出 CSV（每行一句、逗号分隔、含逗号/引号/换行的字段加引号转义）；`对照-求和公式.key` 5 行导出正确 |
 | `table-text` | ✅ 完整列出表格文字（样例.key 读出 42 条） |
 | `table-formulas` / `table-deps` / `table-cond-rules` | ✅ 结构读取正常 |

@@ -96,3 +96,10 @@ fn search_kind_note_only_empty() {
     assert_eq!(code, 0);
     assert!(out.contains("匹配 0 个"), "{out}");
 }
+
+#[test]
+fn search_count_only() {
+    let (code, out, _e) = common::run_kn(&["search", deck(), "验证", "--count"]);
+    assert_eq!(code, 0);
+    assert_eq!(out.trim(), "2");
+}
