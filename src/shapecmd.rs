@@ -157,6 +157,12 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
             let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.interpretsUntaggedImageDataAsGeneric"), "true");
             // 旧字段 database_imagedata 也指同一数据（部分版本走它渲染）
             let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.database_imagedata.identifier"), &data_id.to_string());
+            // originalimagedata 优先用图片的 originalData，没有则退回 thumbnailData（2026-12-08 尝试）
+            let orig = reflect::get_path(&img_msg, "originalData.identifier").ok().and_then(|v| v.as_u64()).filter(|v| *v > 0)
+                .or_else(|| reflect::get_path(&img_msg, "thumbnailData.identifier").ok().and_then(|v| v.as_u64()).filter(|v| *v > 0));
+            if let Some(oid) = orig {
+                let _ = reflect::set_path(&mut style_msg, &format!("{prefix}.fill.image.originalimagedata.identifier"), &oid.to_string());
+            }
             // 节点级清空 fill.color——写白色会盖住图片填充（2026-12-05 修复）
             let blob = style_msg.encode_to_vec();
             let cleaned = clear_fill_color(&blob);

@@ -5785,3 +5785,11 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 **结论**：图片填充可能需 `originalimagedata` / `database_originalimagedata`（原始字节）或别的结构；
 `kn shape … fill-image` **列为已知限制**（结构写入完整，但 Keynote 不按图片渲染）。
 图片填充的实用替代：直接用 `kn image` 插入图片对象（已 A 档）。
+
+## 2026-12-08 07:10 · fill-image 最终结论（三种字段都试过，仍不渲染）
+
+已按 `TSD.ImageFillArchive` 补全 **technique / fillsize / interpretsUntagged / database_imagedata / originalimagedata**
+（originalimagedata 用 thumbnailData 回退），导出仍是**纯色**（区域标准差 55）。
+
+**定论**：`kn shape … fill-image` 结构写入完整但 Keynote 不渲染图片填充——**列为已知限制**。
+**替代方案**：用 `kn image` 插入图片对象（A 档已验证）。
