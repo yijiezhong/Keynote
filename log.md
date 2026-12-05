@@ -4523,3 +4523,14 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **样本**：3 个动画（1 页），含影片启动/字符移动/出现效果。
 
 **Keynote 环境**：仍无窗口（1.3%）。
+
+## 2026-12-06 06:20 · 转场/构建动画结构验证（结构层面）
+
+**转场**（`transitions --json`）：`{"duration":1.0,"effect":"none","page":1}`——字段少（effect/duration/page）。
+
+**构建动画修改**（`kn build`）：`build 对照-动画.key out.key 2653222 duration=2.0`
+→ 「构建块 2653222 已更新」、`builds-list` 读回 `duration:2.0`、`check` OK。
+
+**用法**：`kn build <src> <dst> <build-ident> k=v...（effect/animation-type/duration/delay/direction/delivery）`。
+
+**Keynote 环境**：仍无窗口（1.4%）。
