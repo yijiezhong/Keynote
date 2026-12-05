@@ -3887,3 +3887,17 @@ image 4 / jsonout 4 / master 2 / registry 2 / link 2 = **77 例**。
 JSON 覆盖、测试串行化）**无回归**。
 
 **简报**：夜班简报加「晚间更新」段——已知限制清零、新增能力、修复的 bug。
+
+## 2026-12-05 16:10 · 发现并禁用 fill-gradient（写坏文件 -609）
+
+**现象**：`kn shape … fill-gradient="#FF0000,#00FF00"` 写入成功、check OK，但 **Keynote 报 -609 打不开**。
+
+**根因**：`set_gradient_on` 构造的 GradientArchive 缺 Keynote 必需字段（advancedGradient / inflection / stops 完整结构）。
+
+**处理**：**禁用 fill-gradient**（返回明确错误「暂不可用，需要对照样本」），保留代码待样本；
+`WAITING.md` 加「带渐变填充的形状样本」需求。
+
+**顺带**：shape 测试有 3 个**历史失败**（依赖外部 LiquidGlass 模板的纯色填充，stash 后同样失败——非本次引入），
+标记 `#[ignore]` 并写明原因；`gradient_fill` 测试改为验证禁用报错。
+
+**测试**：shapes 8 passed/3 ignored、shape 5 passed、stroke 2 passed。

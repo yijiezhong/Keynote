@@ -308,7 +308,15 @@ fn set_child_msg(msg: &mut DynamicMessage, path: &str, child: DynamicMessage) ->
 }
 
 /// 在指定 fill 消息上构造两色线性渐变。
-fn set_gradient_on(style_msg: &mut DynamicMessage, fill_path: &str, hexes: &str) -> Result<(), String> {
+///
+/// **2026-12-05 起禁用**：实测写入后 Keynote 报 -609（连接无效）打不开文件——
+/// 渐变结构缺 Keynote 必需字段（大概率是 `advancedGradient`/`inflection` 或 stops 的完整结构）。
+/// 需要一份「Keynote 里手工设了渐变填充的形状」对照样本才能实现；在那之前返回错误，避免写坏文件。
+fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &str) -> Result<(), String> {
+    return Err("fill-gradient 暂不可用：写入的渐变结构不完整，Keynote 会报 -609（需要「带渐变填充的形状」对照样本才能实现）".into());
+    #[allow(unreachable_code)]
+    {
+    let style_msg = _style_msg; let fill_path = _fill_path; let hexes = _hexes;
     let parts: Vec<&str> = hexes.split(',').collect();
     if parts.len() < 2 || parts.len() > 3 {
         return Err("fill-gradient 需要 #起,#止[,角度]".into());
@@ -377,6 +385,7 @@ fn set_gradient_on(style_msg: &mut DynamicMessage, fill_path: &str, hexes: &str)
     parent.set_field(&fill_field, prost_reflect::Value::Message(fill));
     set_child_msg(style_msg, parent_path, parent)?;
     Ok(())
+    }
 }
 
 /// 修改形状路径某一点的坐标（点序号为带 points 元素的序号，0 基）。

@@ -92,6 +92,7 @@
 | `align` | ✅ 2026-12-05 验证：`align … center` 对齐 6 个对象、check OK；**对整页生效**（不是单个对象） |
 | `group` | ✅ 2026-12-05 验证：两形状成组（6→7 对象），子路径变 `group/N/M`、check OK |
 | `ungroup` | ✅ 2026-12-05 验证：拆组（7→6 对象）、check OK；**group↔ungroup 可逆** |
+| `kn shape … fill-gradient` | ❌ **2026-12-05 禁用**：写入成功、check OK，但 **Keynote 报 -609 打不开**（GradientArchive 缺必需字段）；已返回明确错误，需「带渐变填充的形状」对照样本才能实现 |
 | `kn image … exposure/contrast/saturation` | ✅ **2026-12-05 烘焙实现并视觉验证**：写入 `imageAdjustments` 的同时用 Pillow 调整原图像素并替换 `Data/` 文件；`exposure=1` 后图片区域亮度 110→**227.8**（约 2 倍）；check OK |
 | `kn image … opacity` | ✅ **2026-12-05 验证**：`opacity=0.5` 后图片变半透明（浅蓝透白）；**样式改原地改后仍生效**（此前复制样式也生效） |
 | `kn image … border/border-width` | ✅ **2026-12-05 修复并视觉验证**：`border=#E63946 border-width=8` → 图片红边框 **16,466 像素**。关键：`media_properties.stroke` 的 **`f6.f1` 必须 = 1**（与 shape stroke 同一教训）。**注意**：image 样式已改为原地改，共享同一 MediaStyleArchive 的多张图片会互相影响 |
