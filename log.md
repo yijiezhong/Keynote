@@ -3791,3 +3791,14 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 | 测试 | `--test media_refs` 4/4（新增 `media_opacity_roundtrip`） |
 
 **注意**：`MovieArchive` 的 prost 字段与节点树字段号存在不一致（prost 说 f3=startTime/f4=endTime，raw 显示 f4=4.57）——`media-props` 的读法以 prost 为准，写 style 走引用的 style ident。
+
+## 2026-12-05 14:40 · goal round 8：核心测试集全过 + image exposure 复核
+
+**核心测试集**（8 个文件）：chart 17 / table 17 / text 19 / link 2 / media_refs 4 / inserttext 2 / stroke 2 / legendcolor 2 = **65 例全过**（exit 0）。
+
+**image exposure/contrast 复核**：
+- `图片验证样本.key` 的 ImageArchive 顶层 f19 是**路径数据**（{f1:1, f2:{...}} 点列表），不是调整参数
+- 调整参数在 `imageAdjustments`（prost f14）
+- Keynote 渲染需要 `adjustedImageData`（像素级生成）——确认维持「写入不渲染 + 警告」现状
+
+**当前已知限制只剩 1 条**：`image exposure/contrast`（需生成 adjustedImageData，成本高）。
