@@ -5162,3 +5162,13 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 
 `TSCH.ChartArchive` 的 24 字段**没有** 3D 视角/深度/角度参数——3D 类型（12-19, 26）使用 Keynote 默认视角。
 `TSCH` package 共 1137 个类型，3D 相关类型定义不在 ChartArchive 上，故 kn 不提供视角调整（保持现状）。
+
+## 2026-12-07 00:00 · TableModelArchive 结构（85 字段）
+
+`TST.TableModelArchive` 共 **85 字段**：`table_id` / `table_style` / `base_data_store` / `provider`、
+行列与表头数（`number_of_rows/columns`、`number_of_header_rows/columns`、`number_of_footer_rows`）、
+冻结（`header_rows_frozen` / `header_columns_frozen`）、隐藏行列、默认行高/列宽、
+四类单元格样式引用（`body_cell_style` / `header_row_style` / `header_column_style` / `footer_row_style`）、
+`table_name_enabled` 等。
+
+kn 已覆盖主要可写项：行高/列宽、表头条数、隐藏行列、单元格样式（table-style）。
