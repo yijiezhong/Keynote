@@ -222,4 +222,5 @@ kn export-png /tmp/after.key /tmp/after-png 50
 | `set-text-color` / `text-style --color` 对 **title 占位符** | ✅ **2026-12-05 复核：可用**——`text-style … slide:1/title --color "#E63946"` 后导出，标题「标准验证样本」整行变红（标题区域红 **10,589 像素**），check OK。此前的「❌ 不可用」是 2026-12-04 的过时记录（f7+f46 修复在 12-05 凌晨，当时未重测 title 路径） |
 
 | `shape … shadow` | ✅ **2026-12-06 视觉验证（更正）**：`fill=#00AA00 shadow=on` → 导出**绿色 602,496 + 阴影**——fill 正常、阴影渲染；**此前「改坏 fill」是误判**（用户样本的 shape/0 默认渲染本来就是黑） |
+| `shape … shadow-color` | ✅ **2026-12-07 修复并验证（A 档）**：补 `angle`/`color`/`type` 三字段后生效——`shadow=on shadow-color=#E63946` 导出**粉红阴影 12,691 像素**（基线 0）；此前「渲染仍黑」是结构不完整所致 |
 | `shape … reflection` | ✅ **2026-12-06 验证**：`reflection=0.5` 写入 opacity，fill 未受影响 |
