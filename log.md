@@ -4083,3 +4083,11 @@ stderr 提示「已导出 5 行 CSV」。
 **验证**：`--kind 正文` 2 个匹配；`--kind 备注` 0 个（标准样本无备注）。
 
 **测试**：`--test search` 11/11（新增 `search_kind_filter` / `search_kind_note_only_empty`）。
+
+## 2026-12-05 20:15 · outline 增加 --notes（Markdown 大纲含备注）
+
+`kn outline <deck.key> --md --notes` → 每页 `## 标题` + 正文 + `> 备注：…`（无备注不输出）。
+
+**验证**：`append-note` 加备注后输出 `> 备注：页备注测试`。
+
+**测试**：`--test outline` 2/2（新增 `outline_md_with_notes`）。

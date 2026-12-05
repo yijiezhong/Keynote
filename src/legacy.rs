@@ -778,7 +778,7 @@ pub fn slides(path: &str, json: bool, only_page: Option<usize>) -> Result<(), Bo
     Ok(())
 }
 
-pub fn outline(path: &str, json: bool, md: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn outline(path: &str, json: bool, md: bool, notes: bool) -> Result<(), Box<dyn std::error::Error>> {
     let map = ident_map(path)?;
     let slides = slides_of(&map);
     if slides.is_empty() {
@@ -810,6 +810,15 @@ pub fn outline(path: &str, json: bool, md: bool) -> Result<(), Box<dyn std::erro
             if !b.is_empty() {
                 println!("{b}");
                 println!();
+            }
+            if notes {
+                if let Some(n) = write::note_text(&map, sa) {
+                    let n = n.trim();
+                    if !n.is_empty() {
+                        println!("> 备注：{n}");
+                        println!();
+                    }
+                }
             }
         }
         return Ok(());
