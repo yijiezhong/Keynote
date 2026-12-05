@@ -54,3 +54,17 @@ fn search_page_out_of_range() {
     assert_ne!(code, 0);
     assert!(err.contains("页码越界"), "{err}");
 }
+
+#[test]
+fn search_regex() {
+    let (code, out, err) = common::run_kn(&["search", deck(), "验证|样本", "--regex"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("匹配"), "{out}");
+}
+
+#[test]
+fn search_bad_regex() {
+    let (code, _o, err) = common::run_kn(&["search", deck(), "[", "--regex"]);
+    assert_ne!(code, 0);
+    assert!(err.contains("正则无效"), "{err}");
+}

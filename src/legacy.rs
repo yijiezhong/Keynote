@@ -410,10 +410,18 @@ pub fn text(path: &str, keyword: Option<&str>) -> Result<(), Box<dyn std::error:
 }
 
 /// 跨对象搜索：在 StorageArchive 文字里找关键字，输出 ident + 文件名 + 片段（支持 --json）。
-pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
+pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_mode: bool) -> Result<(), Box<dyn std::error::Error>> {
     if keyword.trim().is_empty() {
         return Err("关键字不能为空".into());
     }
+    let re = if regex_mode {
+        Some(regex::Regex::new(keyword).map_err(|e| format!("正则无效：{e}"))?)
+    } else {
+        None
+    };
+    let hit = |s: &str| -> bool {
+        match &re { Some(r) => r.is_match(s), None => s.contains(keyword) }
+    };
     // --page N：只搜该页的标题/正文（用 outline 的页级读取逻辑）
     if let Some(p) = page {
         let map = ident_map(path)?;
@@ -424,12 +432,12 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>) -> Res
         let sa = &slides[p - 1];
         let mut rows: Vec<(String, String)> = Vec::new();
         if let Some(t) = placeholder_text(&map, &sa.title_placeholder) {
-            if t.contains(keyword) {
+            if hit(&t) {
                 rows.push(("标题".into(), t.chars().take(120).collect()));
             }
         }
         if let Some(b) = placeholder_text(&map, &sa.body_placeholder) {
-            if b.contains(keyword) {
+            if hit(&b) {
                 rows.push(("正文".into(), b.chars().take(120).collect()));
             }
         }
@@ -481,7 +489,7 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>) -> Res
             for obj in &seg.objs {
                 if let Ok(msg) = <tswp::StorageArchive as Message>::decode(obj.as_slice()) {
                     let text = msg.text.join("");
-                    if text.contains(keyword) {
+                    if hit(&text) {
                         let snippet: String = text.chars().take(120).collect();
                         let short = name.rsplit('/').next().unwrap_or(&name).to_string();
                         let kind = if note_storage.contains(&seg_id) { "备注" } else { "正文" };
