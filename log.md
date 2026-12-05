@@ -3570,3 +3570,13 @@ kn set-style 标准验证样本.key out.key 1220800 "font_size=20"
 - `find_object` 与 `ident_map` 对同一 ident 的定位语义不同（第一个 vs 最后一个 seg），B 项因此一度解析错对象
 
 **代码**：`src/chartcmd.rs` + `tests/chart.rs`；文档 `kn-field-map` 第 8 节重写、`verification-status` 补 A 档记录。
+
+## 2026-12-05 11:25 · 命令验证：insert-image / insert-image-paste
+
+| 命令 | 结果 |
+|---|---|
+| `kn insert-image 标准验证样本.key out.key 1 图.png` | ✅ 3.8 秒；`refs` 新增 image、`check` OK；100dpi 导出**红框图渲染在页面上** |
+| `kn insert-image-paste …` | ✅ 9.3 秒；`refs` 有 image、`check` OK（渲染同机制，未单独目检） |
+
+**图片**：PIL 生成 400×200 红框图（`/tmp/kn-test-img.png`）。
+**注意**：两条命令都走 AppleScript，会激活 Keynote（约 4-9 秒）；`insert-image` 支持位置/宽度参数。
