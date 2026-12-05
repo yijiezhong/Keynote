@@ -5052,3 +5052,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 20:05 · chart type=area 渲染验证（A 档）
 
 `chart … type=area` → 导出**面积图**（蓝+绿面积）——渲染生效。
+
+## 2026-12-06 20:15 · chart type=two-axis 渲染验证（A 档）
+
+`chart … type=two-axis` → 导出**双轴图**（绿柱用左轴 0-100，蓝线用右轴 0-70）——渲染生效。
