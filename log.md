@@ -5044,3 +5044,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 
 `chart … type=multi-column` → 导出**多数据柱状图**（区域 1 / 区域 2 两个柱、只有「四月」一组）——
 类型切换生效；但多数据图需要多组数据结构（当前样本只有单组，故只显示一个类别）。
+
+## 2026-12-06 19:55 · chart type=stacked-column 渲染验证（A 档）
+
+`chart … type=stacked-column` → 导出**堆叠柱状图**（蓝+绿堆叠，Y 轴自动到 160）——渲染生效。
