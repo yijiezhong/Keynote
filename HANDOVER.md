@@ -935,7 +935,8 @@ ls -l target/release/kn   # 确认时间戳
 | `slide:N` | `slide-props` |
 
 **五、已明确的负面结论（不再浪费时间）**
-- 媒体透明度：`MovieArchive` 无样式引用，媒体可能不支持透明度
+- ~~媒体透明度~~：**2026-12-05 已修**——`MovieArchive.style`（f19）→ `TSD.MediaStyleArchive` →
+  `MediaStylePropertiesArchive.opacity`（f2）；`kn media … opacity=0.5` 后画面明显半透明（亮度 183.7 vs 113.8）
 - ~~B 项图表标题~~：**已解决**（四·三十四，差异对比破解，`title-text` 渲染验证通过）
 - C 项单元格字色：两种路径都不可行
 - `image` exposure/contrast：写入 `f14.f1` 但不渲染（需生成 `adjustedImageData`）

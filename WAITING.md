@@ -35,7 +35,7 @@
 | 项 | 结论 |
 |---|---|
 | 单元格文字颜色 | 两种路径都不可行（改原样式不渲染、复制+注册崩溃）；Keynote 机制限制 |
-| 媒体透明度 | `MovieArchive` 无样式引用，媒体可能不支持透明度 |
+| ~~媒体透明度~~ | ✅ 2026-12-05 已修：`MediaStyleArchive.media_properties.opacity`（不是 MovieArchive 顶层），`kn media … opacity=0.5` 渲染验证通过 |
 | `-609` 文本框改样式 | 诊断完整（修复点清楚）但 3 次实现均失败；绕法：颜色在 Keynote 里手工设 |
 | `style-color` | 无效；等价能力走 `chart-style --fill` |
 | 表格公式自动重算 | Keynote 打开静态文件不跑计算引擎；kn 自算结果 |

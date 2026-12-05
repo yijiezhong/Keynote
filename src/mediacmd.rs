@@ -17,10 +17,11 @@ fn movie_msg(
 }
 
 pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<(), String> {
-    let docs = write::load_docs(src)?;
+    let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
     let mut msg = movie_msg(&map, ident)?;
+    let mut opacity: Option<f32> = None;
 
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
@@ -41,6 +42,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 let v = match value { "on" | "yes" => "true", "off" | "no" => "false", o => o };
                 reflect::set_path(&mut msg, "audioOnly", v)?;
             }
+            "opacity" => {
+                opacity = Some(value.parse().map_err(|_| "opacity 需要数字（0..1）")?);
+            }
             "loop" => {
                 let n = match value {
                     "none" => 0,
@@ -54,7 +58,20 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
         }
     }
     let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到媒体对象")?;
-    write::save_rewrite(src, dst, &docs[di].name, si, oi, &msg.encode_to_vec())?;
+    if let Some(op) = opacity {
+        // 媒体透明度在 MediaStyleArchive.media_properties.opacity（2026-12-05 定位）
+        let style_id = crate::reflect::get_path(&msg, "style.identifier")
+            .ok().and_then(|v| v.as_u64())
+            .ok_or("该媒体没有样式引用")?;
+        let (_t, mut style_msg) = crate::reflect::decode_ident(&map, style_id)?;
+        crate::reflect::set_path(&mut style_msg, "media_properties.opacity", &op.to_string())?;
+        let (sdi, ssi, soi) = write::find_object(&docs, style_id, "").ok_or("找不到媒体样式")?;
+        docs[sdi].segs[ssi].objs[soi] = style_msg.encode_to_vec();
+        docs[di].segs[si].objs[oi] = msg.encode_to_vec();
+        write::save_docs(src, dst, &docs)?;
+    } else {
+        write::save_rewrite(src, dst, &docs[di].name, si, oi, &msg.encode_to_vec())?;
+    }
     Ok(())
 }
 

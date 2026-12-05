@@ -61,3 +61,19 @@ fn media_all_properties_roundtrip() {
         assert!(out.contains(want), "缺少 {want}：\n{out}");
     }
 }
+
+/// 2026-12-05：媒体透明度在 MediaStyleArchive.media_properties.opacity（不是 MovieArchive 顶层字段）。
+#[test]
+fn media_opacity_roundtrip() {
+    let deck = "tests/samples/对照-媒体-播放.key";
+    if !std::path::Path::new(deck).exists() { return }
+    let dir = common::temp_dir("media-opacity");
+    let dst = dir.join("out.key");
+    let (c1, _o1, e1) = common::run_kn(&["media", deck, dst.to_str().unwrap(), "slide:1/movie/0", "opacity=0.5"]);
+    assert_eq!(c1, 0, "{e1}");
+    let (c2, out2, e2) = common::run_kn(&["props", dst.to_str().unwrap(), "object:2651176"]);
+    assert_eq!(c2, 0, "{e2}");
+    assert!(out2.contains("\"opacity\": 0.5"), "透明度未写入：{out2}");
+    let (c3, _o3, e3) = common::run_kn(&["check", dst.to_str().unwrap()]);
+    assert_eq!(c3, 0, "check 失败：{e3}");
+}

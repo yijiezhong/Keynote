@@ -3773,3 +3773,21 @@ slide:1/shape/6 (TSWP.ShapeInfoArchive 1223469)
 - 100dpi 导出：「测试文字」变红、字号变大（文本框区域红 **2,693 像素**）
 - `--test inserttext` 2 例通过（新增回归 `insert_text_then_text_style_keeps_file_valid`）
 - `--test text` 19/19
+
+## 2026-12-05 14:25 · 媒体透明度修复（推翻旧定论）
+
+**旧定论**（2026-12-05 早）：`MovieArchive` 无样式引用，媒体可能不支持透明度。
+
+**实际**：`MovieArchive.style`（f19）→ **`TSD.MediaStyleArchive`**（2651176 "movie-0-movieStyle"）
+→ `MediaStylePropertiesArchive.opacity`（f2）。
+
+**实现**：`kn media … opacity=0.5` → 反射改 `MediaStyleArchive.media_properties.opacity`，`save_docs` 写回。
+
+**验证**（用户真实视频样本）：
+| 项 | 结果 |
+|---|---|
+| 写回 | `props object:2651176` → `"opacity": 0.5`；`check` OK |
+| 导出渲染 | 画面明显半透明（平均亮度 **183.7** vs 默认 **113.8**） |
+| 测试 | `--test media_refs` 4/4（新增 `media_opacity_roundtrip`） |
+
+**注意**：`MovieArchive` 的 prost 字段与节点树字段号存在不一致（prost 说 f3=startTime/f4=endTime，raw 显示 f4=4.57）——`media-props` 的读法以 prost 为准，写 style 走引用的 style ident。

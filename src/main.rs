@@ -410,7 +410,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("media") => {
-            if args.len() < 5 { eprintln!("用法: kn media <src> <dst> <ref> k=v...（start-time/end-time/poster-time/volume/autoplay/plays-across-slides/audio-only/loop）"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn media <src> <dst> <ref> k=v...（start-time/end-time/poster-time/volume/autoplay/plays-across-slides/audio-only/loop/opacity）"); std::process::exit(2); }
             mediacmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（媒体属性已更新）", args[2]);
             Ok(())
