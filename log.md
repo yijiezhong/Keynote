@@ -5682,3 +5682,10 @@ kn 的 `table-style` 已覆盖主要可写项（fill / header-fill / text-size /
 `chart` 实际支持 20 个参数，用法漏了 `legend-color` / `multidataset` / `style-name` / `value-labels`——已补。
 
 **验证**：`style-name=TestStyle` 写入成功。
+
+## 2026-12-08 05:00 · 用法核对续（object / link 一致，无需补）
+
+- `object`：7 个参数（lock / aspect-locked / accessibility / title-hidden / caption-hidden / flip-h / flip-v）与用法一致
+- `link`：目标形式（URL / slide:N / mailto: / exit / none）与用法一致
+
+用法核对累计：**shape / media / table / image / slide / chart** 已补全；**object / link** 本就完整。
