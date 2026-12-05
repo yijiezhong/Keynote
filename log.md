@@ -5385,3 +5385,10 @@ kn 覆盖：`text` 读写（set-text/get/export-text）、`table_char_style`/`ta
 `name`（样式名）/ `style_identifier`（UUID）/ `parent`（父样式引用）/ `is_variation`（变体标记）/ `stylesheet`（样式表引用）。
 
 kn 已用：`parent`（新建样式）、`is_variation`（slide 的 variation）、`stylesheet`（注册）；`name` 在新建时可选设置。
+
+## 2026-12-08 00:20 · TSWP.ParagraphStyleArchive 结构（4 字段）
+
+`super`（TSS.StyleArchive）/ `override_count` / `char_properties`（字符属性）/ `para_properties`（段落属性）。
+
+kn 已用：`char_properties`（font_size/font_name/font_color/bold/italic/underline/highlight）、
+`para_properties`（对齐/行距/缩进）。
