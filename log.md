@@ -6608,3 +6608,10 @@ kn 暂不暴露这些字段（现有公式命令已能渲染）。
 
 **动机**：`audit --json` 曾静默输出文本（round 181 修）——这个测试防止同类问题复发。
 测试文件数 **77**，全量无 FAILED。
+
+## 2026-12-06 05:30 · stats / refs 的 --json 字段完整性抽查
+
+- **`stats --json`**：`total_chars` / `pages` / `per_page[]` / `avg_per_page` / `max_per_page` / `min_per_page`——**完整**
+- **`refs --json`**：`ref` / `ident` / `kind` / `label` / `page`——**完整**
+
+两者字段都够脚本直接消费，无需补充。
