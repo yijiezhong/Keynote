@@ -5991,3 +5991,9 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 
 **结论**：标题渲染字号来自更深层（可能是 `TSWP.ShapeStylePropertiesArchive.paragraph_style` 或主题缓存），
 **列为已知限制**；正文的 `--size` 确实有效（那一组图 sha 不同、像素差异明显）。
+
+## 2026-12-08 11:50 · 定向测试通过（textstyle 改动无回归）
+
+`--test text`(21) / `--test flagtext`(3) / `--test exporttext`(3) 全过。
+
+调试开关保留：`KN_DEBUG_TITLE=1`（看是否找到 Title 样式及写入结果）、`KN_DEBUG_BOOL=1`（布尔运算点数/坐标）。
