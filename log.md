@@ -5098,3 +5098,7 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 21:55 · chart type=stacked-column3d 渲染验证（A 档）
 
 `chart … type=stacked-column3d` → 导出**3D 堆叠柱状图**（3D 柱 + 蓝/绿堆叠）——渲染生效（累计 21 种）。
+
+## 2026-12-06 22:05 · chart type=stacked-bar3d 渲染验证（A 档）
+
+`chart … type=stacked-bar3d` → 导出**3D 堆叠条形图**（水平 3D 柱 + 蓝/绿堆叠）——渲染生效（累计 22 种）。
