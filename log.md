@@ -4161,3 +4161,11 @@ stderr 提示「已导出 5 行 CSV」。
 **验证**：`1:1-2:3` 输出前 2 行 × 3 列；无 `--range` 仍导出全表。
 
 **测试**：`--test table` 新增 `table_csv_range`。
+
+## 2026-12-05 22:05 · chart-csv 增加 --range（行列范围）
+
+`kn chart-csv <deck> <chart:ident> --range 1:1-2:2` → 只导出指定范围（行=系列、列=分类）。
+
+**验证**：`1:1-2:2` → `,四月,五月` / `区域 1,17,26` / `区域 2,55,43`。
+
+**测试**：`--test chart chart_csv_range` 通过。

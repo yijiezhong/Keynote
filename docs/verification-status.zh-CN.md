@@ -129,7 +129,7 @@
 | `add-row` / `del-row` | ✅ 2026-12-05 验证：5→6 / 5→4 行，check OK |
 | `add-col` / `del-col` | ✅ 2026-12-05 验证：4→5 / 4→3 列，check OK |
 | `chart-style` | ✅ 2026-12-05 验证：`--fill` 改系列样式，check OK |
-| `chart-csv` | ✅ **2026-12-05 新增**：图表数据导出 CSV（首行空 + 列名，之后每行「行名 + 数值」）；`图表标签样本.key` 输出表头 + 2 系列 × 4 月 |
+| `chart-csv [--range r1:c1-r2:c2]` | ✅ **2026-12-05 新增**：图表数据导出 CSV（首行空 + 列名，之后每行「行名 + 数值」）；**`--range` 指定行列范围**；`图表标签样本.key` 输出表头 + 2 系列 × 4 月 |
 | `chart-data` | ✅ 2026-12-05 验证：`"0:0=99"` 改数据点，check OK |
 | `add-slide` / `dup-slide` / `del-slide` / `move-slide` | ✅ 2026-12-05 验证：增/复制/删/移动，check OK |
 | `dup-shape` | ✅ 2026-12-05 验证：复制形状（新 ident），check OK |

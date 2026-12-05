@@ -1340,7 +1340,7 @@ fn set_legend_opacity(buf: &[u8], op: f32) -> Result<Vec<u8>, String> {
 }
 
 /// 图表数据导出 CSV：首行空 + 列名，之后每行「行名 + 数值」。
-pub fn chart_csv(path: &str, ref_str: &str) -> Result<usize, String> {
+pub fn chart_csv(path: &str, ref_str: &str, range: Option<(u32, u32, u32, u32)>) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
@@ -1357,24 +1357,32 @@ pub fn chart_csv(path: &str, ref_str: &str) -> Result<usize, String> {
             s.to_string()
         }
     };
+    let rows = grid.grid_row.len() as u32;
+    let cols = grid.column_name.len() as u32;
+    let (r1, c1, r2, c2) = range.unwrap_or((1, 1, rows.max(1), cols.max(1)));
+    if r1 == 0 || c1 == 0 || r2 < r1 || c2 < c1 {
+        return Err(format!("range 无效：{r1}:{c1}-{r2}:{c2}"));
+    }
     let mut out = String::new();
     out.push_str(&esc(""));
-    for c in &grid.column_name {
+    for c in grid.column_name.iter().skip(c1 as usize - 1).take((c2 - c1 + 1) as usize) {
         out.push(',');
         out.push_str(&esc(c));
     }
     out.push('\n');
-    for (ri, row) in grid.grid_row.iter().enumerate() {
+    let mut n = 0usize;
+    for (ri, row) in grid.grid_row.iter().enumerate().skip(r1 as usize - 1).take((r2 - r1 + 1) as usize) {
         let name = grid.row_name.get(ri).map(|s| s.as_str()).unwrap_or("");
         out.push_str(&esc(name));
-        for v in &row.value {
+        for v in row.value.iter().skip(c1 as usize - 1).take((c2 - c1 + 1) as usize) {
             out.push(',');
-            if let Some(n) = v.numeric_value {
-                out.push_str(&format!("{n}"));
+            if let Some(num) = v.numeric_value {
+                out.push_str(&format!("{num}"));
             }
         }
         out.push('\n');
+        n += 1;
     }
     print!("{out}");
-    Ok(grid.grid_row.len())
+    Ok(n)
 }
