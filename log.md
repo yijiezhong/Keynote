@@ -4904,3 +4904,8 @@ chart 21 / table 27 / text 21 / search 13 / jsonout 6 / exporttext 3 / outline 3
 ## 2026-12-06 15:00 · chart type=pie 复核（生效）
 
 `chart … type=pie` → 导出**饼图**（24%/76% 两个扇区），与既有记录（支持 13 种类型）一致。
+
+## 2026-12-06 15:10 · chart labels=off 复核（生效）
+
+`chart … labels=off` → 导出柱状图**无数据标签**（17/55/26/43/53/70/96/58 全部消失），
+与既有记录（系列级 `ChartSeriesNonStyleArchive.f10000.f39` 开关）一致。
