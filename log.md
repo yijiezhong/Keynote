@@ -6084,3 +6084,11 @@ kn 的行高/列宽读写走 `default_row_height`/`default_column_width` 与 tre
 ## 2026-12-08 14:00 · 全量测试 + clippy 双绿
 
 `cargo test --release` 全量：**无 FAILED**；`cargo clippy --release`：**0 警告**——本周期 doctor/limits 等改动无回归。
+
+## 2026-12-08 14:10 · TSWP.ShapeInfoArchive 结构（5 字段）
+
+`super`（TSD.ShapeArchive）/ `deprecated_storage`（旧版）/ `text_flow` / **`owned_storage`**（文本存储引用）/
+`is_text_box`（是否文本框）。
+
+kn 的 `storage_of` 用 `owned_storage`（回退 `deprecated_storage`）读文本；`is_text_box` 用于区分文本框与占位符；
+`text_flow` 未暴露（多栏流式文本，少用）。
