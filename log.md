@@ -2692,3 +2692,38 @@ kn table-formula 表格公式样本.key out.key object:7031029 3 1 sum 1 1 2 2
 **已更新**：
 - `docs/samples-request.zh-CN.md` 的 ④ 标注「已收到并验证：不是 bug」
 - 不再需要修正代码（`sum_formula` 本来就是对的）
+
+## 2026-12-05 13:58 · ⚠️ 第二次写坏文件：B 项 geometry 改动导致 Keynote 崩溃（-609）
+
+**实测**：
+```
+kn chart 图表标签样本.key out.key chart:2655295 title=on title-text="销售数据"
+→ 已写出
+→ 打开 Keynote：**-609 连接无效**（崩溃）
+```
+
+**原因**：我把 Placeholder 的 geometry 改成「对照样本的值」（95,85 / 825,113），
+但**改错了位置**（改到了不该改的 `f1.f1.f1.f1`），破坏了 Placeholder 的结构。
+
+**已回滚**（`git checkout -- src/chartcmd.rs`），验证：
+```
+kn chart … title-text="测试" → check：引用完整性 OK  ✅（安全）
+```
+
+**B 项尝试记录（诚实汇总）**：
+| 尝试 | 结果 |
+|---|---|
+| 1. 原始实现（写 Storage + Placeholder） | 不崩溃，但不渲染 |
+| 2. `descend` 改归属 | **写坏（归属=0）**，回滚 |
+| 3. `set_geometry` 改几何 | **崩溃（-609）**，回滚 |
+
+**教训（必须记住）**：
+1. **Placeholder 的嵌套结构（f1.f1.f1.f1）非常敏感**——随便改一层就崩
+2. **每次改 B 项都必须先验证 `check`，再打开 Keynote**——我这次直接开了 Keynote，崩溃了
+3. **不动不确定的字段**——宁可「安全但不渲染」，不要「渲染但崩溃」
+
+**B 项最终状态**：
+- 链路 100% 清楚
+- **实现明确放弃**（3 次尝试，2 次写坏）
+- `title-text` 保持「只写 Storage + 创建 Placeholder，不改任何内部字段」的安全版本
+- **需要真正的实现**：从「只改标题文字」的对照样本读出**每一层的精确值**，而不是从「加标题」的样本猜
