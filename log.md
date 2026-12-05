@@ -4738,3 +4738,10 @@ check OK、导出：**表头蓝色背景 612,206 像素**、表头文字明显�
 批量测试 `对照-动画` / `对照-求和公式` / `样例` / `长文字表格样本` 的 shape 1——**都无纯色填充**。
 
 **结论**：shape 的 fill/shadow/reflection 渲染验证需要「有纯色填充的形状」样本；当前样本缺口，已记录到 WAITING。
+
+## 2026-12-06 10:35 · shape fill/shadow 样本确认（所有样本 fill 为空）
+
+批量检查 5 个样本的 `shape/1` 的 fill：`fill: {}`（**无 color 块**）——与 `kn shape … fill` 报「样式里没找到颜色块」一致。
+
+**结论**：shape 的 fill/shadow/reflection 渲染验证**必须**等「有纯色填充的形状」样本（WAITING 已记录）；
+kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构造有写坏风险）。
