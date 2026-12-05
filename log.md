@@ -3380,3 +3380,24 @@ kn export-pdf 标准验证样本.key /tmp/knv-test.pdf
 **说明**：`export-pdf` 用于预览/验证（**用户的全局规则是幻灯片只交付 .key，不默认出 PDF**）。
 
 **今日已验证命令增至 73 条**。
+
+## 2026-12-05 12:30 · 媒体透明度线索：MediaStyleArchive 在 DocumentStylesheet（13 个）
+
+**用 venv 装 python-snappy 后扫描 `对照-媒体.key`（解压后 Index 仅 184K，57M 是视频数据）**：
+
+**发现**：
+- `TSD.MovieArchive` 的 type id 是 **3007**（不是 2001）
+- **`TSD.MediaStyleArchive` 是 3016**，共 **13 个**，全在 `DocumentStylesheet.iwa`
+- 每个有 `f1`（样式属性，27-30 字节）、`f10`（枚举 1/2/4）、`f11`（97-171 字节）
+
+**透明度候选**：`MediaStyleArchive.f1` 里的某个字段（`MediaStylePropertiesArchive`）
+——**但 `f1` 只有 27 字节**，可能不含 opacity（opacity 可能在 `f11` 里）。
+
+**同时发现**：**媒体样本里没有 `f32 0.5`**——**说明用户可能没改透明度为 50%**，
+或改的是别的值，或**媒体根本没有透明度属性**（`media-props` 不显示是合理的）。
+
+**下一步**（如果继续）：
+- 解析 `MediaStyleArchive.f1` 和 `f11` 的字段
+- 或用 `kn diff` 对比媒体样本与标准样本，找差异
+
+**工具**：`/tmp/venv-snappy/bin/python3`（装了 python-snappy，阿里云镜像）
