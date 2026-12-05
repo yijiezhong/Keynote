@@ -3120,3 +3120,13 @@ kn set-table-fill 表格样本1.key out.key 7031029 --body "#FFF2CC" --header "#
 **参数格式**：**双横线**（`--body` / `--header` / `--band`），ident 用**纯数字**
 
 **今日已验证命令增至 46 条**。
+
+## 2026-12-05 11:00 · table-cell / table-sort / table-move 验证通过
+
+| 命令 | 结果 |
+|---|---|
+| `table-cell <deck> object:7031029 1 1` | ✅ R1C1 = 2（36 字节） |
+| `table-sort … object:7031029 1 asc` | ✅ 按第 1 列升序排序（5 行），check OK |
+| `table-move … object:7031029 1 3` | ✅ 第 1 行移到第 3 行，check OK |
+
+**今日已验证命令增至 49 条**。
