@@ -4720,3 +4720,8 @@ check OK、导出：**表头蓝色背景 612,206 像素**、表头文字明显�
 导出对比：绿柱上的数据标签「55」**由白变黑**——**渲染生效**。
 
 **限制**：`label-color` 只支持 `black`/`white`（传 `#E63946` 报「只支持 black/white」）。
+
+## 2026-12-06 10:00 · 修正 verification-status 的 labels 矛盾记录
+
+发现 `chart … labels=on/off` 有两条冲突记录：28 行（⚠️ 旧写法 `ChartNonStyleArchive.f30` 无效）与 69 行（✅ 真实开关 `ChartSeriesNonStyleArchive.f10000.f39` 有效）。
+已将 28 行标注为「旧写法」并指向 69 行，避免读者误判。

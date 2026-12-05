@@ -25,7 +25,7 @@
 | `insert-image` | ✅ **2026-12-05 视觉验证**：插入 400×200 红框图后 100dpi 导出，图片渲染在页面右侧（覆盖图表）；`refs` 新增 image 对象、`check` 引用完整性 OK；3.8 秒 |
 | `insert-image-paste` | ✅ **2026-12-05 视觉验证**：插入 300×200 红色 PNG 后 100dpi 导出**红色像素 116,622**、`check` OK。用法：`kn insert-image-paste <src> <dst> <页码> <图片>`（**无 x/y**，位置由 Keynote 默认放置） |
 | `shape … head-arrow/tail-arrow --inplace` | none 去箭头、换 `filled circle` 右端变圆点 |
-| ~~`chart … labels=on/off`~~ | ⚠️ **2026-12-04 复验推翻**：原样 / `labels=on` / `labels=off` 三份 PNG md5 全同，像素零差异 → 写入生效、渲染不生效，降回 B 档 |
+| ~~`chart … labels=on/off`~~（旧写法） | ⚠️ **2026-12-04 复验推翻**——但那是旧的 `ChartNonStyleArchive.f30` 写法；**真实开关是系列级 `ChartSeriesNonStyleArchive.f10000.f39`，已有效**（见本表下方第 69 行） |
 | `chart … title=on/off` | off 后标题消失 |
 | `chart … title-text="文字"` | ✅ **2026-12-05 新增**：`title-text="销售数据"` 后标题占位符渲染出文字（150dpi 导出目检，与用户手工样本 `对照-图表标题.key` 的标题区域像素一致）；关键 = 补 `SlideArchive.f7/f42` 渲染列表 |
 | `chart … legend-opacity` | ✅ 新增（2026-12-04）：`legend-opacity=0.25` 后图例文字与色块一起变淡，md5 `0762a1cc`→`3d45b58e`；字段 `LegendStyleArchive.f10000.f3`（f32 0..1） |
