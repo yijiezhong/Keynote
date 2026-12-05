@@ -5484,3 +5484,8 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 
 **验证**：样式（1220815，实为 `TSD.MediaStyleArchive`）的 `media_properties.shadow` 三字段齐全；
 导出**图右下淡阴影**——image 的 shadow 渲染正常。
+
+## 2026-12-08 01:50 · shadow 写入点核查（全项目 3 处，均已修）
+
+grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，补字段逻辑在其之前）、
+`imagecmd.rs:32`（本轮补）、`mediacmd.rs:51`（第二周期补）——**三处全部覆盖**，无第 4 个副本。
