@@ -5430,3 +5430,15 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 （方向/模糊/透明度相同）——**kn 的 shadow 写入与 Keynote 原生等价**。
 
 顺带确认：样本本身「悬空引用 336 处」是 Keynote 保存的外部引用（非改动引入）。
+
+## 2026-12-07 20:45 · --copy-style 补 is_variation/parent（对齐 Keynote 原生）
+
+**关键**：`shape` 默认 **inplace**（改共享样式），`--copy-style` 才复制样式。此前把变体标记写在 copy 分支，
+验证时却用默认 inplace，所以看似「没生效」。
+
+**修复**：copy 分支写 `super.super.is_variation=true` + `super.super.parent.identifier=原样式`（并把 `let _ =` 改为返回错误，不再吞掉）。
+
+**验证**：`--copy-style` → 新样式 ident=2655287，`is_variation=true`、`parent=2651163`（与 Keynote 原生 shape/2 结构一致）；
+导出**fill 正常 + 橙红阴影正常**（无「形状消失」）。
+
+**结论**：默认 inplace 与 Keynote 原生（对象级变体）行为不同但渲染一致；需逐字段对齐原生时用 `--copy-style`。

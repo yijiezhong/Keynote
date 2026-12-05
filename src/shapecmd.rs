@@ -227,6 +227,14 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
     if style_changed {
         let new_style_id = crate::textcmd::max_ident(&docs) + 1;
         let type_id = schema::type_id(&style_type).ok_or("registry 缺样式类型")?;
+        // 对齐 Keynote 原生结构：对象级样式是「共享样式的变体」（is_variation + parent 指向原样式）
+        // 对照样本实测（2026-12-07）：缺这两项时渲染一致，但「还原到样式」等 UI 行为不同
+        if let Err(e) = reflect::set_path(&mut style_msg, "super.super.is_variation", "true") {
+            return Err(format!("设置样式变体标记失败：{e}"));
+        }
+        if let Err(e) = reflect::set_path(&mut style_msg, "super.super.parent.identifier", &style_ident.to_string()) {
+            return Err(format!("设置样式父引用失败：{e}"));
+        }
         let blob = style_msg.encode_to_vec();
         let (sdi, ssi, _soi) = write::find_object(&docs, style_ident, "").ok_or("找不到样式对象")?;
         let tpl = docs[sdi].segs[ssi].clone();
