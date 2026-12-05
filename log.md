@@ -4366,3 +4366,10 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 与 `--range` 兼容；JSON 模式不再打印「已导出 N 行 CSV」提示。
 
 **测试**：`--test chart` 新增 `chart_csv_json`。
+
+## 2026-12-06 03:05 · table-csv 增加 --json（矩阵输出）
+
+`kn table-csv <deck> <ref> --json` → `{"rows":[["项目","金额","占比"],…],"count":4,"header_rows":1,"header_columns":0}`；
+与 `--range` 兼容；JSON 模式不再打印「已导出 N 行 CSV」。
+
+**测试**：`--test table` 新增 `table_csv_json`。

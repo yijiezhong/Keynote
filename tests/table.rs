@@ -432,3 +432,15 @@ fn table_csv_headers() {
     assert!(out.starts_with("# header_rows=1 header_columns=0"), "{out}");
     assert!(out.contains("项目,金额,占比"), "{out}");
 }
+
+/// 2026-12-05：table-csv --json 矩阵输出。
+#[test]
+fn table_csv_json() {
+    let p = "tests/samples/日期格式样本.key";
+    if !std::path::Path::new(p).exists() { return }
+    let (code, out, err) = common::run_kn(&["table-csv", p, "object:2652665", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    assert_eq!(v["rows"][0][0].as_str(), Some("项目"), "{v}");
+    assert_eq!(v["header_rows"].as_u64(), Some(1), "{v}");
+}
