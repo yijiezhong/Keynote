@@ -732,6 +732,22 @@ pub fn boolean(src: &str, dst: &str, ref1: &str, ref2: &str, op: &str) -> Result
     container.set_field(&field, prost_reflect::Value::List(list));
     set_child_msg(&mut msg, container_path, container)?;
 
+    // 同步几何：布尔结果换成新包围盒，否则 Keynote 仍按旧尺寸裁剪（2026-12-08）
+    let (x0, y0, x1, y1) = bbox(&pts);
+    let (w, h) = ((x1 - x0).max(1.0), (y1 - y0).max(1.0));
+    if std::env::var("KN_DEBUG_BOOL").is_ok() {
+        eprintln!("DEBUG bool: 包围盒 x0={x0:.1} y0={y0:.1} w={w:.1} h={h:.1}");
+    }
+    let _ = reflect::set_path(&mut msg, "super.super.geometry.position.x", &x0.to_string());
+    let _ = reflect::set_path(&mut msg, "super.super.geometry.position.y", &y0.to_string());
+    let _ = reflect::set_path(&mut msg, "super.super.geometry.size.width", &w.to_string());
+    let _ = reflect::set_path(&mut msg, "super.super.geometry.size.height", &h.to_string());
+    // 路径的 naturalSize 也要同步
+    if let Some(cp) = container_path.strip_suffix(".path") {
+        let _ = reflect::set_path(&mut msg, &format!("{cp}.naturalSize.width"), &w.to_string());
+        let _ = reflect::set_path(&mut msg, &format!("{cp}.naturalSize.height"), &h.to_string());
+    }
+
     let (di, si, oi) = write::find_object(&docs, o1.ident, "").ok_or("找不到对象")?;
     let mut docs = docs;
     docs[di].segs[si].objs[oi] = msg.encode_to_vec();
