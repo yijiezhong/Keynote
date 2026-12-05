@@ -5025,3 +5025,17 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 19:20 · chart type=column3d 渲染验证（A 档）
 
 `chart … type=column3d` → 导出**3D 柱状图**（带透视/阴影）——渲染生效。
+
+## 2026-12-06 19:30 · round 160 节点前检查（准备就绪）
+
+| 项 | 值 |
+|---|---|
+| 未推送提交 | 19 个 |
+| 工作区 | 干净 |
+| 版本 | 3.3.1 (20261204221420) |
+| 命令 | 159 条 |
+| Keynote | **可用**（窗口 8） |
+| 测试 | 93 例全过（structure 套件） |
+| HANDOVER | 第九轮增量（四·四十四）已写 |
+
+下一轮（round 160）执行 `git push nas main`。
