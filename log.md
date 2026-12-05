@@ -1828,3 +1828,19 @@ showOrHideChartTitle:
 | `setTemplateSlide:resetTemplateSlideBackgroundObjects:`（00040430） | 设版式并重置背景 |
 | `blankSlideWithSlideNode:templateSlide:andShow:`（00040260） | 新建空白页 |
 | `infoCorrespondingToTemplateSlideInfo:`（000418fc） | **placeholder 映射（本文）** |
+
+## 2026-12-05 15:13 · change-layout 验证（与反编译理解一致）
+
+```
+kn change-layout 标准验证样本.key out.key 1 "仅标题"
+→ 已把第 1 页换成版式「仅标题」（文本已迁移），共 1 页
+→ slides：第 1 页 **2 个对象**（原版式 6 个 → 新版式 2 个）
+→ check：引用完整性 OK
+```
+
+**与反编译一致**：`infoCorrespondingToTemplateSlideInfo:` 的「placeholder 映射」机制
+解释了为什么能「换版式但保留文本」——现有文本被映射到新版式的对应 placeholder。
+
+**版式名注意**：
+- 样本用「基本（白色）」主题，版式名是：`标题`、`标题与照片`、`标题与项目符号`、`仅标题`、`空白` 等
+- **V9 主题**的版式名不同（`标题 - 居中`、`标题项目符号` 等）——跨主题不能混用版式名
