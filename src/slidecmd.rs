@@ -214,7 +214,7 @@ fn boolv(v: &str) -> &str {
     }
 }
 
-pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
+pub fn props(path: &str, ref_str: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let ident = object::resolve(&map, ref_str)?.ident;
@@ -222,8 +222,15 @@ pub fn props(path: &str, ref_str: &str) -> Result<(), String> {
     let style_ident = reflect::get_path(&slide_msg, "style.identifier").ok().and_then(|v| v.as_u64());
     if let Some(sid) = style_ident {
         let (t, m) = reflect::decode_ident(&map, sid)?;
-        println!("幻灯片 {ref_str} 样式 {t}#{sid}");
-        println!("{}", serde_json::to_string_pretty(&reflect::message_to_json(&m, false)).map_err(|e| e.to_string())?);
+        let archive = reflect::message_to_json(&m, false);
+        if json {
+            println!("{}", serde_json::to_string_pretty(&serde_json::json!({
+                "ref": ref_str, "slide_ident": ident, "style_type": t, "style_ident": sid, "archive": archive
+            })).map_err(|e| e.to_string())?);
+        } else {
+            println!("幻灯片 {ref_str} 样式 {t}#{sid}");
+            println!("{}", serde_json::to_string_pretty(&archive).map_err(|e| e.to_string())?);
+        }
     }
     Ok(())
 }

@@ -4988,3 +4988,8 @@ master 4 / shape 5 / exporttext 3 / flagtext 3 / outline 3 / replacetext 2 = **1
 ## 2026-12-06 17:55 · table-props 增加 --json
 
 `kn table-props <deck> <ref> --json` → `{"ref","type","ident","archive"}`（纯 JSON）；文本模式不变。
+
+## 2026-12-06 18:10 · slide-props/doc-props 加 --json + 全部测试通过
+
+- `slide-props --json` / `doc-props --json` → 纯 JSON（含 archive）
+- `cargo test --release` 全量跑：**25 个测试文件全部 ok**，无 FAILED

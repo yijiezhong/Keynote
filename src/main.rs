@@ -140,9 +140,9 @@ fn usage() {
   kn chart-style <src> <dst> <ref> <序号> [--fill HEX] [--stroke HEX] [--opacity F] 图表系列样式
   kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] 图表轴/网格线
   kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/显隐（默认原地改，--copy-style 才复制）
-  kn slide-props <deck.key> <slide:N>       查看幻灯片样式
+  kn slide-props <deck.key> <slide:N> [--json]       查看幻灯片样式
   kn doc      <src> <dst> k=v... [--scale]  文档尺寸/页码/循环/自动播放/语言（--scale 等比缩放对象）
-  kn doc-props <deck.key>                   查看演示设置
+  kn doc-props <deck.key> [--json]                   查看演示设置
   kn build    <src> <dst> <ident> k=v...    构建动画效果/时长/延迟/方向
   kn build-order <src> <dst> <ident> <序号>  设置构建顺序
   kn transition <src> <dst> <slide:N> k=v... 转场参数
@@ -331,8 +331,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("slide-props") => {
-            if args.len() < 3 { eprintln!("用法: kn slide-props <deck.key> <slide:N>"); std::process::exit(2); }
-            slidecmd::props(&args[1], &args[2]).map_err(|e| e.to_string())?;
+            if args.len() < 3 { eprintln!("用法: kn slide-props <deck.key> <slide:N> [--json]"); std::process::exit(2); }
+            slidecmd::props(&args[1], &args[2], args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("doc") => {
@@ -345,7 +345,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("doc-props") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            doccmd::props(p).map_err(|e| e.to_string())?;
+            doccmd::props(p, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("build") => {

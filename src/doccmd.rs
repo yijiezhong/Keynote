@@ -169,14 +169,21 @@ pub fn apply(src: &str, dst: &str, pairs: &[String], scale: bool) -> Result<(), 
     Ok(())
 }
 
-pub fn props(path: &str) -> Result<(), String> {
+pub fn props(path: &str, json: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let doc_id = doc_ident(&map)?;
     let (_t, doc_msg) = reflect::decode_ident(&map, doc_id)?;
     let show_id = show_ident(&doc_msg)?;
     let (_st, show_msg) = reflect::decode_ident(&map, show_id)?;
+    let archive = reflect::message_to_json(&show_msg, false);
+    if json {
+        println!("{}", serde_json::to_string_pretty(&serde_json::json!({
+            "doc_ident": doc_id, "show_ident": show_id, "archive": archive
+        })).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
     println!("文档 #{doc_id}，show #{show_id}");
-    println!("{}", serde_json::to_string_pretty(&reflect::message_to_json(&show_msg, false)).map_err(|e| e.to_string())?);
+    println!("{}", serde_json::to_string_pretty(&archive).map_err(|e| e.to_string())?);
     Ok(())
 }
