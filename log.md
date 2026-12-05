@@ -6354,3 +6354,12 @@ log 写「30 个」是**错的**（已修正 HANDOVER）。全量 `cargo test --
 
 **两次同一个坑**：改 help 行时正则替换漏了**结尾引号**（`);`）导致编译失败——
 已记教训：**替换 println 整行必须包含结尾引号**。
+
+## 2026-12-06 01:40 · add-build 验证（可用，但对不存在的 ref 静默回退）
+
+`kn add-build … slide:1/shape/1 effect=apple:bc-appear` → 「已给 slide:1/shape/1 加构建（build=2653298）」，
+构建数 3 → **4**——**功能正常**。
+
+**但**：读回该构建的 `drawable` = **2652199（title）**，而 `refs` 显示该文件**没有** `shape/1`（只有 `shape/0` + `movie/3`）。
+
+**结论**：`add-build` 对**不存在的 ref 静默回退**到某个默认对象，**应报错**——**列为待修**。
