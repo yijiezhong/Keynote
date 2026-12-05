@@ -4595,3 +4595,14 @@ chart 21 / table 27 / text 20 / search 13 / jsonout 6 / exporttext 3 / outline 3
 **累计同类 bug**：`set-transition` / `set-text` / `append-note` / `comment-add` / `insert-text` ——**5 处**。
 
 **测试**：`--test flagtext` 3/3。
+
+## 2026-12-06 07:35 · 同类 bug（位置参数被 --flag 覆盖）扫描收尾
+
+**已修 5 处**：`set-transition` / `set-text` / `append-note` / `comment-add` / `insert-text` ——文本以 `--` 开头时报用法错误。
+
+**天然安全（未改）**：
+- `replace-text` 的旧/新文本：`--json` 被当旧文 → 输出「没有找到「--json」」，**不写坏**；且保留「替换任意文本」的灵活性
+- k=v 形式命令（`build`/`shape`/`slide`/`chart` 等）：`--effect` 报「参数应为 key=value」——**安全**
+- 枚举参数（`table-formula` 的 `sum|avg|max|min|count`）：非法值报「不支持的算法」——**安全**
+
+**结论**：文本型位置参数的保护已覆盖主要命令；其余命令天然安全，无需再加。
