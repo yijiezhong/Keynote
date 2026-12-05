@@ -6437,3 +6437,12 @@ kn / Keynote / pdftoppm / Pillow——本机**齐全**（`kn doctor` 已验证�
 | `cargo test` | 约 1 分钟 | 每轮改码后 |
 | 全命令冒烟 | 几秒 | 每轮改码后（已并入 check-all） |
 | 渲染回归 | 数分钟（需 Keynote 导出） | 改渲染相关代码 / 发布前 |
+
+## 2026-12-06 02:50 · TST.TableModelArchive 结构（85 字段，前 16 个）
+
+关键字段：`table_id` / **`table_style`** / **`base_data_store`（DataStore）** / `provider` /
+`number_of_rows` / `number_of_columns` / `table_name` / header/footer/frozen/hidden 计数 /
+**`default_row_height`** / …
+
+kn 的表格命令通过它定位 DataStore 与样式（`table-style` 改 `table_style` 指向的样式对象）。
+其余约 69 个字段主要是行列尺寸/合并/文本方向等细项，**未逐一逆向**（现有命令够用）。
