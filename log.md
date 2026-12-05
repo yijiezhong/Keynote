@@ -4773,3 +4773,15 @@ kn 侧无法从零造（fill 需要完整 Color 块 + 节点结构，盲目构�
 **修复**：补齐三字段 + 移除禁用 return。
 
 **验证**：`fill-gradient=#E63946,#00AA00,90` → 导出**绿→红渐变**（红 143,278 / 绿 324,303 像素）、**无 -609**、原 shape/1 蓝渐变不受影响。
+
+## 2026-12-06 11:40 · shape shadow=on 禁用（会改坏 fill）
+
+**发现**：`shape … shadow=on` 会把 `fill.color` 写成黑色（r=g=b=0）——形状变整块黑，不是阴影。
+
+**尝试**：补默认 offset/radius/opacity —— **无效**（仍黑）。
+
+**处理**：**禁用**（报错「shape 的 shadow 写入会改坏填充（fill 变黑），暂不可用；图片阴影请用 kn image」）。
+
+**保留**：`shape … fill` / `fill-gradient` 正常（`fill=#00AA00` → 绿 0.6667 验证通过）。
+
+**待深入**：shadow 的写入路径为什么改坏 fill（疑似 `set_path` 对 `shadow.*` 的字段解析撞到 fill）。

@@ -96,6 +96,10 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
     let (style_type, mut style_msg) = reflect::decode_ident(&map, style_ident)?;
     let prefix = props_prefix(&style_type)?;
 
+    // shape 的 shadow=on 会改坏 fill（把 fill.color 写成黑，2026-12-06 用户样本实测）——暂禁用，等逆向出正确结构
+    if pairs.iter().any(|p| p.starts_with("shadow=")) {
+        return Err("shape 的 shadow 写入会改坏填充（fill 变黑），暂不可用；图片阴影请用 kn image".into());
+    }
     let mut style_changed = false;
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
