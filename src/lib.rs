@@ -1,6 +1,10 @@
 //! kn 库：Keynote `.key` 的 IWA/protobuf 读写、反射内核与对象寻址。
 //!
 //! bin 只做参数分发；所有可复用逻辑在这里，便于 `tests/` 独立测试。
+//!
+//! 注：prost 生成的类型动辄几十个字段，习惯先 `Default::default()` 再逐个赋值
+//! （直接在初始化器里写全反而更难读）。这是风格问题不是缺陷，故统一允许该 lint。
+#![allow(clippy::field_reassign_with_default)]
 pub mod animcmd;
 pub mod annotcmd;
 pub mod apple;

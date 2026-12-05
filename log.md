@@ -5583,3 +5583,10 @@ grep 全项目 `shadow.is_enabled` 写入点：`shapecmd.rs:33`（`map_key`，�
 | clippy | 40 → 37（本轮修 deprecated_storage 3 处） |
 
 下一轮（round 60）执行 `git push nas main`。
+
+## 2026-12-08 03:10 · field_reassign_with_default 统一 allow（clippy 37 → 27）
+
+prost 生成的类型动辄几十个字段，惯常写法是 `Default::default()` 后逐个赋值（直接写全初始化器更难读）。
+在 `lib.rs` 加 `#![allow(clippy::field_reassign_with_default)]` 并注明这是风格问题而非缺陷——消除 10 个警告。
+
+构建 OK；`--test table`(27) / `--test text`(21) 通过。
