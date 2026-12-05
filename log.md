@@ -5465,3 +5465,8 @@ kn 已用：`alignment`/`first_line_indent`/`left_indent`/`line_spacing`（text-
 | 测试 | 39 例通过（chart 22 / shapes 8[3 ignored] / shape 5 / image 4） |
 
 下一轮（round 40）执行 `git push nas main`。
+
+## 2026-12-08 01:20 · text-style 写入模式（总是新建段落样式）
+
+`text-style … --size 60` → 「新段落样式 ident=1223288」——**总是 copy 模式**（新建 `TSWP.ParagraphStyleArchive`），
+与 shape 的默认 inplace 不同。渲染已由 A 档验证；`--copy-style` 对 text-style 无意义（本就 copy）。
