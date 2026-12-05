@@ -563,6 +563,17 @@ fn set_dash(style_msg: &mut DynamicMessage, stroke_path: &str, spec: &str) -> Re
 }
 
 /// 读形状路径的顶点列表（每条 element 取第一个点）。
+/// 计算点集的包围盒（min_x, min_y, max_x, max_y）。
+fn bbox(pts: &[(f64, f64)]) -> (f64, f64, f64, f64) {
+    let mut x0 = f64::INFINITY; let mut y0 = f64::INFINITY;
+    let mut x1 = f64::NEG_INFINITY; let mut y1 = f64::NEG_INFINITY;
+    for (x, y) in pts {
+        x0 = x0.min(*x); y0 = y0.min(*y);
+        x1 = x1.max(*x); y1 = y1.max(*y);
+    }
+    (x0, y0, x1, y1)
+}
+
 fn read_points(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>, ident: u64) -> Result<(String, Vec<(f64, f64)>), String> {
     let (t, _) = map.get(&ident).ok_or("对象不存在")?;
     let name = schema::type_name(*t).ok_or("类型未登记")?;
@@ -578,6 +589,15 @@ fn read_points(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>, ident: u64)
                     let y = p.get("y").and_then(|y| y.as_f64()).unwrap_or(0.0);
                     pts.push((x, y));
                 }
+            }
+            // 路径是归一化局部坐标，必须加上形状的页面位置才能做布尔运算（2026-12-08 定位）
+            let (ox, oy) = reflect::get_path(&msg, "super.super.geometry.position.x")
+                .ok().and_then(|v| v.as_f64())
+                .zip(reflect::get_path(&msg, "super.super.geometry.position.y").ok().and_then(|v| v.as_f64()))
+                .unwrap_or((0.0, 0.0));
+            for p in pts.iter_mut() {
+                p.0 += ox;
+                p.1 += oy;
             }
             // Keynote 路径常以「回到起点」闭合（5 点），布尔算法期望不闭合（4 点）——去掉末尾重复点（2026-12-08 修）
             if pts.len() > 1 {
@@ -669,7 +689,16 @@ pub fn boolean(src: &str, dst: &str, ref1: &str, ref2: &str, op: &str) -> Result
     let (_path2, b) = read_points(&map, o2.ident)?;
 
     if std::env::var("KN_DEBUG_BOOL").is_ok() {
-        eprintln!("DEBUG bool: a={} 点, b={} 点", a.len(), b.len());
+        eprintln!("DEBUG bool: a={} 点 {:?}, b={} 点 {:?}", a.len(), a, b.len(), b);
+    }
+    // 不重叠的两个形状无法用「单一路径」表达布尔并集（会渲染成怪异多边形）——提前报错（2026-12-08）
+    if op == "union" {
+        let (ax0, ay0, ax1, ay1) = bbox(&a);
+        let (bx0, by0, bx1, by1) = bbox(&b);
+        let disjoint = ax1 < bx0 || bx1 < ax0 || ay1 < by0 || by1 < ay0;
+        if disjoint {
+            return Err("两个形状不重叠，union 结果无法用单一路径表达（请用相交/包含的形状）".into());
+        }
     }
     let mut pts = run_bool_tool(op, &a, &b)?;
     if std::env::var("KN_DEBUG_BOOL").is_ok() {
