@@ -382,7 +382,8 @@ pub fn set_build(
             crate::reflect::set_path(&mut msg, "attributes.animationAttributes.animation_type", t)?;
         }
         if let Some(dv) = delivery {
-            crate::reflect::set_path(&mut msg, "attributes.animationAttributes.custom_text_delivery_type", dv)?;
+            // 2026-12-07 修复：delivery 在 BuildAttributesArchive 上是独立枚举 custom_textDelivery（与 kn build 一致）
+            crate::reflect::set_path(&mut msg, "attributes.custom_textDelivery", dv)?;
         }
         if let Some(rs) = random_seed {
             crate::reflect::set_path(&mut msg, "attributes.animationAttributes.random_number_seed", &rs.to_string())?;

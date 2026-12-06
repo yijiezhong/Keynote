@@ -8936,3 +8936,35 @@ kn chart … chart:2655295 style-size=60
 |---|---|---|
 | 文本框 / 形状 | 是 | ✅ 重绘 |
 | 图表（style-*） | 否（用缓存） | ❌ 不重绘 |
+
+## 2026-12-07 04:25 · 【真 bug 修复】`set-build delivery` 路径错（写入报「字段不存在」）
+
+### 问题
+```
+kn set-build … 2653222 delivery=2
+→ Error: "字段不存在：custom_text_delivery_type"
+```
+`set_build` 写的是 `attributes.animationAttributes.custom_text_delivery_type`，
+但 `KN.BuildAttributesArchive` **没有**这个字段——真字段是**独立的枚举** `custom_textDelivery`。
+
+**这正是 round 12 修 `kn build` 时发现的问题**，当时只修了 `kn build`，**漏了 `set-build`**——
+两个命令做同一件事却用不同路径。
+
+### 修复
+```rust
+// 旧：attributes.animationAttributes.custom_text_delivery_type  ← 不存在
+// 新：attributes.custom_textDelivery                            ← 正确（与 kn build 一致）
+```
+
+**验证**：`effect=apple:dissolve` + `delivery=2` →
+`attributes.animationAttributes.effect = apple:dissolve` ✅ /
+`attributes.custom_textDelivery = kTextDeliveryByWord` ✅
+
+### 连带清理
+`kn limits` 里「`set-build` effect/delivery 写入后读回仍为旧值」这条**已不成立**，
+三处（默认/json/md）全部删除，限制条数 **15 → 14**。
+
+**测试**：`--test limits` 6/6；冒烟 166/166。
+
+**教训（第三次同类）**：**同一功能在两个命令里各写一遍**，很容易只修一边。
+以后修这类问题时，**必须搜一遍同名字段的其他写入点**。
