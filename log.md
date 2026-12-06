@@ -7695,3 +7695,11 @@ Error: "样式键 0 不在 styleTable 里（现有键：[2, 1]）"
 **效果**：以后新增 limits 条目时，如果 workaround 写了不存在的命令，CI/本地测试会立刻挡住。
 
 `--test limits` **3/3 通过**；冒烟 162/162。
+
+## 2026-12-06 13:52 · limits 的 command 字段全部存在
+
+15 条 limits 的 `command` 字段共涉及 **9 个命令**：
+`chart` / `chart-axis` / `media` / `set-build` / `shape` / `shape-boolean` / `table` / `table-style` / `text-style`
+——**全部在 help 里存在**（0 失效）✅
+
+**意义**：`kn limits` 的每条限制都能对到一个真实命令，不是「凭空写的功能名」。
