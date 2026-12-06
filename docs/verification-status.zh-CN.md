@@ -239,6 +239,30 @@ a.png: 400 像素变化（4.00%）bbox=(40,40)-(59,59) 尺寸 20x20 填充率 10
 | `image` 的即时 Alpha | 无样本 |
 | 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取；`media` 的寻址已在 2026-12-04 补上（见 B 档） |
 
+## `series_types` 逆向南墙（2026-12-08 第三次尝试后封闭）
+
+**目标**：`TSCH.PreUFF.ChartModelArchive.series_types`（`[]uint32`）——本想搞清它是否是
+「堆叠 / 百分比堆叠」的开关。
+
+**三次尝试都失败**：
+| 轮次 | 做法 | 结果 |
+|---|---|---|
+| round 109 | 直接在 `chart:` 的 raw 里 grep `series_types` | 找不到（它是内嵌字段） |
+| round 117 | 想穿 `mediator → ChartInfo → ChartModel` | 找不到 `mediator` 字段 |
+| **round 131** | **列出 `f10000` 的全部引用并查类型** | **全是样式对象，没有 ChartInfo/ChartModel** |
+
+**最终结论**：`ChartDrawableArchive.f10000`（`ChartStylePreset`）的所有引用只有：
+`ChartStyleArchive` / `LegendStyleArchive` / `ChartAxisStyleArchive` ×3 /
+`ChartSeriesStyleArchive` ×N / `ParagraphStyleArchive`。
+
+**`ChartInfoArchive` 与 `ChartModelArchive` 在当前格式的 .key 里不可从图表对象到达**
+（`PreUFF.` 前缀暗示它们是**旧版格式**的残留定义）。
+
+**`series_types` 此路封闭，不必再试。**
+
+如果将来确实需要「百分比堆叠」能力，正确的做法是**用 Keynote UI 改一页作样本**，
+对比改前改后的字节差异——而不是继续找字段。
+
 ## `kn audit --strict` 的判据取舍（2026-12-08 定）
 
 `--strict` 只把「**客观上错误**」的项目纳入退出码：

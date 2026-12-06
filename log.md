@@ -11634,3 +11634,32 @@ $ kn audit 样例.key
 ### 结论
 **性能不是当前瓶颈**。要提速应该从「减少重复读文档」入手（已通过
 `para-pages`/`char-pages`/`restyle-pages` 做到 215 倍），而不是微优化解析器。
+
+## 2026-12-08 05:30 · `series_types` 第三次尝试后**正式封闭**
+
+### 三次尝试
+| 轮次 | 做法 | 结果 |
+|---|---|---|
+| 109 | 在 `chart:` raw 里 grep | 它是内嵌字段，grep 不到 |
+| 117 | 想穿 mediator → ChartInfo → ChartModel | 找不到 mediator 字段 |
+| **131** | **列出 `f10000` 全部引用并查类型** | **全是样式对象** |
+
+### 本轮证据
+```
+2651479: TSCH.ChartStyleArchive
+2651480: TSCH.LegendStyleArchive
+2651481/2/3: TSCH.ChartAxisStyleArchive
+2651484/5…: TSCH.ChartSeriesStyleArchive
+```
+**没有** `ChartInfoArchive`、**没有** `ChartModelArchive`。
+
+### 结论
+`ChartInfoArchive` 与 `ChartModelArchive` **在当前 .key 格式里不可从图表对象到达**——
+`PreUFF.` 前缀暗示它们是旧版格式的残留定义（round 72 看 `ChartInfoArchive` 时
+schema 里确实只有 `TSCH.PreUFF.ChartInfoArchive`）。
+
+**`series_types` 封闭，不再尝试。**
+
+### 如果以后确实需要「百分比堆叠」
+**正确做法**：用 Keynote UI 把一页改成百分比堆叠 → 导出两份 → `kn diff` 找字节差异。
+**不是**继续找字段——字段根本不在这条引用链上。
