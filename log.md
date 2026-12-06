@@ -7072,3 +7072,10 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 **过程**：两次 assert 失败（脚本未写盘）后改用 grep 定位行号 + 精确改签名/分支，才成功。
 
 **`--limit` 覆盖扩到 10 个**：refs / shapes / images / tables / charts / transitions / builds / outline / colors / registry。
+
+## 2026-12-06 13:50 · limits 三态 + 列表类 --limit 全面核对
+
+- **`kn limits` 三态**：默认 / `--json` / `--md` 都是 **13 条** ✅ 一致
+- **列表类 `--limit 1`**：refs / shapes / images / tables / charts / transitions / builds / outline **全部正常输出**
+
+**`--limit` 最终覆盖 10 个命令**（含 colors/registry）。
