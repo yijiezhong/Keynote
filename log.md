@@ -7970,3 +7970,15 @@ kn table-cell-info /tmp/new.key …
 
 **对应**：`KN.SlideArchive.staticGuides`（参考线列表）——kn **未覆盖**。
 **影响面**：参考线只影响**编辑器里的对齐辅助**，**不影响渲染**（导出图看不到），所以优先级低。
+
+## 2026-12-06 16:40 · Path 结构（矢量路径，箭头/遮罩/描绘的基础）
+
+- **`TSP.Path`**（1 字段）：`elements`（[]`Element`）
+- **`TSP.Path.Element`**（2 字段）：`type`（`moveTo=1` / `lineTo=2` / `quadCurveTo=3` / `curveTo=4` / `closeSubpath=5`）+ `points`（[]TSP.Point）
+
+**这正是箭头线端（`TSD.LineEndArchive`）与多边形遮罩都需要的类型**：
+`LineEndArchive` 要一个完整的 `TSP.Path` 来描述箭头三角形的轮廓——
+所以「箭头线端」未实现的原因可以精确表述为：**需要从零构造 Path（含正确的元素序列与点）**，
+而不是「不知道怎么表示」。
+
+**已覆盖**：`image-mask` 用矩形（不涉及 Path）、`shape-boolean` 用自带工具生成。
