@@ -20,7 +20,7 @@ fn usage() {
     println!("  kn skip <src> <dst> <页码|1-3,7> [--off]");
     println!("  kn skip-many <src> <dst> <表达式> [--off]");
     println!("  kn del-table <src> <dst> <页> <ident>   删除页上的表格
-  kn tables <deck.key> [--json]   列出表格 ident/行列");
+  kn tables <deck.key> [--json] [--limit N]  列出表格");
     println!("  kn del-col <src> <dst> <ident> <列>");
     println!("  kn add-col <src> <dst> <ident> [--at N]");
     println!("  kn add-row <src> <dst> <ident> <源行> [--at N]");
@@ -1389,7 +1389,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("tables") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
-            table::list(p, json).map_err(|e| e.to_string())?;
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
+            table::list(p, json, limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("set-cell") => {

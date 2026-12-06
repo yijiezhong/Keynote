@@ -7038,3 +7038,10 @@ kn 的 `chart-csv` 从数据源读值（已验证与图表显示一致）。
 **踩坑第 5 次**：改 `kn images` 的 help 行时，正则替换**又**把相邻三行（gallery/del-image/images）
 变成了未闭合字符串——修复后靠 `cargo build` 立即发现。
 **这已是系统性风险**：`replace` 跨行/半行替换极易破坏 `println!`。**以后改 help 只做「整行+前后各一行」的精确替换**。
+
+## 2026-12-06 13:00 · kn tables 加 --limit
+
+`table::list(path, json, limit)`：json 与文本两分支都 `take(cap)`。
+样本只有 1 个表格，未能验证截断效果，但逻辑与 refs/shapes/images 一致（都已实测截断）。
+
+**注意**：这次 help 行用「正则匹配整行（含结尾 `");`）+ 保留结尾」的方式改，**未再破坏引号**。

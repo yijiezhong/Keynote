@@ -18,14 +18,15 @@ fn tables_from(docs: &[write::Doc]) -> Vec<(u64, tst::TableModelArchive)> {
     out
 }
 
-pub fn list(path: &str, json: bool) -> Result<(), String> {
+pub fn list(path: &str, json: bool, limit: Option<usize>) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let tables = tables_from(&docs);
     if tables.is_empty() {
         return Err("文档中没有表格".into());
     }
     if json {
-        let rows: Vec<serde_json::Value> = tables.iter().map(|(id, tm)| serde_json::json!({
+        let cap = limit.unwrap_or(usize::MAX);
+        let rows: Vec<serde_json::Value> = tables.iter().take(cap).map(|(id, tm)| serde_json::json!({
             "ident": id,
             "rows": tm.number_of_rows,
             "columns": tm.number_of_columns,
@@ -35,7 +36,7 @@ pub fn list(path: &str, json: bool) -> Result<(), String> {
         return Ok(());
     }
     println!("共 {} 个表格：", tables.len());
-    for (id, tm) in &tables {
+    for (id, tm) in tables.iter().take(limit.unwrap_or(usize::MAX)) {
         println!("  ident={id:<12} {} 行 × {} 列   {:?}", tm.number_of_rows, tm.number_of_columns, tm.table_name);
     }
     println!("\n用 set-cell <src> <dst> <ident> <行> <列> <新值> 改数值。");
