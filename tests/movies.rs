@@ -35,3 +35,17 @@ fn movies_no_media_reports() {
     assert_ne!(code, 0, "无媒体应报错");
     assert!(err.contains("没有影片"), "{err}");
 }
+
+/// 164 页样例：影片应有页码与真实时长（2026-12-08 验证）。
+#[test]
+fn movies_sample_has_page_and_duration() {
+    let (code, out, err) = common::run_kn(&["movies", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v.as_array().expect("应为数组");
+    assert_eq!(arr.len(), 2, "样例应有 2 个影片：{out}");
+    let with_page = arr.iter().filter(|x| x["page"].as_u64().is_some()).count();
+    assert_eq!(with_page, 2, "两个影片都应有页码：{out}");
+    let with_dur = arr.iter().filter(|x| x["end_time"].as_f64().unwrap_or(0.0) > 1.0).count();
+    assert_eq!(with_dur, 2, "两个影片都应有真实时长：{out}");
+}
