@@ -102,6 +102,7 @@ fn usage() {
   kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
   kn para-pages <src> <dst> <页范围> [选项]  批量改多页段落（一次读写，快 40+ 倍）
   kn char-pages <src> <dst> <页范围> [选项]  批量改多页字符样式（一次读写）
+  kn restyle-pages <src> <dst> <页范围> [选项]  一次读写改段落+字符（最全）
   kn shapes   <deck.key> [--json] [--page N]  列出形状（加 --page 只看该页）
   kn shape    <src> <dst> <ref> k=v...      形状填充/描边/阴影/透明度/几何（默认改共享样式，影响所有用它的形状；加 --copy-style 只改当前对象）
   kn shape-props <deck.key> <ref> [--json]           查看形状样式全字段
@@ -332,6 +333,40 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let pages: Vec<usize> = (a..=b).collect();
             let n = textcmd::char_pages(&args[1], &args[2], &pages, &o).map_err(|e| e.to_string())?;
             println!("已写出 {}（{n} 页字符样式已更新）", args[2]);
+            Ok(())
+        }
+        Some("restyle-pages") => {
+            if args.len() < 5 { eprintln!("用法: kn restyle-pages <src> <dst> <页范围> [--size N] [--color HEX] [--highlight HEX] [--first-line-indent F] [--line-spacing F] [--align ...] [--fill HEX] [--bold]"); std::process::exit(2); }
+            let (a, b) = args[3].split_once('-').ok_or("页范围格式应为 起-止，如 1-20")?;
+            let (a, b): (usize, usize) = (a.trim().parse().map_err(|_| "起始页不是整数")?, b.trim().parse().map_err(|_| "结束页不是整数")?);
+            if a == 0 || b < a { return Err("页范围无效".into()) }
+            let mut po = textcmd::ParaOpts::default();
+            let mut co = textcmd::CharOpts::default();
+            let mut i = 4usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    // 段落
+                    "--first-line-indent" if i + 1 < args.len() => { po.first_line_indent = Some(args[i+1].parse().map_err(|_| "--first-line-indent 不是数字")?); i += 2; }
+                    "--line-spacing" if i + 1 < args.len() => { po.line_spacing = Some(args[i+1].parse().map_err(|_| "--line-spacing 不是数字")?); i += 2; }
+                    "--left-indent" if i + 1 < args.len() => { po.left_indent = Some(args[i+1].parse().map_err(|_| "--left-indent 不是数字")?); i += 2; }
+                    "--right-indent" if i + 1 < args.len() => { po.right_indent = Some(args[i+1].parse().map_err(|_| "--right-indent 不是数字")?); i += 2; }
+                    "--align" if i + 1 < args.len() => { po.align = Some(args[i+1].clone()); i += 2; }
+                    "--fill" if i + 1 < args.len() => { po.fill = Some(args[i+1].clone()); i += 2; }
+                    // 字符
+                    "--size" if i + 1 < args.len() => { co.size = Some(args[i+1].parse().map_err(|_| "--size 不是数字")?); i += 2; }
+                    "--color" if i + 1 < args.len() => { co.color = Some(textcmd::rgb(&args[i+1])?); i += 2; }
+                    "--highlight" if i + 1 < args.len() => { co.highlight = Some(textcmd::rgb(&args[i+1])?); i += 2; }
+                    "--font" if i + 1 < args.len() => { co.font = Some(args[i+1].clone()); i += 2; }
+                    "--baseline" if i + 1 < args.len() => { co.baseline = Some(args[i+1].parse().map_err(|_| "--baseline 不是数字")?); i += 2; }
+                    "--tracking" if i + 1 < args.len() => { co.tracking = Some(args[i+1].parse().map_err(|_| "--tracking 不是数字")?); i += 2; }
+                    "--bold" => { co.bold = Some(true); i += 1; }
+                    "--italic" => { co.italic = Some(true); i += 1; }
+                    other => return Err(format!("未知参数：{other}").into()),
+                }
+            }
+            let pages: Vec<usize> = (a..=b).collect();
+            let (np, nc) = textcmd::restyle_pages(&args[1], &args[2], &pages, &po, &co).map_err(|e| e.to_string())?;
+            println!("已写出 {}（{np} 页段落 + {nc} 页字符已更新）", args[2]);
             Ok(())
         }
         Some("shape") => {

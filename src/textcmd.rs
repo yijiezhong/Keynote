@@ -959,6 +959,70 @@ pub fn para_pages(
     Ok(done)
 }
 
+/// 一次读写同时改多页的**段落 + 字符**样式（2026-12-07，批量能力的最终形态）。
+///
+/// `para_pages` + `char_pages` 各要读+写一次；本函数合成一次，再省一半 I/O。
+pub fn restyle_pages(
+    src: &str,
+    dst: &str,
+    pages: &[usize],
+    para_opts: &ParaOpts,
+    char_opts: &CharOpts,
+) -> Result<(usize, usize), String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let slides = write::slides(&map);
+    let para_tid = schema::type_id("TSWP.ParagraphStyleArchive").ok_or("registry 缺 ParagraphStyleArchive")?;
+    let char_tid = schema::type_id("TSWP.CharacterStyleArchive").ok_or("registry 缺 CharacterStyleArchive")?;
+    let mut next_id = max_ident(&docs) + 1;
+    let (mut n_para, mut n_char) = (0usize, 0usize);
+    for &pg in pages {
+        if pg == 0 || pg > slides.len() { return Err(format!("页码越界：{pg}（1..{}）", slides.len())) }
+        let sa = &slides[pg - 1];
+        let Some(body_id) = sa.body_placeholder.as_ref().map(|r| r.identifier) else { continue };
+        let Ok(sid) = storage_of(&map, body_id) else { continue };
+        let Ok((di, si, oi, mut st)) = load_storage(&docs, sid) else { continue };
+        let text_len = st.text.iter().map(|t| t.chars().count()).sum::<usize>();
+
+        // --- 段落样式 ---
+        let pstyle = st.table_para_style.as_ref().and_then(|t| t.entries.first()).and_then(|e| e.object.as_ref()).map(|r| r.identifier);
+        if pstyle.is_some() || para_opts.align.is_some() || para_opts.first_line_indent.is_some() || para_opts.line_spacing.is_some() {
+            let mut pp = match pstyle { Some(id) => merged_para_props(&map, id), None => tswp::ParagraphStylePropertiesArchive::default() };
+            apply_para_opts(&mut pp, para_opts)?;
+            let ss = style_sheet_of_storage(&map, sid).or_else(|| pstyle.and_then(|id| stylesheet_of(&map, id)));
+            let base = pstyle.or_else(|| base_para_style(&map));
+            let nid = next_id; next_id += 1;
+            let blob = make_para_style(pp, base, ss, &format!("kn 批量段落 {nid}")).encode_to_vec();
+            let tbl = st.table_para_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+            apply_range(tbl, 0, text_len, nid, text_len);
+            let tpl = pstyle.and_then(|id| write::find_object(&docs, id, "").map(|(d2, s2, _)| (d2, s2)))
+                .and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
+            append_object(&mut docs, di, para_tid, blob, nid, tpl.as_ref());
+            n_para += 1;
+        }
+
+        // --- 字符样式 ---
+        let cstyle = st.table_char_style.as_ref().and_then(|t| t.entries.first()).and_then(|e| e.object.as_ref()).map(|r| r.identifier);
+        if cstyle.is_some() || char_opts.size.is_some() || char_opts.color.is_some() {
+            let mut cp = match cstyle { Some(id) => merged_char_props(&map, id), None => tswp::CharacterStylePropertiesArchive::default() };
+            apply_char_opts(&mut cp, char_opts)?;
+            let ss = style_sheet_of_storage(&map, sid).or_else(|| cstyle.and_then(|id| stylesheet_of(&map, id)));
+            let base = base_char_style(&map);
+            let nid = next_id; next_id += 1;
+            let blob = make_char_style(cp, base, ss, &format!("kn 批量字符 {nid}")).encode_to_vec();
+            let tbl = st.table_char_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+            apply_range(tbl, 0, text_len, nid, text_len);
+            let tpl = cstyle.and_then(|id| write::find_object(&docs, id, "").map(|(d2, s2, _)| (d2, s2)))
+                .and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
+            append_object(&mut docs, di, char_tid, blob, nid, tpl.as_ref());
+            n_char += 1;
+        }
+        docs[di].segs[si].objs[oi] = st.encode_to_vec();
+    }
+    write::save_docs(src, dst, &docs)?;
+    Ok((n_para, n_char))
+}
+
 /// 文本所在形状对象（占位符取其 ShapeInfoArchive）。
 pub fn shape_of(
     map: &std::collections::HashMap<u64, (u64, Vec<u8>)>,

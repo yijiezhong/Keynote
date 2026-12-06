@@ -10516,3 +10516,34 @@ kn char-pages <src> <dst> 1-50 --size 20 --color "#FF0000" --bold --highlight "#
 两者配合可一次改完整个 deck 的排版——**从原来的 40+ 秒降到 1.4 秒**。
 
 **测试**：新增 `tests/charpages.rs` 3 例 → 3/3；冒烟 **169/169**（命令 168→169）。
+
+## 2026-12-07 19:35 · 新命令 `kn restyle-pages`：一次读写同时改段落 + 字符
+
+### 用法
+```bash
+kn restyle-pages <src> <dst> 1-50 \
+  --first-line-indent 40 --line-spacing 1.5 \
+  --size 20 --color "#333333"
+```
+
+支持 **15 个选项**（段落 6 + 字符 9）：
+`--first-line-indent` / `--line-spacing` / `--left-indent` / `--right-indent` / `--align` / `--fill`
+`--size` / `--color` / `--highlight` / `--font` / `--baseline` / `--tracking` / `--bold` / `--italic`
+
+### 性能对比（164 页文档，改 50 页）
+| 方式 | 耗时 | 倍数 |
+|---|---|---|
+| 旧：50×`para` + 50×`text-style` | ~85 秒 | 1× |
+| 两次读写：`para-pages` + `char-pages` | 0.858 秒 | **99×** |
+| **一次读写：`restyle-pages`** | **0.394 秒** | **215×** |
+
+**验证**：`verify` 通过（entries=969），页数不变（164 页）。
+
+### 批量能力三件套
+| 命令 | 属性 | 50 页 |
+|---|---|---|
+| `kn para-pages` | 只改段落 | 0.91 秒 |
+| `kn char-pages` | 只改字符 | 0.49 秒 |
+| **`kn restyle-pages`** | **两者一起** | **0.39 秒** |
+
+**测试**：新增 `tests/restylepages.rs` 3 例 → 3/3；冒烟 **170/170**（命令 169→170）。
