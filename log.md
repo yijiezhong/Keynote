@@ -7158,3 +7158,12 @@ Host nas
 
 **印证**：kn 的 `media … opacity/shadow/reflection` 写的就是这 4 个字段
 （opacity 已验证 A 档；shadow 结构完整但视频层不应用——已知限制；reflection 可用）。
+
+## 2026-12-06 15:20 · ShadowArchive 结构（10 字段，含三种阴影类型）
+
+`color` / `angle` / `offset` / `radius` / `opacity` / `is_enabled` /
+**`type`**（`TSDDropShadow=0` / `TSDContactShadow=1` / `TSDCurvedShadow=2`）/
+`dropShadow` / `contactShadow` / `curvedShadow`（**类型专属子结构**）。
+
+**印证**：kn 的 `shadow=on` 必须**同时**写 `angle`/`color`/`type` 才渲染——这正是 2026-12-05 修的「黑块」根因。
+**未覆盖**：contact/curved 两种阴影的子结构（kn 目前只做 drop shadow）。
