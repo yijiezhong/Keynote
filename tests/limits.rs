@@ -114,3 +114,26 @@ fn limits_command_filter_rejects_unknown() {
     assert!(err.contains("没有该命令的限制"), "{err}");
     assert!(err.contains("shape"), "应列出可用命令：{err}");
 }
+
+/// limits 里出现的每个 command，--command 都必须能过滤出非空结果。
+/// 这条同时保证「新增限制条目时，若用了新命令名但没加进允许列表」会被发现。
+#[test]
+fn limits_command_filter_covers_all_commands() {
+    let (_c, out, _e) = common::run_kn(&["limits", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为合法 JSON");
+    let items = v["limits"].as_array().expect("应有 limits");
+    let mut cmds: Vec<String> = items.iter()
+        .filter_map(|x| x["command"].as_str().map(|s| s.to_string()))
+        .collect();
+    cmds.sort();
+    cmds.dedup();
+    assert!(!cmds.is_empty(), "应至少有一个命令");
+
+    for c in &cmds {
+        let (code, o, err) = common::run_kn(&["limits", "--json", "--command", c]);
+        assert_eq!(code, 0, "命令 {c} 过滤失败：{err}");
+        let vv: serde_json::Value = serde_json::from_str(o.trim()).expect("应为合法 JSON");
+        let n = vv["limits"].as_array().map(|a| a.len()).unwrap_or(0);
+        assert!(n > 0, "命令 {c} 过滤后应为非空（说明它没被加进 --command 允许列表）");
+    }
+}

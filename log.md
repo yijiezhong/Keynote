@@ -7764,3 +7764,15 @@ Error: "没有该命令的限制：nonexistent\n现有命令：shape / shape-boo
 
 **我的误判（第 2 次同类）**：上一条扫描用 `2>/dev/null` 把 stderr 丢了，才看到「空输出」。
 **教训**：验证脚本**永远不要**吞 stderr——要么保留，要么单独收集后再判断。
+
+## 2026-12-06 13:52 · 一致性测试：--command 允许列表必须覆盖 limits 的全部命令
+
+`tests/limits.rs` 新增 `limits_command_filter_covers_all_commands`：
+1. 从 `limits --json` 取出所有出现过的 `command`（去重排序）
+2. 对每一个执行 `limits --json --command <名>`
+3. 断言退出码 0 **且结果非空**
+
+**作用**：以后若给 limits 加了**新命令**的条目，但忘了把它加进 `LIMIT_CMDS` 允许列表，
+这条测试会立刻失败（因为 `--command 新名` 会报「没有该命令的限制」）——**防止两处不同步**。
+
+`--test limits` **6/6 通过**；冒烟 162/162。
