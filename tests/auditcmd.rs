@@ -114,3 +114,22 @@ fn audit_strict_passes_short_sample() {
     let (code, out, err) = common::run_kn(&["audit", "tests/samples/标准验证样本.key", "--strict"]);
     assert_eq!(code, 0, "短样本应通过：{out}{err}");
 }
+
+/// audit 应报重复标题（2026-12-07 新增；样例里「需求性价比评估」出现在 43/44 页）。
+#[test]
+fn audit_reports_duplicate_titles() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("标题重复"), "应报重复标题：{out}");
+    assert!(out.contains("需求性价比评估"), "应指出具体标题：{out}");
+}
+
+#[test]
+fn audit_json_has_duplicate_titles() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v["duplicate_titles"].as_array().expect("应有 duplicate_titles");
+    assert!(!arr.is_empty(), "164 页样本应有重复标题：{out}");
+    assert!(arr[0]["pages"].as_array().map(|p| p.len() >= 2).unwrap_or(false), "应有 ≥2 页");
+}

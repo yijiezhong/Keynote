@@ -54,6 +54,21 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         if alt.is_none() { images_no_alt.push(*id) }
     }
     // 排版体检：正文超长的页（2026-12-07 新增；演讲时正文超过 ~120 字通常说明该拆页）
+    // 内容体检补充：重复标题（2026-12-07；同一标题多次出现，多半是复制页没改标题）
+    let mut dup_titles: Vec<(String, Vec<usize>)> = Vec::new();
+    {
+        let mut by_text: std::collections::BTreeMap<String, Vec<usize>> = std::collections::BTreeMap::new();
+        for (i, sa) in slides.iter().enumerate() {
+            let (t, _) = write::title_body_storage_ids(&map, sa);
+            let Some(sid) = t else { continue };
+            let Some((_, raw)) = map.get(&sid) else { continue };
+            if let Ok(st) = <crate::tswp::StorageArchive as prost::Message>::decode(raw.as_slice()) {
+                let text = st.text.join("").trim().to_string();
+                if !text.is_empty() { by_text.entry(text).or_default().push(i + 1) }
+            }
+        }
+        for (t, pgs) in by_text { if pgs.len() > 1 { dup_titles.push((t, pgs)) } }
+    }
     let mut long_body_pages: Vec<(usize, usize)> = Vec::new();
     for (i, sa) in slides.iter().enumerate() {
         let (_, b) = write::title_body_storage_ids(&map, sa);
@@ -77,6 +92,7 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             "duplicate_identifiers": dups,
             "images_total": images_total,
             "images_without_alt_text": images_no_alt,
+            "duplicate_titles": dup_titles.iter().map(|(t, pgs)| serde_json::json!({"title": t, "pages": pgs})).collect::<Vec<_>>(),
             "long_body_pages": long_body_pages.iter().map(|(p, n)| serde_json::json!({"page": p, "chars": n})).collect::<Vec<_>>(),
         });
         println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
@@ -84,6 +100,12 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         println!("内容体检：空标题 {empty_title} 页，空正文 {empty_body} 页，无备注 {no_note} 页");
         if !long_body_pages.is_empty() {
             let list: Vec<String> = long_body_pages.iter().take(5).map(|(p, n)| format!("第{p}页({n}字)")).collect();
+        if !dup_titles.is_empty() {
+            let list: Vec<String> = dup_titles.iter().take(3)
+                .map(|(t, pgs)| format!("「{}」出现在 {:?}", t.chars().take(16).collect::<String>(), pgs))
+                .collect();
+            println!("内容体检补充：{} 个标题重复：{}", dup_titles.len(), list.join("；"));
+        }
             println!("排版体检：{} 页正文超过 200 字：{}", long_body_pages.len(), list.join("、"));
         }
         if images_total > 0 {
