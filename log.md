@@ -8431,3 +8431,41 @@ automatic=on|off     → attributes.animationAttributes.is_automatic
 **`kn build` 参数总数：5 → 27**（三轮累计：5+9+6+7）。
 `KN.BuildAttributesArchive` 的 35 个字段中，**27 个已可通过 CLI 写入**；
 剩下 8 个是 database_* 旧字段与少数内部字段（`motionPathSource`/`action_motionPathSource` 需要 Path 对象）。
+
+## 2026-12-06 22:15 · PathSourceArchive：找到「路径用字符串表示」的捷径
+
+### 结构（`TSD.PathSourceArchive` 10 字段，6 种路径源）
+```
+PathSourceArchive {
+  horizontalFlip, verticalFlip,
+  point_path_source,            // 点状
+  scalar_path_source,           // 标量
+  bezier_path_source,           // ★ 贝塞尔
+  callout_path_source,          // 标注气泡
+  connection_line_path_source,  // 连接线
+  editable_bezier_path_source,  // 可编辑贝塞尔
+  localizationKey, userDefinedName
+}
+```
+
+### ★ 关键发现：`BezierPathSourceArchive` 有 `path_string`（string）
+```rust
+BezierPathSourceArchive {
+  path_string: Option<String>,   // ← SVG 路径字符串！
+  naturalSize: Option<TspSize>,
+  path: Option<TspPath>,         // ← 结构化形式（复杂）
+}
+```
+
+**这意味着**：要描述一条路径（如**箭头三角形**、**自定义运动路径**），
+**不必**从零构造 `TSP.Path`（含 `Element{type, points}` 序列）——
+**可以直接写 `path_string`**（形如 `"M 0 0 L 10 20 L 20 0 Z"`）。
+
+这**大幅降低**了「箭头线端」的实现风险——此前记的是「需要从零构造完整 Path」。
+
+### `kn path` 已可用（顺便验证）
+`kn path <src> <dst> <ref> <点序号> x= y=` → 输出「点 0：(0,0) → (100,0)」，**路径点编辑生效** ✅
+
+### 下一步
+试「用 `path_string` 构造箭头线端」——需要一份带箭头的线条样本对照格式；
+若没有，可先写一条 `M…L…Z` 的三角形路径给 `LineEndArchive.path`，导出看是否渲染。
