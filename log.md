@@ -7259,3 +7259,11 @@ TableModelArchive.base_data_store (TST.DataStore)
 
 **下一步**：需要一个「**某一格单独改过文字颜色**」的样本（Keynote 里做），才能对照定位真实机制。
 **当前**：无法继续验证，先记录矛盾（避免把错误假设写进文档）。
+
+## 2026-12-06 16:50 · Tile 结构（8 字段，稀疏块）
+
+`maxColumn` / `maxRow` / `numCells` / `numrows` / **`rowInfos`（[]TileRowInfo）** /
+`storage_version` / `last_saved_in_BNC` / `should_use_wide_rows`。
+
+**说明**：Tile 是**稀疏块**（通常 256×256 单位），`rowInfos` 存**每行**的偏移与单元格数；
+kn 读单元格时遍历 `TileStorage.tiles` → 每个 Tile 的 `rowInfos`（现有 `table-cells` 已能读全）。
