@@ -7962,3 +7962,11 @@ kn table-cell-info /tmp/new.key …
 **验证**：读回「封面页」✅；help 与用法串均已加 `name`。
 **测试**：`tests/slidename.rs` 1/1；guide/counts 通过；冒烟 165/165。
 **命令数不变（165）**——这是给已有命令加参数。
+
+## 2026-12-06 16:30 · GuideArchive（6 字段，参考线）
+
+`type`（`Horizontal=0` / `Vertical=1`）/ `offset`（位置）/ `start`/`end`（延伸范围）/
+`dynamic`（动态参考线）/ `infinite`（无限延伸）。
+
+**对应**：`KN.SlideArchive.staticGuides`（参考线列表）——kn **未覆盖**。
+**影响面**：参考线只影响**编辑器里的对齐辅助**，**不影响渲染**（导出图看不到），所以优先级低。
