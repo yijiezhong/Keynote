@@ -6924,3 +6924,11 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 
 kn 的 `group`/`ungroup` 需维护 children 与 parent **双向引用**（`shape-boolean` 的删除走 `SlideArchive.owned_drawables`，
 不是 container.children——两者是不同的持有关系）。
+
+## 2026-12-06 10:50 · GroupArchive / ShapeArchive 结构
+
+- **`TSD.GroupArchive`**（3 字段）：`super`（DrawableArchive）/ **`children`** / `fake_shape_for_empty_group`（空组的占位形状）
+- **`TSD.ShapeArchive`**（6 字段）：`super` / `style` / **`pathsource`** / `head_line_end` / `tail_line_end` / `strokePatternOffsetDistance`
+
+**关键**：形状的**线端箭头**（head/tail_line_end）与描边偏移是**对象级**字段，**不在 style 里**——
+kn 现有 `shape` 命令改 fill/stroke 走 `super.super.style`（ShapeStyleArchive），将来做箭头样式从这两处下手。
