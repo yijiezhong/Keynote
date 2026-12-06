@@ -12584,3 +12584,46 @@ cargo audit
 `prost`/`serde_json` 是纯解析库，风险相对低。
 
 **本轮：网络受限，无代码改动，但留下了依赖清单与审计步骤。**
+
+## 2026-12-08 13:00 · 「图片 data 引用缺失」检查尝试失败（131 张全误报），已回退
+
+### 想法
+检查 `ImageArchive.data` 指向的对象是否存在——如果断了，图片位置会空白或 Keynote 打不开。
+
+### 实测：**131 张全部误报**
+```bash
+$ kn audit 样例.key --json | jq '.images_dangling_data | length'
+131        ← 131 张图全部「缺 data」？不可能
+```
+
+### 根因
+查 `kn schema TSD.ImageArchive`：
+```
+ 11  data                TSP.DataReference    optional     ← 不是 TSP.Reference！
+```
+
+**`DataReference` 是「数据文件引用」**（指向 `Data/*.png`），
+**不是对象引用**（`TSP.Reference`）——它的 `identifier` **不在 `ident_map` 里**。
+
+我把两种引用当成一种了。
+
+### 处理
+**已回退**（删掉检查块 + json 字段 + 文本输出），不留半成品。
+
+### 正确做法（如果以后要做）
+1. 读 `Data/` 目录下的实际文件列表（zip 条目）
+2. 对比 `ImageArchive.data` 里的 `DataReference` 指向的文件名
+3. 或者查 `TSP.DataReference` 的完整结构（可能有 `digest`/`filename` 字段）
+
+**工程量明显大于本轮预算**，先不做。
+
+### 这轮的教训（**第二次同类**）
+**round 117**：孤立对象检查误报 470 个（`owned_drawables` 不是唯一引用路径）
+**round 161**：图片 data 检查误报 131 个（`DataReference` ≠ `TSP.Reference`）
+
+**都是「假设某种引用的语义，没先验证」**。
+
+> **写检查前，先用 `kn schema` 看字段类型**——`TSP.Reference`（对象引用）和
+> `TSP.DataReference`（数据文件引用）是**两种完全不同的东西**。
+
+**本轮：两次尝试（Keynote 恢复 + 图片完整性）都失败，无代码改动留存。**
