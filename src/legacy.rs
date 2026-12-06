@@ -1025,7 +1025,7 @@ pub fn outline(path: &str, json: bool, md: bool, notes: bool, numbers: bool, lim
         return Ok(());
     }
     println!("共 {} 页\n", slides.len());
-    for (i, sa) in slides.iter().enumerate() {
+    for (i, sa) in slides.iter().take(limit.unwrap_or(usize::MAX)).enumerate() {
         let title = placeholder_text(&map, &sa.title_placeholder);
         let body = placeholder_text(&map, &sa.body_placeholder);
         // 2026-12-07 改进：有页名时一并显示（`kn slide name=…` 设置的）

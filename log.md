@@ -12156,3 +12156,41 @@ $ kn outline 样例.key --limit 3 | wc -l
 **这个用法差异值得写进文档**（`set-color` 与 `shape fill=` 不同）。
 
 **状态**：命令 172 / 测试 114 / clippy 0 / 冒烟 172/172 / **1 个已知 bug 待修**。
+
+## 2026-12-08 09:50 · 【修好】`outline --limit` 文本模式失效
+
+### 根因
+`outline` 有三个输出分支：
+1. `--json`：用 `slides.iter().take(limit...)` ✅ **有 limit**
+2. `--md`：用 `slides.iter().enumerate()` ❌ **无 limit**（**仍是 bug，见下**）
+3. **文本（默认）**：第 **1028** 行 `for (i, sa) in slides.iter().enumerate()` ❌ **无 limit**
+
+**上一轮我改错了循环**（改到 `--md` 那个分支的第 994 行），所以没生效。
+
+**这轮的正确做法**：
+```bash
+grep -n 'println!("共 {} 页' src/legacy.rs    # 找文本输出的锚点
+# 1027: println!("共 {} 页\n", slides.len());
+# 1028: for (i, sa) in slides.iter().enumerate() {    ← 这个才是
+```
+
+### 修复效果
+| 命令 | 修复前 | 修复后 |
+|---|---|---|
+| `kn outline 样例.key --limit 3 \| wc -l` | **948 行**（全部 164 页） | **17 行**（3 页）✅ |
+| 含「第 4 页」 | 1 | **0** ✅ |
+| 无 `--limit` | 948 行 | 948 行（不受影响）✅ |
+
+### 还有一个遗留：`--md` 分支也没 limit
+`--md` 模式（第 994 行）同样漏了 `take`——**这轮没改**（避免又一次改错）。
+
+**下轮补**：同样的方法，找 `if md {` 分支里的循环。
+
+### 方法论
+**上一轮失败的教训**：我 grep 到两个 `for (i, sa) in slides.iter()` 就选了第 2 个，
+但**没有先确认「哪个循环输出的是文本模式」**。
+
+**这轮的成功方法**：**从输出锚点反推循环**——
+先找 `println!("共 {} 页`，紧跟着的 `for` 就是文本分支。
+
+**测试**：`tests/paramskip.rs` 的 `outline_limit` 去掉 `#[ignore]`，**8/8 全绿**（含 JSON 对照组）。

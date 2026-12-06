@@ -3,10 +3,8 @@ mod common;
 
 const S: &str = "tests/samples/样例.key";
 
-/// `outline --limit` 在**文本模式**下不生效（2026-12-08 发现的已知 bug）。
-/// `--json` 模式下生效。等修好后去掉 `#[ignore]`。
+/// `outline --limit` 文本模式生效（2026-12-08 修好：第 1028 行的循环漏了 take）。
 #[test]
-#[ignore = "已知 bug：outline --limit 只对 --json 生效，文本输出忽略它"]
 fn outline_limit() {
     let (code, out, err) = common::run_kn(&["outline", S, "--limit", "3"]);
     assert_eq!(code, 0, "{err}");
