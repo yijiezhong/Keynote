@@ -12438,3 +12438,38 @@ kn export-png … | head -3; echo "退出码: $?"     # ← $? 是 head 的！
 2. 5 个依赖 Keynote 的参数测试（`add-slide --after/--replace`、`export-png --pages`、`new --layout/--theme`）
 
 **本轮：封闭一个悬了三轮的验证项，转向别的方向。**
+
+## 2026-12-08 11:55 · `kn audit --json` 加 `summary` 汇总字段
+
+### 新字段
+```json
+{
+  "summary": {
+    "errors": 196,
+    "warnings": 37,
+    "ok": false
+  },
+  "empty_title_pages": 6,
+  ...
+}
+```
+
+**设计**：
+- `errors` = 「客观上错误」的总数（空标题 + 空正文 + 缺 alt-text + 正文超长 + 重复 identifier）
+  —— **与 `--strict` 的判据完全一致**
+- `warnings` = 「不够好」的总数（重复标题 + 海报帧缺失 + 0 时长 + 放大图 + 复用数据）
+- `ok` = `errors == 0`（**等价于 `--strict` 通过**）
+
+**用途**：
+```bash
+# 脚本里一行判断能否交付
+kn audit deck.key --json | jq -e '.summary.ok'
+```
+
+比解析完整 JSON 结构简单得多。
+
+### 一致性保证
+`summary.errors` 的计算与 `--strict` 的 `problems` 用的是**同一批变量**——
+所以 `summary.ok == true` 时 `--strict` 一定通过，反之亦然。
+
+**测试**：`tests/auditcmd.rs` 加 2 例 → **31/31**；冒烟 172/172；clippy 0。

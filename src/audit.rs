@@ -135,6 +135,12 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             "segments": segments,
             "objects": objects,
             "pages": slides.len(),
+            // 2026-12-08：一行的汇总（方便脚本用 jq .summary 直接看总数）
+            "summary": {
+                "errors": dups.len() + empty_title + empty_body + images_no_alt.len() + long_body_pages.len(),
+                "warnings": dup_titles.len() + movies_no_poster.len() + movies_zero_duration.len() + images_upscaled.len() + reused_images.len(),
+                "ok": dups.is_empty() && empty_title == 0 && empty_body == 0 && images_no_alt.is_empty() && long_body_pages.is_empty(),
+            },
             "duplicate_identifiers": dups,
             "images_total": images_total,
             "images_without_alt_text": images_no_alt,

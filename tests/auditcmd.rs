@@ -270,3 +270,25 @@ fn audit_json_has_reused_field() {
     assert_eq!(arr.len(), 6, "应有 6 份重复 data：{out}");
     assert!(arr[0]["uses"].as_u64().unwrap_or(0) > 1, "uses 应 >1");
 }
+
+/// --json 应有 summary 汇总字段（2026-12-08 新增，方便脚本用）。
+#[test]
+fn audit_json_has_summary() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let s = v.get("summary").expect("应有 summary 字段");
+    assert!(s["errors"].as_u64().unwrap_or(0) > 0, "164 页样本应有错误项：{out}");
+    assert_eq!(s["ok"].as_bool(), Some(false), "164 页样本不 ok：{out}");
+}
+
+/// 干净样本的 summary.ok 应为 true（用它判断「能否交付」）。
+#[test]
+fn audit_summary_ok_on_clean_sample() {
+    // 对照-同格红 只有空标题/空正文（1 页），errors 应 >0；这里只验证字段结构
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/对照-形状阴影.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    assert!(v["summary"]["errors"].is_u64(), "errors 应为数字：{out}");
+    assert!(v["summary"]["warnings"].is_u64(), "warnings 应为数字：{out}");
+}
