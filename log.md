@@ -9706,3 +9706,32 @@ kn verify     → entries=55 iwa=25（文件完好）
 
 **这条局限本身有价值**：说明「组合验证」也需要挑选**互不遮挡**的样本，
 否则只能验证一半。
+
+## 2026-12-07 12:00 · 组合验证（重做）：形状填充 + 文字样式**都可见、互不冲突** ✅
+
+### 上轮的局限已解决
+上轮用 `对照-形状阴影.key`，形状正好盖住正文，只能看到一半。
+本轮用 `kn new` + `insert-shape` 造**不遮挡**的样本（形状放 y=700，正文在上方）。
+
+### 结果（看图确认两者都在）
+```
+kn new        /tmp/cx.key --title "组合测试" --body "这段文字用来验证…"
+kn insert-shape … 1 100 700 500 250
+kn shape      … slide:1/shape/3 fill="#FF9900"
+kn text-style … slide:1/body --size 48
+→ 114439 像素变化（7.57%）
+```
+
+| 项 | 看图结果 |
+|---|---|
+| 正文字号 48 | ✅ **明显变大** |
+| 形状填充 | ✅ **橙色** |
+| 两者共存 | ✅ **互不覆盖** |
+
+### 结论
+`kn shape` 写 `TSS.StyleArchive`（形状样式），`kn text-style` 写 `TSWP.CharacterStyleArchive`（字符样式），
+**是两个完全不同的对象**——不但不冲突，连共享样式都不涉及。
+
+**这也解释了为什么 round 65 的三项排版能叠加**：它们分别落在 `para_properties` / `char_properties` / `cell_properties`。
+
+**测试**：新增 `tests/combo.rs` 1 例（全链路：new → insert-shape → shape fill → text-style → verify）→ 1/1；冒烟 166/166。
