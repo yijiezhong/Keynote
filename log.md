@@ -7587,3 +7587,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **这也解释**：`ChartNonStyleArchive` 只有 1 个字段（super）——labels **不在**那里，
 而在**每个数据系列**的 NonStyle 扩展里（`f10000.f39`）。
+
+## 2026-12-06 23:40 · ChartSeriesNonStyleArchive（1 字段）→ f10000 是 StyleArchive 的扩展
+
+只有 `super`（`TSS.StyleArchive`）——所以 `f10000.f39` 是 **`TSS.StyleArchive` 的扩展字段**（`f10000`）。
+
+**这是 Keynote IWA 的通用模式**：`f10000+` 是**扩展字段区**（field number ≥ 10000 留给应用层），
+schema 里看不到，但**实际数据在**——kn 大量使用这个机制（如 `shape` 的 `f11.f7/f46`）。
+**启示**：schema 只 1-3 个字段的类型，**不代表信息少**——要看 `f10000` 扩展。
