@@ -38,3 +38,19 @@ fn table_format_percent_changes_cell() {
     assert_eq!(c2, 0, "写出后应可解析");
     assert!(o2.contains("objects="), "{o2}");
 }
+
+/// table-format currency：货币格式（A 档：4 → ¥4.00）。
+#[test]
+fn table_format_currency_changes_cell() {
+    let dir = common::temp_dir("tableformat-cur");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-format", "tests/samples/对照-同格红.key", dst.to_str().unwrap(),
+        "slide:1/table/1", "2", "1", "currency", "--currency", "CNY", "--decimals", "2",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("currency"), "应报告 currency：{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}
