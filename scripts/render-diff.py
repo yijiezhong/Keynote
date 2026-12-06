@@ -56,16 +56,27 @@ def main() -> int:
             missing.append(name)
             continue
         r = diff_ratio(base / name, cur / name)
-        # 同时给绝对像素数（小面积变化可能比例很低但确实生效）
+        # 绝对像素数 + 差异区域定位（区分「边缘抗锯齿噪声」与「真实渲染变化」）
         try:
-            from PIL import Image, ImageChops
+            from PIL import Image
+            import numpy as np
             a = Image.open(base / name).convert("RGB")
             b = Image.open(cur / name).convert("RGB")
             if a.size == b.size:
-                total = a.size[0] * a.size[1]
-                changed = total - ImageChops.difference(a, b).convert("L").histogram()[0]
+                aa = np.array(a).astype(int)
+                bb = np.array(b).astype(int)
+                d = np.abs(aa - bb).sum(axis=2)
+                ys, xs = np.where(d > 10)
+                changed = int(len(ys))
                 if changed > 0:
-                    print(f"  {name}: {changed} 像素变化（{r*100:.2f}%）")
+                    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+                    w = x1 - x0 + 1
+                    h = y1 - y0 + 1
+                    filled = changed / (w * h)
+                    H, W = aa.shape[0], aa.shape[1]
+                    edge = (x0 <= 1 or y0 <= 1 or x1 >= W - 2 or y1 >= H - 2)
+                    kind = "边缘窄条(疑似抗锯齿噪声)" if (min(w, h) <= 3 and filled > 0.5) else ("局部区域" if filled < 0.3 else "成片区域")
+                    print(f"  {name}: {changed} 像素变化（{r*100:.2f}%）bbox=({x0},{y0})-({x1},{y1}) 尺寸 {w}x{h} 填充率 {filled*100:.0f}%{' 贴边' if edge else ''} → {kind}")
         except Exception:
             pass
         if r > worst[0]:
