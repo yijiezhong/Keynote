@@ -17,11 +17,13 @@ fn check_impl(path: &str, verbose: bool, strict: bool, json: bool) -> Result<(),
     let mut decode_fail: Vec<String> = Vec::new();
     let mut dangling: Vec<(u64, String, u64)> = Vec::new();
     let mut checked = 0usize;
+    let mut skipped = 0usize;
 
     let prefixes = ["KN.", "TSD.", "TST.", "TSCH.", "TSWP.", "TSS.", "TSK."];
     for (ident, (t, _b)) in &map {
         let Some(name) = schema::type_name(*t) else { continue };
         if !prefixes.iter().any(|p| name.starts_with(p)) {
+            skipped += 1;
             continue;
         }
         match reflect::decode_ident(&map, *ident) {
@@ -43,6 +45,7 @@ fn check_impl(path: &str, verbose: bool, strict: bool, json: bool) -> Result<(),
         let out = serde_json::json!({
             "objects": map.len(),
             "decoded": checked,
+            "skipped_out_of_scope": skipped,
             "decode_failures": decode_fail,
             "dangling_refs": dangling.iter().map(|(s, p, id)| serde_json::json!({"source": s, "path": p, "target": id})).collect::<Vec<_>>(),
             "ok": decode_fail.is_empty() && (dangling.is_empty() || !strict),
@@ -52,7 +55,9 @@ fn check_impl(path: &str, verbose: bool, strict: bool, json: bool) -> Result<(),
     }
     // 这里统计的是 segment 数（ident_map 一行对应一个 segment），不是对象总数；
     // 大文件里两者会差几个（实战项目管理V4：段 4660 / 对象 4670），别混用（2026-12-04）。
-    println!("段 {} 个，可解码 {checked} 个", map.len());
+    // 2026-12-07 修：此前只报「可解码 N 个」，看起来像「其余都失败了」；
+    // 实际是「其余不在检查范围」（非 KN/TSD/TST/TSCH/TSWP/TSS/TSK 前缀）。
+    println!("段 {} 个，检查范围内 {checked} 个可解码，另有 {skipped} 个不在检查范围", map.len());
     if !decode_fail.is_empty() {
         println!("解码失败 {} 个：", decode_fail.len());
         let lim = if verbose { decode_fail.len() } else { 20 };
