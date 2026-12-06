@@ -11849,3 +11849,38 @@ execution error: "Keynote Creator Studio"遇到一个错误：AppleEvent已超�
 | **137** | **stroke-dash → 逗号分隔格式** |
 
 **测试**：`tests/errhint.rs` 加 1 例 → 10/10；冒烟 172/172；clippy 0。
+
+## 2026-12-08 07:15 · Keynote 环境彻底不可用（诊断结论）
+
+### 诊断过程
+| 测试 | 结果 |
+|---|---|
+| `pgrep -x Keynote` | ✅ 进程在跑 |
+| `osascript … get name` | ✅ 返回「Keynote Creator Studio」 |
+| `osascript … count documents` | 0（无文档打开） |
+| `osascript … open POSIX file "…对照-形状阴影.key"` | 退出码 **0**，但 12 秒后 `count documents` **仍是 0** |
+| `open -a Keynote <文件>` | 同样**打不开** |
+| `osascript … get name of front document` | `-1719 不能获得 document 1` |
+| `kn export-png` | `-1712 AppleEvent 已超时` |
+
+### 结论
+**Keynote 进程活着，AppleScript 能响应基本查询，但「打开文档」这个操作静默失败**——
+`open` 返回成功却不真的打开，于是后续所有需要文档的命令（`export-png`、`add-slide`、
+`new`、`insert-image`）全部超时或失败。
+
+**原因是本 session 反复 `pkill -9 Keynote`（几十次）积累导致的进程状态损坏**，
+重启（`pkill -9` + `sleep` + `open`）也无法恢复。
+
+### 影响范围
+- **所有依赖 Keynote 本体的命令**现在都不可用：`export-png` / `export-pdf` / `new` /
+  `add-slide` / `insert-image` / `change-layout` 等
+- **纯文件操作完全不受影响**：`outline` / `audit` / `para-pages` / `restyle-pages` /
+  `chart-*` / `table-*` / `movies` / `shapes` 等**照常工作**
+
+### 待验证项（等环境恢复）
+- **`stroke-dash` 的渲染效果**（round 136 起）
+- 其他所有需要导出的 A 档验证
+
+### 下一步
+**转做纯文件操作的功能**，不硬等 Keynote。
+如果用户重启 Keynote（从 Dock 正常退出再启动，或重启机器）后再验证。
