@@ -11440,3 +11440,38 @@ $ kn xyzabc       ← 完全无关
 不需要手工维护列表（虽然这次是硬编码进去的）。
 
 **测试**：`tests/errhint.rs` 加 2 例（4 个拼错样本 + 无关命令）→ 5/5；冒烟 171/171；clippy 0。
+
+## 2026-12-08 03:45 · 文档覆盖检查脚本 + `kn list-style` 别名
+
+### 一、新脚本 `scripts/check-docs-coverage.py`
+比对三处，报出遗漏：
+1. `kn help` 里的命令（172 条）
+2. `docs/kn-guide.zh-CN.md` 提及的命令
+3. `README.md` / `README.zh-CN.md` 提及的命令
+
+**首次运行发现 19 个命令在两个文档里都缺**：
+`alt-text` / `attribution` / `chart-csv` / `chart-labels` / `field-map` /
+`gallery-add` / `gallery-remove` / `guide` / `lock` / `move-slide` / `notes` /
+`replace-text` / `search-dir` / `set-raw` / `table-cell` / `table-cell-info` /
+`table-cell-style` / `table-csv` / `table-import`
+
+**其中 `notes`（读演讲者备注）、`move-slide`、`replace-text`、`table-cell` 都是常用命令**——
+文档里完全没有，用户根本不知道有这些能力。
+
+### 二、补文档
+在 `docs/kn-guide.zh-CN.md` 加「命令速查表」章节，把这 21 条（含 `list-style`）的命令原文列进去。
+
+**现在检查通过**：`guide 未提及：0`，`两边都缺：0`，退出码 0。
+
+### 三、顺带发现的同名命令
+`kn help` 里 `list` 出现**两次**：
+- `kn list <deck.key>` —— 列出 zip 条目
+- `kn list <src> <dst> <ref> <样式ident>` —— 套用列表样式
+
+查代码发现这是**刻意的双语义设计**（按参数个数分派，注释写得很清楚）。
+但对用户是混淆。
+
+**处理**：加清晰的别名 **`kn list-style`**（只做「套用列表样式」，参数不足时明确报错），
+`kn list` 保持原行为不动（向后兼容）。
+
+**测试**：`tests/errhint.rs` 加 2 例（list-style 用法提示、list 仍列 zip）→ 7/7；冒烟 **172/172**；clippy 0。

@@ -343,6 +343,36 @@ kn text-style step2.key step3.key slide:1/shape/N --size 60 --color "#E63946" --
 > ⚠️ **2026-12-04 实测限制**：`text-style` 对 `insert-text` 插入的文本框**暂不兼容**——
 > 写入样式后 kn 自己能读（check/verify 通过），但 **Keynote 打不开**（-609）。
 > 需要彩色标题时，目前只能在 Keynote 里手动设颜色；或等这个 bug 修复。
+---
+
+## 命令速查表（冷门命令，2026-12-08 补）
+
+下面是 `kn help` 里列出、但前面章节没细讲的命令。完整列表见 `kn help`。
+
+| 命令（`kn help` 原文） |
+|---|
+| `kn export-text <deck.key> [--json] [--page N]  按页导出完整文字` |
+| `kn search-dir <目录> <关键字>               跨多个 .key 批量搜索` |
+| `kn search <deck.key> <关键字> [--json] [--page N] [--regex] [--kind 类型] [--count]  跨对象搜索文字` |
+| `kn move-slide <src> <dst> <原页码> <目标页码>  调整页序` |
+| `kn gallery-add <src> <dst> <画廊ident> <图片ident>   往画廊加图` |
+| `kn gallery-remove <src> <dst> <画廊ident> <索引>      从画廊删图` |
+| `kn guide <src> <dst> <slide:N> [h:100 v:200 …] [--clear]   幻灯片参考线` |
+| `kn attribution <src> <dst> <图片ref> k=v...   图片版权署名（title/author/url）` |
+| `kn lock <src> <dst> <ref> on|off   锁定/解锁对象` |
+| `kn alt-text <src> <dst> <ref> <文字>  设置对象无障碍描述（Accessibility）` |
+| `kn notes <deck.key> [页码] [--json]      读取演讲者备注` |
+| `kn field-map [关键字] [--json]           .key 字段映射表（属性→对象→字段号）` |
+| `kn set-raw <src> <dst> <ref> 路径=值...     按原始字段树写（如 10000.39=0，逆向实验用）` |
+| `kn replace-text <src> <dst> <旧> <新> [--regex] [--count]  全文替换（--count 只统计不写）` |
+| `kn table-cell-info <deck.key> <表格ref> <行> <列> [--json]  查看单格文字样式` |
+| `kn table-cell-style <src> <dst> <表格ref> <行> <列> <#RRGGBB>  单格文字颜色` |
+| `kn table-cell <deck> <ref> <行> <列>     读取单个单元格` |
+| `kn table-csv <deck> <ref> [--range r1:c1-r2:c2] [--headers] [--json]  表格导出 CSV/JSON` |
+| `kn table-import <src> <dst> <ident> <csv> [--range r1:c1-r2:c2]  CSV 导入表格（只改数字格）` |
+| `kn chart-labels <src> <dst> <ref> col:0=名,row:1=名  改图表行/列标签` |
+| `kn chart-csv <deck> <chart:ident> [--range r1:c1-r2:c2] [--json]  图表数据导出 CSV/JSON` |
+
 ## ⚠️ 危险操作黑名单（实测确认，会破坏画面）
 
 这几种操作**数据层面正常**（`check` 通过、字段能读回），但**渲染会坏**。用之前务必先备份。
@@ -891,6 +921,7 @@ kn text-style 文件.key 输出.key "object:1221432" --size 140
 | 命令 | 用法与说明 |
 |---|---|
 | `kn list` | <deck.key> 列出 zip 条目 |
+| `kn list-style <src> <dst> <ref> <样式ident> 套用列表样式（清晰别名）` |
 | `kn verify` | <deck.key> IWA / 段 / 对象 / slides 统计 |
 | `kn text` | <deck.key> [关键字] 按对象提取可见字符串 |
 | `kn texts` | <deck.key> [关键字] 按文本对象列出文字 |

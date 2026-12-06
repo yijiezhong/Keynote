@@ -88,7 +88,8 @@ fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具");
     println!();
     println!("用法：");
-    println!("  kn list   <deck.key>             列出 zip 条目");
+    println!("  kn list   <deck.key>             列出 zip 条目");    println!("  kn list-style <src> <dst> <ref> <样式ident>  套用列表样式（与 kn list 区分）");
+
     println!("  kn verify <deck.key> [--json]    IWA / 段 / 对象 / slides 统计");
     println!("  kn text   <deck.key> [关键字]    按对象提取可见字符串");
     println!("  kn texts  <deck.key> [关键字] [--json] [--page N]  按文本对象列出文字（kind/页码/文件/内容）
@@ -647,11 +648,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("已写出 {}（分栏已设置，新样式 ident={id}）", args[2]);
             Ok(())
         }
-        Some("list") => {
+        Some("list") | Some("list-style") => {
             // 同名双语义（help 里并列两条说明）：
             //   kn list <deck.key>                    列出 zip 条目（legacy）
             //   kn list <src> <dst> <ref> <列表样式ident> 套用列表样式
             // 按参数个数分派，避免「列条目」被「套样式」分支拦死。
+            // 2026-12-08：`list-style` 是「套用列表样式」的清晰别名（避免与「列 zip 条目」混淆）
+            if args[0] == "list-style" {
+                if args.len() < 5 {
+                    eprintln!("用法: kn list-style <src> <dst> <ref> <列表样式ident>   （ident 用 kn styles 查）");
+                    std::process::exit(2);
+                }
+                let id: u64 = args[4].parse().map_err(|_| "列表样式 ident 不是整数")?;
+                let new_id = textcmd::set_list(&args[1], &args[2], &args[3], id).map_err(|e| e.to_string())?;
+                println!("已写出 {}（新段落样式 ident={new_id}，列表样式 {id}）", args[2]);
+                return Ok(());
+            }
             if args.len() == 2 {
                 return legacy::list(&args[1]);
             }

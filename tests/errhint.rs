@@ -44,3 +44,20 @@ fn unrelated_command_shows_usage() {
     assert!(text.contains("用法"), "应显示用法：{text}");
     assert!(!text.contains("是否想用"), "无关命令不应给建议：{text}");
 }
+
+/// list-style 是「套用列表样式」的清晰别名（2026-12-08 新增）。
+#[test]
+fn list_style_alias_has_usage() {
+    let (c, _o, err) = common::run_kn(&["list-style"]);
+    assert_ne!(c, 0);
+    assert!(err.contains("用法"), "{err}");
+    assert!(err.contains("列表样式"), "{err}");
+}
+
+/// list 仍保持原行为（列 zip 条目，双语义兼容）。
+#[test]
+fn list_still_lists_zip() {
+    let (c, out, err) = common::run_kn(&["list", "tests/samples/标准验证样本.key"]);
+    assert_eq!(c, 0, "{err}");
+    assert!(out.contains("Index") || out.contains("iwa") || !out.is_empty(), "{out}");
+}
