@@ -5,6 +5,25 @@
 > 主要内容：`kn limits` 三态（13 条限制）、`kn doctor --json`、`kn version --json`、`kn audit --json`（修复）、
 > `add-build` 路径校验（修静默错位）、全命令冒烟脚本、`tests/jsonall.rs`（17 条命令的 JSON 合法性）
 
+## 验证方法（2026-12-06 修正，务必照此做）
+
+**图 sha 不能作为「效果生效」的判据**——`--caps all` 的 sha 变了，但像素差异为 **0/1,518,341**，
+渲染完全没变（只是 PNG 编码差异）。**正确做法**：
+
+```bash
+# 1) 导出基准
+./bin/kn export-png <原样本> /tmp/vbase 100 --pages 1
+# 2) 改一处后导出
+./bin/kn export-png <改后文件> /tmp/vcur 100 --pages 1
+# 3) 比较像素差异比例（阈值 0.5%）
+python3 scripts/render-diff.py /tmp/vbase /tmp/vcur
+```
+
+**判定**：差异比例 **> 0.5%** 视为「渲染确有变化」；**≈ 0** 视为「渲染未变」。
+报告 A 档结论时，**同时写差异比例**（不是只写 sha）。
+
+**已用此方法复核过**：`shape --opacity 0.3` → **差异 56.54%**（生效）。
+
 ## 分三档
 
 | 档位 | 含义 |

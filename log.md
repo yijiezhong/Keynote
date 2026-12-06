@@ -8195,3 +8195,21 @@ kn chart-axis 图表标签样本.key /tmp/ca.key chart:2655295 value --color "#F
 
 **已按此标准复核过的结论**：`v-align=top`、`chart-axis --color`、`shapes angle=30`、`tracking=12`、`row-size=2:80`
 ——这几项都有**肉眼确认**，可靠。
+
+## 2026-12-06 19:15 · 把「像素差异」标准固化 + 复核 shape --opacity
+
+### 1. 复用现成工具 `scripts/render-diff.py`
+它已经能算「两套逐页 PNG 的差异比例」并对比阈值（默认 0.5%），**不需要新写脚本**。
+
+**标准三段式**（已写进 `docs/verification-status.zh-CN.md`）：
+```bash
+./bin/kn export-png <原样本> /tmp/vbase 100 --pages 1
+./bin/kn export-png <改后文件> /tmp/vcur 100 --pages 1
+python3 scripts/render-diff.py /tmp/vbase /tmp/vcur   # >0.5% 视为生效
+```
+
+### 2. 用它复核 `shape --opacity`
+`kn shape … slide:1/shape/0 opacity=0.3` → `render-diff` 报 **差异 56.54%**（阈值 0.5%）
+→ **A 档生效** ✅（远超阈值，不是编码噪声）
+
+**价值**：以后再也不用「只看 sha」猜——有统一的量化判据。
