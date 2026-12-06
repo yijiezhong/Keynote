@@ -8020,3 +8020,27 @@ kn table-cell-info /tmp/new.key …
 **仍找不到「哪一行是隐藏的」**——这里**只有计数**，没有 per-row flag。
 **结论**：per-row 隐藏状态仍在 `TST.Tile` / `HeaderStorageBucket` 的未知字段里，
 **需要「手工隐藏一行」的样本**才能定位（与之前结论一致，但这次把 85 字段全查了一遍，排除了留在 TableModelArchive 的可能）。
+
+## 2026-12-06 17:20 · 【重要发现】行高/列宽的真实位置：HeaderStorageBucket.Header.size（A 档）
+
+**路径**：`DataStore.rowHeaders`（**内联** `TST.HeaderStorage`）→ `buckets`（[]TSP.Reference）→
+`TST.HeaderStorageBucket.headers`（[]`Header`）——每个 `Header` 有：
+
+| 字段 | 含义 | 样本值 |
+|---|---|---|
+| `index` | 行/列号 | 0..4 |
+| **`size`** | **行高 / 列宽** | **160.0** |
+| `hidingState` | 状态（**不是隐藏**） | 0 |
+| `numberOfCells` | 格数 | 4 |
+
+**A 档验证（行高）**：把第 2 行（index=1）的 `size` 从 **160 → 80** 后导出——
+**该行明显变窄**（图 sha `8ea3788e` → `638ab3e8`，肉眼确认第 2 行高度约为原来一半）✅
+
+**负结果（重要）**：`hidingState` 从 0 改成 **1** 后导出，**该行仍然显示**——所以
+`hidingState` **不是**「隐藏该行」的开关（可能是别种状态位，语义待查）。
+
+**另外**：`columnHeaders`（`TSP.Reference`）指向另一个 `HeaderStorageBucket`（样本 #7031032），
+列宽同理可用 `size`。
+
+**这解决了两件事**：① 单行行高/单列列宽是可写的（**下一步做 `row-size`/`col-size` 参数**）；
+② 「隐藏行列」仍**未解决**（`hidingState` 不是它，per-row 隐藏标志仍未找到）。
