@@ -381,7 +381,7 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
         return Err("fill-gradient 的 radial 与角度不能同时给".into());
     }
     if radial {
-        eprintln!("⚠️  radial 渐变在 Keynote 里会渲染成「形状消失」（2026-12-08 实测：补了 transformgradient 仍不行），建议用 linear + 角度");
+        eprintln!("⚠️  radial 渐变在 Keynote 里渲染成纯色（形状不再消失，但径向颜色不生效），建议用 linear + 角度");
     }
     if colors.len() < 2 || colors.len() > 3 {
         return Err("fill-gradient 支持 2-3 个颜色".into());

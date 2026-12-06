@@ -7516,3 +7516,8 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 但**颜色映射**仍不生效——**radial 保持「纯色」**，列入已知限制（提示保留「用 linear」）。
 
 **两次尝试的净收获**：radial 从「**形状消失**（严重）」改善为「**纯色**（不破坏形状）」——这本身是风险降低。
+
+## 2026-12-06 22:10 · radial 警告文案更新
+
+旧：「会渲染成「形状消失」」→ 新：「**渲染成纯色（形状不再消失，但径向颜色不生效）**」——
+与实测状态一致（`baseNaturalSize` 修复后不再消失）。
