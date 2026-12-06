@@ -7274,3 +7274,13 @@ kn 读单元格时遍历 `TileStorage.tiles` → 每个 Tile 的 `rowInfos`（�
 三态（默认/`--json`/`--md`）统一改为「**写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）**」。
 
 （`--test limits` 三态一致性 + `--test counts` 通过；冒烟 160/160。）
+
+## 2026-12-06 17:10 · TileRowInfo（8 字段，两套 buffer）
+
+`tile_row_index` / `cell_count` / **`cell_storage_buffer_pre_bnc`**（bytes）/ **`cell_offsets_pre_bnc`**（bytes）/
+`storage_version` / **`cell_storage_buffer`**（bytes）/ **`cell_offsets`**（bytes）/ `has_wide_offsets`。
+
+**关键**：**两套** buffer（`pre_bnc` 旧版 / 新版）——单元格数据是**紧凑字节缓冲**（不是 protobuf 对象），
+`cell_offsets` 是每格在 buffer 里的偏移。**这**解释了 `table-cells` 的读取原理：按 offsets 切 buffer。
+
+**注意**：`has_wide_offsets` 决定偏移是 16 位还是 32 位（影响解析）。
