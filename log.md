@@ -6959,3 +6959,10 @@ kn 现有 `shape` 命令改 fill/stroke 走 `super.super.style`（ShapeStyleArch
 已加 `.take(cap_json)`——现在返回 **2 条**。
 
 （定向测试 + 冒烟通过；不跑全量。）
+
+## 2026-12-06 11:40 · shapes 的 --limit 暂不加（结构分散）
+
+`shapecmd::list(path, json_out, only_page)` 的输出循环分散在多处（带文字形状 + 纯形状两条路径），
+加 `--limit` 需同时改两条路径与 `main.rs`——**本轮不改**，记作待办。
+
+**已覆盖**：`refs` / `colors` / `registry` 三处最常需要截断的命令都已支持 `--limit`。
