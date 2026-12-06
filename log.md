@@ -7267,3 +7267,10 @@ TableModelArchive.base_data_store (TST.DataStore)
 
 **说明**：Tile 是**稀疏块**（通常 256×256 单位），`rowInfos` 存**每行**的偏移与单元格数；
 kn 读单元格时遍历 `TileStorage.tiles` → 每个 Tile 的 `rowInfos`（现有 `table-cells` 已能读全）。
+
+## 2026-12-06 17:00 · 更正 limits 里 table-style text-color 的原因
+
+原写「样式级被单元格级覆盖」——**已推翻**（样本的 rich_text_table 是空的，不存在逐格覆盖）。
+三态（默认/`--json`/`--md`）统一改为「**写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）**」。
+
+（`--test limits` 三态一致性 + `--test counts` 通过；冒烟 160/160。）

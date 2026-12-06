@@ -636,7 +636,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart", "style-font", "⚠️ 参数是索引", "先 kn chart-styles 查索引"),
                     ("chart-axis", "--width / --opacity", "⚠️ 写入不重绘", "颜色可用；宽度/透明度用 UI"),
                     ("media", "shadow", "❌ 不渲染", "用 reflection 或 UI"),
-                    ("table-style", "text-color", "❌ 不渲染", "用 Keynote UI 改单元格字色"),
+                    ("table-style", "text-color", "❌ 不渲染（根因待查）", "用 Keynote UI 改单元格字色"),
                     ("set-build", "effect / delivery", "❌ 写入不生效", "用 Keynote UI 改动画效果"),
                 ];
                 println!("| 命令 | 功能 | 状态 | 替代方案 |");
@@ -658,7 +658,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart", "series-direction", "partial", "写入生效但不重绘", "用 Keynote UI 改"),
                     ("chart-axis", "width-opacity", "partial", "写入生效但不重绘（--color 正常）", "颜色可用；宽度/透明度用 UI"),
                     ("media", "shadow", "broken", "视频层不应用（reflection 可用）", "用 reflection 或 UI"),
-                    ("table-style", "text-color", "broken", "样式级被单元格级覆盖，实测不渲染", "用 Keynote UI 改单元格字色"),
+                    ("table-style", "text-color", "broken", "写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）", "用 Keynote UI 改单元格字色"),
                     ("set-build", "effect-delivery", "broken", "写入 attributes.animationAttributes 后读回仍为旧值", "用 Keynote UI 改动画效果"),
                     ("chart", "style-color", "broken", "与 style-size 同：写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
                     ("chart", "style-font", "partial", "参数是样式池索引（数字），不是字体名", "先 kn chart-styles 查索引"),
@@ -680,7 +680,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("  ⚠️  chart series-direction       写入生效但 Keynote 不重绘");
             println!("  ⚠️  chart-axis --width/--opacity        同上传写不重绘（--color 正常）");
             println!("  ❌ media shadow                 视频层不应用（reflection 可用）");
-            println!("  ❌ table-style text-color       样式级被单元格级覆盖，实测不渲染 —— 用 Keynote UI");
+            println!("  ❌ table-style text-color       写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）");
             println!("  ❌ set-build effect/delivery    写入后读回仍为旧值 —— 用 Keynote UI 改动画效果");
             println!("  ❌ chart style-color            与 style-size 同：写入生效但 Keynote 不重绘");
             println!("  ⚠️  chart style-font             参数是样式池索引（数字），不是字体名");
