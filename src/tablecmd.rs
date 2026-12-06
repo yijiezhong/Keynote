@@ -128,6 +128,48 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
 }
 
 /// 表格整体文字样式与单元格填充（正文/表头）。
+/// 改单个单元格的文字颜色（2026-12-06 逆向确认的机制）：
+/// `styleTable`（STYLE 列表）→ `ListEntry { key, reference: ParagraphStyleArchive }`，
+/// 单元格 buffer 第 9 字节 = `0x40 | key`（0x40 表示「本格有样式」）。
+pub fn set_cell_color(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, hex: &str) -> Result<(), String> {
+    use prost::Message;
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    let st_ref = &tm.base_data_store.style_table;
+    let (_, stb) = map.get(&st_ref.identifier).ok_or("找不到 styleTable")?;
+    let st = <tst::TableDataList as Message>::decode(stb.as_slice()).map_err(|e| e.to_string())?;
+    let key_to_style: std::collections::HashMap<u32, u64> = st.entries.iter()
+        .filter_map(|e| Some((e.key, e.reference.as_ref()?.identifier)))
+        .collect();
+    if key_to_style.is_empty() { return Err("styleTable 没有样式条目（该表格可能没有逐格样式）".into()) }
+    // 定位目标格在 buffer 里的样式键
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (_, tileb) = map.get(&tile_id).ok_or("找不到 tile")?;
+    let tile = <tst::Tile as Message>::decode(tileb.as_slice()).map_err(|e| e.to_string())?;
+    let ri = tile.row_infos.get((row - 1) as usize).ok_or(format!("行越界：1..{}", tile.row_infos.len()))?;
+    let buf = ri.cell_storage_buffer.as_ref().unwrap_or(&ri.cell_storage_buffer_pre_bnc);
+    let offs = ri.cell_offsets.as_ref().unwrap_or(&ri.cell_offsets_pre_bnc);
+    let i = (col - 1) as usize;
+    if i >= ri.cell_count as usize || offs.len() < (i + 1) * 2 { return Err(format!("列越界：1..{}", ri.cell_count)) }
+    let s = u16::from_le_bytes([offs[i * 2], offs[i * 2 + 1]]) as usize;
+    let key_byte = buf.get(s + 8).copied().unwrap_or(1);
+    let key = (key_byte & 0x3F) as u32;
+    let style_id = *key_to_style.get(&key).ok_or(format!("样式键 {key} 不在 styleTable 里（现有键：{:?}）", key_to_style.keys().collect::<Vec<_>>()))?;
+    // 改该样式的 font_color + tsd_fill.color（Keynote 要求两处同色）
+    let mut docs2 = write::load_docs(src)?;
+    let (di, si, oi) = write::find_object(&docs2, style_id, "").ok_or("找不到样式对象")?;
+    let mut ps = reflect::decode_bytes("TSWP.ParagraphStyleArchive", docs2[di].segs[si].objs[oi].as_slice())?;
+    reflect::set_path(&mut ps, "char_properties.font_color", hex)?;
+    reflect::set_path(&mut ps, "char_properties.tsd_fill.color", hex)?;
+    docs2[di].segs[si].objs[oi] = ps.encode_to_vec();
+    write::save_docs(src, dst, &docs2)?;
+    println!("表格 {ref_str} 第 {row} 行第 {col} 列：文字颜色 → {hex}（样式 #{style_id}，样式键 {key}）");
+    Ok(())
+}
+
 pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<(), String> {
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);

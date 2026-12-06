@@ -118,6 +118,7 @@ fn usage() {
   kn theme-colors <deck.key> [--json]       列出主题色板
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
   kn table-props <deck.key> <ref> [--json]  查看表格模型全字段
+  kn table-cell-style <src> <dst> <表格ref> <行> <列> <#RRGGBB>  单格文字颜色
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
   kn table-sort <src> <dst> <ref> <列> <asc|desc> 表格按列排序
   kn table-format <src> <dst> <ref> <行> <列> <格式> 单元格数字格式
@@ -502,6 +503,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.len() < 5 { eprintln!("用法: kn tabs <src> <dst> <ref> \"1.0:left,2.5:right:dot\""); std::process::exit(2); }
             let id = textcmd::set_tabs(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
             println!("已写出 {}（制表位已设置，新段落样式 ident={id}）", args[2]);
+            Ok(())
+        }
+        Some("table-cell-style") => {
+            if args.len() < 7 { eprintln!("用法: kn table-cell-style <src> <dst> <表格ref> <行> <列> <#RRGGBB>"); std::process::exit(2); }
+            let row: u32 = args[4].parse().map_err(|_| "行号不是整数")?;
+            let col: u32 = args[5].parse().map_err(|_| "列号不是整数")?;
+            tablecmd::set_cell_color(&args[1], &args[2], &args[3], row, col, &args[6]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("table-style") => {

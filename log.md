@@ -7383,3 +7383,18 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **结论**：机制已可用（A 档：改样式值 → 导出图颜色变化）；`table-cell-style` 基础版（改已有样式的颜色）可以实现。
 **待查**：表头文字的样式归属。
+
+## 2026-12-06 19:40 · 新命令 `kn table-cell-style`（A 档验证通过）
+
+**实现**（`tablecmd::set_cell_color`）：
+1. model → `base_data_store.styleTable`（`TableDataList`，listType=STYLE）
+2. 从单元格 buffer **第 9 字节**取样式键（`0x40 | key`）
+3. 改该样式的 `char_properties.font_color` + `tsd_fill.color`（**必须同色**）
+
+**验证**（`对照-同格红.key`，行1格2 从红改绿 `#00CC00`）：
+- 读回 `font_color = {r:0, g:0.8, b:0}` ✅
+- **导出图**：表头「2」**变成绿色** ✅ —— **A 档**
+
+**测试**：`tests/tablecell.rs`（2 例：改色读回 + 行越界报错）→ **2/2 通过**。
+
+**命令数 160 → 161**。
