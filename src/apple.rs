@@ -430,7 +430,7 @@ on run argv
 		end if
 		if bandCol is not missing value then
 			repeat with r from (nHr + 1) to (nRows - nFr)
-				if ((r - hr) mod 2) is 0 then
+				if ((r - nHr) mod 2) is 0 then
 					repeat with c from (nHc + 1) to nCols
 						set background color of cell c of row r of t to bandCol
 					end repeat

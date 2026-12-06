@@ -81,3 +81,19 @@ fn outline_limit_md_works() {
     assert!(n <= 3, "--md --limit 3 应有 ≤3 个标题行，实际 {n}：{}", &out[..200.min(out.len())]);
     assert!(!out.contains("## 4. ") && !out.contains("## 第 4 页"), "不应有第 4 页：{}", &out[..200.min(out.len())]);
 }
+
+/// set-table-size 按 ident 设置行高/列宽（2026-12-08 补测，纯文件操作）。
+#[test]
+fn set_table_size_row_height_col_width() {
+    let dir = common::temp_dir("paramtablesize");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["set-table-size", "tests/samples/对照-同格红.key", dst.to_str().unwrap(), "7031029", "--row-height", "80", "--col-width", "200"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    // 读回确认
+    let (c2, json, _e2) = common::run_kn(&["tables", dst.to_str().unwrap(), "--json"]);
+    assert_eq!(c2, 0);
+    let v: serde_json::Value = serde_json::from_str(json.trim()).expect("应为 JSON");
+    let arr = v.as_array().expect("应为数组");
+    assert_eq!(arr[0]["row_heights"][0].as_f64(), Some(80.0), "行高应为 80：{json}");
+    assert_eq!(arr[0]["column_widths"][0].as_f64(), Some(200.0), "列宽应为 200：{json}");
+}

@@ -12223,3 +12223,43 @@ kn outline 样例.key --limit 3 --json → 3 条 ✅
 ```
 
 **测试**：`tests/paramskip.rs` 加 1 例 → **9/9**（含 txt/md/json 三种模式）；冒烟 172/172。
+
+## 2026-12-08 10:25 · 【真 bug】`set-table-fill --band` 触发 AppleScript 错误（变量名笔误）
+
+### 发现
+```bash
+$ kn set-table-fill 对照-同格红.key /tmp/tf.key 7031029 --band "#EEEEEE"
+Error: "…execution error: 变量"hr"没有定义。(-2753)"
+```
+
+**用户只要用 `--band`（隔行变色）就一定失败**——这是完全坏掉的功能。
+
+### 根因
+`src/apple.rs:433`：
+```applescript
+if ((r - hr) mod 2) is 0 then
+```
+**变量名笔误**——上面定义的是 `nHr`（`set nHr to header row count of t`），
+这里写成了 `hr`。
+
+### 修复
+```diff
+- if ((r - hr) mod 2) is 0 then
++ if ((r - nHr) mod 2) is 0 then
+```
+
+### 验证
+```
+$ kn set-table-fill … --band "#EEEEEE"
+已写出 /tmp/tf.key     ✅
+```
+
+**注意**：这个 bug **一直存在**（不是本轮引入）——因为 `--band` 用得少，
+且测试覆盖里从没测过它（正是 round 147 的参数覆盖脚本把它列出来了）。
+
+### 顺带确认
+- `set-table-size --row-height/--col-width` **工作正常**（id 传整数，不是 ref）
+- 补了测试 `set_table_size_row_height_col_width`（读回 JSON 验证 80/200）
+- Keynote **部分可用**：`set-table-fill` 能执行，但 `export-png` 仍超时
+
+**测试**：`tests/paramskip.rs` 加 1 例 → **10/10**；冒烟 172/172；clippy 0。
