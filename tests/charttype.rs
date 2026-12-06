@@ -24,3 +24,15 @@ fn chart_type_rejects_unknown() {
     assert!(err.contains("未知图表类型"), "{err}");
     assert!(err.contains("bar") || err.contains("pie"), "应列合法类型：{err}");
 }
+
+/// chart type=stacked-column：柱状图 → 堆叠柱状图（A 档：588352 像素 14.72%）。
+#[test]
+fn chart_type_stacked_column() {
+    let dir = common::temp_dir("charttype-stacked");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["chart", S, dst.to_str().unwrap(), C, "type=stacked-column"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}
