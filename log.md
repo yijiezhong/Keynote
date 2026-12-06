@@ -7091,3 +7091,10 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 `entries`（[]ShortcutMapEntry）——**快捷键映射**（用户自定义键盘）。
 
 **结论**：与 `FunctionBrowserStateArchive` 同类，是**编辑器 UI 状态**，不影响文档内容；kn 无需暴露。
+
+## 2026-12-06 14:20 · ShortcutCommandArchive（5 字段，撤销栈用）
+
+`super`（命令基类）/ `old_style`/`new_style` / `old_shortcut`/`new_shortcut`（**字符串**）——
+记录「快捷键从 X 改成 Y」的**撤销命令**。
+
+**结论**：这是**撤销历史**的一部分（不是文档状态本身）；kn 操作文档时无需关心。
