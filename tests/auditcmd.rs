@@ -154,3 +154,21 @@ fn audit_no_movies_no_report() {
     assert_eq!(code, 0, "{err}");
     assert!(!out.contains("媒体体检"), "无影片不应报：{out}");
 }
+
+/// --strict 通过时应说明检查边界（2026-12-08 新增）。
+#[test]
+fn audit_strict_prints_scope() {
+    let dir = common::temp_dir("audit-scope");
+    let _ = dir;
+    let (code, _o, err) = common::run_kn(&["audit", "tests/samples/标准验证样本.key", "--strict"]);
+    assert_eq!(code, 0, "干净样本应通过");
+    assert!(err.contains("已检查"), "应说明检查范围：{err}");
+    assert!(err.contains("未含"), "应说明未含项：{err}");
+}
+
+/// 有问题的样本 --strict 应返回 1（不经过管道测退出码）。
+#[test]
+fn audit_strict_exit_code_is_one() {
+    let (code, _o, _e) = common::run_kn(&["audit", "tests/samples/对照-同格红.key", "--strict"]);
+    assert_eq!(code, 1, "空标题/空正文应让 --strict 返回 1");
+}
