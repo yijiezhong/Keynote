@@ -120,6 +120,20 @@ pub fn slides(map: &HashMap<u64, (u64, Vec<u8>)>) -> Vec<kn::SlideArchive> {
     out
 }
 
+/// 「ident → 页码」映射（2026-12-08 抽出：shapes/images/charts 三处原本各写一份）。
+///
+/// 注意：只有**直接**出现在 `slide.owned_drawables` 里的对象才有页码。
+/// 表格（TableInfo→TableModel）与文字（按 IWA 文件名）的映射方式不同，不适用本函数。
+pub fn page_map(map: &HashMap<u64, (u64, Vec<u8>)>) -> HashMap<u64, usize> {
+    let mut m = HashMap::new();
+    for (i, sa) in slides(map).iter().enumerate() {
+        for r in &sa.owned_drawables {
+            m.entry(r.identifier).or_insert(i + 1);
+        }
+    }
+    m
+}
+
 pub fn title_body_storage_ids(map: &HashMap<u64, (u64, Vec<u8>)>, sa: &kn::SlideArchive) -> (Option<u64>, Option<u64>) {
     let get = |r: &Option<tsp::Reference>| -> Option<u64> {
         let r = r.as_ref()?;

@@ -803,14 +803,8 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>, limit: Option<
         None => None,
     };
     #[allow(clippy::type_complexity)]
-    // 2026-12-07：ident → 页码映射（JSON 与文本都输出 page，方便定位对象）
-    let page_of: std::collections::HashMap<u64, usize> = {
-        let mut m = std::collections::HashMap::new();
-        for (i, sa) in write::slides(&map).iter().enumerate() {
-            for r in &sa.owned_drawables { m.insert(r.identifier, i + 1); }
-        }
-        m
-    };
+    // 2026-12-08 抽出为公共函数（原三处各写一份）
+    let page_of = write::page_map(&map);
     #[allow(clippy::type_complexity)]
     let mut rows: Vec<(u64, String, Option<(f32, f32)>, Option<(f32, f32)>, f32, Option<usize>)> = Vec::new();
     for (id, (t, b)) in &map {

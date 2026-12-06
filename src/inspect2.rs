@@ -290,14 +290,8 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<us
         None => None,
     };
     let mut n = 0usize;
-    // 2026-12-07：ident → 页码映射（ImageArchive 的 ident 直接在各页 owned_drawables 里）
-    let page_of: std::collections::HashMap<u64, usize> = {
-        let mut m = std::collections::HashMap::new();
-        for (i, sa) in write::slides(&map).iter().enumerate() {
-            for r in &sa.owned_drawables { m.insert(r.identifier, i + 1); }
-        }
-        m
-    };
+    // 2026-12-08 抽出为公共函数（原三处各写一份）
+    let page_of = write::page_map(&map);
     let mut rows = Vec::new();
     let cap = limit.unwrap_or(usize::MAX);
     for (id, (_t, b)) in &map {

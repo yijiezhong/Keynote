@@ -11102,3 +11102,39 @@ JSON 加 `"page": 1`。
 **三种不同的映射方式**，因为三类对象在文档里的引用层级不同。
 
 **测试**：`tests/chartlabels.rs` 加 2 例 → 7/7；冒烟 170/170。
+
+## 2026-12-08 01:05 · 重构：把三份重复的 `page_of` 抽成 `write::page_map()`
+
+### 重构内容
+`shapes` / `images` / `charts` 三个命令各写了一份**完全相同**的 5 行映射代码：
+```rust
+let page_of: HashMap<u64, usize> = {
+    let mut m = HashMap::new();
+    for (i, sa) in write::slides(&map).iter().enumerate() {
+        for r in &sa.owned_drawables { m.insert(r.identifier, i + 1); }
+    }
+    m
+};
+```
+
+**抽成公共函数**：
+```rust
+// src/write.rs
+pub fn page_map(map: &HashMap<u64, (u64, Vec<u8>)>) -> HashMap<u64, usize>
+```
+
+三处调用改为一行：`let page_of = write::page_map(&map);`
+
+### 为什么值得做
+- 未来加新的 list 命令（如 `kn movies`）不用再抄第四遍
+- 修 bug 只需改一处（比如以后要支持「跨页对象」）
+- 函数上写了文档注释，说明**哪些对象适用**（直接出现在 owned_drawables 的）**哪些不适用**（表格要 varint、文字按 IWA 文件名）
+
+### 顺带修掉 2 个 clippy 警告
+重构后 clippy 报：
+1. `for (mid, _) in &map0` → 建议遍历 keys
+2. `if ... { if ... { } }` → 建议合并
+
+**修法**：把 `type_name` 检查提前到循环开头（`if ... != Some(...) { continue }`），两个警告一起消失。
+
+**验证**：clippy **0 警告**；四个相关测试文件 25 例全绿；冒烟 170/170。

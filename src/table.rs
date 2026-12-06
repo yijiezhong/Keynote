@@ -39,13 +39,12 @@ pub fn list(path: &str, json: bool, limit: Option<usize>, only_page: Option<usiz
             for r in &sa.owned_drawables {
                 if let Some((_, ib)) = map0.get(&r.identifier) {
                     // TableInfo 的字节里包含它引用的 TableModel ident（varint 编码）
-                    for (mid, _) in &map0 {
+                    for (mid, (mt, _)) in &map0 {
+                        if crate::schema::type_name(*mt) != Some("TST.TableModelArchive") { continue }
                         let mut enc = Vec::new();
                         crate::iwa::uvarint_encode(&mut enc, *mid);
                         if enc.len() <= ib.len() && ib.windows(enc.len()).any(|w| w == enc.as_slice()) {
-                            if crate::schema::type_name(map0[mid].0) == Some("TST.TableModelArchive") {
-                                m.entry(*mid).or_insert(i + 1);
-                            }
+                            m.entry(*mid).or_insert(i + 1);
                         }
                     }
                 }
