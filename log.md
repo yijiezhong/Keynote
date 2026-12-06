@@ -10729,3 +10729,34 @@ kn tables … --page 9
 > 上次的教训写在 round 99 的记录里，这次真的照做了——**顺序对了，效率差 10 倍。**
 
 **测试**：`tests/tablesize.rs` 加 2 例（--page 1 有结果、--page 99 越界）→ 4/4；冒烟 170/170。
+
+## 2026-12-07 21:35 · `kn charts --page N`（沿用刚验证的模式）
+
+### 先查了其他 list 命令的覆盖情况
+| 命令 | --page |
+|---|---|
+| `shapes` | ✅ 已有 |
+| `images` | ✅ 已有 |
+| `tables` | ✅ round 100 加的 |
+| `slides` | ✅ 已有 |
+| **`charts`** | ❌ 无 → **本轮补上** |
+| `texts` / `links` / `notes` | ❌ 无（下轮） |
+
+### 实现
+图表与表格的引用方式**不同**：
+- **图表**：`TSCH.ChartDrawableArchive` 的 ident **直接**在 `slide.owned_drawables` 里 → 直接 `contains`
+- **表格**：`owned_drawables` 里是 `TST.TableInfoArchive`，要**再跳一层**找 TableModel → 得 varint 匹配
+
+**这个差异本轮先验证再写**（先用 `kn charts` 拿 ident，再 `kn raw slide:1` grep 确认它在 owned_drawables 里）。
+
+### 结果
+```
+kn charts 标准验证样本.key --page 1 → 图表 1223203（2 行 × 4 列）✅
+kn charts … --page 9 → Error: "页码越界：1..1" ✅
+```
+
+### 过程中两个小失误（都即时修了）
+1. **help 行插入位置错**：加在 `");` 之后（字符串外）→ 编译报错，改成字符串内
+2. **测试函数重复定义**：同一段测试追加了两次 → 编译报 E0428，删掉重复块
+
+**测试**：`tests/chartlabels.rs` 加 2 例 → 5/5；冒烟 170/170。

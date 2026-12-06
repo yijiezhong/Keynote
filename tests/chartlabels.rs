@@ -29,3 +29,18 @@ fn chart_labels_rejects_bad_kind() {
     assert!(err.contains("未知类型"), "{err}");
     let _ = std::fs::remove_file("/tmp/clbad2.key");
 }
+
+/// charts --page N：只列该页的图表（2026-12-07 新增）。
+#[test]
+fn charts_page_filter() {
+    let (code, out, err) = common::run_kn(&["charts", S, "--page", "1"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("图表"), "应有图表：{out}");
+}
+
+#[test]
+fn charts_page_out_of_range() {
+    let (code, _o, err) = common::run_kn(&["charts", S, "--page", "99"]);
+    assert_ne!(code, 0);
+    assert!(err.contains("越界"), "{err}");
+}

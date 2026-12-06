@@ -28,10 +28,19 @@ fn charts_of(map: &std::collections::HashMap<u64, (u64, Vec<u8>)>) -> Vec<(u64, 
     out
 }
 
-pub fn list(path: &str, json: bool, limit: Option<usize>) -> Result<(), String> {
+pub fn list(path: &str, json: bool, limit: Option<usize>, only_page: Option<usize>) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
-    let charts = charts_of(&map);
+    let mut charts = charts_of(&map);
+    // 2026-12-07 新增 --page N：只列该页的图表。
+    // 图表的 ident（TSCH.ChartDrawableArchive）**直接**在 slide.owned_drawables 里，
+    // 所以可以直接 contains（与 tables 不同——那边要 varint 匹配 TableInfo，见 round 100）。
+    if let Some(pg) = only_page {
+        let slides = write::slides(&map);
+        if pg == 0 || pg > slides.len() { return Err(format!("页码越界：1..{}", slides.len())) }
+        let owned: std::collections::HashSet<u64> = slides[pg - 1].owned_drawables.iter().map(|r| r.identifier).collect();
+        charts.retain(|(id, _)| owned.contains(id));
+    }
     if json {
         let mut rows = Vec::new();
         for (id, c) in charts.iter().take(limit.unwrap_or(usize::MAX)) {
