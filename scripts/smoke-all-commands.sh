@@ -44,3 +44,14 @@ if [ -x scripts/check-docs-coverage.py ] || [ -f scripts/check-docs-coverage.py 
     grep -A6 '两边都缺' /tmp/kn-docs-check.txt | head -8
   fi
 fi
+
+# 参数覆盖检查（2026-12-08）：保证新参数都有测试。同样只报告不阻断。
+if [ -f scripts/check-param-coverage.py ]; then
+  if python3 scripts/check-param-coverage.py > /tmp/kn-param-check.txt 2>&1; then
+    echo "✅ 参数覆盖：全覆盖"
+  else
+    n=$(grep -oE '未覆盖：[0-9]+' /tmp/kn-param-check.txt | grep -oE '[0-9]+' | head -1)
+    echo "⚠️  参数覆盖：${n:-?} 个未测（详见 /tmp/kn-param-check.txt）"
+    grep -A20 '未覆盖的参数' /tmp/kn-param-check.txt | head -8
+  fi
+fi

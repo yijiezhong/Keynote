@@ -12338,3 +12338,41 @@ $ kn diff 原 改 --type ShapeStyle
 `new --layout/--theme`——环境恢复后才能测。
 
 **测试**：`tests/paramskip.rs` **17/17**；冒烟 172/172；clippy 0。
+
+## 2026-12-08 11:10 · 参数覆盖检查挂进冒烟
+
+### 改动
+`scripts/smoke-all-commands.sh` 末尾追加参数覆盖检查（与文档覆盖检查并列）：
+
+```bash
+if python3 scripts/check-param-coverage.py > /tmp/kn-param-check.txt 2>&1; then
+  echo "✅ 参数覆盖：全覆盖"
+else
+  n=$(grep -oE '未覆盖：[0-9]+' /tmp/kn-param-check.txt | grep -oE '[0-9]+' | head -1)
+  echo "⚠️  参数覆盖：${n:-?} 个未测（详见 /tmp/kn-param-check.txt）"
+  grep -A20 '未覆盖的参数' /tmp/kn-param-check.txt | head -8
+fi
+```
+
+**同样只报告不阻断**（新参数没测试不应让冒烟失败，但要看得见）。
+
+### 现在的冒烟输出
+```
+命令总数：172
+正常响应：172
+✅ 无 panic
+✅ 文档覆盖：0 遗漏
+⚠️  参数覆盖：5 个未测（详见 /tmp/kn-param-check.txt）
+  未覆盖的参数（按命令分组）：
+    add-slide        --after
+    add-slide        --replace
+    export-png       --pages
+    new              --layout
+    new              --theme
+```
+
+**一次冒烟同时看三件事**：命令可用性、文档覆盖、参数覆盖。
+
+**剩下 5 个未测参数全部依赖 Keynote**（环境不稳），恢复后补。
+
+**测试**：冒烟 172/172；文档 0 遗漏；参数 96%（5 个环境受限）。
