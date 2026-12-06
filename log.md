@@ -6867,3 +6867,10 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 ```
 
 全量测试无 FAILED。
+
+## 2026-12-06 10:00 · registry 抽查（632 类型，34 KB）
+
+- **`registry --json`**：**34 KB**，`count: 632` 与实际数组长度**一致**
+- **文本模式**：`序号  类型名`（如 `1 KN.DocumentArchive`）
+
+**结论**：Keynote 全量类型表完整；34 KB 合理（脚本可解析，人看建议 `| head`）。
