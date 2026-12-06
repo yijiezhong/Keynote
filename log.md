@@ -8381,3 +8381,18 @@ automatic=on|off     → attributes.animationAttributes.is_automatic
 已改成**不误导**的表述（列出常见项 + 说明变体），而不是列一个不完整的清单。
 
 **测试**：`tests/buildapply.rs` 扩到 **4 例**（含布尔 on/off）→ 4/4；参数一致性 0 疑似；冒烟 166/166。
+
+## 2026-12-06 21:30 · 再补 4 处「未知 X」报错的合法取值（本轮累计 8 处）
+
+| 命令 | 改后报错（截选） |
+|---|---|
+| `chart` 属性 | `未知图表属性：{x}（支持 title/title-text/labels/legend/legend-font/…/legend-height）` |
+| `doc` 属性 | `未知文档属性：{x}（支持 width/height/slide-numbers/loop/autoplay/autoplay-delay/idle-timer/idle-delay/mode/language）` |
+| `doc` 模式 | `未知模式：{x}（可用 normal/autoplay/hyperlinks 或 0..2）` |
+| `media` 循环 | `未知循环方式：{x}（可用 none/repeat/back-and-forth 或 0..2）` |
+| `image` 属性 | `未知图像属性：{x}（支持 opacity/border/…/reflection，以及 exposure/…/top-level）` |
+
+**测试**：新增 `tests/errmsg.rs` 3 例（image/doc/chart 的报错必须含合法值）→ 3/3；
+参数一致性 0 疑似；冒烟 166/166。
+
+**方法论**：报错信息里列出合法取值，能让用户**一次改对**——这比加新功能更直接地减少踩坑。

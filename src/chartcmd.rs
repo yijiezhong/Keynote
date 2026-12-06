@@ -222,7 +222,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 let n: f32 = value.parse().map_err(|_| "legend-height 需要数字")?;
                 chart.legend_frame.get_or_insert_with(tsch::RectArchive::default).size.height = n;
             }
-            other => return Err(format!("未知图表属性：{other}")),
+            other => return Err(format!("未知图表属性：{other}（支持 title/title-text/labels/legend/legend-font/legend-size/legend-color/legend-opacity/label-color/style-font/style-size/style-name/style-color/legend-x/legend-y/legend-width/legend-height）")),
         }
     }
     chart.is_dirty = Some(true);

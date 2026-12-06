@@ -124,7 +124,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
             style_changed = true;
             continue;
         }
-        return Err(format!("未知图像属性：{key}"));
+        return Err(format!("未知图像属性：{key}（支持 opacity/border/border-width/shadow/shadow-color/shadow-offset/shadow-angle/shadow-radius/shadow-opacity/reflection，以及 exposure/saturation/contrast/highlights/shadows/sharpness/denoise/temperature/tint/bottom-level/top-level）"));
     }
 
     // 有像素级调整参数：烘焙（PIL 调整原图并替换 Data/），否则 Keynote 不认 imageAdjustments

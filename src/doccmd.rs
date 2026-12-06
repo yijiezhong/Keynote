@@ -128,7 +128,7 @@ pub fn apply(src: &str, dst: &str, pairs: &[String], scale: bool) -> Result<(), 
                     "normal" => 0,
                     "autoplay" => 1,
                     "hyperlinks" => 2,
-                    other => other.parse::<i32>().map_err(|_| format!("未知模式：{other}"))?,
+                    other => other.parse::<i32>().map_err(|_| format!("未知模式：{other}（可用 normal/autoplay/hyperlinks 或 0..2）"))?,
                 };
                 reflect::set_path(&mut show_msg, "mode", &m.to_string())?;
             }
@@ -136,7 +136,7 @@ pub fn apply(src: &str, dst: &str, pairs: &[String], scale: bool) -> Result<(), 
                 reflect::set_path(&mut doc_msg, "super.document_language", value)?;
                 doc_changed = true;
             }
-            other => return Err(format!("未知文档属性：{other}")),
+            other => return Err(format!("未知文档属性：{other}（支持 width/height/slide-numbers/loop/autoplay/autoplay-delay/idle-timer/idle-delay/mode/language）")),
         }
     }
 

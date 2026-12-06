@@ -83,7 +83,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                     "none" => 0,
                     "repeat" => 1,
                     "back-and-forth" | "backforth" => 2,
-                    other => other.parse::<i32>().map_err(|_| format!("未知循环方式：{other}"))?,
+                    other => other.parse::<i32>().map_err(|_| format!("未知循环方式：{other}（可用 none/repeat/back-and-forth 或 0..2）"))?,
                 };
                 reflect::set_path(&mut msg, "loop_option", &n.to_string())?;
             }
