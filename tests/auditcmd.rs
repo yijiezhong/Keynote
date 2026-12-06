@@ -292,3 +292,17 @@ fn audit_summary_ok_on_clean_sample() {
     assert!(v["summary"]["errors"].is_u64(), "errors 应为数字：{out}");
     assert!(v["summary"]["warnings"].is_u64(), "warnings 应为数字：{out}");
 }
+
+/// summary.checks 应列出实际跑过的检查类（2026-12-08 新增）。
+#[test]
+fn audit_summary_has_checks() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/标准验证样本.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let checks = v["summary"]["checks"].as_array().expect("应有 checks 数组");
+    assert!(checks.len() >= 10, "应列出 ≥10 类检查，实际 {}：{out}", checks.len());
+    let text = checks.iter().filter_map(|c| c.as_str()).collect::<Vec<_>>().join(",");
+    for k in ["structure:", "content:", "layout:", "a11y:", "media:", "resolution:"] {
+        assert!(text.contains(k), "应含 {k} 类：{text}");
+    }
+}

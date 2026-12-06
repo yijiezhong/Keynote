@@ -12655,3 +12655,42 @@ JSON 也加了 `"commands": 172` 字段。
 这次两个都即时修了。
 
 **测试**：新增 `tests/version.rs` 2 例 → 2/2；冒烟 172/172；clippy 0。
+
+## 2026-12-08 13:35 · `kn audit --json` 的 summary 加 `checks` 字段
+
+### 新字段
+```json
+{
+  "summary": {
+    "errors": 0,
+    "warnings": 6,
+    "ok": true,
+    "checks": [
+      "structure:duplicate-identifier",
+      "content:empty-title", "content:empty-body",
+      "content:duplicate-title", "content:missing-notes",
+      "layout:overlong-body",
+      "a11y:missing-alt-text",
+      "media:missing-poster", "media:zero-duration",
+      "resolution:upscaled-image",
+      "image:reused-data"
+    ]
+  }
+}
+```
+
+**11 类检查，每类带命名空间前缀**（`structure:` / `content:` / `layout:` / `a11y:` / `media:` / `resolution:` / `image:`）。
+
+### 用途
+**避免「以为查了其实没查」**——脚本可以断言「这次体检确实覆盖了 a11y 类」：
+```bash
+kn audit deck.key --json | jq -e '.summary.checks | index("a11y:missing-alt-text")'
+```
+
+如果以后升级 kn 少了某类检查，脚本能立刻发现。
+
+### 设计
+`checks` 是**硬编码的列表**——因为 kn 的检查是「一次遍历全跑」，不存在「某次少跑一类」的情况。
+**列出来的就是实际跑的**，不是「支持的」。
+
+**测试**：`tests/auditcmd.rs` 加 1 例（≥10 类 + 含 6 个命名空间）→ **32/32**；冒烟 172/172；clippy 0。
