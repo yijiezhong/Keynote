@@ -6996,3 +6996,27 @@ kn 的 `chart-csv` 从数据源读值（已验证与图表显示一致）。
 
 **结论**：这是**筛选（filter）的阈值**状态，**不是**「隐藏行列」——隐藏行列的真实机制仍未知
 （可能在 `TST.Tile` 的每行/列标志里；需在 Keynote 手工隐藏一行做前后字节对照才能定位）。
+
+## 2026-12-06 12:30 · round 200 节点（goal 达成情况）
+
+**状态**：版本 3.3.2 / 命令 **160** / 测试文件 **77** / clippy **0** / 冒烟 **160/160** / 工作区干净。
+**NAS**：离线（**53 个本地提交待补推**）。
+
+**本 goal（200 轮）主要成果**：
+1. **环境适配**：Keynote.app 被删除 → 全面改用 Creator Studio（bundle id `com.apple.Keynote`）
+2. **版本发布**：3.3.1 → **3.3.2**（CHANGELOG 完整：新增能力/修复/测试三节）
+3. **能力扩展**：`kn limits`（三态输出）、`--json`（version/doctor/audit/theme-colors/texts）、
+   `--limit`（refs/colors/registry）、`--used`（colors 去重计数 3139→220）
+4. **真 bug 修复（7 类）**：
+   - `add-build` 静默错位（局部坐标当绝对坐标）
+   - `audit --json` 被完全忽略
+   - `texts`/`text` 的 `--json` 被当关键字 → 0 结果
+   - `notes --json` 是 NDJSON 且空时无输出
+   - `registry --limit` 数值被当模块过滤词
+   - `refs --json` 忽略 limit
+   - shadow 黑块（shape/image/media 三处同坑）、`style-font/style-size` 从未写入
+5. **验证质量**：新增测试文件（limits/counts/guide/jsonall）+ 全命令冒烟脚本（160 条）
+6. **诚实记录 6 处自己的误判**：fill-image「已验证」实为误判、标题字号（round 112 假突破）、
+   测试文件数 30→76、命令数 159→160、日期误写 12-08→12-06、`--json` 扫描 11 个假阳性
+
+**测试口径变更**（用户明确要求）：默认**不做全量回归**，只跑定向测试 + 冒烟。
