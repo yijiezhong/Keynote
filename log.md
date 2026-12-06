@@ -7412,3 +7412,15 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **验证**：`color=#00CC00 size=40` 同时写入，读回 `font_color` 绿 + `font_size=40` ✅
 **测试**：`tests/tablecell.rs` 扩到 **3 例**（改色 / 越界 / 字号）→ 3/3 通过；定向 guide/counts 通过；冒烟 161/161。
+
+## 2026-12-06 20:20 · 新增 `kn table-cell-info`（配合 table-cell-style 的读命令）
+
+`kn table-cell-info <deck> <表格ref> <行> <列> [--json]`：显示该格的**样式键**、样式 ident、
+文字颜色/字号/加粗。
+
+**过程中修正一个逻辑错误**：普通格的 buffer 第 9 字节是 `01`，之前把 `& 0x3F` 当成 key=1（红字样式）——
+**错**。只有 `0x40` 位表示「本格使用 styleTable」，否则 key=0（默认样式）。
+修正后：红字格 → 键 1（#7035952）；普通格 → 键 0 ✅
+
+**测试**：`tests/tablecell.rs` 扩到 **4 例**（改色/越界/字号/info）→ 4/4 通过；guide/counts 通过；冒烟 **162/162**。
+**命令数 161 → 162**（guide/README 已同步）。

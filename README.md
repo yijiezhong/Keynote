@@ -12,7 +12,7 @@ inserting images, and some table styling).
 
 ## Status
 
-**Rust 3.3.2 — 161 commands.**
+**Rust 3.3.2 — 162 commands.**
 
 - No external runtime schema package is required.
 - The public repository contains the Rust source only.

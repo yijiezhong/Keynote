@@ -128,6 +128,65 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
 }
 
 /// 表格整体文字样式与单元格填充（正文/表头）。
+/// 查看某个单元格当前的文字样式（与 `set_cell_style` 配套）。
+pub fn cell_info(path: &str, ref_str: &str, row: u32, col: u32, json: bool) -> Result<(), String> {
+    use prost::Message;
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let model_id = resolve_model(&map, ref_str)?;
+    let (_, tb) = map.get(&model_id).ok_or("找不到表格")?;
+    let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+    let st_ref = &tm.base_data_store.style_table;
+    let (_, stb) = map.get(&st_ref.identifier).ok_or("找不到 styleTable")?;
+    let st = <tst::TableDataList as Message>::decode(stb.as_slice()).map_err(|e| e.to_string())?;
+    let key_to_style: std::collections::HashMap<u32, u64> = st.entries.iter()
+        .filter_map(|e| Some((e.key, e.reference.as_ref()?.identifier)))
+        .collect();
+    let tile_id = tm.base_data_store.tiles.tiles.first().ok_or("表格没有数据块")?.tile.identifier;
+    let (_, tileb) = map.get(&tile_id).ok_or("找不到 tile")?;
+    let tile = <tst::Tile as Message>::decode(tileb.as_slice()).map_err(|e| e.to_string())?;
+    let ri = tile.row_infos.get((row - 1) as usize).ok_or(format!("行越界：1..{}", tile.row_infos.len()))?;
+    let buf = ri.cell_storage_buffer.as_ref().unwrap_or(&ri.cell_storage_buffer_pre_bnc);
+    let offs = ri.cell_offsets.as_ref().unwrap_or(&ri.cell_offsets_pre_bnc);
+    let i = (col - 1) as usize;
+    if i >= ri.cell_count as usize || offs.len() < (i + 1) * 2 { return Err(format!("列越界：1..{}", ri.cell_count)) }
+    let s = u16::from_le_bytes([offs[i * 2], offs[i * 2 + 1]]) as usize;
+    let key_byte = buf.get(s + 8).copied().unwrap_or(1);
+    // 只有 0x40 位表示「本格使用 styleTable 的样式」；否则用默认样式（key=0，不在表里）
+    let key: u32 = if key_byte & 0x40 != 0 { (key_byte & 0x3F) as u32 } else { 0 };
+    let style_id = key_to_style.get(&key).copied();
+    let cp = match style_id {
+        Some(id) => {
+            let (di, si, oi) = write::find_object(&docs, id, "").ok_or("找不到样式对象")?;
+            let ps = reflect::decode_bytes("TSWP.ParagraphStyleArchive", docs[di].segs[si].objs[oi].as_slice())?;
+            let color = reflect::get_path(&ps, "char_properties.font_color").ok();
+            let size = reflect::get_path(&ps, "char_properties.font_size").ok().and_then(|v| v.as_f64());
+            let bold = reflect::get_path(&ps, "char_properties.bold").ok().and_then(|v| v.as_bool());
+            (color, size, bold)
+        }
+        None => (None, None, None),
+    };
+    if json {
+        let out = serde_json::json!({
+            "row": row, "col": col, "style_key": key,
+            "style_ident": style_id,
+            "font_color": cp.0.map(|v| v.to_string()),
+            "font_size": cp.1,
+            "bold": cp.2,
+        });
+        println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
+        return Ok(());
+    }
+    println!("第 {row} 行第 {col} 列：样式键 {key}{}", match style_id {
+        Some(id) => format!("（样式 #{id}）"),
+        None => "（该键不在 styleTable 里）".into(),
+    });
+    if let Some(c) = cp.0 { println!("  文字颜色：{c}"); }
+    if let Some(s) = cp.1 { println!("  字号：{s}"); }
+    if let Some(b) = cp.2 { println!("  加粗：{b}"); }
+    Ok(())
+}
+
 /// 改单个单元格的文字颜色（2026-12-06 逆向确认的机制）：
 /// `styleTable`（STYLE 列表）→ `ListEntry { key, reference: ParagraphStyleArchive }`，
 /// 单元格 buffer 第 9 字节 = `0x40 | key`（0x40 表示「本格有样式」）。
@@ -156,7 +215,8 @@ pub fn set_cell_style(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, p
     if i >= ri.cell_count as usize || offs.len() < (i + 1) * 2 { return Err(format!("列越界：1..{}", ri.cell_count)) }
     let s = u16::from_le_bytes([offs[i * 2], offs[i * 2 + 1]]) as usize;
     let key_byte = buf.get(s + 8).copied().unwrap_or(1);
-    let key = (key_byte & 0x3F) as u32;
+    // 只有 0x40 位表示「本格使用 styleTable 的样式」；否则用默认样式（key=0，不在表里）
+    let key: u32 = if key_byte & 0x40 != 0 { (key_byte & 0x3F) as u32 } else { 0 };
     let style_id = *key_to_style.get(&key).ok_or(format!("样式键 {key} 不在 styleTable 里（现有键：{:?}）", key_to_style.keys().collect::<Vec<_>>()))?;
     // 改该样式的字符属性（color 要同时写 font_color + tsd_fill.color）
     let mut docs2 = write::load_docs(src)?;

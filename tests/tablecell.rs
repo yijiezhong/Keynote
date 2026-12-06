@@ -57,3 +57,16 @@ fn table_cell_style_sets_size() {
     assert_eq!(c2, 0, "{e2}");
     assert!(o2.contains("40"), "字号应为 40：{o2}");
 }
+
+/// table-cell-info：红字格应报告样式键 1，普通格报告键 0。
+#[test]
+fn table_cell_info_reports_style_key() {
+    let (code, out, err) = common::run_kn(&["table-cell-info", sample(), "slide:1/table/1", "1", "2"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("样式键 1"), "红字格应是键 1：{out}");
+    assert!(out.contains("7035952"), "应报告样式 ident：{out}");
+
+    let (c2, o2, _e2) = common::run_kn(&["table-cell-info", sample(), "slide:1/table/1", "2", "1"]);
+    assert_eq!(c2, 0);
+    assert!(o2.contains("样式键 0"), "普通格应是键 0：{o2}");
+}
