@@ -7558,3 +7558,16 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **印证**：`chart … style-size/style-color` 写的就是 `char_properties`（与 `text-style` 同一路径）——
 这也解释了它们和 `text-style` 一样「写入生效但**不重绘**」（Keynote 的样式池缓存/引用机制）。
+
+## 2026-12-06 23:10 · 整体状态检查 + clippy 归零
+
+| 项 | 值 |
+|---|---|
+| 版本 | 3.3.2 |
+| 命令 | **162** |
+| 测试文件 | **78** |
+| clippy | 修 2 处 `let _ =`（unit 值）→ **0** |
+| 未推送 | 0（NAS 正常） |
+| 工作区 | 干净 |
+| 冒烟 | **162/162** 无 panic |
+| 定向测试 | tablecell 4 / limits 2 / counts 1 / guide 2 全通过 |

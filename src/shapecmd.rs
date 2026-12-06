@@ -444,8 +444,8 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
         if let Some(bf) = tg.descriptor().get_field_by_name("baseNaturalSize") {
             if let prost_reflect::Kind::Message(bmd) = bf.kind() {
                 let mut sz = DynamicMessage::new(bmd.clone());
-                let _ = sz.set_field_by_name("width", prost_reflect::Value::F32(100.0));
-                let _ = sz.set_field_by_name("height", prost_reflect::Value::F32(100.0));
+                sz.set_field_by_name("width", prost_reflect::Value::F32(100.0));
+                sz.set_field_by_name("height", prost_reflect::Value::F32(100.0));
                 tg.set_field(&bf, prost_reflect::Value::Message(sz));
             }
         }
