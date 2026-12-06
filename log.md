@@ -7449,3 +7449,12 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **印证**：kn 的 `stroke`/`stroke-width`/`stroke-cap`/`stroke-join`/`stroke-miter-limit` 写的就是前 5 个字段。
 **未覆盖**：`pattern`（虚线样式）/`smart_stroke`/`frame`/`patterned_stroke`——虚线可作为后续增强。
+
+## 2026-12-06 21:00 · stroke-dash 验证（可写 pattern，但 stroke 颜色需已有描边块）
+
+- `kn shape … stroke-dash=6,4` → **成功**（写 `stroke.pattern`，新样式 ident=1221479）
+- `kn shape … stroke=#FF0000` → **失败**「样式里没找到颜色块」——因为该形状**没有** `stroke` 子消息
+  （`shape-props` 里无 `stroke` 字段）
+
+**说明**：`stroke` 的颜色写入依赖**已有**的 `stroke` 子消息；没有时需先创建（与 fill 的「必须已有」同类）。
+**待办（低风险）**：让 `stroke` 在无块时**自动创建** `TSD.StrokeArchive`（9 个字段，创建成本不高）。
