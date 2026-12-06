@@ -6912,3 +6912,8 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 - 全命令冒烟 160/160 无 panic
 
 （按用户新规则：**不做全量回归**，只跑与改动相关的定向测试 + 冒烟。）
+
+## 2026-12-06 10:35 · NAS 离线确认（ping 100% 丢包）
+
+`ping nas918.local` → **100% packet loss**；`ssh` 报 connect 失败——**NAS 主机离线**（关机或断网）。
+本轮及后续本地提交保留，**恢复可达后补推**（`git log nas/main..HEAD` 查未推数量）。
