@@ -1510,17 +1510,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("version") | Some("--version") | Some("-V") => {
+            // 2026-12-08：命令数（这个版本有多少能力）
+            let n_cmds = ALL_COMMANDS.len();
             let desc = reflect::pool().all_messages().count();
             if args.iter().any(|a| a == "--json") {
                 let out = serde_json::json!({
                     "name": "kn",
                     "version": env!("CARGO_PKG_VERSION"),
                     "build": build_number(),
+                    "commands": n_cmds,
                     "descriptor_types": desc,
                 });
                 println!("{}", serde_json::to_string_pretty(&out)?);
             } else {
-                println!("kn {} ({})（descriptor {} 类型）", env!("CARGO_PKG_VERSION"), build_number(), desc);
+                println!("kn {} ({})（{} 条命令 · descriptor {} 类型）", env!("CARGO_PKG_VERSION"), build_number(), n_cmds, desc);
             }
             Ok(())
         }
