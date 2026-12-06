@@ -7654,3 +7654,12 @@ Error: "样式键 0 不在 styleTable 里（现有键：[2, 1]）"
 
 **当前边界**：`table-cell-style` 只能改**已有样式**的格（表头格、以及任何在 styleTable 里有 key 的格）；
 普通格需先在 Keynote 里设置一次格式（这样会生成 variation 样式）。
+
+## 2026-12-06 13:28 · limits 加第 15 条（table-cell-style 只改已有样式）
+
+`kn limits` **三态都是 15 条**（默认/`--json`/`--md` 一致）✅
+
+新增：**`table-cell-style`（普通格）**——partial，「只能改已有 variation 样式的格」，
+替代方案「先用 Keynote 给该格设一次格式」。
+
+`--test limits` 2/2；冒烟 162/162。
