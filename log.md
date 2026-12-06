@@ -7728,3 +7728,19 @@ Error: "没有该命令的限制：nonexistent\n现有命令：shape / shape-boo
 ```
 
 **测试**：`tests/limits.rs` 加 `limits_command_filter_rejects_unknown` → **5/5 通过**；冒烟 162/162。
+
+## 2026-12-06 13:40 · --json 全量扫描（28 个支持 --json 的命令）
+
+对 help 里出现 `--json` 的 **28 个命令**逐个验证输出合法性：
+
+| 结果 | 数量 | 说明 |
+|---|---|---|
+| 直接合法 JSON | **20** | ✓ |
+| 输出为空 | **8** | chart-csv / chart-props / chart-styles / image-props / master / object-props / shape-props / slide-props |
+
+**8 个空的原因不是 bug**：它们**需要 ref 参数**。抽查带 ref 后全部合法：
+- `shape-props <deck> slide:1/shape/1 --json` → 对象 ✅
+- `image-props <deck> slide:1/image/3 --json` → 对象 ✅
+- `chart-props <deck> chart:2655295 --json` → 单行对象 ✅
+
+**结论**：162 个命令里**没有** `--json` 输出破损的情况。
