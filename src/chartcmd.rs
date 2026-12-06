@@ -419,7 +419,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                                         // 写 0、删字段两次实测渲染都不变（2026-12-04）。
                                         // 保留写 0/1 的语义，真正的开关位置待对照样本确定。
                                         iwa::uvarint_encode(&mut rebuilt, 20 << 3);
-                                        iwa::uvarint_encode(&mut rebuilt, if chart_legend.unwrap() { 1 } else { 0 });
+                                        iwa::uvarint_encode(&mut rebuilt, if chart_legend.unwrap_or(false) { 1 } else { 0 });
                                         found = true;
                                     } else {
                                         match &x.value {
