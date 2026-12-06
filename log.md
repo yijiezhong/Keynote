@@ -6839,3 +6839,11 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 ```
 
 此前 `--json` 被忽略（仍输出文本）。现文本 / JSON 两版都正常，`kn help` 已标注。全量测试无 FAILED，clippy 0。
+
+## 2026-12-06 09:30 · 剩余 --json 命令抽查（schema/registry/field-map 全正常）
+
+- **`schema TSWP.StorageArchive --json`**：字段数组（**28 字段**，含枚举值，如 `KindType` 9 个取值）✅
+- **`registry --json`**：**632 个类型**的 id/name 映射 ✅（Keynote 全量类型表）
+- **`field-map --json`**：`f10000.f21` 等字段路径数组 ✅
+
+（此前循环里因 `set -- $c` 参数展开问题误判为「显示 help」，实际都正常。）
