@@ -52,7 +52,7 @@ fn usage() {
     println!("  kn set-style <src> <dst> <样式ident> <属性=值>");
     println!("  kn chart-styles <deck> <图表引用> [--json]  列出图表段落样式池");
     println!("  kn del-chart <src> <dst> <页> <ident>   删除页上的图表
-  kn charts <deck.key> [--json]");
+  kn charts <deck.key> [--json] [--limit N]  列出图表结构与数据");
     println!("  kn set-chart <src> <dst> <图表ident> <行> <列> <新值>");
     println!("  kn colors <deck.key> [--json] [--limit N] [--used]   内联 RGB 颜色（--used 去重计数）");
     println!("  kn set-color <src> <dst> <序号> <#RRGGBB> [--alpha a]");
@@ -1680,7 +1680,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("charts") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
-            chart::list(p, json).map_err(|e| e.to_string())?;
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
+            chart::list(p, json, limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("set-chart") => {

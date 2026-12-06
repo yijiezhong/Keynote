@@ -7045,3 +7045,10 @@ kn 的 `chart-csv` 从数据源读值（已验证与图表显示一致）。
 样本只有 1 个表格，未能验证截断效果，但逻辑与 refs/shapes/images 一致（都已实测截断）。
 
 **注意**：这次 help 行用「正则匹配整行（含结尾 `");`）+ 保留结尾」的方式改，**未再破坏引号**。
+
+## 2026-12-06 13:10 · kn charts 加 --limit
+
+`charts --json --limit 1` → 数组 1 条 ✅（文本分支同样截断）。
+help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
+
+至此列表类命令的 `--limit` 覆盖：**refs / shapes / images / tables / charts / colors / registry**（7 个）。
