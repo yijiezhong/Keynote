@@ -191,3 +191,16 @@ fn audit_json_has_upscaled_field() {
     assert!(!arr.is_empty(), "164 页样本应有放大的图：{}", &out[..150.min(out.len())]);
     assert!(arr[0]["ratio"].as_f64().unwrap_or(0.0) > 1.5, "ratio 应 >1.5");
 }
+
+/// 分辨率体检不应误报：小样本的图都是缩小显示（0.14x~0.45x），应为 0 张放大。
+#[test]
+fn audit_no_upscaled_in_normal_samples() {
+    for f in ["标准验证样本", "图片验证样本", "图表标签样本", "对照-形状阴影"] {
+        let path = format!("tests/samples/{f}.key");
+        let (code, out, err) = common::run_kn(&["audit", &path, "--json"]);
+        assert_eq!(code, 0, "{f}: {err}");
+        let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+        let n = v["images_upscaled"].as_array().map(|a| a.len()).unwrap_or(0);
+        assert_eq!(n, 0, "{f} 不应有放大图片（实测都是缩小），实际 {n}");
+    }
+}
