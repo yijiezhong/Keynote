@@ -7424,3 +7424,12 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **测试**：`tests/tablecell.rs` 扩到 **4 例**（改色/越界/字号/info）→ 4/4 通过；guide/counts 通过；冒烟 **162/162**。
 **命令数 161 → 162**（guide/README 已同步）。
+
+## 2026-12-06 20:30 · CharacterStyleArchive vs ParagraphStyleArchive
+
+- **`TSWP.CharacterStyleArchive`**（3 字段）：`super` / `override_count` / **`char_properties`**
+- **`TSWP.ParagraphStyleArchive`**（≥3 字段）：`super` / `override_count` / **`char_properties`** / `para_properties`
+
+**两者都有 `char_properties`，段落样式多 `para_properties`（对齐/缩进等）**。
+表格逐格颜色用的是 **`ParagraphStyleArchive`**（已 A 档验证）。
+样本里另有 6 个 `CharacterStyleArchive`——通常用于**局部文字**（超链接等），不是格样式。
