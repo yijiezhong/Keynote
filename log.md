@@ -7122,3 +7122,31 @@ StorageArchive 并挂到画廊条目的扩展字段（`f200`）里，路径与 `
 
 **决定**：**先不做**（`gallery`/`gallery-add`/`gallery-remove` 已覆盖核心操作）；
 若需要图注，最稳的是用 Keynote UI 写一条、再对照字节差异（与 table-cond-rule 同思路）。
+
+## 2026-12-06 15:00 · NAS 推送失败根因定位（mDNS 名解析间歇失败）
+
+**症状**：`git push nas main` 报 `ssh: connect to host nas918.local port 22: Undefined error: 0`，但：
+- `ping nas918.local` **0% 丢包**
+- `ssh gitcommiter@nas` / `@NAS918.local` / `@nas918.local` / `@10.0.0.2` **手动全部 OK**
+
+**根因**：`~/.ssh/config` 的 Host 行是
+```
+Host nas NAS918.local nas918.local 10.0.0.2 10.0.0.6
+  HostName NAS918.local
+```
+`ssh -G 10.0.0.2` 显示 **hostname 被强制解析成 `nas918.local`**——所以即使给 IP，最终还是连 `nas918.local`。
+而该 **mDNS 名间歇性解析失败**（ping/ssh 时好时坏），git 恰好撞上失败窗口。
+
+**临时绕法（未生效，记录备查）**：`GIT_SSH_COMMAND="ssh -o HostName=10.0.0.2"` 未能覆盖（git 仍走 config 的 HostName）。
+
+**给用户的建议**：把 `~/.ssh/config` 里该块改为
+```
+Host nas
+  HostName 10.0.0.2
+  User gitcommiter
+  IdentityFile ~/.ssh/dsh_nas918
+  IdentitiesOnly yes
+```
+（用 IP 作 HostName，不依赖 mDNS）——之后 `git push nas main` 即可稳定。
+
+**当前**：**69 个本地提交待补推**。
