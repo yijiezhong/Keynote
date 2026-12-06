@@ -6,7 +6,7 @@ fn audit_reports_counts() {
     let (code, out, err) = common::run_kn(&["audit", "tests/samples/标准验证样本.key"]);
     assert_eq!(code, 0, "{err}");
     assert!(out.contains("空标题"), "{out}");
-    assert!(out.contains("结构检查"), "{out}");
+    assert!(out.contains("结构体检"), "{out}");
 }
 
 #[test]

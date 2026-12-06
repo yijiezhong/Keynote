@@ -113,6 +113,12 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         });
         println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
     } else {
+        // 结构问题最严重，先说（2026-12-08 调整顺序）
+        if dups.is_empty() {
+            println!("结构体检：通过（identifier 无重复）");
+        } else {
+            println!("结构体检：发现 {} 个重复 identifier：{:?}", dups.len(), dups);
+        }
         println!("内容体检：空标题 {empty_title} 页，空正文 {empty_body} 页，无备注 {no_note} 页");
         if !long_body_pages.is_empty() {
             let list: Vec<String> = long_body_pages.iter().take(5).map(|(p, n)| format!("第{p}页({n}字)")).collect();
@@ -138,11 +144,6 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         }
         println!("IWA 文档：{} 个", docs.len());
         println!("段：{segments}，对象：{objects}，页面：{}", slides.len());
-        if dups.is_empty() {
-            println!("结构检查：通过（identifier 无重复）");
-        } else {
-            println!("结构检查：发现 {} 个重复 identifier：{:?}", dups.len(), dups);
-        }
     }
     // 2026-12-07：--strict 时任何问题都返回非零（便于 CI / 批量检查）
     let mut problems: Vec<String> = Vec::new();
