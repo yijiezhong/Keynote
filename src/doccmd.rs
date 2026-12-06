@@ -136,6 +136,26 @@ pub fn apply(src: &str, dst: &str, pairs: &[String], scale: bool) -> Result<(), 
                 reflect::set_path(&mut doc_msg, "super.document_language", value)?;
                 doc_changed = true;
             }
+            // 区域格式符号（TSK.FormattingSymbolsArchive，48 字段；这里只暴露最常用的 4 个）
+            "currency-code" => {
+                reflect::set_path(&mut doc_msg, "super.super.formatting_symbols.currency_code", value)?;
+                doc_changed = true;
+            }
+            "decimal-separator" => {
+                reflect::set_path(&mut doc_msg, "super.super.formatting_symbols.decimal_separator", value)?;
+                doc_changed = true;
+            }
+            "grouping-separator" => {
+                reflect::set_path(&mut doc_msg, "super.super.formatting_symbols.grouping_separator", value)?;
+                doc_changed = true;
+            }
+            "date-pattern" => {
+                // 同时设 short/medium/long/full 四个日期模式
+                for k in ["short_date_pattern", "medium_date_pattern", "long_date_pattern", "full_date_pattern"] {
+                    reflect::set_path(&mut doc_msg, &format!("super.super.formatting_symbols.{k}"), value)?;
+                }
+                doc_changed = true;
+            }
             // 区域标识（影响日期/数字/货币格式），TSK.DocumentArchive.locale_identifier
             "locale" => {
                 // locale_identifier 在 TSK.DocumentArchive 上；doc 对象的类型决定路径前缀
@@ -146,7 +166,7 @@ pub fn apply(src: &str, dst: &str, pairs: &[String], scale: bool) -> Result<(), 
                 if !ok { return Err(format!("该文档没有 locale_identifier 字段（无法设 locale={value}）")) }
                 doc_changed = true;
             }
-            other => return Err(format!("未知文档属性：{other}（支持 width/height/slide-numbers/loop/autoplay/autoplay-delay/idle-timer/idle-delay/mode/language/locale）")),
+            other => return Err(format!("未知文档属性：{other}（支持 width/height/slide-numbers/loop/autoplay/autoplay-delay/idle-timer/idle-delay/mode/language/locale/currency-code/decimal-separator/grouping-separator/date-pattern）")),
         }
     }
 

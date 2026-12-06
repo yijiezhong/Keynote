@@ -8561,3 +8561,26 @@ KN.DocumentArchive          ← `kn doc` 操作的对象
 
 **教训（第四次同类）**：又是「假设字段在同一层」——这次靠**依次尝试三层路径**解决，
 比硬编码某一层更稳（也顺便告诉用户层级真实在哪）。
+
+## 2026-12-06 23:25 · `kn doc` 加 4 个区域格式符号（FormattingSymbolsArchive 48 字段）
+
+### 结构（`TSK.FormattingSymbolsArchive`，48 字段，完整区域格式表）
+| 类别 | 字段 |
+|---|---|
+| 日期 | `months`/`short_months`/`tiny_months`/`standalone_*`、`weekdays`/`*_weekdays`、`quarters`、`eras`、`am_symbol`/`pm_symbol`、4 个日期模式 |
+| 数字 | `decimal_separator`、`grouping_separator`、`plus/minus_sign`、`exponential/percent/per_mille`、`infinity/nan_symbol`、4 个数字模式 |
+| 货币 | `currency_decimal_separator`、`currency_grouping_separator`、`currency_code`、`currency_symbols[]` |
+
+### 新增 4 参数
+| 参数 | 写入 |
+|---|---|
+| `currency-code=CNY` | `super.super.formatting_symbols.currency_code` |
+| `decimal-separator=.` | `…decimal_separator` |
+| `grouping-separator=,` | `…grouping_separator` |
+| `date-pattern=…` | 同时设 short/medium/long/full 四个日期模式 |
+
+**验证**：三个符号读回 `CNY` / `.` / `,` ✅
+**测试**：`tests/doclocale.rs` 扩到 2 例 → 2/2；冒烟 166/166。
+
+**为什么只暴露 4 个**：48 字段里大部分是**数组**（月份名/星期名列表），
+用 `k=v` 形式表达不便（需要分隔符约定）；这 4 个是**标量且最常用**的。
