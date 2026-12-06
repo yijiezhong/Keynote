@@ -10225,3 +10225,35 @@ super.super.geometry.position.x / .size.width / .angle
 ### 这一轮的结论
 「写入 vs 展示」排查到这里发现：**前提假设（几何在对象级）是错的**，
 继续按错误前提改代码只会产生更多错误。**先搞清楚存储位置再改**。
+
+## 2026-12-07 16:50 · 【修好】`kn shapes` 显示旋转角（路径踩坑后找对了）
+
+### 关键：正确路径是 `super.super.geometry.angle`
+上一轮我读 `geometry.angle`（少两个 `super`）全是 0，以为「几何不在对象级」。
+
+**实测写入 angle=30 后**：
+```
+kn get <shape> → .super.super.geometry.angle = 30.0
+```
+**在形状对象上，但嵌套两层 `super`**。样式对象里**没有** geometry。
+
+### 修复
+`kn shapes` 现在用 `reflect::get_path(&m, "super.super.geometry.angle")` 读：
+```
+  2652853  TSWP.ShapeInfoArchive  pos=(168,467) 754x415 rot=30°
+```
+JSON 也加了 `"angle": 30.0`。
+
+**只在角度非零时显示 `rot=`**（避免所有形状都带 `rot=0°` 的噪声）。
+
+### 三次尝试的教训
+| 尝试 | 读的路径 | 结果 |
+|---|---|---|
+| round 84 第一次 | `geometry.angle` | ❌ 全是 0（少两层 super） |
+| round 84 第二次 | 样式对象 `super.super.geometry` | ❌ 样式里没有 geometry |
+| **round 85** | **`super.super.geometry.angle`** | ✅ **30.0** |
+
+**方法**：先 `kn get <shape>` 打印完整 JSON，**用脚本递归找 `angle` 键的实际路径**——
+比猜路径快得多。
+
+**测试**：新增 `tests/shapesrot.rs` 3 例（文本 rot=30° / JSON angle / 零角度不显示）→ 3/3；冒烟 167/167。

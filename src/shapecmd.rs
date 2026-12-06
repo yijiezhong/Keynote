@@ -803,7 +803,7 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>, limit: Option<
         None => None,
     };
     #[allow(clippy::type_complexity)]
-    let mut rows: Vec<(u64, String, Option<(f32, f32)>, Option<(f32, f32)>)> = Vec::new();
+    let mut rows: Vec<(u64, String, Option<(f32, f32)>, Option<(f32, f32)>, f32)> = Vec::new();
     for (id, (t, b)) in &map {
         let name = schema::type_name(*t).unwrap_or("");
         if name != "TSWP.ShapeInfoArchive" && name != "TSD.ShapeArchive" { continue }
@@ -850,24 +850,33 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>, limit: Option<
         let mut pts: Vec<(f32, f32)> = Vec::new();
         scan(b, 0, &mut pts);
         if pts.len() >= 2 { pos = Some(pts[0]); size = Some(pts[1]); }
-        rows.push((*id, name.to_string(), pos, size));
+        // 2026-12-07：角度在形状对象的 `super.super.geometry.angle`（不是 `geometry.angle`，
+        // 也不是样式对象里——这点踩过坑，见 docs/verification-status 的「字段存储位置」表）
+        let angle = crate::reflect::decode_ident(&map, *id)
+            .ok()
+            .and_then(|(_n, m)| crate::reflect::get_path(&m, "super.super.geometry.angle").ok())
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.0) as f32;
+        rows.push((*id, name.to_string(), pos, size, angle));
     }
     if rows.is_empty() { return Err("文档中没有形状".into()) }
     let cap = limit.unwrap_or(usize::MAX);
     if json_out {
-        let arr: Vec<serde_json::Value> = rows.iter().take(cap).map(|(id, t, p, s)| serde_json::json!({
+        let arr: Vec<serde_json::Value> = rows.iter().take(cap).map(|(id, t, p, s, a)| serde_json::json!({
             "ident": id, "type": t,
             "x": p.map(|x| x.0), "y": p.map(|x| x.1),
             "w": s.map(|x| x.0), "h": s.map(|x| x.1),
+            "angle": a,
         })).collect();
         println!("{}", serde_json::to_string_pretty(&arr).map_err(|e| e.to_string())?);
         return Ok(rows.len());
     }
     println!("共 {} 个形状：", rows.len());
-    for (id, t, p, s) in rows.iter().take(cap) {
+    for (id, t, p, s, a) in rows.iter().take(cap) {
         let pos = p.map(|(x, y)| format!("({x:.0},{y:.0})")).unwrap_or_default();
         let sz = s.map(|(w, h)| format!("{w:.0}x{h:.0}")).unwrap_or_default();
-        println!("  {id:<10} {t:<28} pos={pos} {sz}");
+        let ang = if a.abs() > 0.01 { format!(" rot={a:.0}°") } else { String::new() };
+        println!("  {id:<10} {t:<28} pos={pos} {sz}{ang}");
     }
     Ok(rows.len())
 }
