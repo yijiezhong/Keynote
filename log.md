@@ -7114,3 +7114,11 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 
 **结论**：kn 的 `gallery`/`gallery-add`/`gallery-remove` 操作的就是这个结构；
 图注与无障碍描述是**可选字符串/引用**，可直接写（可作为后续增强）。
+
+## 2026-12-06 14:50 · gallery 的图注支持（暂不做）
+
+`TSA.GalleryItem.caption_storage` 是 **TSP.Reference**（指向 StorageArchive）——写图注需要**创建**新的
+StorageArchive 并挂到画廊条目的扩展字段（`f200`）里，路径与 `insert-text` 不同。
+
+**决定**：**先不做**（`gallery`/`gallery-add`/`gallery-remove` 已覆盖核心操作）；
+若需要图注，最稳的是用 Keynote UI 写一条、再对照字节差异（与 table-cond-rule 同思路）。
