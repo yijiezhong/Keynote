@@ -306,3 +306,25 @@ fn audit_summary_has_checks() {
         assert!(text.contains(k), "应含 {k} 类：{text}");
     }
 }
+
+/// 文本输出末尾应有「体检结论」一行（2026-12-08 新增）。
+#[test]
+fn audit_text_has_verdict_line() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("体检结论："), "应有结论行：{out}");
+    assert!(out.contains("需处理后再交付"), "有错误时应说需处理：{out}");
+    assert!(out.contains("项错误"), "应报错误数：{out}");
+}
+
+/// 结论行的数字应与 summary 一致（防止两套计算走偏）。
+#[test]
+fn audit_verdict_matches_summary() {
+    let (c1, text, _e1) = common::run_kn(&["audit", "tests/samples/样例.key"]);
+    assert_eq!(c1, 0);
+    let (c2, json, _e2) = common::run_kn(&["audit", "tests/samples/样例.key", "--json"]);
+    assert_eq!(c2, 0);
+    let v: serde_json::Value = serde_json::from_str(json.trim()).unwrap();
+    let errors = v["summary"]["errors"].as_u64().unwrap_or(0);
+    assert!(text.contains(&format!("{errors} 项错误")), "文本里的错误数应与 summary 一致（{errors}）：{text}");
+}

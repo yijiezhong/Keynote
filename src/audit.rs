@@ -204,6 +204,14 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             println!("图片复用：{} 份 data 被多张图引用（Keynote 已去重存储，不占额外空间）", reused_images.len());
         }
         println!("IWA 文档：{} 个", docs.len());
+        // 2026-12-08：末尾给一行汇总（人看一眼就知道「能不能交付」）
+        let n_errors = dups.len() + empty_title + empty_body + images_no_alt.len() + long_body_pages.len();
+        let n_warnings = dup_titles.len() + movies_no_poster.len() + movies_zero_duration.len() + images_upscaled.len() + reused_images.len();
+        if n_errors == 0 {
+            println!("体检结论：通过（0 项错误，{} 项建议）——可以交付", n_warnings);
+        } else {
+            println!("体检结论：{} 项错误、{} 项建议——需处理后再交付", n_errors, n_warnings);
+        }
         println!("段：{segments}，对象：{objects}，页面：{}", slides.len());
     }
     // 2026-12-07：--strict 时任何问题都返回非零（便于 CI / 批量检查）

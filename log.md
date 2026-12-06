@@ -12790,3 +12790,43 @@ Please make sure you have the correct access rights and the repository exists.
 **结果**：本轮提交在本地（`ec81b30`），**未推送**。下轮重试。
 
 **按项目规则**：「NAS 不可达就跳过，并在该轮回复里写明」✅
+
+### NAS 不可达的**具体原因**（本轮查清）
+```
+$ git push nas main
+ssh: connect to host 10.0.0.6 port 22: Operation timed out
+fatal: Could not read from remote repository.
+```
+
+**不是权限问题、不是仓库问题**——是 **NAS 主机 10.0.0.6 的 22 端口连不上**（网络不通）。
+可能是 NAS 关机/休眠，或本机不在同一网段。
+
+**待推送 2 个提交**（`ec81b30` + docs）。恢复网络后 `git push nas main` 即可。
+
+## 2026-12-08 14:20 · `kn audit` 文本输出加「体检结论」汇总行
+
+### 新输出
+```
+$ kn audit 样例.key
+…
+分辨率体检：29 张图片被放大超过 1.5 倍…
+图片复用：6 份 data 被多张图引用…
+体检结论：196 项错误、37 项建议——需处理后再交付
+段：9701，对象：9709，页面：164
+```
+
+**或者（干净文档）**：
+```
+体检结论：通过（0 项错误，3 项建议）——可以交付
+```
+
+### 设计
+- **放在统计行之前**——先给结论，再看数字
+- **两句话**：错误 0 → 「可以交付」；有错误 → 「需处理后再交付」
+- **错误/建议分开数**——与 `--strict` 和 `--json summary` 完全一致的分类
+
+### 一致性测试
+`audit_verdict_matches_summary`：**断言文本里的错误数 == JSON 里 `summary.errors`**。
+**这类测试很有价值**——防止「文本一套算法、JSON 另一套」的偏差（两处独立算的话很容易走偏）。
+
+**测试**：`tests/auditcmd.rs` 加 2 例 → **34/34**；冒烟 172/172；clippy 0。
