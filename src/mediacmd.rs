@@ -96,7 +96,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 };
                 reflect::set_path(&mut msg, "loop_option", &n.to_string())?;
             }
-            other => return Err(format!("未知媒体属性：{other}")),
+            other => return Err(format!("未知媒体属性：{other}（支持 start/end/poster-time/loop/volume/auto-play/soundtrack/media-replace/movie-url/streaming/attribution-title/attribution-author/attribution-url/shadow-angle/shadow-opacity/reflection）")),
         }
     }
     let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到媒体对象")?;

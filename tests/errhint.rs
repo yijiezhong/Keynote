@@ -61,3 +61,21 @@ fn list_still_lists_zip() {
     assert_eq!(c, 0, "{err}");
     assert!(out.contains("Index") || out.contains("iwa") || !out.is_empty(), "{out}");
 }
+
+/// 未知属性应列出支持的属性（2026-12-08 补全）。
+#[test]
+fn unknown_shape_attr_lists_supported() {
+    let (_c, _o, err) = common::run_kn(&["shape", "tests/samples/对照-形状阴影.key", "/tmp/eh4.key", "slide:1/shape/0", "bogus=1"]);
+    assert!(err.contains("未知形状属性"), "{err}");
+    assert!(err.contains("支持"), "应列出支持项：{err}");
+    assert!(err.contains("opacity") && err.contains("stroke-width"), "应含具体属性名：{err}");
+    let _ = std::fs::remove_file("/tmp/eh4.key");
+}
+
+#[test]
+fn unknown_slide_attr_lists_supported() {
+    let (_c, _o, err) = common::run_kn(&["slide", "tests/samples/标准验证样本.key", "/tmp/eh5.key", "slide:1", "bogus=1"]);
+    assert!(err.contains("未知幻灯片属性"), "{err}");
+    assert!(err.contains("bg"), "应列出 bg 等：{err}");
+    let _ = std::fs::remove_file("/tmp/eh5.key");
+}

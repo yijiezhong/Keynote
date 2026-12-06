@@ -11750,3 +11750,44 @@ $ kn batch /tmp/bin /tmp/bout text-style "slide:1/body" --size 20 --dry-run
 **共同点**：报错要回答「**用户下一步该怎么做**」，不只是「哪里错了」。
 
 **测试**：`tests/chartlabels.rs` 加 1 例 → 8/8；冒烟 172/172；clippy 0。
+
+## 2026-12-08 06:30 · 系统性扫描错误信息：补全三处「未知属性」的合法值列表
+
+### 扫描方法
+```bash
+# 提取所有错误信息
+grep -ohE '"未知[^"]{0,70}"' src/*.rs | sort -u
+```
+
+### 结果分类
+**做得好的（已有合法值）**：
+- `未知大小写类型：{other}（可用 none/all/small/title 或 0..3）` ✅
+- `未知对齐方式：{other}（left|center|right|top|middle|bottom）` ✅
+- `未知层级：{other}（front|back）` ✅
+- `未知属性：{other}（支持 color/size/bold/italic/font）` ✅
+
+**缺合法值的（本轮补）**：
+| 报错 | 补后 |
+|---|---|
+| `未知形状属性：{other}` | + `（支持 fill/opacity/stroke/stroke-width/…/stroke-dash，另有 x/y/w/h/angle 几何属性）` |
+| `未知媒体属性：{other}` | + `（支持 start/end/poster-time/loop/volume/auto-play/…/reflection）` |
+| `未知幻灯片属性：{other}` | + `（支持 bg/bg-gradient/bg-image/title-visible/…/hidden/transition）` |
+
+### 提升
+修复前：
+```
+Error: "未知形状属性：bogus"
+```
+修复后：
+```
+Error: "未知形状属性：bogus（支持 fill/opacity/stroke/stroke-width/stroke-cap/stroke-join/shadow/…
+另有 x/y/w/h/angle 几何属性）"
+```
+
+**用户不用查文档就知道能填什么。**
+
+### 为什么「`--xxx` 不是数字」这类不用改
+那些错误已经足够清楚——用户知道该填数字，只是填错了。
+**真正需要改的是「未知 X」**——用户**不知道有哪些合法值**。
+
+**测试**：`tests/errhint.rs` 加 2 例 → 9/9；冒烟 172/172；clippy 0。

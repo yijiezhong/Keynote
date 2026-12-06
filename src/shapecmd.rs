@@ -41,7 +41,7 @@ fn map_key(key: &str) -> Result<&'static str, String> {
         "reflection" => "reflection.opacity",
         "fill-gradient" => "fill.gradient",
         "stroke-dash" => "stroke.pattern",
-        other => return Err(format!("未知形状属性：{other}")),
+        other => return Err(format!("未知形状属性：{other}（支持 fill/opacity/stroke/stroke-width/stroke-cap/stroke-join/shadow/shadow-color/shadow-offset/shadow-angle/shadow-radius/shadow-opacity/shadow-type/reflection/fill-gradient/stroke-dash，另有 x/y/w/h/angle 几何属性）")),
     })
 }
 
