@@ -44,3 +44,20 @@ fn charts_page_out_of_range() {
     assert_ne!(code, 0);
     assert!(err.contains("越界"), "{err}");
 }
+
+/// charts 应输出页码（2026-12-07 新增）。
+#[test]
+fn charts_shows_page_number() {
+    let (code, out, err) = common::run_kn(&["charts", S]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("第1页"), "应显示页码：{out}");
+}
+
+#[test]
+fn charts_json_has_page_field() {
+    let (code, out, err) = common::run_kn(&["charts", S, "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v.as_array().expect("应为数组");
+    assert_eq!(arr[0]["page"].as_u64(), Some(1), "应在第 1 页：{out}");
+}

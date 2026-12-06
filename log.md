@@ -11073,3 +11073,32 @@ JSON 加 `"page"` 字段。
 **但这不影响功能**：164 页的真实样本里 72/131 命中，说明映射逻辑是对的。
 
 **测试**：`tests/imagesalt.rs` 加 2 例 → 5/5；冒烟 170/170。
+
+## 2026-12-08 00:50 · `kn charts` 输出页码 —— **五个 list 命令的页码全部齐了**
+
+### 本轮修复
+```
+--- 图表 1223203（2 行 × 4 列） 第1页
+   行: ["区域 1", "区域 2"]
+```
+JSON 加 `"page": 1`。
+
+### 页码覆盖：已完成
+| 命令 | 文本 | JSON |
+|---|---|---|
+| `shapes` | ✅ | ✅ |
+| `tables` | ✅ | ✅ |
+| `images` | ✅ | ✅ |
+| `texts` | ✅ | ✅ |
+| **`charts`** | ✅ | ✅ |
+
+### 三份 page_of 实现的差异（值得归档）
+| 命令 | 映射方式 |
+|---|---|
+| `shapes` / `images` / `charts` | ident **直接**在 `owned_drawables` → 直接 `contains` |
+| `tables` | `owned_drawables` 里是 TableInfo → 要在其字节里 **varint 匹配** TableModel |
+| `texts` | 按 **IWA 文件名**（`Slide-<ident>.iwa`）反查 |
+
+**三种不同的映射方式**，因为三类对象在文档里的引用层级不同。
+
+**测试**：`tests/chartlabels.rs` 加 2 例 → 7/7；冒烟 170/170。

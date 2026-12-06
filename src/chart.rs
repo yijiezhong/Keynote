@@ -32,6 +32,14 @@ pub fn list(path: &str, json: bool, limit: Option<usize>, only_page: Option<usiz
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut charts = charts_of(&map);
+    // 2026-12-07：ident → 页码映射（ChartDrawableArchive 的 ident 直接在 owned_drawables 里）
+    let page_of: std::collections::HashMap<u64, usize> = {
+        let mut m = std::collections::HashMap::new();
+        for (i, sa) in write::slides(&map).iter().enumerate() {
+            for r in &sa.owned_drawables { m.insert(r.identifier, i + 1); }
+        }
+        m
+    };
     // 2026-12-07 新增 --page N：只列该页的图表。
     // 图表的 ident（TSCH.ChartDrawableArchive）**直接**在 slide.owned_drawables 里，
     // 所以可以直接 contains（与 tables 不同——那边要 varint 匹配 TableInfo，见 round 100）。
@@ -50,6 +58,7 @@ pub fn list(path: &str, json: bool, limit: Option<usize>, only_page: Option<usiz
                 .collect();
             rows.push(serde_json::json!({
                 "ident": id,
+                "page": page_of.get(id).copied(),
                 "rows": g.grid_row.len(),
                 "columns": g.column_name.len(),
                 "row_names": g.row_name,
@@ -62,7 +71,8 @@ pub fn list(path: &str, json: bool, limit: Option<usize>, only_page: Option<usiz
     }
     for (id, c) in charts.iter().take(limit.unwrap_or(usize::MAX)) {
         let g = c.grid.as_ref().ok_or("图表没有 grid")?;
-        println!("--- 图表 {id}（{} 行 × {} 列）", g.grid_row.len(), g.column_name.len());
+        let pgt = page_of.get(id).map(|p| format!(" 第{p}页")).unwrap_or_default();
+        println!("--- 图表 {id}（{} 行 × {} 列）{pgt}", g.grid_row.len(), g.column_name.len());
         println!("   行: {:?}", g.row_name);
         println!("   列: {:?}", g.column_name);
         for (ri, row) in g.grid_row.iter().enumerate() {
