@@ -59,7 +59,7 @@ fn usage() {
     println!("  kn batch <in-dir> <out-dir> <子命令> [参数...]");
     println!("  kn gallery-add <src> <dst> <画廊ident> <图片ident>   往画廊加图");
     println!("  kn gallery-remove <src> <dst> <画廊ident> <索引>      从画廊删图");
-    println!("  kn gallery <deck.key>              列出图片画廊");
+    println!("  kn gallery <deck.key> [--limit N]              列出图片画廊");
     println!("  kn del-image <src> <dst> <页> <ident>   删除页上的图片");
     println!("  kn images <deck.key> [--json] [--page N] [--limit N]  列出图片");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
@@ -824,8 +824,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("gallery") => {
-            if args.len() < 2 { eprintln!("用法: kn gallery <deck.key>"); std::process::exit(2); }
-            gallery::list(&args[1]).map_err(|e| e.to_string())?;
+            if args.len() < 2 { eprintln!("用法: kn gallery <deck.key> [--limit N]"); std::process::exit(2); }
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
+            gallery::list(&args[1], limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("gallery-add") => {

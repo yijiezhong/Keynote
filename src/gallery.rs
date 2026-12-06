@@ -25,11 +25,13 @@ fn gallery_items(image_bytes: &[u8]) -> Option<Vec<u64>> {
 }
 
 /// 列出文档里的图片画廊（ImageArchive + f200）。
-pub fn list(path: &str) -> Result<usize, String> {
+pub fn list(path: &str, limit: Option<usize>) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut n = 0usize;
+    let cap = limit.unwrap_or(usize::MAX);
     for (id, (t, b)) in &map {
+        if n >= cap { break }
         if schema::type_name(*t) != Some("TSD.ImageArchive") { continue }
         let Some(items) = gallery_items(b.as_slice()) else { continue };
         println!("画廊（图片对象 #{id}）：{} 个条目", items.len());

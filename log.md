@@ -7206,3 +7206,9 @@ HANDOVER 四·五十八 已写：200 轮完整成果 + 6 处自我误判 + 测�
 - ⚠️ 推 NAS：**大部分周期成功**（共推进 9 次），最后一周期因 **NAS mDNS 名间歇解析失败** 未能推送
   —— 根因已定位（`~/.ssh/config` 的 HostName 强制为 `nas918.local`），待用户改为 IP 后一次补推
 - ✅ 不响铃（按 goal 明确要求）
+
+## 2026-12-06 16:00 · kn gallery 加 --limit（覆盖扩到 12 个）
+
+`gallery --limit N` 已支持（样本无画廊，逻辑与其他列表类一致）。
+
+**`--limit` 覆盖 12 个**：refs / shapes / images / tables / charts / transitions / builds / outline / links / gallery / colors / registry。
