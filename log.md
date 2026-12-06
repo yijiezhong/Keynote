@@ -7098,3 +7098,11 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 记录「快捷键从 X 改成 Y」的**撤销命令**。
 
 **结论**：这是**撤销历史**的一部分（不是文档状态本身）；kn 操作文档时无需关心。
+
+## 2026-12-06 14:30 · NAS 间歇性可达（66 个提交待补推）
+
+- `ping nas918.local` 曾出现 **0% 丢包**（短暂恢复）
+- 但 `git push` 仍报 `ssh: connect to host nas918.local port 22: Undefined error: 0` → `Could not read from remote repository`
+- **同一分钟内** `ssh gitcommiter@nas "ls …"` **成功**（仓库存在、用户正常）
+
+**结论**：**NAS 网络间歇性不稳**（非仓库/密钥问题）。**66 个本地提交待补推**，恢复稳定后执行 `git push nas main`。
