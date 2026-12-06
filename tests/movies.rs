@@ -71,3 +71,19 @@ fn movies_json_has_audio_streaming_fields() {
     // 样例里第一个是音频
     assert!(arr.iter().any(|x| x["audio_only"].as_bool() == Some(true)), "应有音频对象");
 }
+
+/// --audio-only / --video-only 过滤（2026-12-08 新增）。
+#[test]
+fn movies_filters_by_kind() {
+    let (c1, all, _e1) = common::run_kn(&["movies", "tests/samples/样例.key"]);
+    assert_eq!(c1, 0);
+    let (c2, audio, _e2) = common::run_kn(&["movies", "tests/samples/样例.key", "--audio-only"]);
+    assert_eq!(c2, 0);
+    let (c3, video, _e3) = common::run_kn(&["movies", "tests/samples/样例.key", "--video-only"]);
+    assert_eq!(c3, 0);
+    // 注意：标题「共 N 个影片/音频」里含「音频」二字，要检查带空格的行内容
+    assert!(all.contains("  音频  ") && all.contains("  视频  "), "全部应两类都有：{all}");
+    assert!(audio.contains("  音频  ") && !audio.contains("  视频  "), "只看音频：{audio}");
+    assert!(video.contains("  视频  ") && !video.contains("  音频  "), "只看视频：{video}");
+    assert!(audio.contains("1 个") && video.contains("1 个"), "各 1 个：{audio} / {video}");
+}

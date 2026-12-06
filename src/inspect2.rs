@@ -276,8 +276,12 @@ pub fn set_link(src: &str, dst: &str, ident: u64, url: &str) -> Result<(), Strin
 /// 一行媒体信息（ident, 页, 起, 止, 循环, 音量, 自动播放）。
 type MovieRow = (u64, Option<usize>, f32, f32, u32, f32, bool, bool, bool, Option<String>);
 
-#[allow(deprecated)] // loop_option_as_integer / auto_play 在 protobuf 里标了 deprecated，但仍是现役渲染字段
-pub fn movies(path: &str, json: bool, only_page: Option<usize>) -> Result<usize, String> {
+/// 媒体类型过滤（2026-12-08）。
+#[derive(Clone, Copy, PartialEq)]
+pub enum MovieKind { All, AudioOnly, VideoOnly }
+
+#[allow(deprecated)] // loop_option_as_integer / auto_play 在 protobuf 标了 deprecated，但仍是现役渲染字段
+pub fn movies(path: &str, json: bool, only_page: Option<usize>, kind: MovieKind) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let page_of = write::page_map(&map);
@@ -303,6 +307,11 @@ pub fn movies(path: &str, json: bool, only_page: Option<usize>) -> Result<usize,
         let slides = write::slides(&map);
         if pg == 0 || pg > slides.len() { return Err(format!("页码越界：1..{}", slides.len())) }
         rows.retain(|r| r.1 == Some(pg));
+    }
+    match kind {
+        MovieKind::All => {}
+        MovieKind::AudioOnly => rows.retain(|r| r.7),
+        MovieKind::VideoOnly => rows.retain(|r| !r.7),
     }
     if json {
         let arr: Vec<serde_json::Value> = rows.iter().map(|r| serde_json::json!({
