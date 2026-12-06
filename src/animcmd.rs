@@ -23,9 +23,20 @@ pub fn build_apply(src: &str, dst: &str, build_id: u64, pairs: &[String]) -> Res
                 reflect::set_path(&mut build, "attributes.animationAttributes.duration", value)?;
             }
             "delay" => reflect::set_path(&mut build, "attributes.animationAttributes.delay", value)?,
-            "direction" => reflect::set_path(&mut build, "attributes.database_direction", value)?,
-            "delivery" => reflect::set_path(&mut build, "delivery", value)?,
-            other => return Err(format!("未知构建属性：{other}")),
+            // 2026-12-06 统一：与 set-build 一致，direction/delivery 走 animationAttributes
+            // （此前 direction 写旧的 attributes.database_direction、delivery 写顶层字段，与 set-build 行为不同）
+            "direction" => reflect::set_path(&mut build, "attributes.animationAttributes.direction", value)?,
+            // delivery 在 BuildAttributesArchive 上是独立枚举 custom_textDelivery（1=对象 2=词 3=字 4=行）
+            "delivery" => reflect::set_path(&mut build, "attributes.custom_textDelivery", value)?,
+            "delivery-option" => reflect::set_path(&mut build, "attributes.custom_deliveryOption", value)?,
+            "repeat" => reflect::set_path(&mut build, "attributes.custom_action_repeatCount", value)?,
+            "scale" => reflect::set_path(&mut build, "attributes.custom_action_scale", value)?,
+            "jiggle" => reflect::set_path(&mut build, "attributes.custom_action_jiggleIntensity", value)?,
+            "motion-blur" => reflect::set_path(&mut build, "attributes.custom_motion_blur", value)?,
+            "travel" => reflect::set_path(&mut build, "attributes.custom_travel_distance", value)?,
+            "random-seed" => reflect::set_path(&mut build, "attributes.animationAttributes.random_number_seed", value)?,
+            "automatic" => reflect::set_path(&mut build, "attributes.animationAttributes.is_automatic", value)?,
+            other => return Err(format!("未知构建属性：{other}（支持 effect/animation-type/duration/delay/direction/delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/random-seed/automatic）")),
         }
     }
     let blob = build.encode_to_vec();

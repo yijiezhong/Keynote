@@ -8309,3 +8309,35 @@ kn set-build … 2653222 effect=apple:dissolve direction=2 delay=0.5
 
 **测试**：`tests/setbuild.rs` 扩到 **3 例**（effect/direction/delay、duration、random-seed）→ 3/3；
 参数一致性检查 **0 疑似**；冒烟 166/166。
+
+## 2026-12-06 20:45 · 【修正】`kn build` 的 delivery 路径错 + 扩展 6 个动画参数
+
+### 发现的不一致（第二处）
+| 命令 | `delivery` 写到哪 |
+|---|---|
+| `kn set-build` | ~~`attributes.animationAttributes.custom_text_delivery_type`~~ |
+| `kn build`（旧） | `delivery`（**顶层** string） |
+
+**都不对**：`KN.BuildAttributesArchive` 上有**独立的枚举** `custom_textDelivery`
+（`kTextDeliveryByObject=1` / `ByWord=2` / `ByCharacter=3` / `ByLine=4`），
+以及 `custom_deliveryOption`（前进/后退/从中心/从边缘/随机）。
+
+### 修正与扩展（`kn build`）
+```
+delivery=1..4        → attributes.custom_textDelivery
+delivery-option=1..5 → attributes.custom_deliveryOption（1前进 2后退 3从中心 4从边缘 5随机）
+repeat=N             → attributes.custom_action_repeatCount
+scale=F              → attributes.custom_action_scale
+jiggle=0..2          → attributes.custom_action_jiggleIntensity（小/中/大）
+motion-blur=on|off   → attributes.custom_motion_blur
+travel=F             → attributes.custom_travel_distance
+random-seed=N        → attributes.animationAttributes.random_number_seed
+automatic=on|off     → attributes.animationAttributes.is_automatic
+```
+
+**验证（B 档，读回）**：`delivery=2` → `kTextDeliveryByWord`；`repeat=3`；`scale=1.5` ✅
+**测试**：`tests/buildapply.rs` 2 例 → 2/2；参数一致性 0 疑似；冒烟 166/166。
+
+**教训（第二次同类）**：`BuildAttributesArchive` 与 `TransitionAttributesArchive` **字段不同名**——
+`delivery` 在构建里叫 `custom_textDelivery`（枚举），在转场里叫 `custom_text_delivery_type`。
+**不要假设同名**，必须按各自 schema 写。

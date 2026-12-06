@@ -1,0 +1,27 @@
+//! kn build（k=v 形式）：与 set-build 行为统一，且扩展了 6 个动画参数。
+mod common;
+
+const S: &str = "tests/samples/对照-动画.key";
+const B: &str = "2653222";
+
+#[test]
+fn build_writes_delivery_repeat_scale() {
+    let dir = common::temp_dir("buildapply");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["build", S, dst.to_str().unwrap(), B, "delivery=2", "repeat=3", "scale=1.5"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    for (field, want) in [("custom_textDelivery", "kTextDeliveryByWord"), ("custom_action_repeatCount", "3"), ("custom_action_scale", "1.5")] {
+        let (c, o, e) = common::run_kn(&["get", dst.to_str().unwrap(), &format!("object:{B}"), &format!("attributes.{field}")]);
+        assert_eq!(c, 0, "{e}");
+        assert!(o.contains(want), "{field} 应为 {want}：{o}");
+    }
+}
+
+#[test]
+fn build_rejects_unknown_key() {
+    let dir = common::temp_dir("buildapply-bad");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&["build", S, dst.to_str().unwrap(), B, "bogus=1"]);
+    assert_ne!(code, 0);
+    assert!(err.contains("未知构建属性"), "{err}");
+}
