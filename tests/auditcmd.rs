@@ -204,3 +204,31 @@ fn audit_no_upscaled_in_normal_samples() {
         assert_eq!(n, 0, "{f} 不应有放大图片（实测都是缩小），实际 {n}");
     }
 }
+
+/// audit 应报时长为 0 的媒体（2026-12-08 新增）。
+#[test]
+fn audit_reports_zero_duration_media() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/图片验证样本.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("时长为 0"), "应报时长为 0：{out}");
+    assert!(out.contains("空占位"), "应解释含义：{out}");
+}
+
+#[test]
+fn audit_json_has_zero_duration_field() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/图片验证样本.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v["movies_zero_duration"].as_array().expect("应有该字段");
+    assert_eq!(arr.len(), 2, "该样本 2 个媒体都是 0 秒：{out}");
+}
+
+/// 正常媒体不应被误报为 0 秒。
+#[test]
+fn audit_no_false_zero_duration() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v["movies_zero_duration"].as_array().expect("应有该字段");
+    assert!(arr.is_empty(), "164 页样本的媒体都有真实时长，不应报 0 秒：{out}");
+}

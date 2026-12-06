@@ -105,6 +105,16 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             .unwrap_or(false);
         if !has_poster { movies_no_poster.push(*id) }
     }
+    // 媒体体检补充（2026-12-08）：时长为 0 的媒体——通常是空占位/误插入，
+    // 播放时什么都不会发生。`endTime` 为 0 或等于 `startTime` 都算。
+    let mut movies_zero_duration: Vec<u64> = Vec::new();
+    for (id, (t, b)) in &map {
+        if crate::schema::type_name(*t) != Some("TSD.MovieArchive") { continue }
+        let Ok(m) = <crate::tsd::MovieArchive as prost::Message>::decode(b.as_slice()) else { continue };
+        let st = m.start_time.unwrap_or(0.0);
+        let et = m.end_time.unwrap_or(0.0);
+        if et <= 0.0 || (et - st).abs() < 0.01 { movies_zero_duration.push(*id) }
+    }
     let dups: Vec<u64> = idents.iter().filter(|(_, c)| **c > 1).map(|(id, _)| *id).collect();
     if json {
         let out = serde_json::json!({
@@ -122,6 +132,7 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             "duplicate_titles": dup_titles.iter().map(|(t, pgs)| serde_json::json!({"title": t, "pages": pgs})).collect::<Vec<_>>(),
             "movies_total": movie_total,
             "movies_without_poster": movies_no_poster.clone(),
+            "movies_zero_duration": movies_zero_duration.clone(),
             "long_body_pages": long_body_pages.iter().map(|(p, n)| serde_json::json!({"page": p, "chars": n})).collect::<Vec<_>>(),
         });
         println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
@@ -154,6 +165,9 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         }
         if movie_total > 0 {
             println!("媒体体检：{movie_total} 个影片，{} 个没设海报帧", movies_no_poster.len());
+        }
+        if !movies_zero_duration.is_empty() {
+            println!("媒体体检补充：{} 个媒体时长为 0（空占位，播放时无内容）：{:?}", movies_zero_duration.len(), movies_zero_duration.iter().take(5).collect::<Vec<_>>());
         }
         if !images_upscaled.is_empty() {
             let list: Vec<String> = images_upscaled.iter().take(3).map(|(id, r)| format!("{id}(放大{r:.1}倍)")).collect();
