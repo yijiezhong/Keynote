@@ -45,16 +45,16 @@ pub fn dump(path: &str, page: Option<usize>, all: bool) -> Result<(), String> {
     Ok(())
 }
 
-pub fn diff(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<usize>) -> Result<(), String> {
-    diff_impl(a, b, type_filter, page_filter, false)
+pub fn diff(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<usize>, summary: bool) -> Result<(), String> {
+    diff_impl(a, b, type_filter, page_filter, false, summary)
 }
 
 #[allow(dead_code)]
-pub fn diff_json_out(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<usize>) -> Result<(), String> {
-    diff_impl(a, b, type_filter, page_filter, true)
+pub fn diff_json_out(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<usize>, summary: bool) -> Result<(), String> {
+    diff_impl(a, b, type_filter, page_filter, true, summary)
 }
 
-fn diff_impl(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<usize>, json: bool) -> Result<(), String> {
+fn diff_impl(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<usize>, json: bool, summary: bool) -> Result<(), String> {
     let da = write::load_docs(a)?;
     let db = write::load_docs(b)?;
     let ma = write::ident_map(&da);
@@ -95,17 +95,17 @@ fn diff_impl(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<us
         match mb.get(id) {
             None => {
                 let ty = schema::type_name(*t1).unwrap_or("?");
-                if json { rows.push(serde_json::json!({"kind":"removed","ident":id,"type":ty})) } else { println!("- #{id} {ty}（仅左侧存在）"); }
+                if json { rows.push(serde_json::json!({"kind":"removed","ident":id,"type":ty})) } else if !summary { println!("- #{id} {ty}（仅左侧存在）"); }
                 removed += 1;
             }
             Some((t2, b2)) => {
                 let n2 = schema::type_name(*t2).unwrap_or("?");
                 if t1 != t2 {
-                    if json { rows.push(serde_json::json!({"kind":"type_changed","ident":id,"from":n1,"to":n2})) } else { println!("~ #{id}（类型 {n1} → {n2}）"); }
+                    if json { rows.push(serde_json::json!({"kind":"type_changed","ident":id,"from":n1,"to":n2})) } else if !summary { println!("~ #{id}（类型 {n1} → {n2}）"); }
                     changed += 1;
                 } else if b1 != b2 {
                     let common = b1.iter().zip(b2.iter()).take_while(|(x, y)| x == y).count();
-                    if json { rows.push(serde_json::json!({"kind":"changed","ident":id,"type":n1,"bytes_from":b1.len(),"bytes_to":b2.len(),"common_prefix":common})) } else { println!("~ #{id} {n1}（字节 {} → {}，共同前缀 {}）", b1.len(), b2.len(), common); }
+                    if json { rows.push(serde_json::json!({"kind":"changed","ident":id,"type":n1,"bytes_from":b1.len(),"bytes_to":b2.len(),"common_prefix":common})) } else if !summary { println!("~ #{id} {n1}（字节 {} → {}，共同前缀 {}）", b1.len(), b2.len(), common); }
                     changed += 1;
                 }
             }
@@ -115,7 +115,7 @@ fn diff_impl(a: &str, b: &str, type_filter: Option<&str>, page_filter: Option<us
         let n2 = schema::type_name(*t2).unwrap_or("?");
         if !keep(n2) || !page_ok(*id) { continue }
         if !ma.contains_key(id) {
-            if json { rows.push(serde_json::json!({"kind":"added","ident":id,"type":n2})) } else { println!("+ #{id} {n2}（仅右侧存在）"); }
+            if json { rows.push(serde_json::json!({"kind":"added","ident":id,"type":n2})) } else if !summary { println!("+ #{id} {n2}（仅右侧存在）"); }
             added += 1;
         }
     }

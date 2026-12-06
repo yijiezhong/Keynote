@@ -11940,3 +11940,34 @@ $ kn audit 图片验证样本.key
 断言**不应**报 0 秒——防止判据写错（比如把 `>` 写成 `>=` 把正常媒体误报）。
 
 **测试**：`tests/auditcmd.rs` 加 3 例 → **25/25**；冒烟 172/172；clippy 0。
+
+## 2026-12-08 08:00 · `kn diff --summary`：只看统计不看明细
+
+### 新参数
+```bash
+$ kn diff a.key b.key                # 完整
+~ #1221897 TSWP.StorageArchive（字节 253 → 253，共同前缀 198）
++ #1223288 TSWP.ParagraphStyleArchive（仅右侧存在）
+差异：新增 1，仅左侧 0，修改 1
+
+$ kn diff a.key b.key --summary      # 只看统计
+差异：新增 1，仅左侧 0，修改 1
+```
+
+**用途**：
+- **快速判断「改没改」**——脚本里判断 `新增 0，仅左侧 0，修改 0` 就是完全没变
+- **大文件差异**：164 页 deck 改一页会输出几十行，加 `--summary` 一眼看总量
+
+### 实现
+给 `diff_impl` 加 `summary: bool` 参数，所有逐对象的 `println!` 变成 `else if !summary { ... }`。
+**不影响 `--json`**（JSON 里 `rows` 永远是完整的，summary 只管文本输出）。
+
+### 过程中的一个替换失误
+用正则替换 `.map_err(|e| e.to_string())` 时把右括号位置搞错了，
+生成 `map_err(|e| e.to_string(), args.iter().any(...))` ——编译报 E0061。
+**改用行号替换** 3 行才修好。
+
+**这已经是第五次「字符串/正则替换失败 → 行号替换成功」**。
+
+**测试**：新增 `tests/diffcmd.rs` 2 例（summary 只有统计行 / 同一文件无差异）→ 2/2；
+冒烟 172/172；clippy 0。
