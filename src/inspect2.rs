@@ -273,11 +273,15 @@ pub fn set_link(src: &str, dst: &str, ident: u64, url: &str) -> Result<(), Strin
 
 
 /// 列出文档里的影片/音频对象（2026-12-08 新增）。
+/// 一行媒体信息（ident, 页, 起, 止, 循环, 音量, 自动播放）。
+type MovieRow = (u64, Option<usize>, f32, f32, u32, f32, bool);
+
+#[allow(deprecated)] // loop_option_as_integer / auto_play 在 protobuf 里标了 deprecated，但仍是现役渲染字段
 pub fn movies(path: &str, json: bool, only_page: Option<usize>) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let page_of = write::page_map(&map);
-    let mut rows: Vec<(u64, Option<usize>, f32, f32, u32, f32, bool)> = Vec::new();
+    let mut rows: Vec<MovieRow> = Vec::new();
     for (id, (t, b)) in &map {
         if crate::schema::type_name(*t) != Some("TSD.MovieArchive") { continue }
         let Ok(m) = <tsd::MovieArchive as prost::Message>::decode(b.as_slice()) else { continue };

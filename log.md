@@ -11172,3 +11172,18 @@ JSON 字段：`ident` / `page` / `start_time` / `end_time` / `loop` / `volume` /
 而不是搜 `kn images` 文本（那会匹配到字符串内部）。
 
 **测试**：新增 `tests/movies.rs` 4 例（列出/JSON 字段/越界/无媒体）→ 4/4；冒烟 **171/171**；clippy 0。
+
+### 修掉 4 个 clippy 警告
+1. `loop_option_as_integer` / `auto_play` 被 protobuf 标了 `deprecated` → 加 `#[allow(deprecated)]` + 注释说明「仍是现役渲染字段」
+2. 复杂的 7 元组类型 → 抽 `type MovieRow = (...)` 别名
+
+**clippy 恢复 0 警告**。
+
+### 记录：加 help 行的正确做法（第三次踩坑后总结）
+| 错法 | 后果 |
+|---|---|
+| 搜 `kn images` 文本插入 | 可能匹配到字符串**内部**或**外部**，插错位置 |
+| **对法** | **搜 `println!("  kn images`，插在它之后** |
+
+因为 help 是**一个大 `println!` 字符串还是多个 `println!` 混排**取决于具体行——
+只有按 `println!` 前缀搜才能确定在字符串内。
