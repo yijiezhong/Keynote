@@ -10136,3 +10136,30 @@ HANDOVER 四·六十一 已写：1 个新命令 + 1 个新参数 + 2 个真 bug 
    导出 PNG 零像素变化（PASS）——**符合预期**，动画是播放属性，导出的是静态帧
 
 **测试**：`tests/slidename.rs` 加 1 例（outline 含页名）→ 2/2；冒烟 167/167。
+
+## 2026-12-07 15:55 · 修「设了但看不到」：`kn transitions` 现在显示 timing/delivery
+
+### 问题
+round 8 给 `set-transition` 加了 `timing=`（缓动）/`delivery=`（文字出现方式），
+但 `kn transitions` 的输出**一直只显示 `effect` 和 `duration`**：
+```
+第 1 页：effect=dissolve duration=1.5      ← timing/delivery 看不见
+```
+用户设了 timing=4、delivery=2，用 transitions 检查时**看不出设过**。
+
+### 修复
+```
+第 1 页：effect=dissolve duration=1.5 timing=EaseInEaseOut delivery=按词
+```
+JSON 也加了 `"timing"` / `"delivery"` 字段（中文值，可读性更好）。
+
+### 同时修了筛选条件
+原条件是 `if effect.is_empty() && dur == 0.0 { continue }`——
+如果只设了 timing/delivery 而 effect/duration 为空，这一页会被**整页跳过**。
+现改为四个字段都空才跳过。
+
+### 这一类的通用性
+这是第 2 次修「写入支持了但展示没跟上」（第 1 次是 round 81 的 `outline` 页名）。
+**规律**：加新参数时，要同步检查**所有读取该字段的地方**是否也更新了。
+
+**测试**：`tests/transition.rs` 加 2 例（文本输出含 timing/delivery、JSON 字段名正确）→ 4/4；冒烟 167/167。

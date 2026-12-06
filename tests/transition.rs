@@ -30,3 +30,31 @@ fn transition_rejects_out_of_range() {
     assert_ne!(code, 0);
     assert!(err.contains("timing 需 1..5"), "{err}");
 }
+
+/// transitions 应显示 timing/delivery（此前只显示 effect/duration）。
+#[test]
+fn transitions_shows_timing_and_delivery() {
+    let dir = common::temp_dir("transition-show");
+    let dst = dir.join("out.key");
+    let (c1, _o1, e1) = common::run_kn(&["set-transition", S, dst.to_str().unwrap(), "1", "dissolve", "duration=1.5", "timing=4", "delivery=2"]);
+    assert_eq!(c1, 0, "{e1}");
+    let (c2, out, e2) = common::run_kn(&["transitions", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "{e2}");
+    assert!(out.contains("timing=EaseInEaseOut"), "应显示 timing：{out}");
+    assert!(out.contains("delivery=按词"), "应显示 delivery：{out}");
+}
+
+/// JSON 输出也应含 timing/delivery。
+#[test]
+fn transitions_json_has_timing_fields() {
+    let dir = common::temp_dir("transition-json");
+    let dst = dir.join("out.key");
+    let (c1, _o1, _e1) = common::run_kn(&["set-transition", S, dst.to_str().unwrap(), "1", "dissolve", "timing=2", "delivery=3"]);
+    assert_eq!(c1, 0);
+    let (c2, out, _e2) = common::run_kn(&["transitions", dst.to_str().unwrap(), "--json"]);
+    assert_eq!(c2, 0);
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v.as_array().expect("应为数组");
+    assert_eq!(arr[0]["timing"].as_str(), Some("EaseIn"), "{out}");
+    assert_eq!(arr[0]["delivery"].as_str(), Some("按字"), "{out}");
+}

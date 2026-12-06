@@ -91,13 +91,30 @@ pub fn transitions(path: &str, json: bool, limit: Option<usize>) -> Result<(), S
         let attrs = sa.transition.attributes.animation_attributes.as_ref();
         let effect = attrs.and_then(|a| a.effect.clone()).unwrap_or_default();
         let dur = attrs.and_then(|a| a.duration).unwrap_or(0.0);
-        if effect.is_empty() && dur == 0.0 {
+        // 2026-12-07 改进：一并展示 timing/delivery（round 8 加了写入，但这里一直没显示）
+        let timing = sa.transition.attributes.custom_timing_curve;
+        let delivery = sa.transition.attributes.custom_text_delivery_type;
+        if effect.is_empty() && dur == 0.0 && timing.is_none() && delivery.is_none() {
             continue;
         }
+        let timing_name = timing.map(|t| match t {
+            1 => "Linear", 2 => "EaseIn", 3 => "EaseOut", 4 => "EaseInEaseOut", 5 => "Custom",
+            _ => "?",
+        });
+        let delivery_name = delivery.map(|d| match d {
+            1 => "按对象", 2 => "按词", 3 => "按字", 4 => "按行",
+            _ => "?",
+        });
         if json {
-            rows.push(serde_json::json!({ "page": i + 1, "effect": effect, "duration": dur }));
+            rows.push(serde_json::json!({
+                "page": i + 1, "effect": effect, "duration": dur,
+                "timing": timing_name, "delivery": delivery_name,
+            }));
         } else {
-            println!("第 {} 页：effect={} duration={dur}", i + 1, if effect.is_empty() { "(默认)" } else { &effect });
+            let mut extra = String::new();
+            if let Some(t) = timing_name { extra.push_str(&format!(" timing={t}")); }
+            if let Some(d) = delivery_name { extra.push_str(&format!(" delivery={d}")); }
+            println!("第 {} 页：effect={} duration={dur}{extra}", i + 1, if effect.is_empty() { "(默认)" } else { &effect });
         }
         n += 1;
     }
