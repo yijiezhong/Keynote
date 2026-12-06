@@ -63,7 +63,7 @@ fn usage() {
     println!("  kn del-image <src> <dst> <页> <ident>   删除页上的图片");
     println!("  kn images <deck.key> [--json] [--page N] [--limit N]  列出图片");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
-    println!("  kn links <deck.key> [--json]");
+    println!("  kn links <deck.key> [--json] [--limit N]");
     println!("  kn builds <deck.key> [--json] [--limit N]   列出构建块");
     println!("  kn builds-list <deck.key>       builds 的别名");
     println!("  kn set-link <src> <dst> <ident> <url>");
@@ -1772,7 +1772,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("links") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
-            inspect2::links(p, json).map_err(|e| e.to_string())?;
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
+            inspect2::links(p, json, limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("set-link") => {

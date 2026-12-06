@@ -7079,3 +7079,9 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 - **列表类 `--limit 1`**：refs / shapes / images / tables / charts / transitions / builds / outline **全部正常输出**
 
 **`--limit` 最终覆盖 10 个命令**（含 colors/registry）。
+
+## 2026-12-06 14:00 · kn links 加 --limit
+
+`links` 现在也支持 `--limit`（样本无超链接，逻辑与其他列表类一致）。
+
+**`--limit` 覆盖 11 个**：refs / shapes / images / tables / charts / transitions / builds / outline / links / colors / registry。

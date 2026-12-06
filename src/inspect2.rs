@@ -4,12 +4,14 @@ use prost::Message;
 use crate::write;
 use crate::{kn, tsd, tswp};
 
-pub fn links(path: &str, json: bool) -> Result<(), String> {
+pub fn links(path: &str, json: bool, limit: Option<usize>) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut n = 0usize;
     let mut rows = Vec::new();
+    let cap = limit.unwrap_or(usize::MAX);
     for (id, (t, b)) in &map {
+        if n >= cap { break }
         // 路径 1：TSWP.HyperlinkFieldArchive（独立链接对象）
         if let Ok(m) = <tswp::HyperlinkFieldArchive as Message>::decode(b.as_slice()) {
             let url = m.url_ref.clone().unwrap_or_default();
