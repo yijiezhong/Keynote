@@ -748,6 +748,57 @@ pub struct ParaOpts {
     pub fill: Option<String>,
 }
 
+/// 把 ParaOpts 应用到段落属性上（从 `style_para` 抽出，供单页/批量共用）。
+fn apply_para_opts(pp: &mut tswp::ParagraphStylePropertiesArchive, opts: &ParaOpts) -> Result<(), String> {
+if let Some(v) = &opts.align {
+    pp.alignment = Some(match v.as_str() {
+        "left" | "TATvalue0" | "0" => 0,
+        "right" | "TATvalue1" | "1" => 1,
+        "center" | "TATvalue2" | "2" => 2,
+        "justify" | "TATvalue3" | "3" => 3,
+        other => other.parse::<i32>().map_err(|_| format!("未知对齐：{other}"))?,
+    });
+}
+if let Some(v) = opts.line_spacing {
+    let mut ls = pp.line_spacing.unwrap_or_default();
+    ls.amount = Some(v);
+    if let Some(m) = &opts.line_spacing_mode {
+        ls.mode = Some(match m.as_str() {
+            "relative" | "kRelativeLineSpacing" => 0,
+            "minimum" | "kMinimumLineSpacing" => 1,
+            "exact" | "kExactLineSpacing" => 2,
+            "maximum" | "kMaximumLineSpacing" => 3,
+            "between" | "kSpaceBetweenLineSpacing" => 4,
+            other => other.parse::<i32>().map_err(|_| format!("未知行距模式：{other}"))?,
+        });
+    }
+    pp.line_spacing = Some(ls);
+    pp.line_spacing_null = Some(false);
+}
+if let Some(v) = opts.space_before { pp.space_before = Some(v); }
+if let Some(v) = opts.space_after { pp.space_after = Some(v); }
+if let Some(v) = opts.left_indent { pp.left_indent = Some(v); }
+if let Some(v) = opts.right_indent { pp.right_indent = Some(v); }
+if let Some(v) = opts.first_line_indent { pp.first_line_indent = Some(v); }
+if let Some(v) = opts.keep_together { pp.keep_lines_together = Some(v); }
+if let Some(v) = opts.keep_with_next { pp.keep_with_next = Some(v); }
+if let Some(v) = opts.page_break_before { pp.page_break_before = Some(v); }
+if let Some(v) = opts.widow_control { pp.widow_control = Some(v); }
+if let Some(v) = opts.hyphenate { pp.hyphenate = Some(v); }
+if let Some(v) = &opts.fill {
+    let (r, g, b) = rgb(v)?;
+    pp.fill = Some(crate::tsp::Color {
+        model: 1,
+        r: Some(r), g: Some(g), b: Some(b),
+        a: Some(1.0),
+        rgbspace: Some(1),
+        ..Default::default()
+    });
+    pp.fill_null = Some(false);
+}
+    Ok(())
+}
+
 pub fn style_para(
     src: &str,
     dst: &str,
@@ -772,52 +823,7 @@ pub fn style_para(
         None => tswp::ParagraphStylePropertiesArchive::default(),
     };
 
-    if let Some(v) = &opts.align {
-        pp.alignment = Some(match v.as_str() {
-            "left" | "TATvalue0" | "0" => 0,
-            "right" | "TATvalue1" | "1" => 1,
-            "center" | "TATvalue2" | "2" => 2,
-            "justify" | "TATvalue3" | "3" => 3,
-            other => other.parse::<i32>().map_err(|_| format!("未知对齐：{other}"))?,
-        });
-    }
-    if let Some(v) = opts.line_spacing {
-        let mut ls = pp.line_spacing.unwrap_or_default();
-        ls.amount = Some(v);
-        if let Some(m) = &opts.line_spacing_mode {
-            ls.mode = Some(match m.as_str() {
-                "relative" | "kRelativeLineSpacing" => 0,
-                "minimum" | "kMinimumLineSpacing" => 1,
-                "exact" | "kExactLineSpacing" => 2,
-                "maximum" | "kMaximumLineSpacing" => 3,
-                "between" | "kSpaceBetweenLineSpacing" => 4,
-                other => other.parse::<i32>().map_err(|_| format!("未知行距模式：{other}"))?,
-            });
-        }
-        pp.line_spacing = Some(ls);
-        pp.line_spacing_null = Some(false);
-    }
-    if let Some(v) = opts.space_before { pp.space_before = Some(v); }
-    if let Some(v) = opts.space_after { pp.space_after = Some(v); }
-    if let Some(v) = opts.left_indent { pp.left_indent = Some(v); }
-    if let Some(v) = opts.right_indent { pp.right_indent = Some(v); }
-    if let Some(v) = opts.first_line_indent { pp.first_line_indent = Some(v); }
-    if let Some(v) = opts.keep_together { pp.keep_lines_together = Some(v); }
-    if let Some(v) = opts.keep_with_next { pp.keep_with_next = Some(v); }
-    if let Some(v) = opts.page_break_before { pp.page_break_before = Some(v); }
-    if let Some(v) = opts.widow_control { pp.widow_control = Some(v); }
-    if let Some(v) = opts.hyphenate { pp.hyphenate = Some(v); }
-    if let Some(v) = &opts.fill {
-        let (r, g, b) = rgb(v)?;
-        pp.fill = Some(crate::tsp::Color {
-            model: 1,
-            r: Some(r), g: Some(g), b: Some(b),
-            a: Some(1.0),
-            rgbspace: Some(1),
-            ..Default::default()
-        });
-        pp.fill_null = Some(false);
-    }
+    apply_para_opts(&mut pp, opts)?;
 
     let stylesheet = style_sheet_of_storage(&map, sid).or_else(|| style_id.and_then(|id| stylesheet_of(&map, id)));
     // 2026-12-07 修复：parent 必须指向**原样式**而不是文档的「无」基础样式。
@@ -847,6 +853,57 @@ pub fn style_para(
     append_object(&mut docs, di, type_id, blob, new_id, tpl.as_ref());
     write::save_docs(src, dst, &docs)?;
     Ok(new_id)
+}
+
+/// 批量对多页的正文应用同一组段落选项：**一次读、一次写**（2026-12-07 性能优化）。
+///
+/// `kn para` 每改一页都要读+写整个文档（0.64 秒/页）；本函数对 N 页只做一次，
+/// 理论上快 50 倍（实测见 docs/verification-status 的性能记录）。
+pub fn para_pages(
+    src: &str,
+    dst: &str,
+    pages: &[usize],
+    opts: &ParaOpts,
+) -> Result<usize, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let slides = write::slides(&map);
+    let type_id = schema::type_id("TSWP.ParagraphStyleArchive").ok_or("registry 缺 ParagraphStyleArchive")?;
+    let mut next_id = max_ident(&docs) + 1;
+    let mut done = 0usize;
+    for &pg in pages {
+        if pg == 0 || pg > slides.len() { return Err(format!("页码越界：{pg}（1..{}）", slides.len())) }
+        let sa = &slides[pg - 1];
+        // 取该页 body 占位符的存储
+        let Some(body_id) = sa.body_placeholder.as_ref().map(|r| r.identifier) else { continue };
+        let Ok(sid) = storage_of(&map, body_id) else { continue };
+        let Ok((di, si, oi, mut st)) = load_storage(&docs, sid) else { continue };
+
+        let style_id = st.table_para_style.as_ref()
+            .and_then(|t| t.entries.first())
+            .and_then(|e| e.object.as_ref())
+            .map(|r| r.identifier);
+        let mut pp = match style_id { Some(id) => merged_para_props(&map, id), None => tswp::ParagraphStylePropertiesArchive::default() };
+        apply_para_opts(&mut pp, opts)?;
+        let stylesheet = style_sheet_of_storage(&map, sid).or_else(|| style_id.and_then(|id| stylesheet_of(&map, id)));
+        let base = style_id.or_else(|| base_para_style(&map));
+        let new_id = next_id;
+        next_id += 1;
+        let ps = make_para_style(pp, base, stylesheet, &format!("kn 批量段落 {new_id}"));
+        let blob = ps.encode_to_vec();
+
+        let text_len = st.text.iter().map(|t| t.chars().count()).sum::<usize>();
+        let tbl = st.table_para_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+        apply_range(tbl, 0, text_len, new_id, text_len);
+        docs[di].segs[si].objs[oi] = st.encode_to_vec();
+
+        let template = style_id.and_then(|sid| write::find_object(&docs, sid, "").map(|(d2, s2, _)| (d2, s2)));
+        let tpl = template.and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
+        append_object(&mut docs, di, type_id, blob, new_id, tpl.as_ref());
+        done += 1;
+    }
+    write::save_docs(src, dst, &docs)?;
+    Ok(done)
 }
 
 /// 文本所在形状对象（占位符取其 ShapeInfoArchive）。

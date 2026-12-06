@@ -100,6 +100,7 @@ fn usage() {
   kn replace-text <src> <dst> <旧> <新> [--regex] [--count]  全文替换（--count 只统计不写）
   kn text-style <src> <dst> <ref> [选项]    字符样式（字号/字体/颜色/下划线/高亮…）
   kn para     <src> <dst> <ref> [选项]      段落样式（对齐/行距/缩进…）
+  kn para-pages <src> <dst> <页范围> [选项]  批量改多页段落（一次读写，快 40+ 倍）
   kn shapes   <deck.key> [--json] [--page N]  列出形状（加 --page 只看该页）
   kn shape    <src> <dst> <ref> k=v...      形状填充/描边/阴影/透明度/几何（默认改共享样式，影响所有用它的形状；加 --copy-style 只改当前对象）
   kn shape-props <deck.key> <ref> [--json]           查看形状样式全字段
@@ -280,6 +281,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             let id = textcmd::style_para(&args[1], &args[2], &args[3], &o, substr.as_deref()).map_err(|e| e.to_string())?;
             println!("已写出 {}（新段落样式 ident={id}）", args[2]);
+            Ok(())
+        }
+        Some("para-pages") => {
+            if args.len() < 5 { eprintln!("用法: kn para-pages <src> <dst> <页范围如 1-20> [--first-line-indent F] [--line-spacing F] [--align left|center|right]"); std::process::exit(2); }
+            let range = args[3].clone();
+            let (a, b) = range.split_once('-').ok_or("页范围格式应为 起-止，如 1-20")?;
+            let (a, b): (usize, usize) = (a.trim().parse().map_err(|_| "起始页不是整数")?, b.trim().parse().map_err(|_| "结束页不是整数")?);
+            if a == 0 || b < a { return Err("页范围无效".into()) }
+            let mut o = textcmd::ParaOpts::default();
+            let mut i = 4usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--first-line-indent" if i + 1 < args.len() => { o.first_line_indent = Some(args[i+1].parse().map_err(|_| "--first-line-indent 不是数字")?); i += 2; }
+                    "--line-spacing" if i + 1 < args.len() => { o.line_spacing = Some(args[i+1].parse().map_err(|_| "--line-spacing 不是数字")?); i += 2; }
+                    "--left-indent" if i + 1 < args.len() => { o.left_indent = Some(args[i+1].parse().map_err(|_| "--left-indent 不是数字")?); i += 2; }
+                    "--align" if i + 1 < args.len() => { o.align = Some(args[i+1].clone()); i += 2; }
+                    other => return Err(format!("未知参数：{other}").into()),
+                }
+            }
+            let pages: Vec<usize> = (a..=b).collect();
+            let n = textcmd::para_pages(&args[1], &args[2], &pages, &o).map_err(|e| e.to_string())?;
+            println!("已写出 {}（{n} 页段落样式已更新）", args[2]);
             Ok(())
         }
         Some("shape") => {

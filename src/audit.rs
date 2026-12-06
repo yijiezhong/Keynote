@@ -40,7 +40,7 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
     // 无障碍体检：图片是否有 alt-text（2026-12-07 新增，配合 `kn images` 的 alt 展示）
     let mut images_total = 0usize;
     let mut images_no_alt: Vec<u64> = Vec::new();
-    for (id, (t, b)) in &map {
+    for (id, (t, _b)) in &map {
         if crate::schema::type_name(*t) != Some("TSD.ImageArchive") { continue }
         images_total += 1;
         let alt = crate::reflect::decode_ident(&map, *id).ok().and_then(|(_n, msg)| {

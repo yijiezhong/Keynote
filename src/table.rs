@@ -26,7 +26,6 @@ pub fn list(path: &str, json: bool, limit: Option<usize>) -> Result<(), String> 
     }
     if json {
         let cap = limit.unwrap_or(usize::MAX);
-        let map = write::ident_map(&docs);
         let read_sizes = |bucket_id: u64| -> Vec<f32> {
             use prost::Message;
             write::find_object(&docs, bucket_id, "")
@@ -46,7 +45,6 @@ pub fn list(path: &str, json: bool, limit: Option<usize>) -> Result<(), String> 
         return Ok(());
     }
     // 2026-12-07 改进：一并显示行高/列宽（此前 `table row-size=`/`col-size=` 写入后看不到）
-    let map = write::ident_map(&docs);
     let read_sizes = |bucket_id: u64| -> Vec<f32> {
         use prost::Message;
         write::find_object(&docs, bucket_id, "")
