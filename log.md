@@ -7150,3 +7150,11 @@ Host nas
 （用 IP 作 HostName，不依赖 mDNS）——之后 `git push nas main` 即可稳定。
 
 **当前**：**69 个本地提交待补推**。
+
+## 2026-12-06 15:10 · MediaStyleArchive / MediaStylePropertiesArchive
+
+- **`TSD.MediaStyleArchive`**（3 字段）：`super`（StyleArchive）/ `override_count` / **`media_properties`**
+- **`TSD.MediaStylePropertiesArchive`**（4 字段）：**`stroke`** / **`opacity`** / **`shadow`** / **`reflection`**
+
+**印证**：kn 的 `media … opacity/shadow/reflection` 写的就是这 4 个字段
+（opacity 已验证 A 档；shadow 结构完整但视频层不应用——已知限制；reflection 可用）。
