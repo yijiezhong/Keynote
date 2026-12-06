@@ -7330,3 +7330,27 @@ kn 读单元格时遍历 `TileStorage.tiles` → 每个 Tile 的 `rowInfos`（�
 **但**：红字格**尾部**多 4 字节（36-39），蓝字格**没有**——**格位不同导致偏移对不上**。
 
 **需要更严格的对照**：**同一格**先红存一份、再改蓝存一份（`对照-同格红蓝.key` 两份），才能消掉位置差异、确认那 4 字节与字节 28 的语义。
+
+## 2026-12-06 18:20 · 逐格颜色机制完全搞清（TSWP.ParagraphStyleArchive + variation）
+
+用 `kn diff 对照-同格红.key 对照-同格蓝.key` 定位到**唯一**内容差异对象：**#7035952 TSWP.ParagraphStyleArchive**。
+
+| 样本 | `char_properties.font_color` | `tsd_fill.color` |
+|---|---|---|
+| **红** | `r=1.0, g=0.149, b=0.0` | **同色** |
+| **蓝** | `r=0.0168, g=0.198, b=1.0` | **同色** |
+
+**结构**：
+```json
+{"char_properties": {"font_color": {...}, "tsd_fill": {"color": {...}}},
+ "super": {"is_variation": true, "parent": {"identifier": 1611107}, "stylesheet": {...}}}
+```
+
+**机制（已确认）**：
+1. 新建 `TSWP.ParagraphStyleArchive`（**parent** 指向表格基文字样式、`is_variation=true`）
+2. 写 `char_properties.font_color` + `tsd_fill.color`（**两者必须同色**——与 `text-style` 的 f7+f46 双写同理）
+3. 关联到目标格（**待查**：样式表映射 or 单元格 buffer 里的 style ref）
+
+**这彻底解释了 `table-style text-color` 为何不生效**：它改的是**表格基样式**，而**逐格颜色**是**独立的 variation 样式**。
+
+**另**：单元格 buffer 本身**不含**颜色（同格红/蓝的 buffer 逐字节相同）——之前的 `41` 标志与颜色无关（是别的语义）。
