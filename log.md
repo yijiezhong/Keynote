@@ -10929,3 +10929,45 @@ kn export-png 精益产品开发.key（原始，未用 kn 改）→ 同样 -1712
 - 老文件不能用作验证样本（这是环境限制，不是工具缺陷）
 
 **本轮诚实标注：没有产出功能，只排除了一个错误方向并留下了可复用的样本选择规则。**
+
+## 2026-12-07 23:25 · 【发现真 bug】`kn new` 在当前环境失败（但手动 AppleScript 可用）
+
+### 现象
+```bash
+$ kn new /tmp/n3a.key --title "第一页" --body "正文内容" --force
+Error: "创建失败：Basic White / Title & Bullets: … 不能获得 theme \"Basic White\"。(-1728)"
+```
+
+**两个默认主题名都失败**：
+- `基本（白色）`（中文，实际名字）
+- `Basic White`（英文，回退）
+
+### 关键排查
+| 测试 | 结果 |
+|---|---|
+| 手工 AppleScript：`set themeRef to theme "基本（白色）"` + `make new document` | ✅ **成功**（返回「未命名47」） |
+| `osascript -e 'get name of every theme'` | ✅ 主题列表正常，「基本（白色）」在里面 |
+| `osascript -e 'get name of every slide layout'`（新建文档后） | ✅ 版式名是「标题与项目符号」，与代码一致 |
+| **`kn new`** | ❌ **-1728** |
+
+**所以问题不在 Keynote、不在主题名、不在版式名——在 `kn` 调用 AppleScript 的方式。**
+
+### 报错位置线索
+`kn_as_xxx.applescript:235:250` —— 编译后的第 235 行第 250 列，
+对应 `NEW_DECK` 脚本里 `set themeRef to theme themeName` 附近的参数传递。
+
+### 与之前能用的矛盾
+round 1-90 我一直能用 `kn new`（造了几十个样本）。本轮突然不行——
+可能是这次反复 `pkill -9 Keynote` 之后 Keynote 的脚本字典缓存/授权状态变了，
+也可能是生成脚本时参数没正确转义。
+
+### 影响
+**`kn new` 是造样本的基础命令**，它坏了会挡住所有「新建再验证」的路径
+（本轮本想用它造 3 页样本验证 `para-pages` 渲染，直接卡住）。
+
+### 下一步
+1. 用 `kn new --verbose`（如果有）或直接在 `run()` 里打印生成的脚本与参数
+2. 对比手工脚本与生成脚本的差异
+3. 若确认是参数转义问题则修；若是 Keynote 状态问题则记录为环境限制
+
+**本轮诚实标注：未产出功能，但发现并定位了一个影响面较大的真 bug。**
