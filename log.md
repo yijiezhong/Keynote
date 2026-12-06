@@ -7212,3 +7212,14 @@ HANDOVER 四·五十八 已写：200 轮完整成果 + 6 处自我误判 + 测�
 `gallery --limit N` 已支持（样本无画廊，逻辑与其他列表类一致）。
 
 **`--limit` 覆盖 12 个**：refs / shapes / images / tables / charts / transitions / builds / outline / links / gallery / colors / registry。
+
+## 2026-12-06 16:10 · CellStyleArchive / CellStylePropertiesArchive
+
+- **`TST.CellStyleArchive`**（3 字段）：`super` / `override_count` / **`cell_properties`**
+- **`TST.CellStylePropertiesArchive`**（12 字段）：**`cell_fill`** / `text_wrap` / `deprecated_*_stroke` /
+  `vertical_alignment` / `padding` / **`top/right/bottom_stroke`**（新边框）
+
+**关键发现**：这里**只有填充/边框/内边距/垂直对齐**，**没有**文字颜色或段落样式——
+所以 `table-style text-color` 改的**不是**单元格样式（而是 `TableModelArchive.body_text_style`），
+**逐格**的文字样式在 `TST.DataStore.rich_text_table` 里（不在已逆字段内）。
+**这解释了「样式级被单元格级覆盖」的已知限制**。
