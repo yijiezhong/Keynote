@@ -326,7 +326,13 @@ pub fn set_transition(src: &str, dst: &str, page: usize, effect: &str, duration:
     Ok(())
 }
 
-pub fn set_build(src: &str, dst: &str, ident: u64, duration: Option<f64>, automatic: Option<bool>) -> Result<(), String> {
+#[allow(clippy::too_many_arguments)]
+pub fn set_build(
+    src: &str, dst: &str, ident: u64,
+    duration: Option<f64>, automatic: Option<bool>,
+    effect: Option<&str>, direction: Option<u32>, delay: Option<f64>,
+    anim_type: Option<&str>, delivery: Option<&str>,
+) -> Result<(), String> {
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     // 用户从 `kn builds` 拿到的是 BuildArchive 的 ident，但属性在对应的
@@ -362,9 +368,26 @@ pub fn set_build(src: &str, dst: &str, ident: u64, duration: Option<f64>, automa
         if let Some(a) = automatic {
             crate::reflect::set_path(&mut msg, "attributes.animationAttributes.is_automatic", if a { "true" } else { "false" })?;
         }
+        // 2026-12-06 修复：help 声称支持的 effect/direction/delay/animation-type/delivery 此前未实现
+        if let Some(e) = effect {
+            crate::reflect::set_path(&mut msg, "attributes.animationAttributes.effect", e)?;
+        }
+        if let Some(d) = direction {
+            crate::reflect::set_path(&mut msg, "attributes.animationAttributes.direction", &d.to_string())?;
+        }
+        if let Some(d) = delay {
+            crate::reflect::set_path(&mut msg, "attributes.animationAttributes.delay", &d.to_string())?;
+        }
+        if let Some(t) = anim_type {
+            crate::reflect::set_path(&mut msg, "attributes.animationAttributes.animation_type", t)?;
+        }
+        if let Some(dv) = delivery {
+            crate::reflect::set_path(&mut msg, "attributes.animationAttributes.custom_text_delivery_type", dv)?;
+        }
         let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到 BuildArchive")?;
         write::save_rewrite(src, dst, &docs[di].name, si, oi, &msg.encode_to_vec())?;
-        println!("构建块 {ident}：duration={:?} automatic={:?}", duration, automatic);
+        println!("构建块 {ident}：duration={:?} automatic={:?} effect={:?} direction={:?} delay={:?}",
+            duration, automatic, effect, direction, delay);
         return Ok(());
     }
     // 传的是 chunk ident：保持原有行为

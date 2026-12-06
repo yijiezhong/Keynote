@@ -8257,3 +8257,29 @@ kn set-transition … 1 dissolve duration=1.5 timing=4 delivery=2
 **越界校验**：`timing=9` → 报错「timing 需 1..5」；`delivery` 同理。
 
 **测试**：`tests/transition.rs` 2 例 → 2/2；guide/counts 通过；冒烟 166/166。
+
+## 2026-12-06 20:00 · 【真 bug 修复】`set-build` 的 effect/direction/delay 此前未实现
+
+**问题**：`set-build` 的 usage 写着支持
+`[effect=…] [animation-type=…] [delay=…] [direction=…] [delivery=…]`，
+但 `inspect2::set_build` **只处理 duration 与 automatic**——其余 5 个参数被**静默丢弃**
+（用户加了 `direction=2` 却看到「duration=None automatic=None」，改动没生效也没报错）。
+
+**修复**：在 BuildArchive 分支补写 5 个字段：
+```rust
+attributes.animationAttributes.effect / direction / delay / animation_type / custom_text_delivery_type
+```
+
+**验证（B 档，读回）**：
+```
+kn set-build … 2653222 effect=apple:dissolve direction=2 delay=0.5
+→ 输出：effect=Some("apple:dissolve") direction=Some(2) delay=Some(0.5)
+→ get attributes.animationAttributes.effect    = apple:dissolve ✅
+→ get attributes.animationAttributes.direction = 2 ✅
+→ get attributes.animationAttributes.delay     = 0.5 ✅
+```
+
+**测试**：`tests/setbuild.rs` 2 例（三字段写入 + duration 仍可用）→ 2/2；guide/counts 通过；冒烟 166/166。
+
+**教训**：这类「**help 声称支持、实现却没做**」的问题比崩溃更隐蔽——用户会以为改了。
+以后新增参数时，**在 usage 里写什么就必须在实现里处理什么**。

@@ -1922,11 +1922,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let ident: u64 = args[3].parse().map_err(|_| "ident 不是整数")?;
             let mut dur = None;
             let mut auto = None;
+            let mut eff: Option<String> = None;
+            let mut dir: Option<u32> = None;
+            let mut dly: Option<f64> = None;
+            let mut aty: Option<String> = None;
+            let mut div: Option<String> = None;
             for a in &args[4..] {
                 if let Some(v) = a.strip_prefix("duration=") { dur = v.parse().ok(); }
-                if let Some(v) = a.strip_prefix("automatic=") { auto = Some(v == "true" || v == "1"); }
+                else if let Some(v) = a.strip_prefix("automatic=") { auto = Some(v == "true" || v == "1"); }
+                else if let Some(v) = a.strip_prefix("effect=") { eff = Some(v.to_string()); }
+                else if let Some(v) = a.strip_prefix("direction=") { dir = v.parse().ok(); }
+                else if let Some(v) = a.strip_prefix("delay=") { dly = v.parse().ok(); }
+                else if let Some(v) = a.strip_prefix("animation-type=") { aty = Some(v.to_string()); }
+                else if let Some(v) = a.strip_prefix("delivery=") { div = Some(v.to_string()); }
             }
-            inspect2::set_build(&args[1], &args[2], ident, dur, auto).map_err(|e| e.to_string())?;
+            inspect2::set_build(&args[1], &args[2], ident, dur, auto,
+                eff.as_deref(), dir, dly, aty.as_deref(), div.as_deref()).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("transitions") => {
