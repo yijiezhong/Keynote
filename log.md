@@ -7543,3 +7543,10 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 `kn image … bottom-level=0.1 top-level=0.9` → 写入 `bottom_level=0.1` / `top_level=0.9` ✅
 
 这两个是**电平**（黑白场），与曝光/对比度同属 `ImageAdjustmentsArchive`；help 已补参数名。
+
+## 2026-12-06 22:50 · TextualAttachmentArchive（2 字段：动态文本字段）
+
+`string_equivalent` + `kind`（`kKindPageNumber=0` / `kKindPageCount=1` / `kKindFootnoteMark=2`）。
+
+**结论**：这是**动态文本字段**（页码、页数、脚注标记），**不是**嵌入的表格/图片；
+文本框里的表格走 `TST.TableInfoArchive` 的引用（另一条路径）。
