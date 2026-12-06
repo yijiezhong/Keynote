@@ -7595,3 +7595,10 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 **这是 Keynote IWA 的通用模式**：`f10000+` 是**扩展字段区**（field number ≥ 10000 留给应用层），
 schema 里看不到，但**实际数据在**——kn 大量使用这个机制（如 `shape` 的 `f11.f7/f46`）。
 **启示**：schema 只 1-3 个字段的类型，**不代表信息少**——要看 `f10000` 扩展。
+
+## 2026-12-06 23:50 · field-map 已覆盖扩展字段（49 条）
+
+`kn field-map` 输出 **49 条**字段映射，**已覆盖** `f10000` 扩展区
+（chart 的 `title`/`legend`/`labels`/`label-color`/`fill` 等都在列表里）——**不需要**新命令来「列扩展字段」。
+
+**格式**：`[分组]` + 属性名 + 对象类型 + **字段路径** + 语义——**可作逆向索引**用。
