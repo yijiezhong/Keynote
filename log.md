@@ -7234,3 +7234,17 @@ HANDOVER 四·五十八 已写：200 轮完整成果 + 6 处自我误判 + 测�
 
 **可行修法（未来）**：做 `table-cell-style` 命令——改目标格的 StorageArchive 的 `table_char_style`，
 比改表格级样式可靠得多（与 `text-style` 对文本框的做法一致）。
+
+## 2026-12-06 16:30 · 逐格富文本的完整路径（`table-cell-style` 的实现依据）
+
+```
+TableModelArchive.base_data_store (TST.DataStore)
+  └ rich_text_table → TableDataList（listType = RICH_TEXT_PAYLOAD = 8）
+      └ entries[] → TableDataList.ListEntry（key = cellid 的 key）
+          └ rich_text_payload（字段 9）→ RichTextPayloadArchive
+              ├ cellid（TST.CellID，指向具体单元格）
+              └ storage → StorageArchive（**含 table_char_style**，与文本框同类型）
+```
+
+**结论**：逐格文字样式的**最终载体**是那个 **StorageArchive** 的字符属性表——
+`table-cell-style` 应改它，而不是改表格级 `body_text_style`。**下轮可实现**。
