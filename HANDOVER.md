@@ -1347,7 +1347,7 @@ ls -l target/release/kn   # 确认时间戳
 
 | 类别 | 内容 |
 |---|---|
-| **`--limit` 三处** | `refs`（对象清单）、`colors`（3139 条）、`registry`（632 类型）——都支持截断；`refs`/`colors` 的 **JSON 分支**也修了「忽略 limit」 |
+| **`--limit` 七处** | `refs` / `shapes` / `images` / `tables` / `charts` / `colors`（3139 条）/ `registry`（632 类型）——列表类命令全覆盖；`refs`/`colors`/`shapes`/`images` 的 **JSON 分支**也修了「忽略 limit」 |
 | **`colors --used`** | 去重计数：3139 实例 → **220 种**，按使用量排序（`#000000` 1246 次居首） |
 | **`theme-colors --json`** | 主题色板 JSON |
 | **`registry` filter 修复** | `--limit` 的数值曾被当模块过滤词（输出「共 0 条（模块 4）」） |
