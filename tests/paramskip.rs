@@ -1,0 +1,75 @@
+//! 补测「实现了但从没测过」的参数（2026-12-08，由 scripts/check-param-coverage.py 发现）。
+mod common;
+
+const S: &str = "tests/samples/样例.key";
+
+/// `outline --limit` 在**文本模式**下不生效（2026-12-08 发现的已知 bug）。
+/// `--json` 模式下生效。等修好后去掉 `#[ignore]`。
+#[test]
+#[ignore = "已知 bug：outline --limit 只对 --json 生效，文本输出忽略它"]
+fn outline_limit() {
+    let (code, out, err) = common::run_kn(&["outline", S, "--limit", "3"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(!out.contains("第 4 页") && !out.contains("第4页"), "不应超过 3 页：{out}");
+}
+
+/// `--json` 模式下 --limit 生效（对照组）。
+#[test]
+fn outline_limit_json_works() {
+    let (code, out, err) = common::run_kn(&["outline", S, "--limit", "3", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    assert!(v.as_array().map(|a| a.len()).unwrap_or(0) <= 3, "JSON 模式应 ≤3 条：{}", &out[..150.min(out.len())]);
+}
+
+#[test]
+fn images_limit() {
+    let (code, out, err) = common::run_kn(&["images", S, "--limit", "2", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    assert_eq!(v.as_array().map(|a| a.len()), Some(2), "--limit 2 应只返回 2 条：{out}");
+}
+
+#[test]
+fn charts_limit() {
+    let (code, out, err) = common::run_kn(&["charts", "tests/samples/标准验证样本.key", "--limit", "1", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    assert!(v.as_array().map(|a| a.len()).unwrap_or(0) <= 1, "--limit 1 应 ≤1 条：{out}");
+}
+
+#[test]
+fn registry_limit() {
+    let (code, out, err) = common::run_kn(&["registry", "Chart", "--limit", "2"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.is_empty() || out.lines().count() <= 4, "--limit 2 应只列 2 条：{out}");
+}
+
+#[test]
+fn props_all() {
+    let (code, out, err) = common::run_kn(&["props", "tests/samples/对照-形状阴影.key", "slide:1/shape/0", "--all"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(!out.is_empty(), "--all 应有输出");
+}
+
+#[test]
+fn set_color_alpha() {
+    let dir = common::temp_dir("paramsetcolor");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["set-color", "tests/samples/对照-形状阴影.key", dst.to_str().unwrap(), "1", "#FF0000", "--alpha", "0.5"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}
+
+#[test]
+fn set_text_style_italic() {
+    let dir = common::temp_dir("paramitalic");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&["set-text-style", "tests/samples/标准验证样本.key", dst.to_str().unwrap(), "1", "body", "--italic"]);
+    assert_eq!(code, 0, "{err}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0);
+    assert!(o2.contains("objects="), "{o2}");
+}

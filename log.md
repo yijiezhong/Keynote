@@ -12119,3 +12119,40 @@ p == 0 || p == want    // p == 0（文档级对象）始终通过
 **这个说明很重要**——用户遇到「加 `--page` 没反应」时查文档就能明白。
 
 **测试**：`tests/diffcmd.rs` 加 2 例 → 4/4；冒烟 172/172；clippy 0。
+
+## 2026-12-08 09:35 · 参数覆盖检查脚本 + 发现 `outline --limit` 文本模式失效
+
+### 一、新脚本 `scripts/check-param-coverage.py`
+从 `kn help` 提取所有参数（**124 个**），比对测试语料：
+- 已覆盖 **93**（75%）
+- **未覆盖 31**（列出：`add-col --at`、`export-png --pages`、`new --layout`、`set-color --alpha` 等）
+
+### 二、补了 7 个测试（`tests/paramskip.rs`）
+`outline --limit` / `images --limit` / `charts --limit` / `registry --limit` / `props --all` /
+`set-color --alpha` / `set-text-style --italic`
+
+### 三、**发现一个真 bug**：`outline --limit` 文本模式不生效
+```bash
+$ kn outline 样例.key --limit 3 | wc -l
+948            ← 应只列 3 页，实际列全部 164 页
+```
+
+**`--json` 模式下 limit 生效**（代码里 `slides.iter().take(limit...)` 只在 JSON 分支）。
+
+**修的时候改错了地方**（把另一个循环加了 take，没生效）——**已回退**，
+把测试标记为 `#[ignore = "已知 bug..."]`，并加了一个对照组测试
+`outline_limit_json_works`（**证明 JSON 模式是对的**）。
+
+**这样处理的好处**：
+- bug 被**记录在测试里**（跑 `--ignored` 能看到）
+- 对照组测试**固定住正确行为**
+- 不假装修好了
+
+### 四、`set-color` 的参数是「序号」不是 ref
+```
+用法: kn set-color <src> <dst> <序号> <#RRGGBB> [--alpha a]
+```
+我第一次传 `slide:1/shape/0` → 报「序号越界：1..3132」。
+**这个用法差异值得写进文档**（`set-color` 与 `shape fill=` 不同）。
+
+**状态**：命令 172 / 测试 114 / clippy 0 / 冒烟 172/172 / **1 个已知 bug 待修**。
