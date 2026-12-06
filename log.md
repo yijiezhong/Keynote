@@ -7943,3 +7943,15 @@ kn table-cell-info /tmp/new.key …
 **验证**（`图片验证样本.key` 的 `slide:1/image/3`）：title/author/url 三项写入后**逐字段读回正确** ✅
 **测试**：`tests/attribution.rs` 2 例（写入 + 非图片报错）→ 2/2；guide/counts 通过；冒烟 **165/165**。
 **命令数 164 → 165**（guide/README 已同步）。
+
+## 2026-12-06 16:10 · SlideArchive（41 字段）
+
+核心字段：
+- 结构：`style` / `builds` / `buildChunkArchives` / `transition`
+- 占位符：`titlePlaceholder` / `bodyPlaceholder` + 各自 `Geometry` / `ShapeStyleIndex` / `TextStyleIndex`
+- 内容：**`owned_drawables`**（本页对象）/ **`name`**（页名）
+- 母版：**`template_slide`**（母版引用）
+- 其他：**`staticGuides`**（参考线）/ `inDocument`
+
+**已覆盖**：`owned_drawables` / 占位符 / `transition` / `builds`（绝大多数命令）。
+**未覆盖**：`staticGuides`（参考线）、`name` 的读写（`kn slide` 目前只管背景/渐变/显隐）。
