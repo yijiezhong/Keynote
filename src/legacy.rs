@@ -678,6 +678,11 @@ pub fn texts(path: &str, keyword: Option<&str>, json: bool) -> Result<(), Box<dy
         if !name.ends_with(".iwa") {
             continue;
         }
+        // 2026-12-07 修：跳过模板页（TemplateSlide-*.iwa）——这些是主题母版内容，
+        // 用户在 Keynote 里看不到，之前会把「演示文稿标题 / 正文级别 1…」当成真实文字列出。
+        if name.contains("TemplateSlide") {
+            continue;
+        }
         let mut buf = Vec::new();
         zip.by_name(&name)?.read_to_end(&mut buf)?;
         let payload = match iwa::iwa_unwrap(&buf) {
