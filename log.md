@@ -8821,3 +8821,27 @@ kn media … slide:1/movie/0 volume=0.5 start-time=2 plays-across-slides=on
 这无法用「导出静态图 + 像素对比」判定。**不假装做了 A 档**。
 
 **测试**：`tests/mediaurl.rs` 扩到 2 例 → 2/2；冒烟 166/166。
+
+## 2026-12-07 03:00 · 【更正 limits】`media reflection` 对视频也无效（此前写「可用」是错的）
+
+### 实测对比
+| 对象 | `reflection=0.6` 的像素变化 |
+|---|---|
+| **图片**（`图片验证样本.key` 的 image/3） | **49766（3.28%）** → ✅ **生效** |
+| **视频**（`对照-媒体-播放.key` 的 movie/0） | **0** → ❌ **不生效** |
+
+### 此前 limits 的说法是错的
+```
+❌ media shadow   视频层不应用（reflection 可用）   ← 错误
+```
+**「reflection 可用」只对图片成立，对视频同样无效。**
+
+### 已修正（三态统一）
+```
+❌ media shadow / reflection    视频层都不应用 —— 用 Keynote UI（图片的 reflection 可正常用）
+```
+
+**测试**：`--test limits` 6/6 通过（三态一致）；冒烟 166/166。
+
+**教训**：`limits` 里的「替代方案」如果不实测，很容易变成**错误建议**——
+用户会照着「用 reflection」去做，然后发现没用。本轮就是靠实测把这条纠正了。
