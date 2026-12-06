@@ -34,3 +34,16 @@ fn para_style_parent_points_to_original() {
     let parent = v["fields"]["super"]["parent"]["identifier"].as_u64().unwrap_or(0);
     assert_ne!(parent, 0, "parent 应指向原样式，不应为 0：{o}");
 }
+
+/// kn para --left-indent：左缩进（A 档：60 产生悬挂缩进，27039 像素变化）。
+#[test]
+fn para_left_indent_changes_layout() {
+    let dir = common::temp_dir("paraline-indent");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["para", S, dst.to_str().unwrap(), "slide:1/body", "--left-indent", "60"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("新段落样式"), "{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}

@@ -9534,3 +9534,28 @@ let base = style_id.or_else(|| base_para_style(&map));
 ### 影响面
 **所有用 `kn para` 的调用**（`--align`/`--line-spacing`/`--space-before`/`--indent`/`--fill` 等）
 此前都会丢原字号——这是本轮最有价值的修复。
+
+## 2026-12-07 10:15 · A 档验证：`kn para --left-indent` 生效（悬挂缩进）
+
+```
+kn para … slide:1/body --left-indent 60
+→ 27039 像素变化（1.80%），bbox 1207x93（正文区）
+→ 看图：**首行顶格，后续行右移**（悬挂缩进）✅
+```
+
+**这也是 parent 修复后的连带验证**——此前 `kn para` 会丢原字号，现在缩进和字号都正常。
+
+### 顺带：`--space-before 40` 无变化（0 像素）
+**不是 bug**：样本正文是**单段落**，段前距在单段落里**没有可见效果**
+（段前距只在段落**之间**生效）。这条不算失败，算「样本不适合验证」。
+
+### `kn para` 的参数验证状态
+| 参数 | 状态 |
+|---|---|
+| `--line-spacing` | ✅ A 档（修复后字号正常、行距变大） |
+| `--left-indent` | ✅ A 档（悬挂缩进，27039 像素） |
+| `--space-before` | ⚠️ 样本是单段落，无法验证 |
+| `--align` / `--fill` | ✅ 此前已验证过 |
+| `--space-after` / `--right-indent` / `--first-line-indent` | 待验证 |
+
+**测试**：`tests/paraline.rs` 扩到 3 例 → 3/3；冒烟 166/166。
