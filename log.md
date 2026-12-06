@@ -8584,3 +8584,23 @@ KN.DocumentArchive          ← `kn doc` 操作的对象
 
 **为什么只暴露 4 个**：48 字段里大部分是**数组**（月份名/星期名列表），
 用 `k=v` 形式表达不便（需要分隔符约定）；这 4 个是**标量且最常用**的。
+
+## 2026-12-06 23:40 · A 档验证：`kn chart type=` 图表类型切换真的生效
+
+**验证方法**（新标准：像素差异）：
+```
+基准：图表标签样本（column 柱状图）→ /tmp/cbase
+改后：type=pie                       → /tmp/cpie
+render-diff: 差异 25.99%（阈值 0.5%）✅
+```
+
+**看图确认**：原来的**柱状图**变成了**饼图**（24% / 76% 两个扇区）——**A 档** ✅
+
+**这说明**：`kn chart type=` 不只是改了个枚举字段，Keynote 真的按新类型重绘了图表。
+（对比 `chart style-size/style-color` 是「写入不重绘」——**类型切换**没有这个问题。）
+
+**测试**：`tests/charttype.rs` 2 例（切换后文件可解析 / 未知类型报错并列出合法值）→ 2/2；冒烟 166/166。
+
+**另**：本轮想逆 `TSCH.ChartAxisStyleArchive` 的数值轴范围（min/max/刻度），但发现
+`ChartAxisStyleArchive`/`ChartAxisNonStyleArchive` 都**只有 super 一个字段**——
+轴的实际配置在 `f10000` 扩展里（需字节级分析），暂无样本对照，**先搁置**。
