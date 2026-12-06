@@ -256,7 +256,16 @@ pub fn verify(path: &str) -> Result<(), Box<dyn std::error::Error>> {
 
 fn verify_impl(path: &str, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     let f = File::open(path).map_err(|e| format!("读取 {path} 失败：{e}"))?;
-    let mut zip = zip::ZipArchive::new(f).map_err(|e| format!("{path} 不是有效的 .key（zip）文件：{e}"))?;
+    let mut zip = zip::ZipArchive::new(f).map_err(|e| {
+        // 2026-12-08：目录 / 非 zip 文件的报错更直白
+        if std::path::Path::new(path).is_dir() {
+            format!("{path} 是一个目录，请传具体的 .key 文件（如 {path}/xxx.key）")
+        } else if e.to_string().contains("EOCD") || e.to_string().contains("Invalid Zip") {
+            format!("{path} 不是 Keynote 文件（不是 zip 格式）——文件可能损坏，或后缀是 .key 但内容不是 .key")
+        } else {
+            format!("{path} 读取失败：{e}")
+        }
+    })?;
     let mut names = Vec::new();
     for i in 0..zip.len() {
         names.push(zip.by_index(i)?.name()?.to_string());
@@ -743,7 +752,16 @@ pub fn types(path: &str, limit: Option<usize>) -> Result<(), Box<dyn std::error:
 
 fn types_impl(path: &str, limit: Option<usize>, json: bool) -> Result<(), Box<dyn std::error::Error>> {
     let f = File::open(path).map_err(|e| format!("读取 {path} 失败：{e}"))?;
-    let mut zip = zip::ZipArchive::new(f).map_err(|e| format!("{path} 不是有效的 .key（zip）文件：{e}"))?;
+    let mut zip = zip::ZipArchive::new(f).map_err(|e| {
+        // 2026-12-08：目录 / 非 zip 文件的报错更直白
+        if std::path::Path::new(path).is_dir() {
+            format!("{path} 是一个目录，请传具体的 .key 文件（如 {path}/xxx.key）")
+        } else if e.to_string().contains("EOCD") || e.to_string().contains("Invalid Zip") {
+            format!("{path} 不是 Keynote 文件（不是 zip 格式）——文件可能损坏，或后缀是 .key 但内容不是 .key")
+        } else {
+            format!("{path} 读取失败：{e}")
+        }
+    })?;
     let mut counts = std::collections::BTreeMap::new();
     let mut total = 0usize;
     for i in 0..zip.len() {
@@ -791,7 +809,16 @@ fn types_impl(path: &str, limit: Option<usize>, json: bool) -> Result<(), Box<dy
 pub fn ident_map(path: &str) -> Result<std::collections::HashMap<u64, (u64, Vec<u8>)>, Box<dyn std::error::Error>> {
     let mut map = std::collections::HashMap::new();
     let f = File::open(path).map_err(|e| format!("读取 {path} 失败：{e}"))?;
-    let mut zip = zip::ZipArchive::new(f).map_err(|e| format!("{path} 不是有效的 .key（zip）文件：{e}"))?;
+    let mut zip = zip::ZipArchive::new(f).map_err(|e| {
+        // 2026-12-08：目录 / 非 zip 文件的报错更直白
+        if std::path::Path::new(path).is_dir() {
+            format!("{path} 是一个目录，请传具体的 .key 文件（如 {path}/xxx.key）")
+        } else if e.to_string().contains("EOCD") || e.to_string().contains("Invalid Zip") {
+            format!("{path} 不是 Keynote 文件（不是 zip 格式）——文件可能损坏，或后缀是 .key 但内容不是 .key")
+        } else {
+            format!("{path} 读取失败：{e}")
+        }
+    })?;
     for i in 0..zip.len() {
         let name = zip.by_index(i)?.name()?.to_string();
         if !name.ends_with(".iwa") {

@@ -12741,3 +12741,38 @@ kn (Rust) — Apple Keynote .key 工具
 3. （第一个是脚本，第二个是测试——**都是即时发现即时修**）
 
 **测试**：errhint 10/10；冒烟 172/172。
+
+## 2026-12-08 14:05 · 边界情况错误信息改进（目录 / 非 zip 文件）
+
+### 排查：四种边界情况
+| 输入 | 改进前 | 评价 |
+|---|---|---|
+| 传目录 | `tests/samples 不是有效的 .key（zip）文件：i/o error: Is a directory (os error 21)` | ⚠️ 暴露底层错误码 |
+| 空文件 | `… invalid Zip archive: Could not find EOCD` | ⚠️ 暴露 zip 内部错误 |
+| 非 key 文件 | 同上 | ⚠️ 同上 |
+| 权限拒绝 | `读取 … 失败：Permission denied (os error 13)` | ✅ 清楚 |
+
+### 改进后
+```
+$ kn outline tests/samples
+Error: "tests/samples 是一个目录，请传具体的 .key 文件（如 tests/samples/xxx.key）"
+
+$ kn outline /tmp/nk.key（内容是 hello）
+Error: "/tmp/nk.key 不是 Keynote 文件（不是 zip 格式）——文件可能损坏，
+        或后缀是 .key 但内容不是 .key"
+```
+
+**关键改动**：
+1. **目录**：明确说「是目录」+ 给示例路径（而不是暴露 `os error 21`）
+2. **非 zip**：说「不是 Keynote 文件」+ **解释可能的两种情况**（文件损坏 / 后缀骗人）
+3. **不暴露内部错误**（`EOCD`、`os error N`）——普通用户看不懂
+
+**改了 3 处**（`legacy.rs` 里三个打开 zip 的地方，都是同样的问题）。
+
+### 为什么「不暴露底层错误」重要
+`Could not find EOCD` 对开发者有意义（说明 zip 尾部记录找不到），
+但**普通用户看到只会困惑**。错误信息要面向**用户的目标**（「我要读这个文件」），
+不是面向**实现细节**。
+
+**测试**：新增 `tests/badfile.rs` 3 例（目录 / 非 zip / 空文件，都断言**不含**底层错误码）→ 3/3；
+冒烟 172/172；clippy 0。
