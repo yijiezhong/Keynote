@@ -996,7 +996,12 @@ pub fn set_sum_formula(
 }
 
 /// 列出表格里公式的依赖记录（CellRecordTileArchive：哪些格参与了计算）。
-pub fn list_dependencies(path: &str, _ref_str: &str, json_out: bool) -> Result<usize, String> {
+/// 依赖记录是文档级的（不归属单个表），所以 ref 参数无意义。
+/// 2026-12-07：此前 ref 被静默忽略，用户传了以为按表过滤；现在传了就明确报错。
+pub fn list_dependencies(path: &str, ref_str: &str, json_out: bool) -> Result<usize, String> {
+    if !ref_str.is_empty() {
+        return Err("table-deps 列出**全文档**的公式依赖记录，不支持按 ref 过滤（去掉第二个参数即可）".into());
+    }
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut n = 0usize;
@@ -1032,7 +1037,11 @@ pub fn list_dependencies(path: &str, _ref_str: &str, json_out: bool) -> Result<u
 }
 
 /// 列出条件高亮规则（TST.ConditionalStyleSetArchive）。
-pub fn list_cond_rules(path: &str, _ref_str: &str, json_out: bool) -> Result<usize, String> {
+/// 条件规则同样是文档级的。2026-12-07：ref 不再被静默忽略。
+pub fn list_cond_rules(path: &str, ref_str: &str, json_out: bool) -> Result<usize, String> {
+    if !ref_str.is_empty() {
+        return Err("table-cond-rules 列出**全文档**的条件高亮规则，不支持按 ref 过滤（去掉第二个参数即可）".into());
+    }
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut total = 0usize;

@@ -40,6 +40,11 @@ def main() -> int:
         for u in usages:
             if u not in handled:
                 issues.append((name, u))
+        # 再查 --flag 形式：usage 里出现的 --xxx，分支内必须有 "\"--xxx\"" 字面量
+        flag_usages = set(re.findall(r'\[(--[a-z][a-z-]*)', body)) | set(re.findall(r'(--[a-z][a-z-]*) [A-Z#]', body))
+        for fl in flag_usages:
+            if f'"{fl}"' not in body:
+                issues.append((name, fl))
     issues = sorted(set(issues))
     if verbose:
         print(f"共 {len(issues)} 处疑似")

@@ -9097,3 +9097,31 @@ f2.1 子字段: [1,1]  f2.3 子字段: [1,2]
 3. `--test limits` / `--test chartfill` / `--test guide` 全绿；参数一致性 0 疑似；冒烟 166/166
 
 **这两处都是「改代码后没立刻跑相关测试」导致返工**——提交前先跑 `--test limits` 就不会多两次往返。
+
+## 2026-12-07 06:00 · 再修 2 处「参数被静默忽略」（table-deps / table-cond-rules）
+
+### 系统排查方法（本轮建立）
+1. `grep 'let _ = 变量;'` → 只找到内部变量占位，**没有**新的 CLI 参数丢弃（chart-style 那个已在上轮修）
+2. **扩展 `check-param-consistency.py`**：除了 `key=` 形式，现在也检查 `--flag` 形式（usage 里的 `--xxx` 必须在分支内有 `"--xxx"` 字面量）→ **0 疑似**
+3. `grep '_[a-z]*: '`（函数签名里下划线开头的参数 = 作者主动标记忽略）→ **抓到 2 处**
+
+### 抓到的问题
+```rust
+pub fn list_dependencies(path: &str, _ref_str: &str, json_out: bool)  // ← ref 被忽略
+pub fn list_cond_rules(path: &str, _ref_str: &str, json_out: bool)    // ← 同上
+```
+`kn table-deps <deck> <ref>` 传了 ref，程序照常输出**全文档**的依赖记录——
+用户会以为「只看这个表的依赖」，实际看到的是全部。
+
+### 修复
+依赖记录与条件规则都是**文档级**的（不归属单个表），ref 本身无意义。所以：
+- **传了 ref** → 明确报错：「列出全文档的…，不支持按 ref 过滤（去掉第二个参数即可）」
+- **不传 ref** → 正常工作
+
+**为什么不去掉 ref 参数**：保持向后兼容（老脚本传了 ref 不会变成「参数过多」错误），
+但给出清晰反馈，避免误以为被过滤了。
+
+**测试**：新增 `tests/tabledeps.rs` 3 例 → 3/3；参数一致性 0 疑似；冒烟 166/166。
+
+**本轮共修 3 个同类 bug**（chart-style --stroke / table-deps ref / table-cond-rules ref），
+共同点：**解析了参数、传给下层、下层不用也不报错**。
