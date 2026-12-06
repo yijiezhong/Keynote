@@ -10616,3 +10616,30 @@ if co.color.is_some() {
 （`style_text` 就是这么做的），保留下来，等找到缺失的第四步时只需补一处。
 
 **测试**：`tests/restylepages.rs` 3 例仍全绿（测试不依赖颜色）；冒烟 170/170。
+
+## 2026-12-07 20:25 · 定位 `restyle-pages --color` 失败：diff 显示结构差异但 ident 不对齐
+
+### `kn diff` 结果（text-style 版 vs restyle-pages 版）
+```
+~ #1222101 TSS.StylesheetArchive（字节 22185 → 22165）
+~ #1223288 TSWP.ParagraphStyleArchive（字节 89 → 240）
+~ #1221897 TSWP.StorageArchive（字节 253 → 265）
++ #1223289 TSWP.CharacterStyleArchive（仅右侧存在）
+```
+
+**注意**：`ParagraphStyleArchive` 从 **89 → 240 字节**——`restyle` 写的**更大**（写了 char_properties），
+而 `CharacterStyleArchive` **只有右侧有**（`restyle` 多建了一个）。
+
+### 但对比 `#1223288` 的 `f11` 时发现：两个文件里**同一 ident 指向不同对象**
+- `text-style` 版 `#1223288` 的 `f11` = 69 字节 char_properties（含 `f7` 颜色块）
+- `restyle` 版 `#1223288` 的 `f11` = `f32 0`（完全不同的类型）
+
+**原因**：两个版本创建对象的**顺序不同**，ident 分配也就不同——**不能按 ident 直接对比**。
+
+### 结论
+**这一轮的定位方法走不通**（ident 不对齐）。要查清楚需要：
+1. 按「类型 + 内容特征」而非 ident 找对象
+2. 或者直接在 `restyle_pages` 里 dump 它新建的段落样式，与 `style_text` 的逐字段对比
+
+**当前状态**：`--color` 有明确警告（「可能不生效，用 kn text-style」），段落属性和字号完全可用。
+**下轮不再纠颜色**——按目标「每轮要有实质成果」，在同一个点上耗第 3 轮不划算，转向别的功能。
