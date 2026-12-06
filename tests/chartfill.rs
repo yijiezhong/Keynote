@@ -80,3 +80,29 @@ fn table_format_date_changes_cell() {
     assert_eq!(c2, 0, "写出后应可解析");
     assert!(o2.contains("objects="), "{o2}");
 }
+
+/// chart-axis --label-size：轴标签字号（A 档：12 让标签明显变大；20 大到放不下则全消失）。
+#[test]
+fn chart_axis_label_size_writes_f8() {
+    let dir = common::temp_dir("axislabel");
+    let base = dir.join("base.key");
+    let charted = dir.join("charted.key");
+    let out = dir.join("out.key");
+    let (c0, _o0, e0) = common::run_kn(&["new", base.to_str().unwrap(), "--title", "标签", "--force"]);
+    assert_eq!(c0, 0, "new 失败：{e0}");
+    let (c1, _o1, e1) = common::run_kn(&["insert-chart", base.to_str().unwrap(), charted.to_str().unwrap(), "1", "100", "150", "700", "450"]);
+    assert_eq!(c1, 0, "insert-chart 失败：{e1}");
+    let (c2, o2, e2) = common::run_kn(&["chart-axis", charted.to_str().unwrap(), out.to_str().unwrap(), "slide:1/chart/3", "value", "--label-size", "12"]);
+    assert_eq!(c2, 0, "label-size 失败：{e2}\n{o2}");
+    let (c3, o3, _e3) = common::run_kn(&["verify", out.to_str().unwrap()]);
+    assert_eq!(c3, 0, "写出后应可解析");
+    assert!(o3.contains("objects="), "{o3}");
+}
+
+/// 非法 label-size 应报错。
+#[test]
+fn chart_axis_label_size_rejects_non_number() {
+    let (_c, _o, err) = common::run_kn(&["chart-axis", S, "/tmp/lz.key", C, "value", "--label-size", "abc"]);
+    assert!(err.contains("--label-size 不是整数"), "{err}");
+    let _ = std::fs::remove_file("/tmp/lz.key");
+}

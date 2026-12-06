@@ -1139,6 +1139,7 @@ pub fn set_axis_style(
     color: Option<&str>,
     width: Option<f32>,
     opacity: Option<f32>,
+    label_size: Option<u32>,
 ) -> Result<(), String> {
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
@@ -1179,6 +1180,14 @@ pub fn set_axis_style(
     }
     let mut ext = ext.ok_or("轴样式没有扩展字段 10000")?;
     for n in ext.iter_mut() {
+        // 2026-12-07 逆向确认：f8 = 轴标签字号（2/5 正常、10 变大、20 大到放不下则全消失）
+        if n.field == 8 {
+            if let Some(sz) = label_size {
+                n.value = iwa::NodeValue::Varint(sz as u64);
+                changed = true;
+                continue;
+            }
+        }
         // 字段 17 / 23 是轴线/网格线样式（颜色 f1、透明度 f2、宽度 f5）
         if n.field != 17 && n.field != 23 {
             continue;

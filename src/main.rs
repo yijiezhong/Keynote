@@ -591,18 +591,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("chart-axis") => {
-            if args.len() < 6 { eprintln!("用法: kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] [--opacity F]"); std::process::exit(2); }
+            if args.len() < 6 { eprintln!("用法: kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] [--opacity F] [--label-size N]"); std::process::exit(2); }
             let mut color = None; let mut width = None; let mut opacity = None;
+            let mut label_size: Option<u32> = None;
             let mut i = 5usize;
             while i < args.len() {
                 match args[i].as_str() {
                     "--color" if i + 1 < args.len() => { color = Some(args[i+1].clone()); i += 2; }
                     "--width" if i + 1 < args.len() => { width = Some(args[i+1].parse().map_err(|_| "--width 不是数字")?); i += 2; }
                     "--opacity" if i + 1 < args.len() => { opacity = Some(args[i+1].parse().map_err(|_| "--opacity 不是数字")?); i += 2; }
+                    "--label-size" if i + 1 < args.len() => { label_size = Some(args[i+1].parse().map_err(|_| "--label-size 不是整数")?); i += 2; }
                     other => return Err(format!("未知参数：{other}").into()),
                 }
             }
-            chartcmd::set_axis_style(&args[1], &args[2], &args[3], &args[4], color.as_deref(), width, opacity).map_err(|e| e.to_string())?;
+            chartcmd::set_axis_style(&args[1], &args[2], &args[3], &args[4], color.as_deref(), width, opacity, label_size).map_err(|e| e.to_string())?;
             println!("已写出 {}（坐标轴样式已更新）", args[2]);
             Ok(())
         }
