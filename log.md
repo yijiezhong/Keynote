@@ -7674,3 +7674,12 @@ Error: "样式键 0 不在 styleTable 里（现有键：[2, 1]）"
 - `--json`：`keynote_app` 字段值正确（键名本来就是 `keynote_app`，无回归）
 
 `--test jsonall`/`--test counts` 通过；冒烟 162/162。
+
+## 2026-12-06 13:42 · constraints 质量检查（workaround 引用的命令全部存在）
+
+对 `kn limits --json` 的 **15 条**做**可执行性检查**：workaround 里提到的每个 `kn <命令>`
+都在 help 里存在——**0 个失效引用** ✅
+
+**方法**：正则提取 workaround 里的 `kn xxx`，与 help 的命令集合求差，结果为空集。
+**价值**：替代方案不会「指向不存在的命令」，用户照做就能跑。
+**注**：JSON 的字段名是 **`workaround`**（不是 alternative/fix）。
