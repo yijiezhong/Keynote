@@ -41,7 +41,7 @@ fn unrelated_command_shows_usage() {
     let (c, out, err) = common::run_kn(&["xyzabc"]);
     assert_ne!(c, 0);
     let text = format!("{out}{err}");
-    assert!(text.contains("用法"), "应显示用法：{text}");
+    assert!(text.contains("最常用") || text.contains("完整命令列表"), "应显示帮助：{text}");
     assert!(!text.contains("是否想用"), "无关命令不应给建议：{text}");
 }
 
