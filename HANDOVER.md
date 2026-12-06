@@ -1343,6 +1343,22 @@ ls -l target/release/kn   # 确认时间戳
 **踩坑记录（重要）**：本轮**三次**因 `str.replace` 破坏 `println!` 字符串（漏/套结尾引号）——
 用 `git checkout src/main.rs` 恢复后**精确整行重做**才通过。**改 help 行必须整行匹配 + 编译验证**。
 
+#### 四·五十七、第十周期收尾（round 198-200，2026-12-06）
+
+| 类别 | 内容 |
+|---|---|
+| **`--limit` 三处** | `refs`（对象清单）、`colors`（3139 条）、`registry`（632 类型）——都支持截断；`refs`/`colors` 的 **JSON 分支**也修了「忽略 limit」 |
+| **`colors --used`** | 去重计数：3139 实例 → **220 种**，按使用量排序（`#000000` 1246 次居首） |
+| **`theme-colors --json`** | 主题色板 JSON |
+| **`registry` filter 修复** | `--limit` 的数值曾被当模块过滤词（输出「共 0 条（模块 4）」） |
+| **结构逆向** | `TSD.ContainerArchive`(3) / `TSD.GroupArchive`(3) / `TSD.ShapeArchive`(6) / `TSD.LineEndArchive`(5) / `TSCH.ChartDrawableArchive`(1) / `TST.TableModelArchive`(85) |
+| **两个「不做」** | 线端箭头（需完整 TSP.Path，从零构造风险高）；`shapes --limit`（输出循环分散，记待办） |
+
+**测试口径变更（用户明确要求）**：**不做全量回归测试**，默认只跑**定向测试**（`--test <相关文件>`）+ **冒烟**（`scripts/smoke-all-commands.sh`）。
+全量 `cargo test` 仅在用户明确要求时执行。
+
+**NAS 状态**：本周期后段 NAS **离线**（`ping nas918.local` 100% 丢包），47+ 个本地提交**待补推**。
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
