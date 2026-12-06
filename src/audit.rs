@@ -110,6 +110,10 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         if images_total > 0 && !images_no_alt.is_empty() {
             problems.push(format!("{} 张图片缺 alt-text", images_no_alt.len()))
         }
+        // 2026-12-07：排版体检也纳入 --strict（此前只查空标题/空正文/alt-text）
+        if !long_body_pages.is_empty() {
+            problems.push(format!("{} 页正文超长（>200 字）", long_body_pages.len()))
+        }
     }
     if problems.is_empty() { Ok(()) } else { Err(format!("体检未通过：{}", problems.join("；"))) }
 }

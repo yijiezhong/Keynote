@@ -10862,3 +10862,35 @@ IWA 文档：545 个
 | **结构** | 重复 identifier |
 
 **测试**：`tests/auditcmd.rs` 加 3 例（有排版体检 / JSON 字段 / 短样本不报）→ 10/10；冒烟 170/170。
+
+## 2026-12-07 22:45 · `kn audit --strict` 纳入排版体检（四类体检现在全进 strict）
+
+### 问题
+round 104 加了「排版体检」（正文 >200 字），但 `--strict` **只查**空标题/空正文/alt-text/重复 identifier——
+**排版问题不进退出码**，CI 里查不出来。
+
+### 修复
+```rust
+// 2026-12-07：排版体检也纳入 --strict（此前只查空标题/空正文/alt-text）
+if !long_body_pages.is_empty() {
+    problems.push(format!("{} 页正文超长（>200 字）", long_body_pages.len()))
+}
+```
+
+### 验证
+| 样本 | 不加 --strict | 加 --strict |
+|---|---|---|
+| `标准验证样本`（无问题） | 0 | **0** ✅ |
+| `样例.key`（有超长正文+缺 alt-text） | 0 | **1** ✅ |
+
+### `--strict` 现在的判据（五类）
+| 类别 | 进 strict？ |
+|---|---|
+| 重复 identifier | ✅ |
+| 空标题 | ✅ |
+| 空正文 | ✅ |
+| 图片缺 alt-text | ✅ |
+| **正文超长（>200 字）** | ✅ **本轮加** |
+| 无备注 | ❌ **故意不查**（草稿阶段必然没有，用 `kn check-notes`） |
+
+**测试**：`tests/auditcmd.rs` 加 2 例 → 12/12；冒烟 170/170。

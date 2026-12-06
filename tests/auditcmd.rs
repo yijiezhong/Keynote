@@ -99,3 +99,18 @@ fn audit_short_sample_has_no_long_body() {
     assert_eq!(code, 0, "{err}");
     assert!(!out.contains("排版体检"), "短样本不应报排版问题：{out}");
 }
+
+/// --strict 应把排版体检也算进去（2026-12-07 补）。
+#[test]
+fn audit_strict_includes_long_body() {
+    let (code, _o, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--strict"]);
+    assert_ne!(code, 0, "164 页样本有超长正文，--strict 应失败");
+    assert!(err.contains("超长") || err.contains("体检未通过"), "{err}");
+}
+
+/// 短样本 --strict 应通过（不含超长正文）。
+#[test]
+fn audit_strict_passes_short_sample() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/标准验证样本.key", "--strict"]);
+    assert_eq!(code, 0, "短样本应通过：{out}{err}");
+}
