@@ -6973,3 +6973,11 @@ kn 现有 `shape` 命令改 fill/stroke 走 `super.super.style`（ShapeStyleArch
 
 **结论**：图表**数据**不在中介里（在 TST 数据表或 `ChartGridArchive`）；中介只记录「哪些系列」被引用。
 kn 的 `chart-csv` 从数据源读值（已验证与图表显示一致）。
+
+## 2026-12-06 12:00 · charts 抽查（输出紧凑，无需 limit）
+
+`kn charts <deck>` → 每个图表约 5-6 行（维度 + 行/列名 + 数据行）——**输出紧凑**，无需截断。
+
+**与 chart-csv 的分工**：
+- `charts`：看**结构**（行列名、维度、数据预览）
+- `chart-csv`：导**数据**（CSV/JSON，已验证与图表一致）
