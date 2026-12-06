@@ -9239,3 +9239,36 @@ usage 保留这两个参数（让用户知道有此意图但未实现），`kn l
 - **定位到**：图表轴对象链（ChartDrawableArchive → ChartStylePreset → ChartAxisStyleArchive ×3）
 - **确认不是**：f11/f13 ≠ 轴范围
 - **轴范围字段仍未定位**——但排除了两个候选，缩小了范围
+
+## 2026-12-07 07:20 · 逆向进展：轴范围候选缩小到 `ChartAxisNonStyleArchive.f10001/f10002`
+
+### 完整引用链（这次走全了）
+```
+slide:1/chart/3 (TSCH.ChartDrawableArchive)
+  f13 → 1221126 / 1221127   TSCH.ChartAxisStyleArchive     （值轴 **样式**）
+  f14 → 1222518 / 1222519   TSCH.ChartAxisNonStyleArchive  （值轴 **非样式**）★
+  f15 → 1221128             TSCH.ChartAxisStyleArchive     （类别轴样式）
+  f16 → 1222520             TSCH.ChartAxisNonStyleArchive  （类别轴非样式）
+```
+
+### `ChartAxisNonStyleArchive` 实测结构（**只有 14 字节**）
+```
+f1     = ""            （空）
+f10000 = ""            （空）
+f10001 = 1             ← 整数
+f10002 = 1             ← 整数
+```
+
+**这两个整数是轴范围/自动缩放的最强候选**：
+- 若 `f10001` = 「自动缩放开关」（1=开），`f10002` = 「起始刻度」或「最大刻度数」
+- 也可能是 min/max 的索引值
+
+### 为什么比之前更可信
+- 上一轮试的 `ChartAxisStyleArchive.f10000.f11/f13` 属于**样式**对象（颜色/线宽），
+  实测 0 像素变化——**样式对象本来就不该管范围**
+- 范围属于**语义**，放在 **NonStyle** 里**符合 TSS 的设计惯例**（Style 管外观、NonStyle 管数据语义）
+
+### 下轮做法
+`f10001`/`f10002` 不是 schema 里的命名字段（编号 > 10000），
+`reflect::set_path` 走不通，需要用 `iwa::pb_parse_nodes` 字节级改写（与 `set_fill_color` 同一套手法）。
+写完后导出对比：若刻度/网格线变化 → 确认；0 像素 → 再排除。
