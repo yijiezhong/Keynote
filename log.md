@@ -7982,3 +7982,13 @@ kn table-cell-info /tmp/new.key …
 而不是「不知道怎么表示」。
 
 **已覆盖**：`image-mask` 用矩形（不涉及 Path）、`shape-boolean` 用自带工具生成。
+
+## 2026-12-06 16:50 · `kn para` 加 `--fill`（段落背景色，A 档验证）
+
+`kn para <src> <dst> <ref> --fill "#FFEEAA"` → 写 `para_properties.fill`（`TSP.Color`，model=1/rgb + rgbspace=1）。
+
+**A 档验证**：导出 `标准验证样本.key` 第 1 页，**正文那一行出现浅黄色背景条** ✅
+（用 PIL 统计接近 `#FFEEAA` 的像素：**23054** 个，肉眼也确认）
+
+**测试**：`tests/parafill.rs` 2 例（写入后文件可解析 + 非法颜色报错）→ 2/2；guide/counts 通过；冒烟 165/165。
+**命令数不变（165）**——给 `para` 加参数。

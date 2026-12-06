@@ -252,7 +252,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("para") => {
-            if args.len() < 4 { eprintln!("用法: kn para <src> <dst> <ref> [--align left|center|right|justify] [--line-spacing F] [--line-mode M] [--space-before F] [--space-after F] [--left-indent F] [--right-indent F] [--first-line-indent F] [--keep-together] [--keep-next] [--substr S]"); std::process::exit(2); }
+            if args.len() < 4 { eprintln!("用法: kn para <src> <dst> <ref> [--align left|center|right|justify] [--line-spacing F] [--line-mode M] [--space-before F] [--space-after F] [--left-indent F] [--right-indent F] [--first-line-indent F] [--keep-together] [--keep-next] [--fill #RRGGBB] [--substr S]"); std::process::exit(2); }
             let mut o = textcmd::ParaOpts::default();
             let mut substr: Option<String> = None;
             let mut i = 4usize;
@@ -266,6 +266,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--left-indent" if i + 1 < args.len() => { o.left_indent = Some(args[i+1].parse().map_err(|_| "--left-indent 不是数字")?); i += 2; }
                     "--right-indent" if i + 1 < args.len() => { o.right_indent = Some(args[i+1].parse().map_err(|_| "--right-indent 不是数字")?); i += 2; }
                     "--first-line-indent" if i + 1 < args.len() => { o.first_line_indent = Some(args[i+1].parse().map_err(|_| "--first-line-indent 不是数字")?); i += 2; }
+                    "--fill" if i + 1 < args.len() => { o.fill = Some(args[i+1].clone()); i += 2; }
                     "--keep-together" => { o.keep_together = Some(true); i += 1; }
                     "--keep-next" => { o.keep_with_next = Some(true); i += 1; }
                     "--page-break" => { o.page_break_before = Some(true); i += 1; }

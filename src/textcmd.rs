@@ -744,6 +744,8 @@ pub struct ParaOpts {
     pub page_break_before: Option<bool>,
     pub widow_control: Option<bool>,
     pub hyphenate: Option<bool>,
+    /// 段落背景色（#RRGGBB）——写 para_properties.fill
+    pub fill: Option<String>,
 }
 
 pub fn style_para(
@@ -805,6 +807,17 @@ pub fn style_para(
     if let Some(v) = opts.page_break_before { pp.page_break_before = Some(v); }
     if let Some(v) = opts.widow_control { pp.widow_control = Some(v); }
     if let Some(v) = opts.hyphenate { pp.hyphenate = Some(v); }
+    if let Some(v) = &opts.fill {
+        let (r, g, b) = rgb(v)?;
+        pp.fill = Some(crate::tsp::Color {
+            model: 1,
+            r: Some(r), g: Some(g), b: Some(b),
+            a: Some(1.0),
+            rgbspace: Some(1),
+            ..Default::default()
+        });
+        pp.fill_null = Some(false);
+    }
 
     let stylesheet = style_sheet_of_storage(&map, sid).or_else(|| style_id.and_then(|id| stylesheet_of(&map, id)));
     let base = base_para_style(&map);
