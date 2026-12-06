@@ -37,6 +37,22 @@ pub fn audit(path: &str, json: bool) -> Result<(), String> {
         if text_of(b).trim().is_empty() { empty_body += 1 }
         if write::note_text(&map, sa).unwrap_or_default().trim().is_empty() { no_note += 1 }
     }
+    // 无障碍体检：图片是否有 alt-text（2026-12-07 新增，配合 `kn images` 的 alt 展示）
+    let mut images_total = 0usize;
+    let mut images_no_alt: Vec<u64> = Vec::new();
+    for (id, (t, b)) in &map {
+        if crate::schema::type_name(*t) != Some("TSD.ImageArchive") { continue }
+        images_total += 1;
+        let alt = crate::reflect::decode_ident(&map, *id).ok().and_then(|(_n, msg)| {
+            for path in ["super.super.accessibility_description", "super.accessibility_description", "accessibility_description"] {
+                if let Ok(v) = crate::reflect::get_path(&msg, path) {
+                    if let Some(t) = v.as_str() { if !t.trim().is_empty() { return Some(t.to_string()) } }
+                }
+            }
+            None
+        });
+        if alt.is_none() { images_no_alt.push(*id) }
+    }
     let dups: Vec<u64> = idents.iter().filter(|(_, c)| **c > 1).map(|(id, _)| *id).collect();
     if json {
         let out = serde_json::json!({
@@ -48,10 +64,19 @@ pub fn audit(path: &str, json: bool) -> Result<(), String> {
             "objects": objects,
             "pages": slides.len(),
             "duplicate_identifiers": dups,
+            "images_total": images_total,
+            "images_without_alt_text": images_no_alt,
         });
         println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
     } else {
         println!("内容体检：空标题 {empty_title} 页，空正文 {empty_body} 页，无备注 {no_note} 页");
+        if images_total > 0 {
+            println!(
+                "无障碍体检：{images_total} 张图片，{} 张缺 alt-text{}",
+                images_no_alt.len(),
+                if images_no_alt.is_empty() { String::new() } else { format!("（ident: {:?}）", images_no_alt.iter().take(5).collect::<Vec<_>>()) }
+            );
+        }
         println!("IWA 文档：{} 个", docs.len());
         println!("段：{segments}，对象：{objects}，页面：{}", slides.len());
         if dups.is_empty() {

@@ -10324,3 +10324,25 @@ JSON 加了 `alt_text` 字段。
 | **87** | **`images`** | **alt-text** |
 
 **测试**：新增 `tests/imagesalt.rs` 3 例（JSON 有字段 / 样本自带 alt ≥3 张 / 写入后能读回）→ 3/3；冒烟 167/167。
+
+## 2026-12-07 17:40 · 新能力：`kn audit` 加无障碍体检（图片 alt-text 缺失）
+
+### 起因
+round 87 修好 `kn images` 的 alt-text 展示后发现：样本 8 张图里**1 张没 alt-text**。
+把这个检查固化成 `kn audit` 的一部分，而不是每次手动看。
+
+### 输出
+```
+内容体检：空标题 0 页，空正文 0 页，无备注 1 页
+无障碍体检：8 张图片，1 张缺 alt-text（ident: [1222514]）
+IWA 文档：25 个
+段：1002，对象：1008，页面：1
+结构检查：通过（identifier 无重复）
+```
+JSON 加了 `images_total` / `images_without_alt_text` 两个字段。
+
+### 价值
+无障碍（a11y）是交付演示文稿时**越来越少被忽略**的要求。
+现在一条 `kn audit` 就能同时查：空标题、空正文、缺备注、**缺 alt-text**、重复 identifier。
+
+**测试**：`tests/auditcmd.rs` 加 2 例（文本含无障碍体检、JSON 含两个新字段）→ 5/5；冒烟 167/167。
