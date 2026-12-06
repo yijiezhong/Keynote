@@ -7441,3 +7441,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **印证**：kn 的 `para` 命令（`--align`/`--line-spacing`/`--keep-together`/`--keep-next`/`--indent`）写的就是这些字段。
 **`fill`** 是**段落背景色**（与文字颜色不同）——可作为后续增强（`para --fill`）。
+
+## 2026-12-06 20:50 · StrokeArchive（9 字段，印证 stroke 参数）
+
+`color` / `width` / **`cap`**（Butt=0/Round=1/Square=2）/ **`join`**（Miter=0/Round=1/Bevel=2）/
+`miter_limit` / `pattern` / `smart_stroke` / `frame` / `patterned_stroke`。
+
+**印证**：kn 的 `stroke`/`stroke-width`/`stroke-cap`/`stroke-join`/`stroke-miter-limit` 写的就是前 5 个字段。
+**未覆盖**：`pattern`（虚线样式）/`smart_stroke`/`frame`/`patterned_stroke`——虚线可作为后续增强。
