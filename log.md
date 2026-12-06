@@ -6857,3 +6857,13 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 | `cargo clippy --release` | 0 警告 |
 
 本批（colors --limit/--used、theme-colors --json、search/texts kind、texts/text 过滤）全部无回归。
+
+## 2026-12-06 09:50 · colors --used --json 支持 --limit
+
+此前 JSON 分支忽略 `--limit`（220 条全出）；现在 `--limit 3` 只返回 3 条，`unique`/`total` 统计不变：
+
+```json
+{"total":3139, "unique":220, "used":[3 条]}
+```
+
+全量测试无 FAILED。

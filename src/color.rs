@@ -82,7 +82,8 @@ pub fn colors(path: &str, json: bool, limit: Option<usize>, used: bool) -> Resul
         let mut rows: Vec<(String, usize)> = map.into_iter().collect();
         rows.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
         if json {
-            let arr: Vec<_> = rows.iter().map(|(h, n)| serde_json::json!({"hex": h, "count": n})).collect();
+            // JSON 版也遵守 --limit（默认全量；2026-12-06）
+            let arr: Vec<_> = rows.iter().take(limit).map(|(h, n)| serde_json::json!({"hex": h, "count": n})).collect();
             println!("{}", serde_json::json!({"used": arr, "unique": rows.len(), "total": hits.len()}));
         } else {
             println!("去重后 {} 种颜色（共 {} 个实例）", rows.len(), hits.len());
