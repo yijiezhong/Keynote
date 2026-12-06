@@ -550,7 +550,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("dropcap") => {
             if args.len() < 4 { eprintln!("用法: kn dropcap <src> <dst> <ref> on|off [行数]"); std::process::exit(2); }
             let on = matches!(args[4].as_str(), "on" | "true" | "1" | "yes");
-            let lines: u32 = args.get(5).and_then(|v| v.parse().ok()).unwrap_or(3);
+            let lines: u32 = match args.get(5) {
+                Some(v) => v.parse().map_err(|_| format!("行数不是整数：{v}"))?,
+                None => 3,
+            };
             let id = textcmd::set_dropcap(&args[1], &args[2], &args[3], on, lines).map_err(|e| e.to_string())?;
             println!("已写出 {}（首字下沉 {}，对象 ident={id}）", args[2], if on { "已开启" } else { "已关闭" });
             Ok(())
@@ -611,7 +614,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("export-png") => {
             if args.len() < 3 { eprintln!("用法: kn export-png <src.key> <out-dir> [dpi] [--pages N-M]"); std::process::exit(2); }
-            let dpi: u32 = args.iter().filter(|a| !a.starts_with("--")).nth(3).and_then(|v| v.parse().ok()).unwrap_or(120);
+            let dpi: u32 = match args.iter().filter(|a| !a.starts_with("--")).nth(3) {
+                Some(v) => v.parse().map_err(|_| format!("dpi 不是整数：{v}"))?,
+                None => 120,
+            };
             let mut pages: Option<(u32, u32)> = None;
             if let Some(p) = args.iter().position(|a| a == "--pages") {
                 if let Some(spec) = args.get(p + 1) {
@@ -1651,7 +1657,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut dx = 50.0f32; let mut dy = 50.0f32;
             if let Some(pos) = args.iter().position(|a| a == "--offset") {
                 if let Some(v) = args.get(pos + 1) {
-                    if let Some((a, b)) = v.split_once(',') { dx = a.parse().unwrap_or(50.0); dy = b.parse().unwrap_or(50.0); }
+                    let (a, b) = v.split_once(',').ok_or("--offset 格式应为 dx,dy")?;
+                    dx = a.trim().parse().map_err(|_| format!("--offset 的 dx 不是数字：{a}"))?;
+                    dy = b.trim().parse().map_err(|_| format!("--offset 的 dy 不是数字：{b}"))?;
                 }
             }
             shape::duplicate_shape(&args[1], &args[2], page, &args[4], dx, dy).map_err(|e| e.to_string())?;

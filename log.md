@@ -9125,3 +9125,28 @@ pub fn list_cond_rules(path: &str, _ref_str: &str, json_out: bool)    // ← 同
 
 **本轮共修 3 个同类 bug**（chart-style --stroke / table-deps ref / table-cond-rules ref），
 共同点：**解析了参数、传给下层、下层不用也不报错**。
+
+## 2026-12-07 06:15 · 修 3 处「非法输入静默变默认值」
+
+### 问题模式
+```rust
+let lines: u32 = args.get(5).and_then(|v| v.parse().ok()).unwrap_or(3);   // abc → 3
+let dpi:   u32 = ...nth(3).and_then(|v| v.parse().ok()).unwrap_or(120);   // abc → 120
+if let Some((a,b)) = v.split_once(',') { dx = a.parse().unwrap_or(50.0); ... }  // abc → 50
+```
+用户传了非法值，程序**当作没传**，用默认值继续跑——用户以为设置生效了。
+
+### 修复（三处都改成明确报错）
+| 命令 | 改后 |
+|---|---|
+| `kn dropcap … on abc` | `行数不是整数：abc` |
+| `kn export-png … abc` | `dpi 不是整数：abc` |
+| `kn duplicate … --offset 50,abc` | `--offset 的 dy 不是数字：abc`（并且 `-offset` 缺逗号也报错） |
+
+**保留的 `.ok()` 用法**：`--page` / `--limit` 这类**可选**参数，`.ok()` → None 是正确语义
+（不传就是不过滤），不属于本问题。
+
+**测试**：新增 `tests/argvalid.rs` 3 例（两处报错 + 正常值仍可用）→ 3/3；冒烟 166/166。
+
+**本轮累计修复的「静默」类 bug：6 个**（3 个参数丢弃 + 3 个静默默认值）。
+共性：**用户输入被无声吞掉**——比崩溃更伤，因为用户以为成功了。
