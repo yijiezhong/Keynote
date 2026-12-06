@@ -26,6 +26,15 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
         match key.trim() {
+            // 2026-12-06 补齐：在线视频 URL / 流式 / 版权署名（MovieArchive 有这些字段）
+            "movie-url" => reflect::set_path(&mut msg, "movieRemoteURL", value)?,
+            "streaming" => {
+                let v = match value { "on" | "yes" => "true", "off" | "no" => "false", o => o };
+                reflect::set_path(&mut msg, "streaming", v)?;
+            }
+            "attribution-title" => reflect::set_path(&mut msg, "attribution.title", value)?,
+            "attribution-author" => reflect::set_path(&mut msg, "attribution.author_name", value)?,
+            "attribution-url" => reflect::set_path(&mut msg, "attribution.external_url", value)?,
             "start-time" => reflect::set_path(&mut msg, "startTime", value)?,
             "end-time" => reflect::set_path(&mut msg, "endTime", value)?,
             "poster-time" => reflect::set_path(&mut msg, "posterTime", value)?,

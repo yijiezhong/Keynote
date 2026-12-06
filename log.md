@@ -8497,3 +8497,22 @@ TSP.Path { elements: [ {type: moveTo=1, points: [...]},
 
 **教训（第三次同类）**：跨类型推断字段可互换，容易错。**必须核对具体类型的字段**，
 不能因为「上一个是 string」就假设「这个也是」。
+
+## 2026-12-06 22:45 · `kn media` 补 5 个参数（在线视频/流式/版权署名）
+
+| 参数 | 写入字段 | 验证 |
+|---|---|---|
+| `movie-url=URL` | `movieRemoteURL` | 原样读回 ✅ |
+| `streaming=on\|off` | `streaming` | `true` ✅ |
+| `attribution-title=` | `attribution.title` | 读回 ✅ |
+| `attribution-author=` | `attribution.author_name` | 同路径 |
+| `attribution-url=` | `attribution.external_url` | 同路径 |
+
+**逆向依据**：`TSD.MovieArchive`（30 字段）里 `movieRemoteURL`/`streaming`/`attribution` 此前未覆盖。
+`MovieArchive` 还有 `nativeAudioRecording`/`is_live_video`/`playsAcrossSlides`（后者已支持）等，价值较低暂不处理。
+
+**测试**：`tests/mediaurl.rs` 1 例 → 1/1；参数一致性 0 疑似；冒烟 166/166。
+
+**本轮另有一处纠正**：上轮推断「`path_string` 可用于箭头线端」是**错的**——
+`LineEndArchive.path` 是 `TSP.Path`（结构），`path_string` 只属于 `BezierPathSourceArchive`。
+已单独记录（第三次「跨类型假设字段可互换」的错误）。
