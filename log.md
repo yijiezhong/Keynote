@@ -7663,3 +7663,14 @@ Error: "样式键 0 不在 styleTable 里（现有键：[2, 1]）"
 替代方案「先用 Keynote 给该格设一次格式」。
 
 `--test limits` 2/2；冒烟 162/162。
+
+## 2026-12-06 13:35 · doctor 只列存在的 Keynote（去噪音）
+
+`kn doctor` 此前同时打印「Keynote Creator Studio ✅」与「Keynote.app ❌」——后者已被删除，`❌` 是噪音。
+改为**只列实际存在**的 Keynote 路径。
+
+**验证**：
+- 文本：只显示 `Keynote：✅ /Applications/Keynote Creator Studio.app`
+- `--json`：`keynote_app` 字段值正确（键名本来就是 `keynote_app`，无回归）
+
+`--test jsonall`/`--test counts` 通过；冒烟 162/162。

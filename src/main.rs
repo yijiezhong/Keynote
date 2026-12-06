@@ -748,7 +748,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             println!("kn {}", env!("CARGO_PKG_VERSION"));
             for k in keynotes {
-                println!("  Keynote：{} {}", if std::path::Path::new(k).exists() { "✅" } else { "❌" }, k);
+                // 只列实际存在的 Keynote（旧版被删掉后不再显示 ❌，避免噪音）
+                if !std::path::Path::new(k).exists() { continue }
+                println!("  Keynote：✅ {k}");
             }
             let pdftoppm = std::process::Command::new("pdftoppm").arg("-v").output();
             println!("  pdftoppm（export-png）：{}", match pdftoppm { Ok(_) => "✅", Err(_) => "❌（brew install poppler）" });
