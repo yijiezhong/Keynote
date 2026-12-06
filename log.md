@@ -7521,3 +7521,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 旧：「会渲染成「形状消失」」→ 新：「**渲染成纯色（形状不再消失，但径向颜色不生效）**」——
 与实测状态一致（`baseNaturalSize` 修复后不再消失）。
+
+## 2026-12-06 22:20 · limits 的 radial 条目更新（broken → partial）
+
+三态统一改为：**「径向渐变成纯色（形状不再消失，颜色不生效）」**，状态从 `broken` 降为 `partial`。
+
+依据：补 `baseNaturalSize` 后形状不再消失（A 档目检），只是颜色不生效——**不再是「破坏性」问题**。
+
+三态一致 14/14/14；`--test limits` 2/2；冒烟 162/162。

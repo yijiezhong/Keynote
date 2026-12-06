@@ -642,7 +642,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.iter().any(|a| a == "--md") {
                 let items = [
                     ("shape", "fill-image", "❌ 不渲染", "用 kn image 插入图片对象"),
-                    ("shape", "fill-gradient radial", "❌ 形状消失", "用 linear + 角度"),
+                    ("shape", "fill-gradient radial", "⚠️ 纯色", "用 linear + 角度"),
                     ("text-style", "title --size", "❌ 不生效", "标题用 Keynote UI；正文可用"),
                     ("shape-boolean", "渲染", "⚠️ 部分可用", "用 Keynote UI 做布尔"),
                     ("shape", "fill（继承 fill）", "⚠️ 部分可用", "先给形状写自身 fill"),
@@ -667,7 +667,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if args.iter().any(|a| a == "--json") {
                 let items = [
                     ("shape", "fill-image", "broken", "图片填充不渲染", "用 kn image 插入图片对象"),
-                    ("shape", "fill-gradient-radial", "broken", "径向渐变让形状消失", "用 linear + 角度"),
+                    ("shape", "fill-gradient-radial", "partial", "径向渐变成纯色（形状不再消失，但颜色不生效）", "用 linear + 角度"),
                     ("text-style", "title-size", "broken", "标题字号不生效（主题控制）", "标题用 Keynote UI；正文可用"),
                     ("shape-boolean", "render", "partial", "坐标/顶点/合并已修，渲染未完全正确", "用 Keynote UI 做布尔"),
                     ("shape", "fill-inherited", "partial", "对没有自己 fill 块的形状不生效", "先给形状写自身 fill"),
@@ -690,7 +690,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("kn 已知限制（这些能力写入成功但 Keynote 不渲染，或部分可用）");
             println!();
             println!("  ❌ shape fill-image            图片填充不渲染 —— 替代：kn image 插入图片对象");
-            println!("  ❌ shape fill-gradient radial  径向渐变会让形状消失 —— 用 linear + 角度");
+            println!("  ⚠️  shape fill-gradient radial  径向渐变成纯色（不再消失，颜色不生效）—— 用 linear + 角度");
             println!("  ❌ text-style title --size     标题字号不生效（由主题控制）—— 正文有效，标题请用 Keynote UI");
             println!("  ⚠️  shape-boolean               坐标/顶点/合并已修好，最终渲染仍不完全正确");
             println!("  ⚠️  shape fill（继承 fill 的形状） 对没有自己 fill 块的形状不生效");
