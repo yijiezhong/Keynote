@@ -7611,3 +7611,16 @@ schema 里看不到，但**实际数据在**——kn 大量使用这个机制（
 
 **时间更正**：我此前按对话轮次推算成「12-07 00:00」，实际 `date` 是 **2026-12-06 13:08**——
 **教训**：时间一律跑 `date` 取，不推算（这条已犯过两次）。
+
+## 2026-12-06 13:15 · TSS.StyleArchive（5 字段，所有样式的基类）
+
+`name`（样式名）/ `style_identifier`（样式标识串）/ **`parent`**（父样式引用）/ **`is_variation`**（是否变体）/
+**`stylesheet`**（所属文档样式表引用）。
+
+**关键理解**：这正是「样式继承链」的三要素——
+1. `parent` 指向父样式（空则继承默认）
+2. `is_variation=true` 表示「本样式是某个父样式的变体」
+3. `stylesheet` 指向文档级样式表（`identifier_to_style_map` 的宿主）
+
+**这解释了为什么直接改样式有时不生效**：若 `is_variation=false`，渲染可能直接读 `parent` 链上的值，
+本体的 char_properties 被忽略。**逐格颜色**之所以能用，正因为我们做的样式是 `is_variation=true`（样本印证）。
