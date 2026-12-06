@@ -290,6 +290,14 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<us
         None => None,
     };
     let mut n = 0usize;
+    // 2026-12-07：ident → 页码映射（ImageArchive 的 ident 直接在各页 owned_drawables 里）
+    let page_of: std::collections::HashMap<u64, usize> = {
+        let mut m = std::collections::HashMap::new();
+        for (i, sa) in write::slides(&map).iter().enumerate() {
+            for r in &sa.owned_drawables { m.insert(r.identifier, i + 1); }
+        }
+        m
+    };
     let mut rows = Vec::new();
     let cap = limit.unwrap_or(usize::MAX);
     for (id, (_t, b)) in &map {
@@ -317,6 +325,7 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<us
                     "natural_width": m.natural_size.as_ref().map(|s| s.width),
                     "natural_height": m.natural_size.as_ref().map(|s| s.height),
                     "alt_text": alt,
+                    "page": page_of.get(id).copied(),
                 }));
                 n += 1;
                 continue;
@@ -338,7 +347,8 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<us
             let alt_note = alt.as_ref()
                 .map(|t| format!("  «{}»", if t.chars().count() > 24 { t.chars().take(24).collect::<String>() + "…" } else { t.clone() }))
                 .unwrap_or_default();
-            println!("{id:>10}  pos={geo:<18} natural={nat:<12} data={}{}", data.identifier, alt_note);
+            let pgn = page_of.get(id).map(|p| format!(" 第{p}页")).unwrap_or_default();
+            println!("{id:>10}  pos={geo:<18} natural={nat:<12} data={}{}{}", data.identifier, pgn, alt_note);
             n += 1;
         }
     }

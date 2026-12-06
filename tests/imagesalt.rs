@@ -35,3 +35,22 @@ fn images_written_alt_text_roundtrips() {
     let arr = v.as_array().unwrap();
     assert!(arr.iter().any(|x| x["alt_text"].as_str() == Some("测试用的绿色图标")), "应能读到刚写的 alt-text：{out}");
 }
+
+/// images 应输出页码（2026-12-07 新增）。
+#[test]
+fn images_json_has_page_field() {
+    let (code, out, err) = common::run_kn(&["images", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v.as_array().expect("应为数组");
+    assert!(arr[0].get("page").is_some(), "应有 page 字段：{}", &out[..200.min(out.len())]);
+    let with_page = arr.iter().filter(|x| x["page"].as_u64().is_some()).count();
+    assert!(with_page > 10, "164 页样本应有多张图带页码，实际 {with_page}");
+}
+
+#[test]
+fn images_text_shows_page() {
+    let (code, out, err) = common::run_kn(&["images", "tests/samples/样例.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("第") && out.contains("页"), "应显示页码：{}", &out[..200.min(out.len())]);
+}
