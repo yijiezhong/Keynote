@@ -11376,3 +11376,38 @@ kn audit … --strict 2>&1 | head -3; echo "退出码: $?"
 50 页从 85 秒降到 **0.39 秒（215 倍）**。
 
 **已封闭 5 个方向**（详见 HANDOVER 四·六十二），避免以后重走。
+
+## 2026-12-08 03:10 · 错误信息加「跨命令提示」（参数用错命令时指路）
+
+### 问题
+```bash
+$ kn para … slide:1/body --size 20
+Error: "未知参数：--size"
+```
+
+用户会以为 **`kn` 不支持改字号**——其实 `--size` 是**字符**属性，属于 `kn text-style`。
+**「未知参数」没说清是「工具不支持」还是「用错命令」。**
+
+### 修复
+新增 `wrong_cmd_hint()`（10 处「未知参数」报错点统一使用）：
+| 参数 | 提示 |
+|---|---|
+| `--size` `--color` `--bold` `--italic` `--highlight` `--font` `--baseline` `--tracking` `--underline` `--strikethru` `--caps` | 这是字符属性，请用 kn text-style（批量用 kn char-pages） |
+| `--align` `--line-spacing` `--first-line-indent` `--left-indent` `--right-indent` `--space-before` `--space-after` `--keep-together` | 这是段落属性，请用 kn para（批量用 kn para-pages） |
+| `--min` / `--max` | 轴范围字段未定位，请用 Keynote UI 改 |
+| `--page` | 该命令不支持 --page；用 kn outline 按页看内容 |
+
+**效果**：
+```
+Error: "未知参数：--size；这是字符属性，请用 kn text-style（批量用 kn char-pages）"
+Error: "未知参数：--page；该命令不支持 --page；用 kn outline 按页看内容"
+```
+
+### 一个即时修正
+第一版提示里用了 Markdown（`**字符**`、`` `kn text-style` ``）——**终端里反引号和星号很难看**。
+改成纯文本。
+
+**这条值得记**：**命令行输出不要用 Markdown 装饰**（那是给渲染器看的，终端不渲染）。
+
+**测试**：新增 `tests/errhint.rs` 3 例（字符属性提示 / 段落属性提示 / 无提示时不硬编）→ 3/3；
+冒烟 171/171；clippy 0。

@@ -1,6 +1,26 @@
 //! kn 命令入口。
 use kn::{animcmd, fieldmap, gallery, annotcmd, apple, audit, batch, build, chart, chartcmd, check, color, doccmd, dumpcmd, imagecmd, inspect2, layoutcmd, legacy, media, mediacmd, object, objcmd, propcmd, reflect, schema, shape, shapecmd, slide, slidecmd, style, table, tablecmd, textcmd, textstyle, themecmd, write};
 
+/// 参数用错命令时给跨命令提示（2026-12-08）。
+///
+/// 典型：`kn para --size 20` 里的 `--size` 是**字符**属性，属于 `kn text-style`。
+/// 只报「未知参数」会让用户以为工具不支持，实际是用错命令。
+fn wrong_cmd_hint(arg: &str) -> Option<&'static str> {
+    match arg {
+        "--size" | "--color" | "--bold" | "--italic" | "--highlight" | "--font"
+        | "--baseline" | "--tracking" | "--underline" | "--strikethru" | "--caps" => {
+            Some("这是字符属性，请用 kn text-style（批量用 kn char-pages）")
+        }
+        "--align" | "--line-spacing" | "--first-line-indent" | "--left-indent"
+        | "--right-indent" | "--space-before" | "--space-after" | "--keep-together" => {
+            Some("这是段落属性，请用 kn para（批量用 kn para-pages）")
+        }
+        "--min" | "--max" => Some("轴范围字段未定位，请用 Keynote UI 改"),
+        "--page" => Some("该命令不支持 --page；用 kn outline 按页看内容"),
+        _ => None,
+    }
+}
+
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具");
     println!();
@@ -230,7 +250,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--caps" if i + 1 < args.len() => { o.caps = Some(args[i+1].clone()); i += 2; }
                     "--outline" if i + 1 < args.len() => { o.outline = Some(args[i+1].parse().map_err(|_| "--outline 不是数字")?); i += 2; }
                     "--substr" if i + 1 < args.len() => { substr = Some(args[i+1].clone()); i += 2; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             // 若 ref 是 slide:N/title|body，走「新建段落样式 + f46」的新实现（Keynote 只认这条）
@@ -279,7 +302,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--widow" => { o.widow_control = Some(true); i += 1; }
                     "--hyphenate" => { o.hyphenate = Some(true); i += 1; }
                     "--substr" if i + 1 < args.len() => { substr = Some(args[i+1].clone()); i += 2; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             let id = textcmd::style_para(&args[1], &args[2], &args[3], &o, substr.as_deref()).map_err(|e| e.to_string())?;
@@ -303,7 +329,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--fill" if i + 1 < args.len() => { o.fill = Some(args[i+1].clone()); i += 2; }
                     "--space-before" if i + 1 < args.len() => { o.space_before = Some(args[i+1].parse().map_err(|_| "--space-before 不是数字")?); i += 2; }
                     "--right-indent" if i + 1 < args.len() => { o.right_indent = Some(args[i+1].parse().map_err(|_| "--right-indent 不是数字")?); i += 2; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             let pages: Vec<usize> = (a..=b).collect();
@@ -328,7 +357,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--tracking" if i + 1 < args.len() => { o.tracking = Some(args[i+1].parse().map_err(|_| "--tracking 不是数字")?); i += 2; }
                     "--bold" => { o.bold = Some(true); i += 1; }
                     "--italic" => { o.italic = Some(true); i += 1; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             if o.color.is_some() {
@@ -365,7 +397,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--tracking" if i + 1 < args.len() => { co.tracking = Some(args[i+1].parse().map_err(|_| "--tracking 不是数字")?); i += 2; }
                     "--bold" => { co.bold = Some(true); i += 1; }
                     "--italic" => { co.italic = Some(true); i += 1; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             if co.color.is_some() {
@@ -498,7 +533,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 match args[i].as_str() {
                     "--page" if i + 1 < args.len() => { page = Some(args[i + 1].parse().map_err(|_| "--page 不是整数")?); i += 2; }
                     "--all" => { all = true; i += 1; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             dumpcmd::dump(p, page, all).map_err(|e| e.to_string())?;
@@ -684,7 +722,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--fill" if i + 1 < args.len() => { fill = Some(args[i+1].clone()); i += 2; }
                     "--stroke" if i + 1 < args.len() => { stroke = Some(args[i+1].clone()); i += 2; }
                     "--opacity" if i + 1 < args.len() => { opacity = Some(args[i+1].parse().map_err(|_| "--opacity 不是数字")?); i += 2; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             let n = chartcmd::set_series_fill(&args[1], &args[2], &args[3], idx, fill.as_deref(), stroke.as_deref(), opacity).map_err(|e| e.to_string())?;
@@ -702,7 +743,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--width" if i + 1 < args.len() => { width = Some(args[i+1].parse().map_err(|_| "--width 不是数字")?); i += 2; }
                     "--opacity" if i + 1 < args.len() => { opacity = Some(args[i+1].parse().map_err(|_| "--opacity 不是数字")?); i += 2; }
                     "--label-size" if i + 1 < args.len() => { label_size = Some(args[i+1].parse().map_err(|_| "--label-size 不是整数")?); i += 2; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             chartcmd::set_axis_style(&args[1], &args[2], &args[3], &args[4], color.as_deref(), width, opacity, label_size).map_err(|e| e.to_string())?;
@@ -969,7 +1013,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--decimals" if i + 1 < args.len() => { decimals = Some(args[i+1].parse().map_err(|_| "--decimals 不是数字")?); i += 2; }
                     "--thousands" => { thousands = true; i += 1; }
                     "--date-format" if i + 1 < args.len() => { date_format = Some(args[i+1].clone()); i += 2; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             let key = tablecmd::set_cell_format(&args[1], &args[2], &args[3], row, col, &args[6], currency.as_deref(), decimals, thousands, date_format.as_deref()).map_err(|e| e.to_string())?;
@@ -1365,7 +1412,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--page" if i + 1 < args.len() => { page = Some(args[i + 1].parse().map_err(|_| "--page 不是整数")?); i += 2; }
                     "--json" => { json = true; i += 1; }
                     "--limit" if i + 1 < args.len() => { limit = Some(args[i + 1].parse().map_err(|_| "--limit 不是整数")?); i += 2; }
-                    other => return Err(format!("未知参数：{other}").into()),
+                    other => {
+                        let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
+                        return Err(format!("未知参数：{other}{hint}").into())
+                    }
                 }
             }
             object::list(p, kind, page, json, limit).map_err(|e| e.to_string())?;
