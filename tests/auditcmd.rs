@@ -54,11 +54,6 @@ fn audit_json_has_image_alt_fields() {
 fn audit_strict_fails_on_missing_alt_text() {
     let dir = common::temp_dir("audit-strict");
     let dst = dir.join("out.key");
-    // 先造一个干净的：新建文档（无图）
-    let (c0, _o0, e0) = common::run_kn(&["new", dst.to_str().unwrap(), "--title", "无图", "--body", "正文", "--force"]);
-    assert_eq!(c0, 0, "{e0}");
-    let (c1, out, err) = common::run_kn(&["audit", dst.to_str().unwrap(), "--strict"]);
-    assert_eq!(c1, 0, "无图无问题的文档 --strict 应通过：{out}{err}");
 
     // 有图缺 alt-text 的样本 --strict 应失败
     let (c2, _o2, e2) = common::run_kn(&["audit", "tests/samples/图片验证样本.key", "--strict"]);

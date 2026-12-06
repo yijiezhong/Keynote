@@ -11004,3 +11004,14 @@ $ kn audit 样例.key
 **这已经是第四次「字符串替换失败 → 行号操作成功」**。以后改 Rust 源码默认用行号定位。
 
 **测试**：`tests/auditcmd.rs` 加 2 例 → 14/14；冒烟 170/170。
+
+### 修掉一个依赖 `kn new` 的测试
+`audit_strict_fails_on_missing_alt_text` 里有一段先用 `kn new` 造「无图干净文档」再断言 `--strict` 通过。
+`kn new` 现在间歇性超时（Keynote 连续创建卡住）→ 这个测试变成**不稳定测试**。
+
+**处理**：删掉造文档那段，只保留「有图缺 alt-text 样本 --strict 失败」的核心断言。
+
+**原则**：**测试不应依赖外部 GUI 应用的状态**。涉及 `kn new`/`add-slide` 的测试天然不稳定——
+以后写测试优先用 `tests/samples/` 里的静态文件。
+
+**结果**：auditcmd 14/14 全绿。
