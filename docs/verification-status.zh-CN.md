@@ -81,6 +81,36 @@ python3 scripts/render-diff.py /tmp/vbase /tmp/vcur
 | `layout-add` | 新版式出现在 layouts 列表、Keynote 打开正常 |
 | `export-png` / `export-pdf` | 154 页大文件成功导出 154 张 PNG |
 
+## A 档补充：2026-12-06 起用「像素差异」复核过的项（本轮新增）
+
+> 判定标准：**绝对像素 > 0 即生效**（见上文「验证方法」）。比例仅作参考。
+
+| 命令 / 能力 | 像素变化 | 备注 |
+|---|---|---|
+| `chart type=pie`（柱状→饼图） | **25.99%** | 类型切换真的重绘 |
+| `chart title=on` | **3893** | 标题出现 |
+| `chart title-text="…"` | **25242（0.63%）** | 自定义标题文字 |
+| `chart labels=off` | **12182（0.30%）** | 数据标签消失 |
+| `chart-axis --color` | 网格线变红 | 目检 + 颜色采样 |
+| `kn chart-style --fill` | **309861（7.75%）** | 单系列填充 |
+| `table row-size=2:80` | 第 2 行变窄 | 图 sha 与直接改 size 一致 |
+| `table-format percent` | **1724** | 4 → 400% |
+| `table-format currency` | **1687** | 4 → ¥4.00 |
+| `table-style v-align` top/bottom | 各 **9998** | 三档都不同（需看图，像素数相同不代表结果相同） |
+| `text-style --tracking 12` | 文字撑成竖排 | 极端值目检明显 |
+| `text-style --baseline 10` | **26273（1.73%）** | 文字上移 |
+| `para --fill #FFEEAA` | **23054** | 段落黄色背景条 |
+| `shape opacity=0.3` | **56.54%** | 半透明 |
+| `shape x=400` | **309996（7.75%）** | 只动目标对象（geometry 是对象级） |
+| `image exposure=0.6` | **131252（8.64%）** | 走「烘焙」路线（改原图） |
+
+**负结果（同样是结论）**：
+| 项 | 结果 |
+|---|---|
+| `text-style --caps all` | 像素差异 **0/1,518,341**——对中文无效（预期） |
+| `table-style wrap=off` | 像素差异 **0**——样本单元格是短数字，本来不换行 |
+| `chart legend=off` | 像素差异 **0**——样本图表本来没有图例 |
+
 ## B 档：结构验证（能用但没看过渲染）
 
 | 命令 | 验证到什么程度 |

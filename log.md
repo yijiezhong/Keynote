@@ -8771,3 +8771,20 @@ kn image … slide:1/image/3 exposure=0.6
 **实用建议**（写进文档）：
 - 改**位置/尺寸/旋转**：直接改，只影响目标；
 - 改**填充/描边/阴影**：默认改共享样式（会波及同款形状），要单改加 `--copy-style`。
+
+## 2026-12-07 02:15 · 把本轮 A 档验证沉淀成文档表格（可复用资产）
+
+`docs/verification-status.zh-CN.md` 新增「A 档补充」一节，把 2026-12-06 起用**像素差异**标准
+复核过的 **16 项**整理成表（含像素数与备注），并单列 **3 项负结果**：
+
+**正结果**：chart type/title/title-text/labels/chart-axis/chart-style fill、
+table row-size/format percent/format currency/v-align 三态、
+text-style tracking/baseline、para fill、shape opacity/x、image exposure
+
+**负结果（同样是结论）**：
+- `text-style --caps all`：0 像素（对中文无效）
+- `table-style wrap=off`：0 像素（样本无长文本）
+- `chart legend=off`：0 像素（样本无图例）
+
+**为什么值得做**：这些证据此前只散落在 log 里，后来的人（或我）翻不到；
+整理成表后**一眼就能判断哪些能力有实据、哪些还只是结构验证**。
