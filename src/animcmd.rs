@@ -48,9 +48,16 @@ pub fn build_apply(src: &str, dst: &str, build_id: u64, pairs: &[String]) -> Res
             "curve-style" => reflect::set_path(&mut build, "attributes.curveStyle", value)?,
             "shine" => reflect::set_path(&mut build, "attributes.custom_shine", bool_str(value))?,
             "bounce" => reflect::set_path(&mut build, "attributes.custom_bounce", bool_str(value))?,
+            // 自定义运动路径（字符串，格式由 Keynote 决定；原样写入）
+            "motion-path" => reflect::set_path(&mut build, "attributes.motionPathString", value)?,
+            // 动作参数
+            "rotation-angle" => reflect::set_path(&mut build, "attributes.action_rotationAngle", value)?,
+            "rotation-direction" => reflect::set_path(&mut build, "attributes.action_rotationDirection", value)?,
+            "scale-size" => reflect::set_path(&mut build, "attributes.action_scaleSize", value)?,
+            "color-alpha" => reflect::set_path(&mut build, "attributes.action_colorAlpha", value)?,
             "random-seed" => reflect::set_path(&mut build, "attributes.animationAttributes.random_number_seed", value)?,
             "automatic" => reflect::set_path(&mut build, "attributes.animationAttributes.is_automatic", bool_str(value))?,
-            other => return Err(format!("未知构建属性：{other}（支持 effect/animation-type/duration/delay/direction/delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/acceleration/curve-style/shine/bounce/random-seed/automatic）")),
+            other => return Err(format!("未知构建属性：{other}（支持 effect/animation-type/duration/delay/direction/delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/acceleration/curve-style/shine/bounce/motion-path/rotation-angle/rotation-direction/scale-size/color-alpha/random-seed/automatic）")),
         }
     }
     let blob = build.encode_to_vec();

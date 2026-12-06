@@ -8396,3 +8396,22 @@ automatic=on|off     → attributes.animationAttributes.is_automatic
 参数一致性 0 疑似；冒烟 166/166。
 
 **方法论**：报错信息里列出合法取值，能让用户**一次改对**——这比加新功能更直接地减少踩坑。
+
+## 2026-12-06 21:45 · `kn build` 再加 5 个参数（运动路径与动作参数）
+
+| 参数 | 写入字段 | 验证 |
+|---|---|---|
+| `motion-path="M 0 0 L 100 100"` | `attributes.motionPathString` | 原样读回 ✅ |
+| `rotation-angle=180` | `attributes.action_rotationAngle` | `180.0` ✅ |
+| `rotation-direction=31\|32` | `attributes.action_rotationDirection` | `31` → `kClockwise` ✅ |
+| `scale-size=2` | `attributes.action_scaleSize` | `2.0` ✅ |
+| `color-alpha=0.5` | `attributes.action_colorAlpha` | `0.5` ✅ |
+
+**说明**：
+- `motionPathString` 是**字符串**，格式由 Keynote 决定——kn **原样写入**（不做解析/校验）。
+  用户可先用 Keynote 画一条运动路径再 `kn get` 看格式，然后复用。
+- `rotation-direction`：`31=kClockwise` / `32=kCounterclockwise`（schema 给的枚举值）。
+
+**测试**：`tests/buildapply.rs` 扩到 **5 例** → 5/5；参数一致性 0 疑似；冒烟 166/166。
+
+**至此 `kn build` 共支持 22 个参数**（从 5 个扩到 22 个，本轮+前几轮）。

@@ -59,3 +59,27 @@ fn build_accepts_on_off_for_bool() {
     assert_eq!(c, 0);
     assert!(o.contains("false"), "shine=off 应写 false：{o}");
 }
+
+/// 运动路径与动作参数：motion-path / rotation-* / scale-size / color-alpha。
+#[test]
+fn build_writes_motion_and_action_params() {
+    let dir = common::temp_dir("buildapply-motion");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "build", S, dst.to_str().unwrap(), B,
+        "motion-path=M 0 0 L 100 100", "rotation-angle=180", "rotation-direction=31",
+        "scale-size=2", "color-alpha=0.5",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    for (field, want) in [
+        ("motionPathString", "M 0 0 L 100 100"),
+        ("action_rotationAngle", "180"),
+        ("action_rotationDirection", "kClockwise"),
+        ("action_scaleSize", "2"),
+        ("action_colorAlpha", "0.5"),
+    ] {
+        let (c, o, e) = common::run_kn(&["get", dst.to_str().unwrap(), &format!("object:{B}"), &format!("attributes.{field}")]);
+        assert_eq!(c, 0, "{e}");
+        assert!(o.contains(want), "{field} 应为 {want}：{o}");
+    }
+}
