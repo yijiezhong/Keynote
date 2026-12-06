@@ -56,6 +56,18 @@ def main() -> int:
             missing.append(name)
             continue
         r = diff_ratio(base / name, cur / name)
+        # 同时给绝对像素数（小面积变化可能比例很低但确实生效）
+        try:
+            from PIL import Image, ImageChops
+            a = Image.open(base / name).convert("RGB")
+            b = Image.open(cur / name).convert("RGB")
+            if a.size == b.size:
+                total = a.size[0] * a.size[1]
+                changed = total - ImageChops.difference(a, b).convert("L").histogram()[0]
+                if changed > 0:
+                    print(f"  {name}: {changed} 像素变化（{r*100:.2f}%）")
+        except Exception:
+            pass
         if r > worst[0]:
             worst = (r, name)
         if r > threshold:
