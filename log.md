@@ -6966,3 +6966,10 @@ kn 现有 `shape` 命令改 fill/stroke 走 `super.super.style`（ShapeStyleArch
 加 `--limit` 需同时改两条路径与 `main.rs`——**本轮不改**，记作待办。
 
 **已覆盖**：`refs` / `colors` / `registry` 三处最常需要截断的命令都已支持 `--limit`。
+
+## 2026-12-06 11:50 · ChartMediatorArchive 结构（3 字段）
+
+`info`（图表对象引用）/ `local_series_indexes` / `remote_series_indexes`——**中介**把图表与数据源关联。
+
+**结论**：图表**数据**不在中介里（在 TST 数据表或 `ChartGridArchive`）；中介只记录「哪些系列」被引用。
+kn 的 `chart-csv` 从数据源读值（已验证与图表显示一致）。
