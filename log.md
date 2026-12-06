@@ -7717,3 +7717,14 @@ Error: "样式键 0 不在 styleTable 里（现有键：[2, 1]）"
 
 **测试**：`tests/limits.rs` 加 `limits_command_filter_works`（三态都验）→ 4/4 通过；
 guide/counts 通过；冒烟 162/162。
+
+## 2026-12-06 14:10 · limits --command 对未知命令报错（不再输出空表）
+
+此前 `kn limits --command nonexistent` 只打印标题 + 空行（用户不知道是「没限制」还是「命令名错了」）。
+现在**直接报错并列出可用的 9 个命令**，退出码 1：
+```
+Error: "没有该命令的限制：nonexistent\n现有命令：shape / shape-boolean / text-style / table /
+        table-style / chart / chart-axis / media / set-build"
+```
+
+**测试**：`tests/limits.rs` 加 `limits_command_filter_rejects_unknown` → **5/5 通过**；冒烟 162/162。

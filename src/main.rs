@@ -641,6 +641,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // --command <名>：只看某个命令的限制
             let cmd_filter: Option<String> = args.iter().position(|a| a == "--command")
                 .and_then(|i| args.get(i + 1)).map(|s| s.to_string());
+            // 校验 --command：没有该命令的限制时给出可行动的错误（而不是输出空表）
+            const LIMIT_CMDS: [&str; 9] = ["shape", "shape-boolean", "text-style", "table", "table-style", "chart", "chart-axis", "media", "set-build"];
+            if let Some(k) = &cmd_filter {
+                if !LIMIT_CMDS.contains(&k.as_str()) {
+                    return Err(format!("没有该命令的限制：{k}\n现有命令：{}", LIMIT_CMDS.join(" / ")).into());
+                }
+            }
             // --md：输出 Markdown 表格（写交付文档时直接贴）
             if args.iter().any(|a| a == "--md") {
                 let items = [

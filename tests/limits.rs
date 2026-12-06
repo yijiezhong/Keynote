@@ -105,3 +105,12 @@ fn limits_command_filter_works() {
         assert!(l.contains("chart"), "文本态只应有 chart：{l}");
     }
 }
+
+/// --command 传不存在的命令应报错并列出可用命令（而不是输出空表）。
+#[test]
+fn limits_command_filter_rejects_unknown() {
+    let (code, _out, err) = common::run_kn(&["limits", "--command", "nonexistent"]);
+    assert_ne!(code, 0, "未知命令应非零退出");
+    assert!(err.contains("没有该命令的限制"), "{err}");
+    assert!(err.contains("shape"), "应列出可用命令：{err}");
+}
