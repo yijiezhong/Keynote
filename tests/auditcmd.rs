@@ -48,3 +48,27 @@ fn audit_json_has_image_alt_fields() {
     assert!(v.get("images_without_alt_text").is_some(), "应有 images_without_alt_text：{out}");
     assert!(v["images_total"].as_u64().unwrap_or(0) > 0, "样本应有图片");
 }
+
+/// --strict：缺 alt-text 时返回非零（便于 CI）。
+#[test]
+fn audit_strict_fails_on_missing_alt_text() {
+    let dir = common::temp_dir("audit-strict");
+    let dst = dir.join("out.key");
+    // 先造一个干净的：新建文档（无图）
+    let (c0, _o0, e0) = common::run_kn(&["new", dst.to_str().unwrap(), "--title", "无图", "--body", "正文", "--force"]);
+    assert_eq!(c0, 0, "{e0}");
+    let (c1, out, err) = common::run_kn(&["audit", dst.to_str().unwrap(), "--strict"]);
+    assert_eq!(c1, 0, "无图无问题的文档 --strict 应通过：{out}{err}");
+
+    // 有图缺 alt-text 的样本 --strict 应失败
+    let (c2, _o2, e2) = common::run_kn(&["audit", "tests/samples/图片验证样本.key", "--strict"]);
+    assert_ne!(c2, 0, "缺 alt-text 时 --strict 应返回非零");
+    assert!(e2.contains("alt-text") || e2.contains("体检未通过"), "{e2}");
+}
+
+/// 不加 --strict 时，缺 alt-text 不应影响退出码（只是提示）。
+#[test]
+fn audit_without_strict_still_exits_zero() {
+    let (code, _o, _e) = common::run_kn(&["audit", "tests/samples/图片验证样本.key"]);
+    assert_eq!(code, 0, "不加 --strict 时应正常退出");
+}

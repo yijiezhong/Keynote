@@ -10346,3 +10346,26 @@ JSON 加了 `images_total` / `images_without_alt_text` 两个字段。
 现在一条 `kn audit` 就能同时查：空标题、空正文、缺备注、**缺 alt-text**、重复 identifier。
 
 **测试**：`tests/auditcmd.rs` 加 2 例（文本含无障碍体检、JSON 含两个新字段）→ 5/5；冒烟 167/167。
+
+## 2026-12-07 17:55 · `kn audit --strict`（可进 CI）
+
+### 问题
+`kn audit` 查出「1 张图缺 alt-text」但**退出码仍是 0**——脚本里没法用它做门禁。
+
+### 新增 `--strict`
+| 情况 | 退出码 |
+|---|---|
+| 无 `--strict` | 永远 0（只做提示） |
+| `--strict` + 无问题 | 0 |
+| `--strict` + 空标题/空正文/缺 alt-text/重复 identifier | **1** |
+
+**故意不含「无备注」**——无备注太常见（草稿阶段必然没有），放进去会让 `--strict` 失去意义。
+需要查备注用 `kn check-notes`。
+
+### 用途
+```bash
+# CI 里检查交付文档质量
+kn audit deck.key --strict || echo "体检未通过，不能交付"
+```
+
+**测试**：`tests/auditcmd.rs` 加 2 例（strict 失败/非 strict 仍 0）→ 7/7；冒烟 167/167。

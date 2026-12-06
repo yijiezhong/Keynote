@@ -75,7 +75,7 @@ fn usage() {
     println!("  kn add-build <src> <dst> <页> <路径> [effect]   加构建（effect=… 或位置参数）");
     println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true] [effect=…] [animation-type=…] [delay=…] [direction=…] [delivery=…]");
     println!("  kn transitions <deck.key> [--json] [--limit N]  列出转场");
-    println!("  kn audit <deck.key> [--json]           文档体检（空标题/空正文/无备注/重复 identifier）
+    println!("  kn audit <deck.key> [--json] [--strict]  文档体检（空标题/空正文/无备注/alt-text/重复 identifier）
   kn stats <deck.key> [--json]             页数/字数统计");
     println!("  kn notes <deck.key> [页码] [--json]      读取演讲者备注
   kn check-notes <deck.key> [--require 文本]");
@@ -1985,7 +1985,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("audit") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
-            audit::audit(p, json).map_err(|e| e.to_string())?;
+            let strict = args.iter().any(|a| a == "--strict");
+            audit::audit(p, json, strict).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("check-notes") => {

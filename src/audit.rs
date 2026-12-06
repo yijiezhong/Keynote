@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use crate::{iwa, write};
 
-pub fn audit(path: &str, json: bool) -> Result<(), String> {
+pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let mut segments = 0usize;
     let mut objects = 0usize;
@@ -85,7 +85,17 @@ pub fn audit(path: &str, json: bool) -> Result<(), String> {
             println!("结构检查：发现 {} 个重复 identifier：{:?}", dups.len(), dups);
         }
     }
-    if dups.is_empty() { Ok(()) } else { Err("identifier 重复".into()) }
+    // 2026-12-07：--strict 时任何问题都返回非零（便于 CI / 批量检查）
+    let mut problems: Vec<String> = Vec::new();
+    if !dups.is_empty() { problems.push(format!("{} 个重复 identifier", dups.len())) }
+    if strict {
+        if empty_title > 0 { problems.push(format!("{empty_title} 页空标题")) }
+        if empty_body > 0 { problems.push(format!("{empty_body} 页空正文")) }
+        if images_total > 0 && !images_no_alt.is_empty() {
+            problems.push(format!("{} 张图片缺 alt-text", images_no_alt.len()))
+        }
+    }
+    if problems.is_empty() { Ok(()) } else { Err(format!("体检未通过：{}", problems.join("；"))) }
 }
 
 pub fn check_notes(path: &str, requires: &[String]) -> Result<(), String> {
