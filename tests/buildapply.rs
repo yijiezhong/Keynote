@@ -25,3 +25,25 @@ fn build_rejects_unknown_key() {
     assert_ne!(code, 0);
     assert!(err.contains("未知构建属性"), "{err}");
 }
+
+/// 动画增强四件套：缓动 / 曲线样式 / 闪光 / 弹跳（布尔要接受 on/off）。
+#[test]
+fn build_writes_acceleration_curve_shine_bounce() {
+    let dir = common::temp_dir("buildapply-ext");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "build", S, dst.to_str().unwrap(), B,
+        "acceleration=3", "curve-style=1", "shine=on", "bounce=on",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    for (field, want) in [
+        ("action_acceleration", "kEaseBoth"),
+        ("curveStyle", "kCurved"),
+        ("custom_shine", "true"),
+        ("custom_bounce", "true"),
+    ] {
+        let (c, o, e) = common::run_kn(&["get", dst.to_str().unwrap(), &format!("object:{B}"), &format!("attributes.{field}")]);
+        assert_eq!(c, 0, "{e}");
+        assert!(o.contains(want), "{field} 应为 {want}：{o}");
+    }
+}

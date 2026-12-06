@@ -357,7 +357,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("build") => {
-            if args.len() < 5 { eprintln!("用法: kn build <src> <dst> <build-ident> k=v...（effect/animation-type/duration/delay/direction/delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/random-seed/automatic）"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn build <src> <dst> <build-ident> k=v...（effect/animation-type/duration/delay/direction/delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/acceleration/curve-style/shine/bounce/random-seed/automatic）"); std::process::exit(2); }
             let id: u64 = args[3].parse().map_err(|_| "build ident 不是整数")?;
             animcmd::build_apply(&args[1], &args[2], id, &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（构建块 {} 已更新）", args[2], id);

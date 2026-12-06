@@ -8341,3 +8341,21 @@ automatic=on|off     → attributes.animationAttributes.is_automatic
 **教训（第二次同类）**：`BuildAttributesArchive` 与 `TransitionAttributesArchive` **字段不同名**——
 `delivery` 在构建里叫 `custom_textDelivery`（枚举），在转场里叫 `custom_text_delivery_type`。
 **不要假设同名**，必须按各自 schema 写。
+
+## 2026-12-06 21:00 · `kn build` 再加 4 个动画增强参数 + 修布尔解析
+
+### 新增参数（全部 B 档读回验证）
+| 参数 | 写入 | 取值 | 读回 |
+|---|---|---|---|
+| `acceleration=0..4` | `attributes.action_acceleration` | 0无 1缓入 2缓出 3缓入缓出 4自定义 | `3` → `kEaseBoth` ✅ |
+| `curve-style=0\|1` | `attributes.curveStyle` | 0直线 1曲线 | `1` → `kCurved` ✅ |
+| `shine=on\|off` | `attributes.custom_shine` | bool | `true` ✅ |
+| `bounce=on\|off` | `attributes.custom_bounce` | bool | `true` ✅ |
+
+### 修的一个真问题
+`reflect::set_path` 对 bool 字段**只认 `true`/`false` 字面量**——传 `on` 会报
+「custom_shine 需要 true/false」。已加 `bool_str()` helper 统一转换
+（`on/yes/1/true` → `true`，`off/no/0/false` → `false`），并把 `motion-blur`/`automatic`
+一并切到 helper（它们此前也有同样隐患）。
+
+**测试**：`tests/buildapply.rs` 扩到 **3 例** → 3/3；参数一致性 0 疑似；冒烟 166/166。

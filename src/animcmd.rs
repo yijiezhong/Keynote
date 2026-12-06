@@ -5,6 +5,15 @@ use prost::Message;
 use crate::{object, reflect, schema, write};
 
 /// `kn build <src> <dst> <build-ident> k=v...`
+/// 把 on/off/yes/no/1/0 统一成 true/false（reflect::set_path 对 bool 只认字面量）。
+fn bool_str(v: &str) -> &str {
+    match v.trim() {
+        "on" | "yes" | "1" | "true" => "true",
+        "off" | "no" | "0" | "false" => "false",
+        other => other,
+    }
+}
+
 pub fn build_apply(src: &str, dst: &str, build_id: u64, pairs: &[String]) -> Result<(), String> {
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
@@ -32,11 +41,16 @@ pub fn build_apply(src: &str, dst: &str, build_id: u64, pairs: &[String]) -> Res
             "repeat" => reflect::set_path(&mut build, "attributes.custom_action_repeatCount", value)?,
             "scale" => reflect::set_path(&mut build, "attributes.custom_action_scale", value)?,
             "jiggle" => reflect::set_path(&mut build, "attributes.custom_action_jiggleIntensity", value)?,
-            "motion-blur" => reflect::set_path(&mut build, "attributes.custom_motion_blur", value)?,
+            "motion-blur" => reflect::set_path(&mut build, "attributes.custom_motion_blur", bool_str(value))?,
             "travel" => reflect::set_path(&mut build, "attributes.custom_travel_distance", value)?,
+            // 以下 4 个是 BuildAttributesArchive 的动画增强字段（2026-12-06 逆向）
+            "acceleration" => reflect::set_path(&mut build, "attributes.action_acceleration", value)?,
+            "curve-style" => reflect::set_path(&mut build, "attributes.curveStyle", value)?,
+            "shine" => reflect::set_path(&mut build, "attributes.custom_shine", bool_str(value))?,
+            "bounce" => reflect::set_path(&mut build, "attributes.custom_bounce", bool_str(value))?,
             "random-seed" => reflect::set_path(&mut build, "attributes.animationAttributes.random_number_seed", value)?,
-            "automatic" => reflect::set_path(&mut build, "attributes.animationAttributes.is_automatic", value)?,
-            other => return Err(format!("未知构建属性：{other}（支持 effect/animation-type/duration/delay/direction/delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/random-seed/automatic）")),
+            "automatic" => reflect::set_path(&mut build, "attributes.animationAttributes.is_automatic", bool_str(value))?,
+            other => return Err(format!("未知构建属性：{other}（支持 effect/animation-type/duration/delay/direction/delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/acceleration/curve-style/shine/bounce/random-seed/automatic）")),
         }
     }
     let blob = build.encode_to_vec();
