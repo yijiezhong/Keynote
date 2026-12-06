@@ -7571,3 +7571,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 | 工作区 | 干净 |
 | 冒烟 | **162/162** 无 panic |
 | 定向测试 | tablecell 4 / limits 2 / counts 1 / guide 2 全通过 |
+
+## 2026-12-06 23:20 · ChartNonStyleArchive（1 字段）
+
+只有 `super`（`TSS.StyleArchive`）——**没有** labels/数据标签字段。
+
+**回顾**：此前记录「chart labels 走 `ChartNonStyleArchive.f30`」——但 schema 显示该类型**只有 1 个字段**，
+说明那个 `f30` 是**旧的猜测写法**（verification-status 里已标注「旧写法复验推翻」）。
+**当前**：labels 的真实机制仍待查（可能在 `ChartInfoArchive` 或 `ChartStyleArchive.super` 的扩展字段里）。
