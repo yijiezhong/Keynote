@@ -1455,6 +1455,44 @@ ls -l target/release/kn   # 确认时间戳
 table row-size/format percent/currency/date/v-align、text-style tracking/baseline、
 para fill、shape opacity/x/stroke-width、image exposure、fill-gradient linear
 
+#### 四·六十一、第十三周期（round 51-80，2026-12-07）
+
+**状态**：命令 **167** / 测试文件 **104** / clippy **0** / 冒烟 167/167 / limits **17 条**。
+
+**新命令**：
+- **`kn chart-labels`**（round 76）：改图表行/列标签（A 档：X 轴「四月/五月」→「产品A/产品B」）
+
+**新参数**：
+- **`kn chart-axis --label-size N`**（round 56）：轴标签字号（写 `f10000.f8`，A 档：12 明显变大、20 大到消失）
+
+**真 bug 修复（2 个）**：
+1. **`kn para` 新建样式丢掉原字号**（round 60）——`parent` 指向「文档基础样式」而非「原样式」，
+   导致所有 `kn para` 调用的字符属性（字号/字体/颜色）全部丢失。改为 `parent = 原样式`。
+2. **`kn check` 输出措辞歧义**（round 79）——「可解码 1039/1076」看起来像 37 个失败，
+   实际是「37 个不在检查范围」。已改为明确说明 + JSON 加 `skipped_out_of_scope`。
+
+**A 档验证新增**：
+`chart-data`（改数据真重绘）、`type=stacked-column`（堆叠柱 14.72%）、
+`chart-style --opacity`（单系列透明）、`para --left-indent`/`--first-line-indent`/`--right-indent`、
+`text-style --highlight`（黄色高亮 8.10%）、`image exposure`（烘焙 8.64%）、`fill-gradient linear`、
+`batch`（批量执行）、`audit`（文档体检）、`check`/`check-notes`（结构/备注检查）
+
+**逆向成果**：
+- **图表数据网格结构**：`ChartArchive.f10000.f7` = `f1` 行名 / `f2` 列名 / `f3` 数据行（`f64` 值）
+- **轴范围四轮排查后封闭**：不在文档内（可能在全局首选项），`--min/--max` 已移除
+- **`f8` 语义确认** = 轴标签字号（不是范围、不是标签数）
+- `TSA.` 命名空间与图注结构（`CaptionInfoArchive` + `CaptionPlacementArchive`）
+
+**方法论**：
+- **批量探测法**：一次写多个候选字段 → 一次导出看有无变化 → 二分定位（比一个字段一轮快 4 倍）
+- **组合验证**：证明 `para_properties`/`char_properties`/`TSS.StyleArchive` 三层互不覆盖
+- **「找不到」也是结论**：系统性排查后可以下确定性结论，不必永远悬着
+
+**踩过的坑（已记录）**：
+- `git checkout <文件>` 会丢弃该文件**所有**未提交改动（曾把新命令分支一起回退）
+- `kn help` 是**一个大字符串**，加行要裸字符串、不要引号
+- `样例.key` 自带 10 页「跳过」标记，导出永远报 154 vs 164（**不是 kn 的问题**）
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
