@@ -11695,3 +11695,31 @@ restyle 10 页后:        155 M
 
 **测试**：`tests/restylepages.rs` 加 2 例（dry-run 不写文件 / --dry-run 不被当未知参数）→ 5/5；
 冒烟 172/172；clippy 0。
+
+## 2026-12-08 06:00 · `kn batch --dry-run`：批量操作前先看会跑什么
+
+### 新参数
+```bash
+$ kn batch /tmp/bin /tmp/bout text-style "slide:1/body" --size 20 --dry-run
+[dry-run] 会对 2 个文件执行 `kn text-style <src> <dst> slide:1/body --size 20`
+  a.key → /tmp/bout/a.key
+  b.key → /tmp/bout/b.key
+（未创建输出目录，未执行任何子命令）
+```
+
+**用途**：`batch` 一次处理整个目录——**跑了才发现改错就晚了**。
+预览能确认：文件对不对、子命令参数对不对、输出路径对不对。
+
+### 修掉一个「dry-run 还是动了盘」的 bug
+第一版实现把 `std::fs::create_dir_all(out_dir)` 放在了 dry-run 判断**之前**——
+结果 `--dry-run` **没有执行子命令**，但**创建了空的输出目录**。
+
+**看输出才发现**：`ls /tmp/bout` 有目录，而提示说「未创建输出目录」——**自相矛盾**。
+
+**修法**：把 `create_dir_all` 移到 dry-run 分支**之后**。
+
+### 教训
+**dry-run 的语义是「除了读，什么都不做」**——不只是「不执行主操作」，
+连「顺手创建目录」这种副作用也要排除。
+
+**测试**：`tests/batchcmd.rs` 加 1 例（dry-run 不建目录）→ 3/3；冒烟 172/172；clippy 0。

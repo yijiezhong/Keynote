@@ -2,7 +2,7 @@
 use std::path::Path;
 use std::process::Command;
 
-pub fn run(in_dir: &str, out_dir: &str, sub: &str, rest: &[String]) -> Result<(), String> {
+pub fn run(in_dir: &str, out_dir: &str, sub: &str, rest: &[String], dry_run: bool) -> Result<(), String> {
     if sub == "batch" {
         return Err("batch 不能递归调用自身".into());
     }
@@ -10,7 +10,6 @@ pub fn run(in_dir: &str, out_dir: &str, sub: &str, rest: &[String]) -> Result<()
     if !inp.is_dir() {
         return Err(format!("输入目录不存在：{in_dir}"));
     }
-    std::fs::create_dir_all(out_dir).map_err(|e| e.to_string())?;
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let mut files: Vec<_> = std::fs::read_dir(inp)
         .map_err(|e| e.to_string())?
@@ -22,6 +21,17 @@ pub fn run(in_dir: &str, out_dir: &str, sub: &str, rest: &[String]) -> Result<()
     if files.is_empty() {
         return Err(format!("{in_dir} 里没有 .key 文件"));
     }
+    // 2026-12-08：--dry-run 只列出会处理哪些文件、会跑什么子命令，不执行、不写盘
+    if dry_run {
+        println!("[dry-run] 会对 {} 个文件执行 `kn {sub} <src> <dst> {}`", files.len(), rest.join(" "));
+        for f in &files {
+            let name = f.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+            println!("  {name} → {}", std::path::Path::new(out_dir).join(&name).display());
+        }
+        println!("（未创建输出目录，未执行任何子命令）");
+        return Ok(());
+    }
+    std::fs::create_dir_all(out_dir).map_err(|e| e.to_string())?;
     let mut ok = 0usize;
     let mut failed = Vec::new();
     for f in &files {

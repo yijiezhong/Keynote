@@ -36,3 +36,23 @@ fn batch_reports_failure_per_file() {
     ]);
     assert!(out.contains("失败 1") || code != 0, "应报失败：{out}");
 }
+
+/// --dry-run 只列文件，不建输出目录、不执行（2026-12-08 新增）。
+#[test]
+fn batch_dry_run_writes_nothing() {
+    let dir = common::temp_dir("batch-dry");
+    let indir = dir.join("in");
+    let outdir = dir.join("out");
+    std::fs::create_dir_all(&indir).unwrap();
+    std::fs::copy("tests/samples/标准验证样本.key", indir.join("a.key")).unwrap();
+    std::fs::copy("tests/samples/对照-同格红.key", indir.join("b.key")).unwrap();
+
+    let (code, out, err) = common::run_kn(&[
+        "batch", indir.to_str().unwrap(), outdir.to_str().unwrap(),
+        "text-style", "slide:1/body", "--size", "20", "--dry-run",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("[dry-run]"), "应标注 dry-run：{out}");
+    assert!(out.contains("2 个文件"), "应报告 2 个文件：{out}");
+    assert!(!outdir.exists(), "dry-run 不应创建输出目录");
+}

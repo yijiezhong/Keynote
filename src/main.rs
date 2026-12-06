@@ -2031,7 +2031,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 eprintln!("用法: kn batch <输入目录> <输出目录> <子命令> [子命令参数...]");
                 std::process::exit(2);
             }
-            batch::run(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            batch::run(&args[1], &args[2], &args[3], &args[4..], args.iter().any(|x| x == "--dry-run")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("shapes") => {
