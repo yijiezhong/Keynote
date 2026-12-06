@@ -11035,3 +11035,21 @@ JSON 加 `"page": 1` 字段。
 多页文档里其他页的形状不显示（合理，因为它不属于任何「被引用」的页）。
 
 **测试**：`tests/shapesrot.rs` 加 2 例 → 5/5；冒烟 170/170。
+
+## 2026-12-08 00:20 · `kn tables` 输出页码（同 shapes 的模式）
+
+### 修复
+```
+共 1 个表格：
+  ident=7031029      5 行 × 4 列   "表格 1" 第1页
+```
+JSON 加 `"page": 1` 字段。
+
+### 与 shapes 的区别（记下来）
+- **shapes**：`ShapeInfoArchive` 的 ident **直接**在 `owned_drawables` 里 → 直接 `contains`
+- **tables**：`owned_drawables` 里是 `TableInfoArchive`，要**在它的字节里搜 TableModel 的 varint** 才能建立映射
+
+这是**第三次**遇到「TableInfo → TableModel 要 varint 匹配」（round 100/101/110），
+说明这是表格结构的一个固定模式。以后处理表格相关的页码都得这么写。
+
+**测试**：`tests/tablesize.rs` 加 2 例 → 6/6；冒烟 170/170。

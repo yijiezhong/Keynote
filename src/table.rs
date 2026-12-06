@@ -31,6 +31,28 @@ pub fn list(path: &str, json: bool, limit: Option<usize>, only_page: Option<usiz
         }
         None => None,
     };
+    // 2026-12-07：ident → 页码映射（TableInfoArchive 的 ident 在 owned_drawables 里，
+    // 要据此反查它包含的 TableModelArchive 属于哪页）
+    let page_of: std::collections::HashMap<u64, usize> = {
+        let mut m = std::collections::HashMap::new();
+        for (i, sa) in write::slides(&map0).iter().enumerate() {
+            for r in &sa.owned_drawables {
+                if let Some((_, ib)) = map0.get(&r.identifier) {
+                    // TableInfo 的字节里包含它引用的 TableModel ident（varint 编码）
+                    for (mid, _) in &map0 {
+                        let mut enc = Vec::new();
+                        crate::iwa::uvarint_encode(&mut enc, *mid);
+                        if enc.len() <= ib.len() && ib.windows(enc.len()).any(|w| w == enc.as_slice()) {
+                            if crate::schema::type_name(map0[mid].0) == Some("TST.TableModelArchive") {
+                                m.entry(*mid).or_insert(i + 1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        m
+    };
     let mut tables = tables_from(&docs);
     if let Some(f) = &page_filter {
         // 只保留「该页引用的 TableInfoArchive 里出现过的 TableModelArchive」
@@ -60,6 +82,7 @@ pub fn list(path: &str, json: bool, limit: Option<usize>, only_page: Option<usiz
         };
         let rows: Vec<serde_json::Value> = tables.iter().take(cap).map(|(id, tm)| serde_json::json!({
             "ident": id,
+            "page": page_of.get(id).copied(),
             "rows": tm.number_of_rows,
             "columns": tm.number_of_columns,
             "name": tm.table_name,
@@ -79,7 +102,8 @@ pub fn list(path: &str, json: bool, limit: Option<usize>, only_page: Option<usiz
     };
     println!("共 {} 个表格：", tables.len());
     for (id, tm) in tables.iter().take(limit.unwrap_or(usize::MAX)) {
-        println!("  ident={id:<12} {} 行 × {} 列   {:?}", tm.number_of_rows, tm.number_of_columns, tm.table_name);
+        let pgt = page_of.get(id).map(|p| format!(" 第{p}页")).unwrap_or_default();
+        println!("  ident={id:<12} {} 行 × {} 列   {:?}{pgt}", tm.number_of_rows, tm.number_of_columns, tm.table_name);
         let rh: Vec<f32> = tm.base_data_store.row_headers.buckets.first().map(|r| read_sizes(r.identifier)).unwrap_or_default();
         let ch: Vec<f32> = read_sizes(tm.base_data_store.column_headers.identifier);
         let fmt = |v: &[f32]| v.iter().map(|x| format!("{x:.0}")).collect::<Vec<_>>().join("/");
