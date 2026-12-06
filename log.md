@@ -8788,3 +8788,19 @@ text-style tracking/baseline、para fill、shape opacity/x、image exposure
 
 **为什么值得做**：这些证据此前只散落在 log 里，后来的人（或我）翻不到；
 整理成表后**一眼就能判断哪些能力有实据、哪些还只是结构验证**。
+
+## 2026-12-07 02:30 · A 档验证：`shape stroke-width` 生效（描边变粗）
+
+`kn shape … slide:1/shape/0 stroke-width=8` → **140908 像素变化（3.52%）** ✅
+
+### 与之前「stroke 无块报错」的关系（澄清）
+`对照-形状阴影.key` 的 shape/0 **有** `stroke` 块（`cap`+`color`），所以能改宽度。
+而 `标准验证样本.key` 的 shape/1 **没有** stroke 块，写 `stroke=#FF0000` 会报错。
+
+**所以 `kn limits` 里那条「stroke 无描边块时写颜色会报错」是准确的**：
+- **有** stroke 块 → `stroke`/`stroke-width`/`stroke-cap`/`stroke-join` **都能用** ✅
+- **无** stroke 块 → 会报「样式里没找到颜色块」，需先在 Keynote 里加描边
+
+### 写法注意
+`stroke=#RRGGBB` **单独**用在无块形状上会失败；但 `stroke-width` 用在有块形状上正常。
+如果想**新建**描边，目前只能先在 Keynote 里手动加一次。
