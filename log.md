@@ -7624,3 +7624,18 @@ schema 里看不到，但**实际数据在**——kn 大量使用这个机制（
 
 **这解释了为什么直接改样式有时不生效**：若 `is_variation=false`，渲染可能直接读 `parent` 链上的值，
 本体的 char_properties 被忽略。**逐格颜色**之所以能用，正因为我们做的样式是 `is_variation=true`（样本印证）。
+
+## 2026-12-06 13:18 · is_variation 实测验证（逐格样式是变体，父是基础样式）
+
+样本 `对照-同格红.key` 实测：
+
+| 对象 | `is_variation` | `parent` |
+|---|---|---|
+| **#7035952**（逐格红字样式） | **true** | #1611107 |
+| **#1611107**（父样式） | **false** | — |
+
+**完全印证**：逐格颜色用的就是**variation 样式**（`is_variation=true` + parent 指向表格基样式）。
+
+**这给 `table-cell-style` 一个硬性约束**：如果要**新建**格样式（而非改已有），必须设
+`is_variation=true` + `parent` 指向表格的 `body_text_style`，否则渲染会走父链、忽略本体 char_properties。
+**当前实现**只改**已有**样式（样本里每格都有 key），因此天然满足——但**新建**路径必须带上这两项。
