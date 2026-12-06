@@ -7248,3 +7248,14 @@ TableModelArchive.base_data_store (TST.DataStore)
 
 **结论**：逐格文字样式的**最终载体**是那个 **StorageArchive** 的字符属性表——
 `table-cell-style` 应改它，而不是改表格级 `body_text_style`。**下轮可实现**。
+
+## 2026-12-06 16:40 · 样本的 rich_text_table 是空的（推翻「被覆盖」假设）
+
+`日期格式样本.key` 的 `rich_text_table`（ident **2652644**，`TST.TableDataList`，listType=`RICH_TEXT_PAYLOAD`）
+**没有 entries**——说明**该表格没有逐格富文本样式**，文字样式本应来自表格级 `body_text_style`。
+
+**矛盾**：既然没有逐格覆盖，之前实测「改 `body_text_style` 不渲染」就**不是**「被覆盖」造成的——
+根因可能是别处（比如 `table-style text-color` 写入的字段路径不对，或需同时改 `header_row_text_style` 等）。
+
+**下一步**：需要一个「**某一格单独改过文字颜色**」的样本（Keynote 里做），才能对照定位真实机制。
+**当前**：无法继续验证，先记录矛盾（避免把错误假设写进文档）。
