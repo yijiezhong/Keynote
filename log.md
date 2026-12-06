@@ -7372,3 +7372,14 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 1. `styleTable` 加/改 entry（`key=N` → 新的 `TSWP.ParagraphStyleArchive`，含 `font_color` + `tsd_fill`）
 2. 单元格 buffer **第 9 字节** = `0x40 | N`
 3. 样式必须 `is_variation=true` + `parent` 指向表格基样式 + `stylesheet` 指向文档样式表
+
+## 2026-12-06 19:00 · 机制验证成功（改样式 → 渲染变化）
+
+用 `kn set` 把 `对照-同格红.key` 的 **#7035952** 的 `font_color` 改成蓝色值 → 导出 PNG：
+
+- ✅ **行4格3 的「8」变成了蓝色**——证明「改 `styleTable` 引用的样式 → 逐格渲染变化」的机制**正确**
+- ⚠️ **表头行1格2 的「2」仍是红色**——说明表头文字用的是**另一个**样式（待查，可能在 `header_row_text_style` 或表头专用样式表）
+- ⚠️ **#7035220**（styleTable 的 key=2）两样本里**都是蓝色**——不是表头红字样式
+
+**结论**：机制已可用（A 档：改样式值 → 导出图颜色变化）；`table-cell-style` 基础版（改已有样式的颜色）可以实现。
+**待查**：表头文字的样式归属。
