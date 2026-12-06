@@ -79,3 +79,12 @@ fn unknown_slide_attr_lists_supported() {
     assert!(err.contains("bg"), "应列出 bg 等：{err}");
     let _ = std::fs::remove_file("/tmp/eh5.key");
 }
+
+/// stroke-dash 报错应说清格式（2026-12-08 改进）。
+#[test]
+fn stroke_dash_error_explains_format() {
+    let (_c, _o, err) = common::run_kn(&["shape", "tests/samples/对照-形状阴影.key", "/tmp/eh6.key", "slide:1/shape/0", "stroke-dash=dash"]);
+    assert!(err.contains("虚线长度不是数字"), "{err}");
+    assert!(err.contains("6,4"), "应给格式示例：{err}");
+    let _ = std::fs::remove_file("/tmp/eh6.key");
+}

@@ -541,7 +541,9 @@ pub fn set_path_point(
 fn set_dash(style_msg: &mut DynamicMessage, stroke_path: &str, spec: &str) -> Result<(), String> {
     let mut dash = Vec::new();
     for part in spec.split(',').filter(|s| !s.trim().is_empty()) {
-        dash.push(part.trim().parse::<f32>().map_err(|_| format!("虚线长度不是数字：{part}"))?);
+        dash.push(part.trim().parse::<f32>().map_err(|_| format!(
+            "虚线长度不是数字：{part}（格式为逗号分隔的长度列表，如实线 6 空白 4 写 stroke-dash=6,4）"
+        ))?);
     }
     if dash.is_empty() {
         return Err("stroke-dash 需要至少一个长度，如 6,4".into());
