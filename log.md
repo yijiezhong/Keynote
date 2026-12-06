@@ -7579,3 +7579,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 **回顾**：此前记录「chart labels 走 `ChartNonStyleArchive.f30`」——但 schema 显示该类型**只有 1 个字段**，
 说明那个 `f30` 是**旧的猜测写法**（verification-status 里已标注「旧写法复验推翻」）。
 **当前**：labels 的真实机制仍待查（可能在 `ChartInfoArchive` 或 `ChartStyleArchive.super` 的扩展字段里）。
+
+## 2026-12-06 23:30 · chart labels 的真实字段（ChartSeriesNonStyleArchive.f10000.f39）
+
+`chart … labels=on/off` 写的是 **`TSCH.ChartSeriesNonStyleArchive` 的 `f10000.f39`**
+（1=显示、0=隐藏）——**2026-12-04 单字段实验确认**（f39=0 后导出图数据标签全消失）；**旧 f30 已弃用**。
+
+**这也解释**：`ChartNonStyleArchive` 只有 1 个字段（super）——labels **不在**那里，
+而在**每个数据系列**的 NonStyle 扩展里（`f10000.f39`）。
