@@ -1,0 +1,37 @@
+//! kn movies：列出影片/音频（2026-12-08 新增）。
+mod common;
+
+const S: &str = "tests/samples/图片验证样本.key";
+
+#[test]
+fn movies_lists_media() {
+    let (code, out, err) = common::run_kn(&["movies", S]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("影片/音频"), "{out}");
+}
+
+#[test]
+fn movies_json_has_fields() {
+    let (code, out, err) = common::run_kn(&["movies", S, "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v.as_array().expect("应为数组");
+    assert!(!arr.is_empty(), "应有媒体对象：{out}");
+    for k in ["ident", "page", "loop", "volume", "auto_play"] {
+        assert!(arr[0].get(k).is_some(), "缺字段 {k}: {out}");
+    }
+}
+
+#[test]
+fn movies_page_out_of_range() {
+    let (code, _o, err) = common::run_kn(&["movies", S, "--page", "99"]);
+    assert_ne!(code, 0);
+    assert!(err.contains("越界"), "{err}");
+}
+
+#[test]
+fn movies_no_media_reports() {
+    let (code, _o, err) = common::run_kn(&["movies", "tests/samples/对照-同格红.key"]);
+    assert_ne!(code, 0, "无媒体应报错");
+    assert!(err.contains("没有影片"), "{err}");
+}

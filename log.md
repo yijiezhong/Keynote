@@ -11138,3 +11138,37 @@ pub fn page_map(map: &HashMap<u64, (u64, Vec<u8>)>) -> HashMap<u64, usize>
 **修法**：把 `type_name` 检查提前到循环开头（`if ... != Some(...) { continue }`），两个警告一起消失。
 
 **验证**：clippy **0 警告**；四个相关测试文件 25 例全绿；冒烟 170/170。
+
+## 2026-12-08 01:20 · 新命令 `kn movies`：列出影片/音频（命令数 170 → 171）
+
+### 背景
+`kn` 有 `kn media`（改播放属性）、`kn media-props`（看单个）、`kn media-set`（替换文件），
+但**没有「列出所有影片/音频」**的命令——多页 deck 里根本不知道有几个视频、在哪页。
+
+### 新命令
+```bash
+kn movies <deck.key> [--json] [--page N]
+```
+
+输出：
+```
+共 2 个影片/音频：
+  1221608    0.0~0.0s  音量1.0  不循环
+  1221639    0.0~0.0s  音量1.0  不循环
+```
+
+JSON 字段：`ident` / `page` / `start_time` / `end_time` / `loop` / `volume` / `auto_play`
+
+### 实现
+- 遍历所有 `TSD.MovieArchive`
+- 页码用刚抽出的 `write::page_map()`（round 113 重构成果，本轮第一个使用者）
+- 循环选项：0=不循环、1=循环、2=往返
+
+### 顺带又踩了同一个坑
+加 help 行时**又**插到了字符串外面（`println!` 的引号外），编译报 `unknown start of token`。
+这已经是**第三次**了（round 76/101/114）。
+
+**修法**：这次找到了正确做法——**在 `println!` 行里搜 `println!("  kn images`，插在它之后**，
+而不是搜 `kn images` 文本（那会匹配到字符串内部）。
+
+**测试**：新增 `tests/movies.rs` 4 例（列出/JSON 字段/越界/无媒体）→ 4/4；冒烟 **171/171**；clippy 0。

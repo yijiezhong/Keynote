@@ -62,6 +62,7 @@ fn usage() {
     println!("  kn gallery <deck.key> [--limit N]              列出图片画廊");
     println!("  kn del-image <src> <dst> <页> <ident>   删除页上的图片");
     println!("  kn images <deck.key> [--json] [--page N] [--limit N]  列出图片");
+    println!("  kn movies <deck.key> [--json] [--page N]  列出影片/音频（时长/循环/音量/自动播放）");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
     println!("  kn links <deck.key> [--json] [--limit N]");
     println!("  kn builds <deck.key> [--json] [--limit N]   列出构建块");
@@ -1552,6 +1553,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let page: usize = args[3].parse().map_err(|_| "页不是整数")?;
             let ident: u64 = args[4].parse().map_err(|_| "ident 不是整数")?;
             tablecmd::delete_table(&args[1], &args[2], page, ident).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("movies") => {
+            let p = args.get(1).ok_or("缺少文件")?;
+            let json = args.iter().any(|a| a == "--json");
+            let pg = args.iter().position(|a| a == "--page").and_then(|i| args.get(i + 1)).and_then(|v| v.parse::<usize>().ok());
+            inspect2::movies(p, json, pg).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("tables") => {

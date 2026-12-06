@@ -272,6 +272,50 @@ pub fn set_link(src: &str, dst: &str, ident: u64, url: &str) -> Result<(), Strin
 }
 
 
+/// 列出文档里的影片/音频对象（2026-12-08 新增）。
+pub fn movies(path: &str, json: bool, only_page: Option<usize>) -> Result<usize, String> {
+    let docs = write::load_docs(path)?;
+    let map = write::ident_map(&docs);
+    let page_of = write::page_map(&map);
+    let mut rows: Vec<(u64, Option<usize>, f32, f32, u32, f32, bool)> = Vec::new();
+    for (id, (t, b)) in &map {
+        if crate::schema::type_name(*t) != Some("TSD.MovieArchive") { continue }
+        let Ok(m) = <tsd::MovieArchive as prost::Message>::decode(b.as_slice()) else { continue };
+        rows.push((
+            *id,
+            page_of.get(id).copied(),
+            m.start_time.unwrap_or(0.0),
+            m.end_time.unwrap_or(0.0),
+            m.loop_option_as_integer.unwrap_or(0),
+            m.volume.unwrap_or(1.0),
+            m.auto_play.unwrap_or(false),
+        ));
+    }
+    rows.sort_by_key(|(id, _, _, _, _, _, _)| *id);
+    if let Some(pg) = only_page {
+        let slides = write::slides(&map);
+        if pg == 0 || pg > slides.len() { return Err(format!("页码越界：1..{}", slides.len())) }
+        rows.retain(|(_, p, _, _, _, _, _)| *p == Some(pg));
+    }
+    if json {
+        let arr: Vec<serde_json::Value> = rows.iter().map(|(id, pg, st, et, lp, vol, ap)| serde_json::json!({
+            "ident": id, "page": pg,
+            "start_time": st, "end_time": et,
+            "loop": lp, "volume": vol, "auto_play": ap,
+        })).collect();
+        println!("{}", serde_json::to_string_pretty(&arr).map_err(|e| e.to_string())?);
+    } else {
+        if rows.is_empty() { return Err("文档中没有影片/音频".into()) }
+        println!("共 {} 个影片/音频：", rows.len());
+        for (id, pg, st, et, lp, vol, ap) in &rows {
+            let pgt = pg.map(|p| format!(" 第{p}页")).unwrap_or_default();
+            let loopn = match lp { 0 => "不循环", 1 => "循环", 2 => "往返", _ => "?" };
+            println!("  {id:<10} {st:.1}~{et:.1}s  音量{vol:.1}  {loopn}{}{}", if *ap { "  自动播放" } else { "" }, pgt);
+        }
+    }
+    Ok(rows.len())
+}
+
 pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<usize>) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
