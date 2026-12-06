@@ -7529,3 +7529,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 依据：补 `baseNaturalSize` 后形状不再消失（A 档目检），只是颜色不生效——**不再是「破坏性」问题**。
 
 三态一致 14/14/14；`--test limits` 2/2；冒烟 162/162。
+
+## 2026-12-06 22:30 · ImageAdjustmentsArchive（14 字段）
+
+`exposure` / `saturation` / `contrast` / `highlights` / `shadows` / `sharpness` / `denoise` /
+`temperature` / `tint` / `bottom_level` / `top_level`——与 kn 的
+`image … exposure/contrast/saturation/highlights/denoise/sharpness/temperature/tint` **一一对应**。
+
+**未覆盖**：`bottom_level`/`top_level`（电平，类似黑白场）——可作为后续增强。
