@@ -323,3 +323,39 @@ pub fn move_slide(src: &str, dst: &str, from: usize, to: usize) -> Result<usize,
     write::save_docs(src, dst, &docs)?;
     Ok(from)
 }
+
+
+/// 给幻灯片加参考线/清空参考线（`KN.SlideArchive.static_guides`）。
+/// 参数形如 `h:100`（水平线，offset=100）或 `v:200`（垂直线）。
+/// 注意：参考线只影响编辑器对齐，不影响导出渲染。
+pub fn set_guides(src: &str, dst: &str, ref_str: &str, guides: &[String], clear: bool) -> Result<usize, String> {
+    use prost::Message;
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let r = crate::object::resolve(&map, ref_str)?;
+    let (di, si, oi) = write::find_object(&docs, r.ident, "").ok_or("找不到幻灯片对象")?;
+    let mut sa = <crate::kn::SlideArchive as Message>::decode(docs[di].segs[si].objs[oi].as_slice())
+        .map_err(|e| e.to_string())?;
+    if clear { sa.static_guides.clear(); }
+    for g in guides {
+        let (kind, val) = g.split_once(':').ok_or_else(|| format!("参考线格式应为 h:100 或 v:200：{g}"))?;
+        let ty = match kind.trim() {
+            "h" | "horizontal" => 0,
+            "v" | "vertical" => 1,
+            other => return Err(format!("参考线方向只能是 h 或 v：{other}")),
+        };
+        let off: f32 = val.trim().parse().map_err(|_| format!("参考线位置不是数字：{val}"))?;
+        sa.static_guides.push(crate::tsd::GuideArchive {
+            r#type: Some(ty),
+            offset: Some(off),
+            start: Some(0.0),
+            end: Some(0.0),
+            dynamic: Some(false),
+            infinite: Some(true),
+        });
+    }
+    let n = sa.static_guides.len();
+    docs[di].segs[si].objs[oi] = sa.encode_to_vec();
+    write::save_docs(src, dst, &docs)?;
+    Ok(n)
+}

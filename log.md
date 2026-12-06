@@ -7992,3 +7992,17 @@ kn table-cell-info /tmp/new.key …
 
 **测试**：`tests/parafill.rs` 2 例（写入后文件可解析 + 非法颜色报错）→ 2/2；guide/counts 通过；冒烟 165/165。
 **命令数不变（165）**——给 `para` 加参数。
+
+## 2026-12-06 17:00 · 新增 `kn guide`（幻灯片参考线）
+
+`kn guide <src> <dst> <slide:N> [h:100 v:200 …] [--clear]`：写 `KN.SlideArchive.static_guides`
+（`TSD.GuideArchive{type, offset, start, end, dynamic, infinite}`）。
+
+**验证**（`标准验证样本.key` 第 1 页）：
+- `h:100 v:200` → 读回 **2 条**：`{"type":"Horizontal","offset":100.0}` / `{"type":"Vertical","offset":200.0}` ✅
+- `--clear` → 读回 `[]` ✅
+
+**测试**：`tests/guide.rs` 2 例（加/清 + 非法方向报错）→ 2/2；guide/counts 通过；冒烟 **166/166**。
+**命令数 165 → 166**（guide/README 已同步）。
+
+**注**：参考线只影响 Keynote 编辑器里的对齐辅助，**不影响导出渲染**——所以只能 B 档（结构）验证。

@@ -66,6 +66,7 @@ fn usage() {
     println!("  kn links <deck.key> [--json] [--limit N]");
     println!("  kn builds <deck.key> [--json] [--limit N]   列出构建块");
     println!("  kn builds-list <deck.key>       builds 的别名");
+    println!("  kn guide <src> <dst> <slide:N> [h:100 v:200 …] [--clear]   幻灯片参考线");
     println!("  kn attribution <src> <dst> <图片ref> k=v...   图片版权署名（title/author/url）");
     println!("  kn lock <src> <dst> <ref> on|off   锁定/解锁对象");
     println!("  kn alt-text <src> <dst> <ref> <文字>  设置对象无障碍描述（Accessibility）");
@@ -1831,6 +1832,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("attribution") => {
             if args.len() < 5 { eprintln!("用法: kn attribution <src> <dst> <图片ref> k=v...（title/description/url/author/author-url）"); std::process::exit(2); }
             object::set_attribution(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("guide") => {
+            if args.len() < 4 { eprintln!("用法: kn guide <src> <dst> <slide:N> [h:100 v:200 …] [--clear]"); std::process::exit(2); }
+            let pairs: Vec<String> = args[4..].iter().filter(|a| !a.starts_with("--")).cloned().collect();
+            let clear = args.iter().any(|a| a == "--clear");
+            let n = slidecmd::set_guides(&args[1], &args[2], &args[3], &pairs, clear).map_err(|e| e.to_string())?;
+            println!("已写出 {}（参考线共 {n} 条）", args[2]);
             Ok(())
         }
         Some("lock") => {
