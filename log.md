@@ -6939,3 +6939,9 @@ kn 现有 `shape` 命令改 fill/stroke 走 `super.super.style`（ShapeStyleArch
 
 **结论**：箭头**不是**「选个样式名」，而是**要画出完整路径**——从零构造风险高（易渲染异常）。
 **决定**：**暂不实现**；若要做，最稳的路径是**复制**已有箭头形状的 `path` 作模板（与 `table-cond-rule` 同思路）。
+
+## 2026-12-06 11:10 · ChartDrawableArchive 结构（1 字段）
+
+只有 `super`（DrawableArchive）——图表**容器**本身**不含数据**，数据在 `TSCH.ChartMediatorArchive` 或 TST 数据表里。
+
+**印证**：kn 的 chart 命令改 type/labels 走 `ChartNonStyleArchive`/`ChartStyleArchive`，而不是这个容器。
