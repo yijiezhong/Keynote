@@ -7507,3 +7507,12 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **改善**：`fill-gradient … radial` 从「形状消失」降级为「纯色」——**风险大幅降低**（不再破坏形状），
 但**功能**仍未达成，「建议用 linear」的提示保留。
+
+## 2026-12-06 22:00 · advancedGradient 对 radial 无效
+
+给 radial 补 `advancedGradient=true` 后导出，图片 **sha 与之前完全相同**（`c6b935ab…`）——**未生效**。
+
+**结论**：`advancedGradient` **不是** radial 的关键。`baseNaturalSize` 已消除「形状消失」，
+但**颜色映射**仍不生效——**radial 保持「纯色」**，列入已知限制（提示保留「用 linear」）。
+
+**两次尝试的净收获**：radial 从「**形状消失**（严重）」改善为「**纯色**（不破坏形状）」——这本身是风险降低。

@@ -436,6 +436,10 @@ fn set_gradient_on(_style_msg: &mut DynamicMessage, _fill_path: &str, _hexes: &s
             pt.set_field_by_name("y", prost_reflect::Value::F32(y));
             tg.set_field(&pf, prost_reflect::Value::Message(pt));
         }
+        // advancedGradient=true：radial 可能要求「高级渐变」模式（2026-12-06 试）
+        if let Some(af) = grad.descriptor().get_field_by_name("advancedGradient") {
+            grad.set_field(&af, prost_reflect::Value::Bool(true));
+        }
         // baseNaturalSize（TSP.Size）：radial 的参考尺寸，缺了可能渲染异常（2026-12-06 补）
         if let Some(bf) = tg.descriptor().get_field_by_name("baseNaturalSize") {
             if let prost_reflect::Kind::Message(bmd) = bf.kind() {
