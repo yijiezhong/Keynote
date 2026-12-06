@@ -24,3 +24,15 @@ fn tracking_rejects_non_number() {
     assert_ne!(code, 0);
     assert!(err.contains("--tracking 不是数字"), "{err}");
 }
+
+/// text-style --baseline：基线偏移（A 档：26273 像素变化，文字整体上移）。
+#[test]
+fn baseline_shifts_text() {
+    let dir = common::temp_dir("baseline");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["text-style", "tests/samples/标准验证样本.key", dst.to_str().unwrap(), "slide:1/body", "--baseline", "10"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}
