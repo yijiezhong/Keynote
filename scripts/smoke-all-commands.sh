@@ -33,3 +33,14 @@ if [ -n "$panics" ]; then
   exit 1
 fi
 echo "✅ 无 panic"
+
+# 文档覆盖检查（2026-12-08）：保证新命令不会悄悄没有文档。
+# 只报告不阻断——文档滞后不算冒烟失败，但要看得见。
+if [ -x scripts/check-docs-coverage.py ] || [ -f scripts/check-docs-coverage.py ]; then
+  if python3 scripts/check-docs-coverage.py > /tmp/kn-docs-check.txt 2>&1; then
+    echo "✅ 文档覆盖：0 遗漏"
+  else
+    echo "⚠️  文档覆盖有遗漏（详见 /tmp/kn-docs-check.txt）："
+    grep -A6 '两边都缺' /tmp/kn-docs-check.txt | head -8
+  fi
+fi

@@ -11475,3 +11475,31 @@ $ kn xyzabc       ← 完全无关
 `kn list` 保持原行为不动（向后兼容）。
 
 **测试**：`tests/errhint.rs` 加 2 例（list-style 用法提示、list 仍列 zip）→ 7/7；冒烟 **172/172**；clippy 0。
+
+## 2026-12-08 04:00 · 文档覆盖检查挂进冒烟流程
+
+### 改动
+`scripts/smoke-all-commands.sh` 末尾追加：
+```bash
+if python3 scripts/check-docs-coverage.py > /tmp/kn-docs-check.txt 2>&1; then
+  echo "✅ 文档覆盖：0 遗漏"
+else
+  echo "⚠️  文档覆盖有遗漏（详见 /tmp/kn-docs-check.txt）："
+  grep -A6 '两边都缺' /tmp/kn-docs-check.txt | head -8
+fi
+```
+
+**设计：只报告不阻断**——文档滞后不算冒烟失败（否则每次加命令没写文档都挂冒烟），
+但要**看得见**。
+
+### 效果
+```
+命令总数：172
+正常响应：172
+✅ 无 panic
+✅ 文档覆盖：0 遗漏
+```
+
+现在跑冒烟就同时知道「命令都能用」和「文档没漏」。
+
+**测试**：冒烟 172/172 + 文档 0 遗漏。
