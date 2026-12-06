@@ -647,7 +647,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let cmd_filter: Option<String> = args.iter().position(|a| a == "--command")
                 .and_then(|i| args.get(i + 1)).map(|s| s.to_string());
             // 校验 --command：没有该命令的限制时给出可行动的错误（而不是输出空表）
-            const LIMIT_CMDS: [&str; 9] = ["shape", "shape-boolean", "text-style", "table", "table-style", "chart", "chart-axis", "media", "set-build"];
+            const LIMIT_CMDS: [&str; 10] = ["shape", "shape-boolean", "text-style", "table", "table-style", "chart", "chart-style", "chart-axis", "media", "set-build"];
             if let Some(k) = &cmd_filter {
                 if !LIMIT_CMDS.contains(&k.as_str()) {
                     return Err(format!("没有该命令的限制：{k}\n现有命令：{}", LIMIT_CMDS.join(" / ")).into());
@@ -696,7 +696,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("media", "shadow", "broken", "视频层不应用（shadow 与 reflection 都不渲染）", "用 Keynote UI"),
                     ("table-style", "text-color", "broken", "写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）", "用 Keynote UI 改单元格字色"),
                     ("chart", "style-color", "broken", "与 style-size 同：写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
-                    ("chart-style", "--stroke", "unsupported", "系列描边字段结构未确认，调用会明确报错", "用 Keynote UI 改描边"),
+                    ("chart-style", "--stroke", "broken", "系列描边字段结构未确认，调用会明确报错", "用 Keynote UI 改描边"),
                     ("chart", "style-font", "partial", "参数是样式池索引（数字），不是字体名", "先 kn chart-styles 查索引"),
                 ];
                 let arr: Vec<serde_json::Value> = items.iter()

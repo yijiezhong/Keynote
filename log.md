@@ -9090,3 +9090,10 @@ f2.1 子字段: [1,1]  f2.3 子字段: [1,2]
 3. 逆向时**打印字段树**（`kn raw` 或临时 eprintln）比翻文档快得多
 
 **测试**：`tests/chartfill.rs` 加 1 例（--stroke 必须报错）→ 5/5；`--test limits` 6/6；冒烟 166/166。
+
+### 收尾：三处连带修正
+1. `LIMIT_CMDS` 从 9 个命令扩到 **10 个**（加 `chart-style`），否则 `--command chart-style` 过滤为空
+2. limits 的 `state` 只能取 `broken`/`partial`（测试强制），我最初写 `unsupported` 被拦下 → 改 `broken`
+3. `--test limits` / `--test chartfill` / `--test guide` 全绿；参数一致性 0 疑似；冒烟 166/166
+
+**这两处都是「改代码后没立刻跑相关测试」导致返工**——提交前先跑 `--test limits` 就不会多两次往返。
