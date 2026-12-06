@@ -8469,3 +8469,31 @@ BezierPathSourceArchive {
 ### 下一步
 试「用 `path_string` 构造箭头线端」——需要一份带箭头的线条样本对照格式；
 若没有，可先写一条 `M…L…Z` 的三角形路径给 `LineEndArchive.path`，导出看是否渲染。
+
+## 2026-12-06 22:30 · 【纠正】上轮的 path_string 捷径**不适用于箭头线端**
+
+**上轮推论**：`BezierPathSourceArchive.path_string` 可以让「箭头线端」不用构造 `TSP.Path`。
+**本轮核对后发现这是错的**：
+
+```rust
+TSD.LineEndArchive {
+  path: Option<TSP.Path>,      // ← 结构化 Path，不是 string
+  line_join, end_point, is_filled, identifier
+}
+```
+
+`path_string` 是 **`BezierPathSourceArchive` 专有字段**，与 `TSP.Path` **是不同类型、不可互换**。
+
+**所以「箭头线端」的真实成本没有降低**：仍需构造
+```
+TSP.Path { elements: [ {type: moveTo=1, points: [...]},
+                       {type: lineTo=2, points: [...]},
+                       {type: closeSubpath=5, points: []} ] }
+```
+（结构本身简单，只是需要知道 Keynote 期望的点数与坐标范围。）
+
+**另**：所有现有样本都**没有** `TSD.LineArchive`（线条对象）——所以连「读一个现成的箭头长什么样」都做不到，
+**必须有带箭头的线条样本**才能继续。
+
+**教训（第三次同类）**：跨类型推断字段可互换，容易错。**必须核对具体类型的字段**，
+不能因为「上一个是 string」就假设「这个也是」。
