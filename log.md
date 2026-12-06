@@ -7913,3 +7913,17 @@ kn table-cell-info /tmp/new.key …
 
 **教训（第 7 次）**：插入 help 行必须是**完整的** `    println!("...");`，不能只写内容——
 这次插了个裸行导致语法错误。**help 一律「整行完整插入」。**
+
+## 2026-12-06 15:50 · ImageArchive（23 字段）
+
+| 类别 | 字段 |
+|---|---|
+| 数据 | `data` / `originalData` / `thumbnailData` / `adjustedImageData` / `enhancedImageData` / `originalSVGData` |
+| 旧版 | `database_data` / `database_originalData` / `database_thumbnailData` |
+| 尺寸 | `originalSize` / `naturalSize` |
+| 样式 | `style` / `imageAdjustments` |
+| 蒙版/路径 | **`mask`** / `instantAlphaPath` / `traced_path` |
+| 其他 | `flags` / **`background_removed`** / **`attribution`** / `interpretsUntaggedImageDataAsGeneric` / `should_trace_pdf_content` |
+
+**已覆盖**：`data`/`naturalSize`/`style`/`imageAdjustments`（`image` 命令）。
+**未覆盖**：`background_removed`（去背景标记）、`attribution`（版权署名）、`traced_path`（矢量描摹）。
