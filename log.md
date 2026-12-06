@@ -9173,3 +9173,39 @@ kn table-format … slide:1/table/1 2 1 date --date-format "y/M/d"
 | `date` | 4 → 2001/1/1 | 2111 |
 
 **测试**：`tests/chartfill.rs` 加 1 例 → 6/6；冒烟 166/166。
+
+## 2026-12-07 06:50 · 逆向进展：定位到图表轴对象与其 f10000 结构
+
+### 用干净样本（`kn new` + `insert-chart`）找到的引用链
+```
+slide:1/chart/3 (1222525, TSCH.ChartDrawableArchive)
+  └f1 → 1221167 TSCH.ChartStylePreset
+        ├ f1 → 1221124 TSCH.ChartStyleArchive      （图表样式，f10000 是样式表）
+        ├ f2 → 1221125 TSCH.LegendStyleArchive      （图例）
+        ├ f3 → 1221126 TSCH.ChartAxisStyleArchive   ← **值轴 0**
+        ├ f3 → 1221127 TSCH.ChartAxisStyleArchive   ← **值轴 1**
+        └ f4 → 1221128 TSCH.ChartAxisStyleArchive   ← 类别轴
+```
+
+### 轴对象的结构（`ChartAxisStyleArchive`，364 字节）
+```
+f1 (样式元信息): f2 = "chart-0-valueaxis_0"  ← 名字能区分轴
+f10000 (326 字节，21 个子字段):
+  f2=f32 1, f4=<颜色块>, f7=21, f8=25, f11=f32 0, f13=f32 1,
+  f15="", f17=<颜色块>, f19=f32 1, f21="", f23=<颜色块>, f25=0,
+  f28=1, f30=0, f31=1, f33=0, f35=0, f37=3, f39=21, f40=23, f44=1
+```
+
+### 疑似 min/max 的候选
+`f11 = f32 0`（可能是轴最小值）、`f13 = f32 1`（可能是轴最大值）——
+**但未验证**：这两个也可能是归一化参数或其他用途。默认图表的值轴范围正好是 0..1，
+**巧合可能**。
+
+### 下一步（下轮做）
+1. 实现 `kn chart-axis … --min/--max`，写 `f10000.f11`/`f10000.f13`
+2. 用 render-diff 验证：若网格线/刻度变化 → 确认；若 0 像素 → 回退并按 limits 记录
+3. **不先猜着写进文档**——本轮只记录「候选」，不下结论
+
+### 方法论收获
+`kn raw` + `kn get object:<id>` 查类型，能在**没有样本对照**的情况下沿引用链找到目标对象。
+这比之前的「等有样本再看」主动得多。
