@@ -6847,3 +6847,13 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 - **`field-map --json`**：`f10000.f21` 等字段路径数组 ✅
 
 （此前循环里因 `set -- $c` 参数展开问题误判为「显示 help」，实际都正常。）
+
+## 2026-12-06 09:40 · 三绿检查（本批改动无回归）
+
+| 检查 | 结果 |
+|---|---|
+| `cargo test --release` | 无 FAILED |
+| 全命令冒烟 | 160/160，无 panic |
+| `cargo clippy --release` | 0 警告 |
+
+本批（colors --limit/--used、theme-colors --json、search/texts kind、texts/text 过滤）全部无回归。
