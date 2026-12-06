@@ -6883,3 +6883,14 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 **判断**：NAS 主机**关机或不在线**（不是仓库/密钥问题——此前几分钟前还能推送）。
 
 **处置**：按项目规则**跳过本次推送**，本地提交保留；恢复可达后补推（`git log nas/main..HEAD` 可查未推数量）。
+
+## 2026-12-06 10:20 · kn registry 加 --limit（并修 filter 误把数值当模块）
+
+- `registry --limit 4` → 4 条（共 632）✅
+- `registry TST --limit 3` → 3 条（共 184，模块 TST）✅
+- **修 bug**：`--limit` 的数值曾被当成模块过滤词（输出「共 0 条（模块 4）」）——现在 `filter` 跳过 `--limit` 的值
+
+**踩坑第 4 次**：registry 的 help 行替换**又漏结尾 `");`**，与上一批 3 次同类。
+**教训强化**：改 `println!` 行必须**整行**（含结尾引号）匹配；已在流程里固定为「替换后立即 cargo build 验证」。
+
+全量测试无 FAILED，clippy 0。
