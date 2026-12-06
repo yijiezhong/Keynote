@@ -2,7 +2,7 @@
 
 > 适用：macOS 26 / Keynote 15.4（v14_5 schema，兼容 M6.5–M15.4）
 >
-> 状态：Rust 3.3.2，160 条命令（4.0 反射内核）
+> 状态：Rust 3.3.2，171 条命令（4.0 反射内核）
 >
 > 原则：普通命令只读源文件、写新文件；需要 Keynote 文档模型的命令会短暂调用 Keynote
 
@@ -427,6 +427,80 @@ kn export-png /tmp/s3.key /tmp/preview 50
 mv /tmp/s3.key "$OUT"
 echo "完成：$OUT"
 ```
+
+## 七·五、批量排版：一次读写改多页（2026-12-08，**50 页快 215 倍**）
+
+改 100+ 页 deck 的排版时，**不要**用 `kn para` / `kn text-style` 一页一页改——
+它们是「读全文档 → 改一页 → 写回」，50 页要 85 秒。用这三个批量命令：
+
+```bash
+# 只改段落（缩进/行距/对齐/背景）
+kn para-pages <src> <dst> 1-50 --first-line-indent 40 --line-spacing 1.6
+
+# 只改字符（字号/颜色/加粗/高亮）
+kn char-pages <src> <dst> 1-50 --size 20 --bold
+
+# 段落 + 字符一起改（最快，50 页 0.39 秒）
+kn restyle-pages <src> <dst> 1-50 \
+  --first-line-indent 40 --line-spacing 1.5 \
+  --size 20 --color "#333333"
+```
+
+| 命令 | 50 页耗时 | 相对逐个改 |
+|---|---|---|
+| `kn para` × 50 | 42.5 秒 | 1× |
+| `kn para-pages` + `kn char-pages` | 0.86 秒 | **99×** |
+| **`kn restyle-pages`** | **0.39 秒** | **215×** |
+
+**限制**：批量命令的 `--color` 对占位符（title/body）**不生效**（已加明确警告）；
+需要改颜色时用单页 `kn text-style`。**字号、缩进、行距、对齐、背景全部正常。**
+
+---
+
+## 七·六、页码定位：五个 list 命令都带页码（2026-12-08）
+
+多页 deck 里找「这个形状/表格/图片在哪一页」时：
+
+```bash
+kn shapes  deck.key --page 5     # 只看第 5 页的形状
+kn tables  deck.key --page 5
+kn images  deck.key --page 5
+kn charts  deck.key --page 5
+kn texts   deck.key --page 5
+kn movies  deck.key              # 影片/音频（页/时长/循环/音量/自动播放）
+```
+
+**全部输出页码**（文本显示「第N页」，`--json` 有 `page` 字段）。
+五个命令都支持 `--page N` 过滤。
+
+**注意**：不在任何页 `owned_drawables` 里的对象（模板残留）不显示页码——
+例如 `kn movies` 里页为 `null` 的影片是主题自带的，不是文档内容。
+
+---
+
+## 七·七、体检体系：交付前该查什么（2026-12-08）
+
+```bash
+kn audit deck.key            # 五类体检（人看）
+kn audit deck.key --strict   # 问题进退出码（CI 用）
+kn check deck.key            # 结构可解码性 + 引用完整性
+kn check-notes deck.key      # 备注完备性（默认要求「内容依据/设计依据」）
+```
+
+`kn audit` 的五类体检，**按严重程度排序**：
+
+| 类别 | 检查项 |
+|---|---|
+| **结构** | 重复 identifier（会让 Keynote 打不开，**最严重**） |
+| **内容** | 空标题 / 空正文 / **重复标题**（复制页忘改）/ 无备注 |
+| **排版** | 正文超长（>200 字，演讲时看不清） |
+| **无障碍** | 图片缺 alt-text |
+| **媒体** | 影片没设海报帧（开头黑屏会翻车） |
+
+`--strict` 的判据（进退出码的）：结构 / 空标题 / 空正文 / 缺 alt-text / 正文超长。
+**故意不含**：无备注（草稿必然没有）、海报帧（视频开头可能是内容）。
+
+---
 
 ## 八、图表 / 图片 / 链接 / 动画 / 转场
 
