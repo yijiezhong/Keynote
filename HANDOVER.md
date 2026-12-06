@@ -1359,6 +1359,28 @@ ls -l target/release/kn   # 确认时间戳
 
 **NAS 状态**：本周期后段 NAS **离线**（`ping nas918.local` 100% 丢包），47+ 个本地提交**待补推**。
 
+#### 四·五十八、goal 终点总结（round 200，2026-12-06）
+
+**状态**：版本 **3.3.2** / 命令 **160** / 测试文件 **77** / clippy **0** / 冒烟 **160/160** / 工作区干净。
+**NAS**：**73 个提交待补推**（根因见下）。
+
+**200 轮的完整成果**：
+1. **环境适配**：Keynote.app 删除 → Creator Studio（bundle id `com.apple.Keynote`）
+2. **版本发布**：3.3.1 → **3.3.2**（CHANGELOG 完整）
+3. **命令能力**：`kn limits`（三态，13 条限制）、`--limit` 覆盖 **11 个**列表命令、`--used`（colors 去重）、
+   `--json` 覆盖 version/doctor/audit/theme-colors/texts
+4. **7 类真 bug 修复**：add-build 静默错位、audit --json 被忽略、texts/text 的 --json 被当关键字、
+   notes --json 是 NDJSON、registry --limit 值被当过滤词、refs --json 忽略 limit、shadow 黑块（三处同坑）
+5. **验证质量**：测试文件 30→**77**（新增 limits/counts/guide/jsonall 等）+ 全命令冒烟脚本
+6. **6 处自我误判更正**（诚实记录）：fill-image「已验证」、标题字号假突破、测试文件数、命令数、日期、--json 扫描假阳性
+7. **结构逆向**：TST/TSCE/TSD/TSA/TSCH 下十余个关键类型（含 `ShadowArchive` 三种阴影类型、
+   `MediaStylePropertiesArchive` 四字段、`ReflectionArchive` 单字段等）
+
+**重要规则变更（用户明确）**：
+- **测试**：默认**不做全量回归**，只跑定向测试 + 冒烟
+- **NAS 推送失败根因**：`~/.ssh/config` 把 `10.0.0.2` 归入 `nas` 块，HostName 强制为 `nas918.local`（mDNS 间歇解析失败）
+  ——建议改用 `HostName 10.0.0.2`
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
