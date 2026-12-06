@@ -239,6 +239,22 @@ a.png: 400 像素变化（4.00%）bbox=(40,40)-(59,59) 尺寸 20x20 填充率 10
 | `image` 的即时 Alpha | 无样本 |
 | 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取；`media` 的寻址已在 2026-12-04 补上（见 B 档） |
 
+## 字段存储位置（容易搞错的几处）
+
+| 值 | 存储位置 | 读取方式 |
+|---|---|---|
+| **形状几何**（位置/尺寸/角度） | `ShapeStyleArchive.super.super.geometry`（**样式对象**上） | `kn shape … x=/y=/w=/h=/angle=` 写这里 |
+| 对象级 `geometry` | `DrawableArchive.geometry` | `kn get <ref> geometry.angle` |
+| 文本字符属性（字号/颜色） | `CharacterStyleArchive.char_properties` | `kn text-style` |
+| 文本段落属性（对齐/缩进/行距） | `ParagraphStyleArchive.para_properties` | `kn para` |
+| 表格单元格（垂直对齐/换行） | `CellStyleArchive.cell_properties` | `kn table-style v-align/wrap` |
+| 图表数据 | `ChartArchive.f10000.f7`（`ChartGridArchive`） | `kn chart-data` / `kn chart-labels` |
+| 图表类型 | `ChartArchive.chart_type` | `kn chart type=` |
+
+**注意**：形状的**几何**和**对象级 geometry 不是同一个字段**。
+`kn shape angle=30` 写的是**样式**里的 geometry，所以按地址读对象级 `geometry.angle` **永远是 0**——
+但**渲染确实会旋转**（因为 Keynote 读样式里的值）。
+
 ## 已排除的假设（别再重复试）
 
 > 这一节记录**试过但确认无效**的字段假设，避免以后重复走同一条路。

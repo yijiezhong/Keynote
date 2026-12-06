@@ -10193,3 +10193,35 @@ JSON 也加了 `"timing"` / `"delivery"` 字段（中文值，可读性更好）
 以后加新参数，应该**立刻**在对应 `list`/`show` 命令里加上展示，并加测试。
 
 **测试**：`tests/setbuild.rs` 加 1 例（builds-list 含 dir/delay/seed 且无裸 JSON）→ 4/4；冒烟 167/167。
+
+## 2026-12-07 16:30 · 排查「写入 vs 展示」时发现的几何存储位置问题
+
+### 发现
+`kn shape x/y/w/h/angle` 写入的路径是：
+```
+super.super.geometry.position.x / .size.width / .angle
+```
+即 **`ShapeStyleArchive` 里的 geometry**，**不是** `DrawableArchive.geometry`（对象级）。
+
+**验证**：`kn shape … angle=30` 后
+- 对象级 `geometry.angle`：**仍是 0**（我原本以为改的是这里）
+- 但**渲染确实旋转了**（round 1 验证过）
+
+**所以**：几何值存在**样式对象**上。每个形状若有**独立样式**，效果看起来就像「对象级」——
+这解释了 round 32 的观察「`x=400` 只影响目标对象」（当时那个形状的样式没被共享）。
+
+### 尝试与回退
+本轮想给 `kn shapes` 加 `rot=` 显示（读对象级 `geometry.angle`）——**读错了位置，全是 0**。
+改动已回退（`git checkout src/shapecmd.rs`），不留半成品。
+
+### 正确做法（记下来）
+要显示旋转角，应该：
+1. 从形状对象拿**样式引用**（`shape.style.identifier`）
+2. 读该样式对象的 `super.super.geometry.angle`
+
+或者更省事：**`kn get <ref> geometry.angle`** 读对象级的、**`kn ... shape` 系列**读样式级的——
+**两者是不同字段**，不能混用。
+
+### 这一轮的结论
+「写入 vs 展示」排查到这里发现：**前提假设（几何在对象级）是错的**，
+继续按错误前提改代码只会产生更多错误。**先搞清楚存储位置再改**。
