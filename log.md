@@ -7812,3 +7812,24 @@ fn variation_style_bytes(parent_id, stylesheet, pairs) -> Result<Vec<u8>, String
 **暂未接入** `set_cell_style`（当前标 `#[allow(dead_code)]`）——原因是接入要同时改三处：
 ① push 新 Segment ② styleTable 追加 entry ③ 单元格 buffer 第 9 字节，三处都在 `docs2` 上做，
 且要保证 ainfo 结构正确，否则文档可能打不开。**下一步专门做接入与副本验证。**
+
+## 2026-12-06 14:20 · 【失败并回滚】新建 variation 样式会让文档损坏
+
+按设计接入后实测（副本上）：
+```
+kn table-cell-style 对照-同格红.key /tmp/new.key slide:1/table/1 2 1 color=#CC0000
+→ 表格 slide:1/table/1 第 2 行第 1 列：（新建 variation 样式）（样式 #7036058，样式键 3）
+
+kn table-cell-info /tmp/new.key … 
+→ Error: "Index/Document.iwa: 不支持的 wire type 3"
+```
+**文档被写坏**（读不回来）。
+
+**根因**：我构造的 `Segment.ainfo` 只有 `field 1 (ident)`，**缺** `field 2`（每对象的元信息，形如 `{f1:type?, f2:?, f3:size}`）——
+`serialize_segments` 只会更新**已存在**的 `field 2`，**不会**补全缺失的结构，于是产出的 IWA 段不合法。
+
+**已回滚**（`git checkout src/tablecmd.rs`），`kn` 恢复正常（162 命令、`table-cell-info` 正常）。
+**保留**：`variation_style_bytes` 函数**也已随回滚移除**——需要时可从提交 `bc2bda9` 取回。
+
+**下一步（正确做法）**：不要凭空构造 Segment，而是**复制一个现有样式的 Segment 骨架**
+（保留其 ainfo 的 field 2 结构），只替换 ident 与 objs 内容。
