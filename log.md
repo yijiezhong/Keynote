@@ -7703,3 +7703,17 @@ Error: "样式键 0 不在 styleTable 里（现有键：[2, 1]）"
 ——**全部在 help 里存在**（0 失效）✅
 
 **意义**：`kn limits` 的每条限制都能对到一个真实命令，不是「凭空写的功能名」。
+
+## 2026-12-06 14:00 · kn limits 加 --command 过滤（三态统一）
+
+`kn limits --command chart` → **4 条**（chart 的 style-size / series-direction / style-color / style-font）；
+`--json` 4 条且 `command` 全为 chart；`--md` 4 行 ✅
+
+**实现**：
+- 新增 `cmd_filter` 解析（`--command <名>`）
+- **默认输出**从 15 行硬编码 `println!` 改成 `[(&str, &str); 15]` 数组 + 循环过滤（更干净）
+- **json** 用 `.filter(...)` 过滤
+- **md** 循环里 `continue`
+
+**测试**：`tests/limits.rs` 加 `limits_command_filter_works`（三态都验）→ 4/4 通过；
+guide/counts 通过；冒烟 162/162。

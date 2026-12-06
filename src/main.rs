@@ -111,7 +111,7 @@ fn usage() {
   kn export-pdf <src.key> <out.pdf>         导出 PDF（预览/验证用）
   kn export-png <src.key> <out-dir> [dpi] [--pages N-M]   导出 PNG（可只导出指定页）
   kn doctor [--json]                         环境自检（Keynote/pdftoppm/Pillow/swiftc/descriptor）
-  kn limits [--json|--md]       列出已知限制（--json 机器可读 / --md Markdown 表格）
+  kn limits [--json|--md] [--command N]  列出已知限制（--json 机器可读 / --md 表格 / --command 按命令过滤）
   kn version [--json]                        显示版本（--json 机器可读）
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
@@ -638,6 +638,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("limits") => {
+            // --command <名>：只看某个命令的限制
+            let cmd_filter: Option<String> = args.iter().position(|a| a == "--command")
+                .and_then(|i| args.get(i + 1)).map(|s| s.to_string());
             // --md：输出 Markdown 表格（写交付文档时直接贴）
             if args.iter().any(|a| a == "--md") {
                 let items = [
@@ -660,6 +663,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 println!("| 命令 | 功能 | 状态 | 替代方案 |");
                 println!("|---|---|---|---|");
                 for (c, f, st, alt) in items {
+                    if let Some(k) = &cmd_filter { if c != k.as_str() { continue } }
                     println!("| `{c}` | {f} | {st} | {alt} |");
                 }
                 return Ok(());
@@ -683,7 +687,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart", "style-color", "broken", "与 style-size 同：写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
                     ("chart", "style-font", "partial", "参数是样式池索引（数字），不是字体名", "先 kn chart-styles 查索引"),
                 ];
-                let arr: Vec<serde_json::Value> = items.iter().map(|(cmd, feat, state, why, alt)| serde_json::json!({
+                let arr: Vec<serde_json::Value> = items.iter()
+                    .filter(|(cmd, _, _, _, _)| cmd_filter.as_deref().map(|k| *cmd == k).unwrap_or(true))
+                    .map(|(cmd, feat, state, why, alt)| serde_json::json!({
                     "command": cmd, "feature": feat, "state": state, "reason": why, "workaround": alt
                 })).collect();
                 println!("{}", serde_json::to_string_pretty(&serde_json::json!({"limits": arr}))?);
@@ -691,21 +697,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             println!("kn 已知限制（这些能力写入成功但 Keynote 不渲染，或部分可用）");
             println!();
-            println!("  ❌ shape fill-image            图片填充不渲染 —— 替代：kn image 插入图片对象");
-            println!("  ⚠️  shape fill-gradient radial  径向渐变成纯色（不再消失，颜色不生效）—— 用 linear + 角度");
-            println!("  ❌ text-style title --size     标题字号不生效（由主题控制）—— 正文有效，标题请用 Keynote UI");
-            println!("  ⚠️  shape-boolean               坐标/顶点/合并已修好，最终渲染仍不完全正确");
-            println!("  ⚠️  shape fill（继承 fill 的形状） 对没有自己 fill 块的形状不生效");
-            println!("  ⚠️  table-cell-style（普通格） 只能改已有 variation 样式的格 —— 先在 Keynote 里设一次格式");
-            println!("  ⚠️  shape stroke（无描边块）     没有 stroke 块时写颜色会报错 —— 先在 Keynote 里加描边");
-            println!("  ⚠️  chart style-size             写入生效但 Keynote 不重绘");
-            println!("  ⚠️  chart series-direction       写入生效但 Keynote 不重绘");
-            println!("  ⚠️  chart-axis --width/--opacity        同上传写不重绘（--color 正常）");
-            println!("  ❌ media shadow                 视频层不应用（reflection 可用）");
-            println!("  ❌ table-style text-color       写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）");
-            println!("  ❌ set-build effect/delivery    写入后读回仍为旧值 —— 用 Keynote UI 改动画效果");
-            println!("  ❌ chart style-color            与 style-size 同：写入生效但 Keynote 不重绘");
-            println!("  ⚠️  chart style-font             参数是样式池索引（数字），不是字体名");
+            let rows: [(&str, &str); 15] = [
+                ("shape", "❌ shape fill-image            图片填充不渲染 —— 替代：kn image 插入图片对象"),
+                ("shape", "⚠️  shape fill-gradient radial  径向渐变成纯色（不再消失，颜色不生效）—— 用 linear + 角度"),
+                ("text-style", "❌ text-style title --size     标题字号不生效（由主题控制）—— 正文有效，标题请用 Keynote UI"),
+                ("shape-boolean", "⚠️  shape-boolean               坐标/顶点/合并已修好，最终渲染仍不完全正确"),
+                ("shape", "⚠️  shape fill（继承 fill 的形状） 对没有自己 fill 块的形状不生效"),
+                ("table", "⚠️  table-cell-style（普通格） 只能改已有 variation 样式的格 —— 先在 Keynote 里设一次格式"),
+                ("shape", "⚠️  shape stroke（无描边块）     没有 stroke 块时写颜色会报错 —— 先在 Keynote 里加描边"),
+                ("chart", "⚠️  chart style-size             写入生效但 Keynote 不重绘"),
+                ("chart", "⚠️  chart series-direction       写入生效但 Keynote 不重绘"),
+                ("chart-axis", "⚠️  chart-axis --width/--opacity        同上传写不重绘（--color 正常）"),
+                ("media", "❌ media shadow                 视频层不应用（reflection 可用）"),
+                ("table-style", "❌ table-style text-color       写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）"),
+                ("set-build", "❌ set-build effect/delivery    写入后读回仍为旧值 —— 用 Keynote UI 改动画效果"),
+                ("chart", "❌ chart style-color            与 style-size 同：写入生效但 Keynote 不重绘"),
+                ("chart", "⚠️  chart style-font             参数是样式池索引（数字），不是字体名"),
+            ];
+            for (cmd, line) in rows {
+                if let Some(k) = &cmd_filter { if cmd != k.as_str() { continue } }
+                println!("  {line}");
+            }
             println!();
             println!("详细证据见 docs/verification-status.zh-CN.md");
             Ok(())

@@ -84,3 +84,24 @@ fn limits_workaround_commands_exist() {
     assert!(bad.is_empty(), "limits 里有失效的命令引用：\n{}", bad.join("\n"));
     let _ = (&err);
 }
+
+/// --command 过滤：三态都只返回该命令的条目。
+#[test]
+fn limits_command_filter_works() {
+    let (_c, out, err) = common::run_kn(&["limits", "--json", "--command", "chart"]);
+    assert_eq!(_c, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为合法 JSON");
+    let items = v["limits"].as_array().expect("应有 limits");
+    assert!(!items.is_empty(), "chart 应有限制条目");
+    for it in items {
+        assert_eq!(it["command"], "chart", "过滤后只应有 chart：{it}");
+    }
+
+    // 文本态同样只剩 chart 的行
+    let (_c2, text, _e2) = common::run_kn(&["limits", "--command", "chart"]);
+    let cmd_lines: Vec<&str> = text.lines().filter(|l| l.trim_start().starts_with("❌") || l.trim_start().starts_with("⚠️")).collect();
+    assert!(!cmd_lines.is_empty(), "文本态应有条目");
+    for l in &cmd_lines {
+        assert!(l.contains("chart"), "文本态只应有 chart：{l}");
+    }
+}
