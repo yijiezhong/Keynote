@@ -9601,3 +9601,17 @@ kn para … slide:1/body --right-indent 80
 
 ### `kn para` 剩余未验证
 `--space-before` / `--space-after`（需多段落样本）、`--keep-together` / `--keep-next` / `--page-break` / `--widow` / `--hyphenate`（分页控制，导出单页看不出）。
+
+## 2026-12-07 11:00 · A 档验证：`kn text-style --highlight` 生效（黄色高亮）
+
+```
+kn text-style … slide:1/body --highlight "#FFEE00"
+→ 122087 像素变化（8.10%），bbox 1208x163，填充率 62% → **成片区域**
+→ 看图：**文字被黄色背景覆盖** ✅
+```
+
+**这是本轮像素差异最大的项之一**（8.10%，仅次于 `shape opacity` 的 56.54% 和 `chart-style fill` 的 7.75%）。
+
+**用途**：做课件时高亮关键句；配合 `--substr` 可以只高亮某几个字。
+
+**测试**：`tests/texttracking.rs` 扩到 3 例 → 3/3；冒烟 166/166。

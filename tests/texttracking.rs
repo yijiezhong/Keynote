@@ -36,3 +36,15 @@ fn baseline_shifts_text() {
     assert_eq!(c2, 0, "写出后应可解析");
     assert!(o2.contains("objects="), "{o2}");
 }
+
+/// text-style --highlight：文字高亮（A 档：122087 像素，黄色背景覆盖文字）。
+#[test]
+fn highlight_paints_background() {
+    let dir = common::temp_dir("highlight");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["text-style", "tests/samples/标准验证样本.key", dst.to_str().unwrap(), "slide:1/body", "--highlight", "#FFEE00"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}
