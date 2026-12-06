@@ -12776,3 +12776,17 @@ Error: "/tmp/nk.key 不是 Keynote 文件（不是 zip 格式）——文件可�
 
 **测试**：新增 `tests/badfile.rs` 3 例（目录 / 非 zip / 空文件，都断言**不含**底层错误码）→ 3/3；
 冒烟 172/172；clippy 0。
+
+### 推送状态：NAS 本轮不可达
+```
+$ git push nas main
+fatal: Could not read from remote repository.
+Please make sure you have the correct access rights and the repository exists.
+```
+
+**远端**：`ssh://gitcommiter@nas/volume2/gitrepos/Keynote.git`
+`git ls-remote nas` 返回 0 行（空）但退出码 0——**连接能通但读不到 ref**，可能是 NAS 端服务异常。
+
+**结果**：本轮提交在本地（`ec81b30`），**未推送**。下轮重试。
+
+**按项目规则**：「NAS 不可达就跳过，并在该轮回复里写明」✅
