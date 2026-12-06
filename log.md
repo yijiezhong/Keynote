@@ -7467,3 +7467,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 替代方案「先在 Keynote 里给该形状加描边」。
 
 `--test limits`（三态一致）2/2 通过；冒烟 162/162。
+
+## 2026-12-06 21:20 · FillArchive（3 字段：color/gradient/image）
+
+`TSD.FillArchive` 只有 3 个字段：**`color`（纯色）/ `gradient`（渐变）/ `image`（图片填充）**——
+与 kn 的 `fill` / `fill-gradient` / `fill-image` **一一对应**。
+
+**印证**：`fill-image` 写的就是 `fill.image`（`ImageFillArchive`），之前「不渲染」的定论观察对象正确。
+**另**：`gradient`（`TSD.GradientArchive`）是**独立子消息**，径向渐变的问题也在这里（type/transformgradient）。
