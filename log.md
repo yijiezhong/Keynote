@@ -7744,3 +7744,23 @@ Error: "没有该命令的限制：nonexistent\n现有命令：shape / shape-boo
 - `chart-props <deck> chart:2655295 --json` → 单行对象 ✅
 
 **结论**：162 个命令里**没有** `--json` 输出破损的情况。
+
+## 2026-12-06 13:45 · 8 个需 ref 的命令缺参数时行为正确（我又误判了一次）
+
+逐个不带 ref 跑：
+
+| 命令 | exit | stderr |
+|---|---|---|
+| chart-csv | 2 | `用法: kn chart-csv <deck> <chart:ident>` |
+| chart-props | 2 | `用法: …` |
+| chart-styles | 2 | `用法: …` |
+| image-props | 2 | `用法: …` |
+| master | 2 | `用法: …` |
+| object-props | 2 | `用法: …` |
+| shape-props | 2 | `用法: …` |
+| slide-props | 2 | `用法: …` |
+
+**结论**：**全部**正确退出码 2 + 用法提示——不是静默失败，**无需改动**。
+
+**我的误判（第 2 次同类）**：上一条扫描用 `2>/dev/null` 把 stderr 丢了，才看到「空输出」。
+**教训**：验证脚本**永远不要**吞 stderr——要么保留，要么单独收集后再判断。
