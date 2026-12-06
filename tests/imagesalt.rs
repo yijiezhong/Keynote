@@ -54,3 +54,17 @@ fn images_text_shows_page() {
     assert_eq!(code, 0, "{err}");
     assert!(out.contains("第") && out.contains("页"), "应显示页码：{}", &out[..200.min(out.len())]);
 }
+
+/// images --json 应含显示几何（2026-12-08 新增，用于判断是否被放大）。
+#[test]
+fn images_json_has_geometry() {
+    let (code, out, err) = common::run_kn(&["images", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v.as_array().expect("应为数组");
+    for k in ["x", "y", "w", "h"] {
+        assert!(arr[0].get(k).is_some(), "缺字段 {k}: {}", &out[..150.min(out.len())]);
+    }
+    // 至少一张有非零宽高
+    assert!(arr.iter().any(|x| x["w"].as_f64().unwrap_or(0.0) > 1.0), "应有非零宽度");
+}

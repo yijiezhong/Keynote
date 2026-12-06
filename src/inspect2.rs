@@ -360,6 +360,12 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<us
                     }
                     None
                 });
+            // 2026-12-08：JSON 也输出显示几何（此前只有文本有），便于判断「是否被放大」
+            let geom = m.super_.geometry.as_ref();
+            let gx = geom.and_then(|g| g.position.as_ref()).map(|p| p.x);
+            let gy = geom.and_then(|g| g.position.as_ref()).map(|p| p.y);
+            let gw = geom.and_then(|g| g.size.as_ref()).map(|s| s.width);
+            let gh = geom.and_then(|g| g.size.as_ref()).map(|s| s.height);
             if json {
                 rows.push(serde_json::json!({
                     "ident": id,
@@ -368,6 +374,7 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<us
                     "natural_height": m.natural_size.as_ref().map(|s| s.height),
                     "alt_text": alt,
                     "page": page_of.get(id).copied(),
+                    "x": gx, "y": gy, "w": gw, "h": gh,
                 }));
                 n += 1;
                 continue;
