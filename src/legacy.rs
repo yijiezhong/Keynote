@@ -1019,7 +1019,11 @@ pub fn outline(path: &str, json: bool, md: bool, notes: bool, numbers: bool, lim
     for (i, sa) in slides.iter().enumerate() {
         let title = placeholder_text(&map, &sa.title_placeholder);
         let body = placeholder_text(&map, &sa.body_placeholder);
-        println!("--- 第 {} 页 ---", i + 1);
+        // 2026-12-07 改进：有页名时一并显示（`kn slide name=…` 设置的）
+        match sa.name.as_deref().map(|n| n.trim()).filter(|n| !n.is_empty()) {
+            Some(n) => println!("--- 第 {} 页 · {n} ---", i + 1),
+            None => println!("--- 第 {} 页 ---", i + 1),
+        }
         if let Some(t) = title.as_ref() {
             let head: String = t.trim().chars().take(80).collect();
             println!("  标题: {head}");
