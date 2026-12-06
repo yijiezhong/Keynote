@@ -274,7 +274,7 @@ pub fn set_link(src: &str, dst: &str, ident: u64, url: &str) -> Result<(), Strin
 
 /// 列出文档里的影片/音频对象（2026-12-08 新增）。
 /// 一行媒体信息（ident, 页, 起, 止, 循环, 音量, 自动播放）。
-type MovieRow = (u64, Option<usize>, f32, f32, u32, f32, bool);
+type MovieRow = (u64, Option<usize>, f32, f32, u32, f32, bool, bool, bool, Option<String>);
 
 #[allow(deprecated)] // loop_option_as_integer / auto_play 在 protobuf 里标了 deprecated，但仍是现役渲染字段
 pub fn movies(path: &str, json: bool, only_page: Option<usize>) -> Result<usize, String> {
@@ -293,28 +293,37 @@ pub fn movies(path: &str, json: bool, only_page: Option<usize>) -> Result<usize,
             m.loop_option_as_integer.unwrap_or(0),
             m.volume.unwrap_or(1.0),
             m.auto_play.unwrap_or(false),
+            m.audio_only.unwrap_or(false),
+            m.streaming.unwrap_or(false),
+            m.movie_remote_url.clone(),
         ));
     }
-    rows.sort_by_key(|(id, _, _, _, _, _, _)| *id);
+    rows.sort_by_key(|r| r.0);
     if let Some(pg) = only_page {
         let slides = write::slides(&map);
         if pg == 0 || pg > slides.len() { return Err(format!("页码越界：1..{}", slides.len())) }
-        rows.retain(|(_, p, _, _, _, _, _)| *p == Some(pg));
+        rows.retain(|r| r.1 == Some(pg));
     }
     if json {
-        let arr: Vec<serde_json::Value> = rows.iter().map(|(id, pg, st, et, lp, vol, ap)| serde_json::json!({
-            "ident": id, "page": pg,
-            "start_time": st, "end_time": et,
-            "loop": lp, "volume": vol, "auto_play": ap,
+        let arr: Vec<serde_json::Value> = rows.iter().map(|r| serde_json::json!({
+            "ident": r.0, "page": r.1,
+            "start_time": r.2, "end_time": r.3,
+            "loop": r.4, "volume": r.5, "auto_play": r.6,
+            "audio_only": r.7, "streaming": r.8, "remote_url": r.9,
         })).collect();
         println!("{}", serde_json::to_string_pretty(&arr).map_err(|e| e.to_string())?);
     } else {
         if rows.is_empty() { return Err("文档中没有影片/音频".into()) }
         println!("共 {} 个影片/音频：", rows.len());
-        for (id, pg, st, et, lp, vol, ap) in &rows {
+        for (id, pg, st, et, lp, vol, ap, audio, streaming, url) in &rows {
             let pgt = pg.map(|p| format!(" 第{p}页")).unwrap_or_default();
             let loopn = match lp { 0 => "不循环", 1 => "循环", 2 => "往返", _ => "?" };
-            println!("  {id:<10} {st:.1}~{et:.1}s  音量{vol:.1}  {loopn}{}{}", if *ap { "  自动播放" } else { "" }, pgt);
+            let kind = if *audio { "音频" } else { "视频" };
+            let mut extra = String::new();
+            if *ap { extra.push_str("  自动播放"); }
+            if *streaming { extra.push_str("  流式"); }
+            if let Some(u) = url { if !u.is_empty() { extra.push_str(&format!("  {u}")); } }
+            println!("  {id:<10} {kind}  {st:.1}~{et:.1}s  音量{vol:.1}  {loopn}{extra}{pgt}");
         }
     }
     Ok(rows.len())

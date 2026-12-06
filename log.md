@@ -11884,3 +11884,31 @@ execution error: "Keynote Creator Studio"遇到一个错误：AppleEvent已超�
 ### 下一步
 **转做纯文件操作的功能**，不硬等 Keynote。
 如果用户重启 Keynote（从 Dock 正常退出再启动，或重启机器）后再验证。
+
+## 2026-12-08 07:30 · `kn movies` 补字段：音频/视频区分 + 流式 + 远程 URL
+
+### 新字段
+| 字段 | 来源 | 用途 |
+|---|---|---|
+| **`audio_only`** | `MovieArchive.audioOnly` | **区分音频/视频**（之前看不出） |
+| `streaming` | `MovieArchive.streaming` | 是否流式播放 |
+| `remote_url` | `MovieArchive.movieRemoteURL` | 远程视频地址 |
+
+### 效果
+```
+共 2 个影片/音频：
+  7124865    音频  0.0~294.0s  音量1.0  不循环 第164页
+  7184213    视频  0.0~75.6s   音量1.0  不循环 第46页
+```
+
+**之前两个都显示成「影片/音频」分不清**——现在直接标出类型。
+
+JSON 也加了三个字段。
+
+### 为什么先做这个（不能导出时）
+Keynote 环境不可用（round 138 诊断：打不开文档），
+但 `movies` 是**纯文件操作**——读 `MovieArchive` 的 protobuf 字段，不依赖 Keynote。
+
+**这轮验证了「环境受限时也能推进」**：把纯数据类的命令做深，等环境恢复再做渲染验证。
+
+**测试**：`tests/movies.rs` 加 2 例 → 7/7；冒烟 172/172；clippy 0。
