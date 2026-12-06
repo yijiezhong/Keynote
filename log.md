@@ -7683,3 +7683,15 @@ Error: "样式键 0 不在 styleTable 里（现有键：[2, 1]）"
 **方法**：正则提取 workaround 里的 `kn xxx`，与 help 的命令集合求差，结果为空集。
 **价值**：替代方案不会「指向不存在的命令」，用户照做就能跑。
 **注**：JSON 的字段名是 **`workaround`**（不是 alternative/fix）。
+
+## 2026-12-06 13:48 · 固化测试：limits 的 workaround 命令必须存在
+
+`tests/limits.rs` 新增 `limits_workaround_commands_exist`：
+- 从 `limits --json` 取每条 `workaround`
+- 用正则提取其中的 `kn <命令>`
+- 与 `kn help` 的命令集合比对
+- **任何失效引用都让测试失败**，并列出「哪条 limit / 引用了什么」
+
+**效果**：以后新增 limits 条目时，如果 workaround 写了不存在的命令，CI/本地测试会立刻挡住。
+
+`--test limits` **3/3 通过**；冒烟 162/162。

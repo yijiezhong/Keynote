@@ -49,3 +49,38 @@ fn limits_json_has_required_fields() {
         assert!(state == "broken" || state == "partial", "state 只能是 broken/partial：{item}");
     }
 }
+
+/// 每条 limits 的 workaround 若引用 `kn <命令>`，该命令必须在 help 里真实存在。
+#[test]
+fn limits_workaround_commands_exist() {
+    let (_c, out, err) = common::run_kn(&["limits", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("limits --json 应为合法 JSON");
+    let items = v["limits"].as_array().expect("应有 limits 数组");
+
+    // 收集 help 里出现的全部命令名
+    let (_c2, help, _e2) = common::run_kn(&["help"]);
+    let mut known: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for line in help.lines() {
+        if let Some(pos) = line.find("kn ") {
+            let rest = &line[pos + 3..];
+            let name: String = rest.chars().take_while(|c| c.is_ascii_lowercase() || *c == '-' || c.is_ascii_digit()).collect();
+            if !name.is_empty() { known.insert(name); }
+        }
+    }
+    assert!(known.len() > 100, "help 命令集应足够大，实际 {}", known.len());
+
+    let mut bad: Vec<String> = Vec::new();
+    for it in items {
+        let Some(w) = it["workaround"].as_str() else { continue };
+        let mut rest = w;
+        while let Some(p) = rest.find("kn ") {
+            rest = &rest[p + 3..];
+            let name: String = rest.chars().take_while(|c| c.is_ascii_lowercase() || *c == '-' || c.is_ascii_digit()).collect();
+            if !name.is_empty() && !known.contains(&name) {
+                bad.push(format!("{} / {} 引用了不存在的命令 kn {}", it["command"], it["feature"], name));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "limits 里有失效的命令引用：\n{}", bad.join("\n"));
+    let _ = (&err);
+}
