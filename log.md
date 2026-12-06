@@ -7927,3 +7927,19 @@ kn table-cell-info /tmp/new.key …
 
 **已覆盖**：`data`/`naturalSize`/`style`/`imageAdjustments`（`image` 命令）。
 **未覆盖**：`background_removed`（去背景标记）、`attribution`（版权署名）、`traced_path`（矢量描摹）。
+
+## 2026-12-06 16:00 · 新增 `kn attribution`（图片版权署名）
+
+`kn attribution <src> <dst> <图片ref> k=v...`：写 `TSD.ImageArchive.attribution` 的 5 个字符串字段：
+
+| 参数 | 字段 |
+|---|---|
+| `title=` | `attribution.title` |
+| `description=` | `attribution.description_text` |
+| `url=` | `attribution.external_url` |
+| `author=` | `attribution.author_name` |
+| `author-url=` | `attribution.author_url` |
+
+**验证**（`图片验证样本.key` 的 `slide:1/image/3`）：title/author/url 三项写入后**逐字段读回正确** ✅
+**测试**：`tests/attribution.rs` 2 例（写入 + 非图片报错）→ 2/2；guide/counts 通过；冒烟 **165/165**。
+**命令数 164 → 165**（guide/README 已同步）。

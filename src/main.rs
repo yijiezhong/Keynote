@@ -66,6 +66,7 @@ fn usage() {
     println!("  kn links <deck.key> [--json] [--limit N]");
     println!("  kn builds <deck.key> [--json] [--limit N]   列出构建块");
     println!("  kn builds-list <deck.key>       builds 的别名");
+    println!("  kn attribution <src> <dst> <图片ref> k=v...   图片版权署名（title/author/url）");
     println!("  kn lock <src> <dst> <ref> on|off   锁定/解锁对象");
     println!("  kn alt-text <src> <dst> <ref> <文字>  设置对象无障碍描述（Accessibility）");
     println!("  kn set-link <src> <dst> <ident> <url>");
@@ -1824,6 +1825,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .and_then(|i| args.get(i + 1))
                 .and_then(|v| v.parse::<usize>().ok());
             inspect2::links(p, json, limit).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("attribution") => {
+            if args.len() < 5 { eprintln!("用法: kn attribution <src> <dst> <图片ref> k=v...（title/description/url/author/author-url）"); std::process::exit(2); }
+            object::set_attribution(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("lock") => {

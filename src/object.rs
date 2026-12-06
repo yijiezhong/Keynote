@@ -443,3 +443,38 @@ pub fn set_locked(src: &str, dst: &str, ref_str: &str, locked: bool) -> Result<(
     println!("对象 {}（{type_name}）：{}", r.ident, if locked { "已锁定" } else { "已解锁" });
     Ok(())
 }
+
+
+/// 设置图片的版权署名（`TSD.ImageArchive.attribution`，5 个字符串字段）。
+pub fn set_attribution(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<(), String> {
+    use prost::Message;
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let r = resolve(&map, ref_str)?;
+    let (t, _) = map.get(&r.ident).ok_or(format!("找不到对象 {}", r.ident))?;
+    let type_name = crate::schema::type_name(*t).ok_or("未知对象类型")?.to_string();
+    if type_name != "TSD.ImageArchive" { return Err(format!("该对象是 {type_name}，版权署名只对图片有效")) }
+    let (di, si, oi) = write::find_object(&docs, r.ident, "").ok_or("找不到对象字节")?;
+    let mut m = crate::reflect::decode_bytes(&type_name, docs[di].segs[si].objs[oi].as_slice())?;
+    let mut applied: Vec<String> = Vec::new();
+    for p in pairs {
+        let (k, v) = p.split_once('=').ok_or_else(|| format!("参数应为 key=value：{p}"))?;
+        let path = match k.trim() {
+            "title" => "attribution.title",
+            "description" => "attribution.description_text",
+            "url" => "attribution.external_url",
+            "author" => "attribution.author_name",
+            "author-url" => "attribution.author_url",
+            other => return Err(format!("未知属性：{other}（支持 title/description/url/author/author-url）")),
+        };
+        crate::reflect::set_path(&mut m, path, v)?;
+        applied.push(format!("{k}={v}"));
+    }
+    if applied.is_empty() { return Err("没有可设置的属性".into()) }
+    let mut docs2 = write::load_docs(src)?;
+    let (di2, si2, oi2) = write::find_object(&docs2, r.ident, "").ok_or("找不到对象字节")?;
+    docs2[di2].segs[si2].objs[oi2] = m.encode_to_vec();
+    write::save_docs(src, dst, &docs2)?;
+    println!("图片 {}：版权署名已设置（{}）", r.ident, applied.join(" "));
+    Ok(())
+}
