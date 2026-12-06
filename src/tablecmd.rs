@@ -130,6 +130,36 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
 /// 表格整体文字样式与单元格填充（正文/表头）。
 /// 构造一个「逐格用的 variation 样式」字节（`is_variation=true` + parent + stylesheet）。
 /// 2026-12-06 由样本 `对照-同格红.key` 逆向确认：逐格颜色就是这种变体样式。
+#[allow(dead_code)] // 下一步接进 set_cell_style（新建 variation 样式路径）
+fn variation_style_bytes(
+    parent_id: u64,
+    stylesheet: Option<u64>,
+    pairs: &[String],
+) -> Result<Vec<u8>, String> {
+    use prost::Message;
+    let mut ps = reflect::decode_bytes("TSWP.ParagraphStyleArchive", &[])?;
+    for p in pairs {
+        let (k, v) = p.split_once('=').ok_or_else(|| format!("参数应为 key=value：{p}"))?;
+        match k.trim() {
+            "color" => {
+                reflect::set_path(&mut ps, "char_properties.font_color", v)?;
+                reflect::set_path(&mut ps, "char_properties.tsd_fill.color", v)?;
+            }
+            "size" => { reflect::set_path(&mut ps, "char_properties.font_size", v)?; }
+            "bold" => { reflect::set_path(&mut ps, "char_properties.bold", v)?; }
+            "italic" => { reflect::set_path(&mut ps, "char_properties.italic", v)?; }
+            "font" => { reflect::set_path(&mut ps, "char_properties.font_name", v)?; }
+            other => return Err(format!("未知属性：{other}（支持 color/size/bold/italic/font）")),
+        }
+    }
+    reflect::set_path(&mut ps, "super.is_variation", "true")?;
+    reflect::set_path(&mut ps, "super.parent.identifier", &parent_id.to_string())?;
+    if let Some(ss) = stylesheet {
+        reflect::set_path(&mut ps, "super.stylesheet.identifier", &ss.to_string())?;
+    }
+    Ok(ps.encode_to_vec())
+}
+
 /// 查看某个单元格当前的文字样式（与 `set_cell_style` 配套）。
 pub fn cell_info(path: &str, ref_str: &str, row: u32, col: u32, json: bool) -> Result<(), String> {
     use prost::Message;
@@ -189,33 +219,6 @@ pub fn cell_info(path: &str, ref_str: &str, row: u32, col: u32, json: bool) -> R
     Ok(())
 }
 
-/// 构造「逐格用的 variation 样式」字节（`is_variation=true` + parent + stylesheet）。
-/// 2026-12-06 由样本 `对照-同格红.key` 逆向确认。
-fn variation_style_bytes(parent_id: u64, stylesheet: Option<u64>, pairs: &[String]) -> Result<Vec<u8>, String> {
-    use prost::Message;
-    let mut ps = reflect::decode_bytes("TSWP.ParagraphStyleArchive", &[])?;
-    for p in pairs {
-        let (k, v) = p.split_once('=').ok_or_else(|| format!("参数应为 key=value：{p}"))?;
-        match k.trim() {
-            "color" => {
-                reflect::set_path(&mut ps, "char_properties.font_color", v)?;
-                reflect::set_path(&mut ps, "char_properties.tsd_fill.color", v)?;
-            }
-            "size" => { reflect::set_path(&mut ps, "char_properties.font_size", v)?; }
-            "bold" => { reflect::set_path(&mut ps, "char_properties.bold", v)?; }
-            "italic" => { reflect::set_path(&mut ps, "char_properties.italic", v)?; }
-            "font" => { reflect::set_path(&mut ps, "char_properties.font_name", v)?; }
-            other => return Err(format!("未知属性：{other}（支持 color/size/bold/italic/font）")),
-        }
-    }
-    reflect::set_path(&mut ps, "super.is_variation", "true")?;
-    reflect::set_path(&mut ps, "super.parent.identifier", &parent_id.to_string())?;
-    if let Some(ss) = stylesheet {
-        reflect::set_path(&mut ps, "super.stylesheet.identifier", &ss.to_string())?;
-    }
-    Ok(ps.encode_to_vec())
-}
-
 /// 改单个单元格的文字颜色（2026-12-06 逆向确认的机制）：
 /// `styleTable`（STYLE 列表）→ `ListEntry { key, reference: ParagraphStyleArchive }`，
 /// 单元格 buffer 第 9 字节 = `0x40 | key`（0x40 表示「本格有样式」）。
@@ -246,93 +249,31 @@ pub fn set_cell_style(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, p
     let key_byte = buf.get(s + 8).copied().unwrap_or(1);
     // 只有 0x40 位表示「本格使用 styleTable 的样式」；否则用默认样式（key=0，不在表里）
     let key: u32 = if key_byte & 0x40 != 0 { (key_byte & 0x3F) as u32 } else { 0 };
+    let style_id = *key_to_style.get(&key).ok_or(format!("样式键 {key} 不在 styleTable 里（现有键：{:?}）", key_to_style.keys().collect::<Vec<_>>()))?;
+    // 改该样式的字符属性（color 要同时写 font_color + tsd_fill.color）
     let mut docs2 = write::load_docs(src)?;
-    let (style_id, key_used, what) = if key == 0 {
-        // —— 该格没有独立样式：复制一个现有样式段的骨架，改 ident + 换 objs ——
-        // 关键：ainfo 必须同时有 field 1(ident) 与 field 2(元信息 {f1:type,f2:flags,f3:size,f4:{…}})，
-        // 只造 field 1 会让 IWA 非法（2026-12-06 第一版就是这样把文档写坏的）。
-        let mut keys: Vec<u32> = st.entries.iter().map(|e| e.key).collect();
-        keys.sort_unstable();
-        let new_key = keys.last().copied().unwrap_or(0) + 1;
-        if new_key > 0x3F { return Err(format!("样式键已达上限 63（现有 {} 条）", keys.len())) }
-        let new_ident = map.keys().copied().max().unwrap_or(0) + 1;
-        let parent_id = tm.body_text_style.identifier;
-        let (_, pb) = map.get(&parent_id).ok_or("表格缺 body_text_style")?;
-        let parent_ps = reflect::decode_bytes("TSWP.ParagraphStyleArchive", pb.as_slice())?;
-        let stylesheet = reflect::get_path(&parent_ps, "super.stylesheet.identifier").ok().and_then(|v| v.as_u64());
-        let bytes = variation_style_bytes(parent_id, stylesheet, pairs)?;
-        // 找一个现有样式段当骨架（与 styleTable 同 doc）
-        let tpl_style = *key_to_style.values().next().ok_or("没有可作模板的样式")?;
-        let mut tpl: Option<(usize, crate::iwa::Segment)> = None;
-        'outer: for (di, d) in docs2.iter().enumerate() {
-            for seg in d.segs.iter() {
-                if crate::iwa::ident_of(seg) == Some(tpl_style) {
-                    tpl = Some((di, seg.clone()));
-                    break 'outer;
-                }
+    let (di, si, oi) = write::find_object(&docs2, style_id, "").ok_or("找不到样式对象")?;
+    let mut ps = reflect::decode_bytes("TSWP.ParagraphStyleArchive", docs2[di].segs[si].objs[oi].as_slice())?;
+    let mut applied: Vec<String> = Vec::new();
+    for p in pairs {
+        let (k, v) = p.split_once('=').ok_or_else(|| format!("参数应为 key=value：{p}"))?;
+        match k.trim() {
+            "color" => {
+                reflect::set_path(&mut ps, "char_properties.font_color", v)?;
+                reflect::set_path(&mut ps, "char_properties.tsd_fill.color", v)?;
+                applied.push(format!("color={v}"));
             }
+            "size" => { reflect::set_path(&mut ps, "char_properties.font_size", v)?; applied.push(format!("size={v}")); }
+            "bold" => { reflect::set_path(&mut ps, "char_properties.bold", v)?; applied.push(format!("bold={v}")); }
+            "italic" => { reflect::set_path(&mut ps, "char_properties.italic", v)?; applied.push(format!("italic={v}")); }
+            "font" => { reflect::set_path(&mut ps, "char_properties.font_name", v)?; applied.push(format!("font={v}")); }
+            other => return Err(format!("未知属性：{other}（支持 color/size/bold/italic/font）")),
         }
-        let (tpl_di, mut seg) = tpl.ok_or("找不到模板样式段（无法复制骨架）")?;
-        for n in &mut seg.ainfo {
-            if n.field == 1 { n.value = crate::iwa::NodeValue::Varint(new_ident); }
-        }
-        let tid = seg.meta.first().map(|(t, _)| *t).unwrap_or(0);
-        seg.meta = vec![(tid, bytes.len() as u64)];
-        seg.objs = vec![bytes];
-        docs2[tpl_di].segs.push(seg);
-        // styleTable 追加一条
-        let (sdi, ssi, soi) = write::find_object(&docs2, st_ref.identifier, "").ok_or("找不到 styleTable")?;
-        let mut st2 = <tst::TableDataList as Message>::decode(docs2[sdi].segs[ssi].objs[soi].as_slice()).map_err(|e| e.to_string())?;
-        st2.entries.push(tst::table_data_list::ListEntry {
-            key: new_key,
-            refcount: 1,
-            reference: Some(crate::tsp::Reference { identifier: new_ident, deprecated_type: None, deprecated_is_external: None }),
-            ..Default::default()
-        });
-        docs2[sdi].segs[ssi].objs[soi] = st2.encode_to_vec();
-        // 单元格 buffer 第 9 字节 = 0x40 | new_key
-        let (tdi, tsi, toi) = write::find_object(&docs2, tile_id, "").ok_or("找不到 tile")?;
-        let mut tile2 = <tst::Tile as Message>::decode(docs2[tdi].segs[tsi].objs[toi].as_slice()).map_err(|e| e.to_string())?;
-        {
-            let ri2 = tile2.row_infos.get_mut((row - 1) as usize).ok_or("行越界")?;
-            let use_new = ri2.cell_storage_buffer.is_some();
-            let base = if use_new { ri2.cell_storage_buffer.clone().unwrap_or_default() } else { ri2.cell_storage_buffer_pre_bnc.clone() };
-            let offs2 = if use_new { ri2.cell_offsets.clone().unwrap_or_default() } else { ri2.cell_offsets_pre_bnc.clone() };
-            if offs2.len() < (i + 1) * 2 { return Err("单元格偏移缺失".into()) }
-            let si2 = u16::from_le_bytes([offs2[i * 2], offs2[i * 2 + 1]]) as usize;
-            if si2 + 8 >= base.len() { return Err("单元格数据不足（无法写样式键）".into()) }
-            let mut nb = base;
-            nb[si2 + 8] = 0x40 | (new_key as u8);
-            if use_new { ri2.cell_storage_buffer = Some(nb); } else { ri2.cell_storage_buffer_pre_bnc = nb; }
-        }
-        docs2[tdi].segs[tsi].objs[toi] = tile2.encode_to_vec();
-        (new_ident, new_key, "（新建 variation 样式）".to_string())
-    } else {
-        let sid = *key_to_style.get(&key).ok_or(format!("样式键 {key} 不在 styleTable 里（现有键：{:?}）", key_to_style.keys().collect::<Vec<_>>()))?;
-        let (di, si, oi) = write::find_object(&docs2, sid, "").ok_or("找不到样式对象")?;
-        let mut ps = reflect::decode_bytes("TSWP.ParagraphStyleArchive", docs2[di].segs[si].objs[oi].as_slice())?;
-        let mut applied: Vec<String> = Vec::new();
-        for p in pairs {
-            let (k, v) = p.split_once('=').ok_or_else(|| format!("参数应为 key=value：{p}"))?;
-            match k.trim() {
-                "color" => {
-                    reflect::set_path(&mut ps, "char_properties.font_color", v)?;
-                    reflect::set_path(&mut ps, "char_properties.tsd_fill.color", v)?;
-                    applied.push(format!("color={v}"));
-                }
-                "size" => { reflect::set_path(&mut ps, "char_properties.font_size", v)?; applied.push(format!("size={v}")); }
-                "bold" => { reflect::set_path(&mut ps, "char_properties.bold", v)?; applied.push(format!("bold={v}")); }
-                "italic" => { reflect::set_path(&mut ps, "char_properties.italic", v)?; applied.push(format!("italic={v}")); }
-                "font" => { reflect::set_path(&mut ps, "char_properties.font_name", v)?; applied.push(format!("font={v}")); }
-                other => return Err(format!("未知属性：{other}（支持 color/size/bold/italic/font）")),
-            }
-        }
-        if applied.is_empty() { return Err("没有可设置的属性".into()) }
-        docs2[di].segs[si].objs[oi] = ps.encode_to_vec();
-        (sid, key, applied.join(" "))
-    };
+    }
+    if applied.is_empty() { return Err("没有可设置的属性".into()) }
+    docs2[di].segs[si].objs[oi] = ps.encode_to_vec();
     write::save_docs(src, dst, &docs2)?;
-    println!("表格 {ref_str} 第 {row} 行第 {col} 列：{what}（样式 #{style_id}，样式键 {key_used}）");
+    println!("表格 {ref_str} 第 {row} 行第 {col} 列：{}（样式 #{style_id}，样式键 {key}）", applied.join(" "));
     Ok(())
 }
 
