@@ -7870,3 +7870,12 @@ kn table-cell-info /tmp/new.key …
 **理由**：不把「静默成功但渲染无变化」的坏体验留在 CLI 里。
 
 **更正上一条记录**：`bb154b7` 其实**包含**了 `src/tablecmd.rs`（我之前写「未提交」是错的）。
+
+## 2026-12-06 15:00 · TableStyleArchive / TableStylePropertiesArchive（81 字段）
+
+- **`TST.TableStyleArchive`**（3）：`super` / `override_count` / **`table_properties`**
+- **`TST.TableStylePropertiesArchive`**（**81** 字段）：**`banded_rows`** / **`banded_fill`** /
+  `deprecated_*_stroke`（大量）/ `behaves_like_spreadsheet` / `auto_resize` / …
+
+**印证**：kn 的 `table … banded-rows` / `table-style fill` 等写的就是这里；
+81 个字段里很大一部分是**旧版 stroke**（`deprecated_*`），新版改用 `TSD.StrokeArchive`。
