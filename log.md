@@ -9579,3 +9579,25 @@ kn para … slide:1/body --first-line-indent 60
 - 悬挂列表：`--left-indent 40`
 
 **测试**：`tests/paraline.rs` 扩到 4 例 → 4/4；冒烟 166/166。
+
+## 2026-12-07 10:45 · A 档验证：`kn para --right-indent` 生效（右缩进）
+
+```
+kn para … slide:1/body --right-indent 80
+→ 29593 像素变化（1.97%），bbox 1206x145
+→ 看图：**每行变短，文字提前换行** ✅
+```
+
+### `kn para` 三种缩进现在都有实据
+| 参数 | 效果 | 像素 |
+|---|---|---|
+| `--left-indent 60` | 后续行右移（悬挂） | 27039 |
+| `--first-line-indent 60` | 首行右移 | 50501 |
+| `--right-indent 80` | 每行变短（右侧留白） | 29593 |
+
+**用途**：`--right-indent` 适合做「引用块」或「右侧留白给插图」的版式。
+
+**测试**：`tests/paraline.rs` 扩到 5 例 → 5/5；冒烟 166/166。
+
+### `kn para` 剩余未验证
+`--space-before` / `--space-after`（需多段落样本）、`--keep-together` / `--keep-next` / `--page-break` / `--widow` / `--hyphenate`（分页控制，导出单页看不出）。
