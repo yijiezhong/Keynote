@@ -67,10 +67,31 @@ fn hex(c: &tsp::Color) -> String {
     format!("#{:02X}{:02X}{:02X}", f(c.r), f(c.g), f(c.b))
 }
 
-pub fn colors(path: &str, json: bool, limit: Option<usize>) -> Result<(), String> {
+pub fn colors(path: &str, json: bool, limit: Option<usize>, used: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let hits = collect(&docs);
     let limit = limit.unwrap_or(hits.len());
+    // --used：按颜色去重并计数（解决 3139 条不可读的问题，2026-12-06）
+    if used {
+        let mut map: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+        for h in &hits {
+            if let Some(c) = get_color(&docs, h) {
+                *map.entry(hex(&c)).or_insert(0) += 1;
+            }
+        }
+        let mut rows: Vec<(String, usize)> = map.into_iter().collect();
+        rows.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        if json {
+            let arr: Vec<_> = rows.iter().map(|(h, n)| serde_json::json!({"hex": h, "count": n})).collect();
+            println!("{}", serde_json::json!({"used": arr, "unique": rows.len(), "total": hits.len()}));
+        } else {
+            println!("去重后 {} 种颜色（共 {} 个实例）", rows.len(), hits.len());
+            for (h, n) in rows.iter().take(limit) {
+                println!("{:5}  {}", n, h);
+            }
+        }
+        return Ok(());
+    }
     if json {
         let mut arr = Vec::new();
         for (i, h) in hits.iter().take(limit).enumerate() {
