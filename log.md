@@ -6917,3 +6917,10 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 
 `ping nas918.local` → **100% packet loss**；`ssh` 报 connect 失败——**NAS 主机离线**（关机或断网）。
 本轮及后续本地提交保留，**恢复可达后补推**（`git log nas/main..HEAD` 查未推数量）。
+
+## 2026-12-06 10:40 · TSD.ContainerArchive 结构（3 字段）
+
+`geometry` / `parent` / **`children`（[]TSP.Reference）**——**组/容器**的核心：几何 + 父引用 + 子对象列表。
+
+kn 的 `group`/`ungroup` 需维护 children 与 parent **双向引用**（`shape-boolean` 的删除走 `SlideArchive.owned_drawables`，
+不是 container.children——两者是不同的持有关系）。
