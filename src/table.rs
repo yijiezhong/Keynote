@@ -26,18 +26,42 @@ pub fn list(path: &str, json: bool, limit: Option<usize>) -> Result<(), String> 
     }
     if json {
         let cap = limit.unwrap_or(usize::MAX);
+        let map = write::ident_map(&docs);
+        let read_sizes = |bucket_id: u64| -> Vec<f32> {
+            use prost::Message;
+            write::find_object(&docs, bucket_id, "")
+                .and_then(|(d, s, o)| <tst::HeaderStorageBucket as Message>::decode(docs[d].segs[s].objs[o].as_slice()).ok())
+                .map(|hb| hb.headers.iter().map(|h| h.size).collect())
+                .unwrap_or_default()
+        };
         let rows: Vec<serde_json::Value> = tables.iter().take(cap).map(|(id, tm)| serde_json::json!({
             "ident": id,
             "rows": tm.number_of_rows,
             "columns": tm.number_of_columns,
             "name": tm.table_name,
+            "row_heights": tm.base_data_store.row_headers.buckets.first().map(|r| read_sizes(r.identifier)).unwrap_or_default(),
+            "column_widths": read_sizes(tm.base_data_store.column_headers.identifier),
         })).collect();
         println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         return Ok(());
     }
+    // 2026-12-07 改进：一并显示行高/列宽（此前 `table row-size=`/`col-size=` 写入后看不到）
+    let map = write::ident_map(&docs);
+    let read_sizes = |bucket_id: u64| -> Vec<f32> {
+        use prost::Message;
+        write::find_object(&docs, bucket_id, "")
+            .and_then(|(d, s, o)| <tst::HeaderStorageBucket as Message>::decode(docs[d].segs[s].objs[o].as_slice()).ok())
+            .map(|hb| hb.headers.iter().map(|h| h.size).collect())
+            .unwrap_or_default()
+    };
     println!("共 {} 个表格：", tables.len());
     for (id, tm) in tables.iter().take(limit.unwrap_or(usize::MAX)) {
         println!("  ident={id:<12} {} 行 × {} 列   {:?}", tm.number_of_rows, tm.number_of_columns, tm.table_name);
+        let rh: Vec<f32> = tm.base_data_store.row_headers.buckets.first().map(|r| read_sizes(r.identifier)).unwrap_or_default();
+        let ch: Vec<f32> = read_sizes(tm.base_data_store.column_headers.identifier);
+        let fmt = |v: &[f32]| v.iter().map(|x| format!("{x:.0}")).collect::<Vec<_>>().join("/");
+        if !rh.is_empty() { println!("      行高：{}", fmt(&rh)); }
+        if !ch.is_empty() { println!("      列宽：{}", fmt(&ch)); }
     }
     println!("\n用 set-cell <src> <dst> <ident> <行> <列> <新值> 改数值。");
     Ok(())

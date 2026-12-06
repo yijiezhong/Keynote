@@ -10257,3 +10257,38 @@ JSON 也加了 `"angle": 30.0`。
 比猜路径快得多。
 
 **测试**：新增 `tests/shapesrot.rs` 3 例（文本 rot=30° / JSON angle / 零角度不显示）→ 3/3；冒烟 167/167。
+
+## 2026-12-07 17:10 · 修「写入 vs 展示」第 5 例：`kn tables` 显示行高/列宽
+
+### 问题
+`kn table … row-size=2:80 col-size=1:150` 能写入，但 `kn tables` 只显示「5 行 × 4 列」——
+**改了什么行高列宽，完全看不出来**。
+
+### 修复
+```
+共 1 个表格：
+  ident=7031029      5 行 × 4 列   "表格 1"
+      行高：160/80/160/160/160
+      列宽：150/414/414/414
+```
+JSON 加了 `row_heights` / `column_widths` 数组。
+
+### 实现路径（记下来）
+```
+TableModelArchive.base_data_store.row_headers.buckets.first()  → HeaderStorageBucket 引用
+TableModelArchive.base_data_store.column_headers               → HeaderStorageBucket 引用
+HeaderStorageBucket.headers[i].size                            → 行高/列宽值
+```
+
+### 五例总结：写入 vs 展示
+| 轮次 | 命令 | 补上的展示 |
+|---|---|---|
+| round 81 | `outline` | `slide name` 页名 |
+| round 82 | `transitions` | `timing` / `delivery` |
+| round 83 | `builds` | `direction` / `delay` / `seed` |
+| round 85 | `shapes` | `rot=` 旋转角 |
+| **round 86** | **`tables`** | **行高 / 列宽** |
+
+**这一类问题的根因都一样**：加写入能力时只想着「能改」，没检查「改完怎么看」。
+
+**测试**：`tests/tablesize.rs` 加 2 例（文本含行高列宽、JSON 含数组）→ 5/5；冒烟 167/167。
