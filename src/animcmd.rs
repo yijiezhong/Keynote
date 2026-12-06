@@ -80,7 +80,7 @@ pub fn transition_apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -
                 reflect::set_path(&mut slide, "transition.attributes.database_is_automatic", v)?;
                 continue;
             }
-            other => return Err(format!("未知转场属性：{other}")),
+            other => return Err(format!("未知转场属性：{other}（支持 effect/duration/delay/direction/automatic）")),
         };
         reflect::set_path(&mut slide, &path, value)?;
     }

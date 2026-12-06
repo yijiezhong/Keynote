@@ -8359,3 +8359,25 @@ automatic=on|off     → attributes.animationAttributes.is_automatic
 一并切到 helper（它们此前也有同样隐患）。
 
 **测试**：`tests/buildapply.rs` 扩到 **3 例** → 3/3；参数一致性 0 疑似；冒烟 166/166。
+
+## 2026-12-06 21:15 · 错误提示质量：4 处「未知 X」补上合法取值
+
+### 抽查结论（布尔参数一致性）
+`shape shadow=on` / `slide title-visible=on` / `table banded-rows=on` **都接受** `on` ✅——
+它们内部已做 `on|yes → true` 转换。**只有 animcmd 缺这层**（上一轮已修）。
+
+`text-style --caps on` 报错是**正确的**——`--caps` 是**枚举**（`none/all/small/title` 或 0..3），
+不是布尔。但原报错只说「未知大小写类型：on」，**没列合法值**。
+
+### 已改 4 处报错（都补上取值说明）
+| 位置 | 改后 |
+|---|---|
+| `text-style --caps` | `未知大小写类型：{x}（可用 none/all/small/title 或 0..3）` |
+| `transition` 未知键 | `未知转场属性：{x}（支持 effect/duration/delay/direction/automatic）` |
+| `chart type` | `未知图表类型：{x}（如 bar/column/line/area/pie/donut/scatter/bubble/radar，另有 3d、stacked-、multi- 变体）` |
+| `chart` 系列方向 | `未知系列方向：{x}（1=按系列 2=按类别）` |
+
+**注意**：图表类型那处我最初只列了 8 个基础类型，核对源码后发现还支持 3d/stacked-/multi-/radar，
+已改成**不误导**的表述（列出常见项 + 说明变体），而不是列一个不完整的清单。
+
+**测试**：`tests/buildapply.rs` 扩到 **4 例**（含布尔 on/off）→ 4/4；参数一致性 0 疑似；冒烟 166/166。

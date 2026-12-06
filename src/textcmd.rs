@@ -478,7 +478,7 @@ pub fn style_text(
             "all" | "kAllCaps" => 1,
             "small" | "kSmallCaps" => 2,
             "title" | "kTitled" => 3,
-            other => other.parse::<i32>().map_err(|_| format!("未知大小写类型：{other}"))?,
+            other => other.parse::<i32>().map_err(|_| format!("未知大小写类型：{other}（可用 none/all/small/title 或 0..3）"))?,
         });
     }
 

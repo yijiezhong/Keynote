@@ -47,3 +47,15 @@ fn build_writes_acceleration_curve_shine_bounce() {
         assert!(o.contains(want), "{field} 应为 {want}：{o}");
     }
 }
+
+/// 布尔参数接受 on/off（2026-12-06 修：reflect 只认 true/false）。
+#[test]
+fn build_accepts_on_off_for_bool() {
+    let dir = common::temp_dir("buildapply-bool");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["build", S, dst.to_str().unwrap(), B, "shine=off", "automatic=yes"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c, o, _e) = common::run_kn(&["get", dst.to_str().unwrap(), &format!("object:{B}"), "attributes.custom_shine"]);
+    assert_eq!(c, 0);
+    assert!(o.contains("false"), "shine=off 应写 false：{o}");
+}

@@ -85,7 +85,7 @@ fn chart_type_value(name: &str) -> Result<i32, String> {
         "donut" | "donut2d" => 25,
         "donut3d" => 26,
         "radar" => 27,
-        other => return Err(format!("未知图表类型：{other}")),
+        other => return Err(format!("未知图表类型：{other}（如 bar/column/line/area/pie/donut/scatter/bubble/radar，另有 3d、stacked-、multi- 变体）")),
     })
 }
 
@@ -140,7 +140,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<()
                 chart.series_direction = Some(match value {
                     "row" | "by-row" => 1,
                     "column" | "col" | "by-column" => 2,
-                    other => return Err(format!("未知系列方向：{other}")),
+                    other => return Err(format!("未知系列方向：{other}（1=按系列 2=按类别）")),
                 });
                 if !warned_direction {
                     eprintln!("⚠️  series-direction 只写入属性，Keynote 不重绘（2026-12-04 实测 md5 不变）");
