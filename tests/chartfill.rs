@@ -106,3 +106,15 @@ fn chart_axis_label_size_rejects_non_number() {
     assert!(err.contains("--label-size 不是整数"), "{err}");
     let _ = std::fs::remove_file("/tmp/lz.key");
 }
+
+/// chart-style --opacity：系列透明度（A 档：0.3 让该系列柱子变淡，其他系列不变）。
+#[test]
+fn chart_style_opacity_keeps_valid() {
+    let dir = common::temp_dir("chartopacity");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["chart-style", S, dst.to_str().unwrap(), C, "0", "--opacity", "0.3"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}
