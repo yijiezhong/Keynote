@@ -32,3 +32,16 @@ fn para_pages_rejects_out_of_range_page() {
     assert!(err.contains("越界"), "{err}");
     let _ = std::fs::remove_file("/tmp/ppbad2.key");
 }
+
+/// para-pages 支持 --fill（段落背景色）与 --align。
+#[test]
+fn para_pages_supports_fill_and_align() {
+    let dir = common::temp_dir("parapages-fill");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["para-pages", "tests/samples/标准验证样本.key", dst.to_str().unwrap(), "1-1", "--fill", "#FFEEAA", "--align", "center"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("1 页"), "{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}

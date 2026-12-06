@@ -10472,3 +10472,18 @@ kn para-pages 标准验证样本.key /tmp/vp.key 1-1 --first-line-indent 40
 - **性能**：50 页 0.9 秒（vs 42.5 秒，**47×**）
 - **正确性**：`标准验证样本` 上渲染确认生效
 - **测试**：`tests/parapages.rs` 3 例全绿
+
+## 2026-12-07 18:55 · `para-pages --fill` 验证通过（段落背景色批量设置）
+
+### 补全参数
+`para-pages` 原来只支持 4 个选项，现在补齐到 **7 个**：
+`--first-line-indent` / `--line-spacing` / `--left-indent` / `--align` / **`--fill`** / **`--space-before`** / **`--right-indent`**
+
+### A 档验证
+```
+kn para-pages 标准验证样本.key /tmp/pf.key 1-1 --fill "#FFEEAA"
+→ 导出看图：**整段正文有浅黄色背景**
+```
+与 `kn para --fill`（round 5 验证过）效果一致——说明批量路径复用的 `apply_para_opts` 是同一套逻辑。
+
+**测试**：`tests/parapages.rs` 加 1 例（fill+align 批量）→ 4/4；冒烟 168/168。

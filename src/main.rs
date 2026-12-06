@@ -284,7 +284,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("para-pages") => {
-            if args.len() < 5 { eprintln!("用法: kn para-pages <src> <dst> <页范围如 1-20> [--first-line-indent F] [--line-spacing F] [--align left|center|right]"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn para-pages <src> <dst> <页范围如 1-20> [--first-line-indent F] [--line-spacing F] [--align ...] [--fill HEX] [--space-before F] [--right-indent F]"); std::process::exit(2); }
             let range = args[3].clone();
             let (a, b) = range.split_once('-').ok_or("页范围格式应为 起-止，如 1-20")?;
             let (a, b): (usize, usize) = (a.trim().parse().map_err(|_| "起始页不是整数")?, b.trim().parse().map_err(|_| "结束页不是整数")?);
@@ -297,6 +297,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--line-spacing" if i + 1 < args.len() => { o.line_spacing = Some(args[i+1].parse().map_err(|_| "--line-spacing 不是数字")?); i += 2; }
                     "--left-indent" if i + 1 < args.len() => { o.left_indent = Some(args[i+1].parse().map_err(|_| "--left-indent 不是数字")?); i += 2; }
                     "--align" if i + 1 < args.len() => { o.align = Some(args[i+1].clone()); i += 2; }
+                    "--fill" if i + 1 < args.len() => { o.fill = Some(args[i+1].clone()); i += 2; }
+                    "--space-before" if i + 1 < args.len() => { o.space_before = Some(args[i+1].parse().map_err(|_| "--space-before 不是数字")?); i += 2; }
+                    "--right-indent" if i + 1 < args.len() => { o.right_indent = Some(args[i+1].parse().map_err(|_| "--right-indent 不是数字")?); i += 2; }
                     other => return Err(format!("未知参数：{other}").into()),
                 }
             }
