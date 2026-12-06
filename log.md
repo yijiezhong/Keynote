@@ -8074,3 +8074,20 @@ kn table-cell-info /tmp/new.key …
 3. **真正的「隐藏行」机制仍未找到**，需「手工隐藏一行」的样本
 
 **已交付的近似能力**：`kn table row-size=N:0` 能让某行不出现（文档需注明会重排）。
+
+## 2026-12-06 17:50 · 合并单元格结构（MergeRegionMapArchive）
+
+```
+DataStore.merge_region_map（TSP.Reference）→ TST.MergeRegionMapArchive
+  └ cell_range[]（TST.CellRange）
+      ├ origin（TST.CellID { packedData: fixed32, expanded_coord })
+      └ size（TST.TableSize { packedData: fixed32, num_columns, num_rows })
+```
+
+**要点**：
+- `CellRange` = **起点 + 尺寸**（不是逐格列举）——所以合并 2×2 只需**一条**记录
+- `CellID.packedData` / `TableSize.packedData` 都是 **fixed32**，**编码规则未验证**（样本里的 `merge_region_map` 是空的 `{}`）
+- **推测**：`packedData = (row << 16) | col`（Keynote 常见做法），或 `row * 0x10000 + col`
+
+**下一步**：按推测实现 `kn table merge=行,列,行数,列数`，导出看是否真的合并；
+若无效则需要一份「手工合并过单元格」的样本反推 packed 编码。
