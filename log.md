@@ -10673,3 +10673,28 @@ kn char-pages 标准验证样本.key /tmp/cpv.key 1-1 --size 44 --color "#CC0000
 **改进**：以后改 limits 就按「默认 rows / json items / md items」顺序**一次改完三处**，然后跑 `--test limits`。
 
 **状态**：命令 170 / 测试 109 / clippy 0 / 冒烟 170/170 / limits **18 条**。
+
+## 2026-12-07 21:00 · 两次尝试未成：`table-pages` 与 `tables --page`
+
+### 尝试 1：`kn table-pages`（批量改表格样式）
+**卡在**：`apply_style` 的核心是内部闭包 `apply_ref_style`，它绑定了单个 `model`；
+要批量得重写整套「找 table_style → body_cell_style → 应用」的流程。
+**没有硬做**——按项目的「不留半成品」原则，只在设计上想清楚，没写半成品代码。
+
+### 尝试 2：`kn tables --page N`（只看某页表格）
+**思路**：用 `slide.owned_drawables` 过滤。
+**失败**：`--page 1` 返回「文档中没有表格」——说明 `owned_drawables` 里的 ident
+**不是** `TST.TableInfoArchive`（可能是 TableModelArchive 或其他类型的引用）。
+
+**已回退**（`git checkout src/table.rs`），工作区干净，不留半成品。
+
+### 下一步该怎么做
+要支持 `--page`，先得搞清楚：**页面上表格的引用链是什么**——
+```bash
+kn raw <file> slide:1 | grep -A2 'f..' # 看 owned_drawables 里有什么
+```
+先验证 `owned_drawables` 的实际类型，再改代码。**不要先写代码再验证假设**（round 84 的教训）。
+
+### 这两轮的自我评价
+**都没有实质产出**。原因是：**想当然地假设结构**（`owned_drawables` 里是 TableInfo、`apply_style` 能简单复用）。
+**下次**：改动前先 `kn raw` 看一次实际结构，5 分钟就能避免这 20 分钟的返工。
