@@ -7433,3 +7433,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 **两者都有 `char_properties`，段落样式多 `para_properties`（对齐/缩进等）**。
 表格逐格颜色用的是 **`ParagraphStyleArchive`**（已 A 档验证）。
 样本里另有 6 个 `CharacterStyleArchive`——通常用于**局部文字**（超链接等），不是格样式。
+
+## 2026-12-06 20:40 · ParagraphStylePropertiesArchive（42 字段）
+
+关键字段：`alignment`（TATvalue0-4）/ `decimal_tab` / `default_tab_stops` / **`fill`（段落背景色）** /
+`first_line_indent` / `hyphenate` / **`keep_lines_together`** / **`keep_with_next`** / `left_indent` / `line_spacing` …
+
+**印证**：kn 的 `para` 命令（`--align`/`--line-spacing`/`--keep-together`/`--keep-next`/`--indent`）写的就是这些字段。
+**`fill`** 是**段落背景色**（与文字颜色不同）——可作为后续增强（`para --fill`）。
