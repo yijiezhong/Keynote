@@ -61,3 +61,12 @@ fn charts_json_has_page_field() {
     let arr = v.as_array().expect("应为数组");
     assert_eq!(arr[0]["page"].as_u64(), Some(1), "应在第 1 页：{out}");
 }
+
+/// 序号非法时应说清格式（2026-12-08 改进）。
+#[test]
+fn chart_labels_bad_index_explains_format() {
+    let (_c, _o, err) = common::run_kn(&["chart-labels", S, "/tmp/clbad3.key", C, "col:abc=X"]);
+    assert!(err.contains("格式应为"), "应说明格式：{err}");
+    assert!(err.contains("col:0="), "应给示例：{err}");
+    let _ = std::fs::remove_file("/tmp/clbad3.key");
+}

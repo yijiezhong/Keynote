@@ -1017,7 +1017,7 @@ pub fn set_labels(src: &str, dst: &str, ref_str: &str, spec: &str) -> Result<usi
         let (kind, idx) = pos
             .split_once(':')
             .ok_or_else(|| format!("缺少序号：{pos}"))?;
-        let idx: usize = idx.trim().parse().map_err(|_| "序号不是整数")?;
+        let idx: usize = idx.trim().parse().map_err(|_| format!("序号不是整数：{idx}（格式应为 col:数字=名称 或 row:数字=名称，如 col:0=产品A）"))?;
         match kind.trim() {
             "col" | "column" => {
                 let total = grid.column_name.len();
