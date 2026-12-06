@@ -1188,16 +1188,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut kind = None;
             let mut page = None;
             let mut json = false;
+            let mut limit: Option<usize> = None;
             let mut i = 2usize;
             while i < args.len() {
                 match args[i].as_str() {
                     "--kind" if i + 1 < args.len() => { kind = Some(args[i + 1].as_str()); i += 2; }
                     "--page" if i + 1 < args.len() => { page = Some(args[i + 1].parse().map_err(|_| "--page 不是整数")?); i += 2; }
                     "--json" => { json = true; i += 1; }
+                    "--limit" if i + 1 < args.len() => { limit = Some(args[i + 1].parse().map_err(|_| "--limit 不是整数")?); i += 2; }
                     other => return Err(format!("未知参数：{other}").into()),
                 }
             }
-            object::list(p, kind, page, json).map_err(|e| e.to_string())?;
+            object::list(p, kind, page, json, limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("schema") => {

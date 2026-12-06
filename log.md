@@ -6945,3 +6945,10 @@ kn 现有 `shape` 命令改 fill/stroke 走 `super.super.style`（ShapeStyleArch
 只有 `super`（DrawableArchive）——图表**容器**本身**不含数据**，数据在 `TSCH.ChartMediatorArchive` 或 TST 数据表里。
 
 **印证**：kn 的 chart 命令改 type/labels 走 `ChartNonStyleArchive`/`ChartStyleArchive`，而不是这个容器。
+
+## 2026-12-06 11:20 · kn refs 加 --limit
+
+`kn refs <deck> --limit 3` → 只列 3 个对象，末行提示「共 3 个对象（已按 --limit 截断）」。
+`--limit` 与 `--kind`/`--page`/`--json` 可组合。
+
+（按新口径：定向测试 `--test guide/--test counts` + 冒烟，**不跑全量**。）

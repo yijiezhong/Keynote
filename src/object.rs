@@ -252,7 +252,7 @@ pub fn resolve(map: &HashMap<u64, (u64, Vec<u8>)>, spec: &str) -> Result<ObjRef,
 }
 
 /// `kn refs`：列出对象索引。
-pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>, json: bool) -> Result<(), String> {
+pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>, json: bool, limit: Option<usize>) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let mut objs = index(&map);
@@ -305,7 +305,9 @@ pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>, j
         return Ok(());
     }
     let mut shown = 0usize;
+    let cap = limit.unwrap_or(usize::MAX);
     for o in &objs {
+        if shown >= cap { break }
         if let Some(k) = kind_filter {
             if o.kind != k { continue }
         }
@@ -318,6 +320,8 @@ pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>, j
     }
     if shown == 0 {
         println!("没有匹配的对象");
+    } else if limit.is_some_and(|l| shown >= l) {
+        println!("共 {shown} 个对象（已按 --limit 截断）");
     } else {
         println!("共 {shown} 个对象");
     }
