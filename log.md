@@ -7776,3 +7776,25 @@ Error: "没有该命令的限制：nonexistent\n现有命令：shape / shape-boo
 这条测试会立刻失败（因为 `--command 新名` 会报「没有该命令的限制」）——**防止两处不同步**。
 
 `--test limits` **6/6 通过**；冒烟 162/162。
+
+## 2026-12-06 14:00 · 【设计】table-cell-style 新建 variation 样式的可行路径
+
+**已确认的可行性**：
+- `save_docs` 用 `serialize_segments` 重新打包 → **支持**新增 Segment（新对象）
+- `ident_of` 从 Segment 的 `ainfo.field==1` 取 ident
+- `serialize_segments` **自动**更新每个对象的 size 字段，只需构造 `ainfo`(ident) + `meta`(type_id) + `objs`(bytes)
+- `schema::type_id("TSWP.ParagraphStyleArchive")` 可取类型号
+- `TableModelArchive.body_text_style`（字段 24）给出父样式与 stylesheet
+
+**实现步骤（key==0 时）**：
+1. `new_key = max(styleTable.entries.key) + 1`（上限 0x3F）
+2. `new_ident = max(all idents) + 1`
+3. `DynamicMessage::decode(desc, &[])` 建空 ParagraphStyleArchive
+4. 设 `super.is_variation=true`、`super.parent.identifier=body_text_style.id`、`super.stylesheet.identifier=父的 stylesheet`
+5. 应用 color/size/bold（color 需 font_color + tsd_fill 双写）
+6. `docs[0].segs.push(Segment{ainfo:[ident], objs:[bytes], meta:[(type_id,0)]})`
+7. styleTable 的 entries 追加 `{key:new_key, refcount:1, reference:{identifier:new_ident}}`
+8. 单元格 buffer 第 9 字节改成 `0x40 | new_key`
+
+**风险**：步骤 6-8 都是「加对象/改字节」，若 ainfo 结构不对会导致文档打不开；
+**必须**在副本上先做、再导出验证，确认后再接进 CLI。
