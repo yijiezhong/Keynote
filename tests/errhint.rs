@@ -24,3 +24,23 @@ fn unknown_arg_without_hint_still_errors() {
     assert!(!err.contains("请用"), "无对应提示时不应硬编：{err}");
     let _ = std::fs::remove_file("/tmp/eh3.key");
 }
+
+/// 命令拼错时应给建议（2026-12-08 新增）。
+#[test]
+fn misspelled_command_suggests() {
+    for (typo, expect) in [("tabel", "table"), ("chartt", "chart"), ("outlin", "outline"), ("shapee", "shape")] {
+        let (_c, _o, err) = common::run_kn(&[typo]);
+        assert!(err.contains("未知命令"), "{typo} 应报未知命令：{err}");
+        assert!(err.contains(expect), "{typo} 应建议 {expect}：{err}");
+    }
+}
+
+/// 完全无关的命令应显示完整帮助，不给乱猜的建议。
+#[test]
+fn unrelated_command_shows_usage() {
+    let (c, out, err) = common::run_kn(&["xyzabc"]);
+    assert_ne!(c, 0);
+    let text = format!("{out}{err}");
+    assert!(text.contains("用法"), "应显示用法：{text}");
+    assert!(!text.contains("是否想用"), "无关命令不应给建议：{text}");
+}

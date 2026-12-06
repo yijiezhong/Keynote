@@ -21,6 +21,69 @@ fn wrong_cmd_hint(arg: &str) -> Option<&'static str> {
     }
 }
 
+/// 全部已知命令名（从 main.rs 的 `Some("...")` 分支提取，2026-12-08）。
+/// 用途：命令拼错时给「是否想用 xxx」的建议。
+const ALL_COMMANDS: &[&str] = &[
+    "add-build", "add-col", "add-row", "add-slide", "align", "alt-text",
+    "append-note", "attribution", "audit", "batch", "build", "build-order",
+    "builds", "builds-list", "change-layout", "char-pages", "chart", "chart-axis",
+    "chart-csv", "chart-data", "chart-labels", "chart-props", "chart-style", "chart-styles",
+    "charts", "check", "check-notes", "colors", "columns", "comment-add",
+    "comment-get", "comment-set", "del-chart", "del-col", "del-image", "del-row",
+    "del-shape", "del-slide", "del-table", "diff", "doc", "doc-props",
+    "doctor", "dropcap", "dump", "dup-chart", "dup-image", "dup-shape",
+    "dup-slide", "edit", "export-pdf", "export-png", "export-text", "field-map",
+    "gallery", "gallery-add", "gallery-remove", "get", "group", "guide",
+    "help", "image", "image-info", "image-mask", "image-props", "images",
+    "info", "insert-chart", "insert-image", "insert-image-paste", "insert-shape", "insert-table",
+    "insert-text", "layout-add", "layouts", "limits", "link", "link-get",
+    "links", "list", "lock", "master", "media", "media-props",
+    "media-set", "merge-cells", "move-slide", "movies", "new", "note",
+    "notes", "object", "object-props", "outline", "para", "para-pages",
+    "path", "props", "raw", "refs", "registry", "replace-text",
+    "restyle-pages", "schema", "search", "search-dir", "set", "set-bg",
+    "set-build", "set-cell", "set-chart", "set-color", "set-image", "set-link",
+    "set-note", "set-raw", "set-shape", "set-shape-geometry", "set-style", "set-table-border",
+    "set-table-fill", "set-table-size", "set-text", "set-text-color", "set-text-style", "set-transition",
+    "shape", "shape-boolean", "shape-props", "shapes", "skip", "skip-many",
+    "slide", "slide-props", "slides", "stats", "styles", "table",
+    "table-cell", "table-cell-info", "table-cell-style", "table-cells", "table-cond", "table-cond-rule",
+    "table-cond-rules", "table-csv", "table-deps", "table-format", "table-formula", "table-formulas",
+    "table-import", "table-move", "table-move-col", "table-props", "table-sort", "table-style",
+    "table-text", "tables", "tabs", "text", "text-get", "text-set",
+    "text-style", "texts", "theme-colors", "transition", "transitions", "types",
+    "ungroup", "verify", "version", "zorder",
+];
+
+/// 编辑距离（Levenshtein），只用于短字符串（命令名）。
+fn edit_distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    let mut prev: Vec<usize> = (0..=b.len()).collect();
+    let mut cur = vec![0usize; b.len() + 1];
+    for i in 1..=a.len() {
+        cur[0] = i;
+        for j in 1..=b.len() {
+            let cost = if a[i - 1] == b[j - 1] { 0 } else { 1 };
+            cur[j] = (prev[j] + 1).min(cur[j - 1] + 1).min(prev[j - 1] + cost);
+        }
+        std::mem::swap(&mut prev, &mut cur);
+    }
+    prev[b.len()]
+}
+
+/// 与输入最接近的命令（编辑距离 ≤ 2，或前缀匹配）。
+fn suggest_command(input: &str) -> Option<&'static str> {
+    let mut best: Option<(usize, &'static str)> = None;
+    for c in ALL_COMMANDS {
+        let d = if c.starts_with(input) || input.starts_with(c) { 1 } else { edit_distance(input, c) };
+        if d <= 2 && best.is_none_or(|(bd, _)| d < bd) {
+            best = Some((d, c));
+        }
+    }
+    best.map(|(_, c)| c)
+}
+
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具");
     println!();
@@ -2269,7 +2332,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         _ => {
-            usage();
+            let unknown = &args[0];
+            if let Some(s) = suggest_command(unknown) {
+                eprintln!("未知命令：{unknown}——是否想用 `kn {s}`？");
+                eprintln!("（完整命令见 kn help）");
+            } else {
+                usage();
+            }
             std::process::exit(2);
         }
     }
