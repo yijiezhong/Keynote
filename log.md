@@ -7550,3 +7550,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **结论**：这是**动态文本字段**（页码、页数、脚注标记），**不是**嵌入的表格/图片；
 文本框里的表格走 `TST.TableInfoArchive` 的引用（另一条路径）。
+
+## 2026-12-06 23:00 · ChartStyleArchive（1 字段）
+
+只有 `super`（`TSS.StyleArchive`）——图表样式**本身没有额外字段**，
+具体样式（字体/颜色）在 `TSS.StyleArchive` 的 `char_properties`/`paragraph_properties` 里。
+
+**印证**：`chart … style-size/style-color` 写的就是 `char_properties`（与 `text-style` 同一路径）——
+这也解释了它们和 `text-style` 一样「写入生效但**不重绘**」（Keynote 的样式池缓存/引用机制）。
