@@ -11,7 +11,7 @@ fn table_cell_style_sets_color() {
     let dir = common::temp_dir("tablecell");
     let dst = dir.join("out.key");
     let (code, out, err) = common::run_kn(&[
-        "table-cell-style", sample(), dst.to_str().unwrap(), "slide:1/table/1", "1", "2", "#00CC00",
+        "table-cell-style", sample(), dst.to_str().unwrap(), "slide:1/table/1", "1", "2", "color=#00CC00",
     ]);
     assert_eq!(code, 0, "{err}\n{out}");
     assert!(out.contains("样式键"), "应报告样式键：{out}");
@@ -35,8 +35,25 @@ fn table_cell_style_rejects_bad_row() {
     let dir = common::temp_dir("tablecell-bad");
     let dst = dir.join("out.key");
     let (code, _o, err) = common::run_kn(&[
-        "table-cell-style", sample(), dst.to_str().unwrap(), "slide:1/table/1", "99", "1", "#FF0000",
+        "table-cell-style", sample(), dst.to_str().unwrap(), "slide:1/table/1", "99", "1", "color=#FF0000",
     ]);
     assert_ne!(code, 0);
     assert!(err.contains("行越界") || err.contains("越界"), "{err}");
+}
+
+/// size 属性也能写入。
+#[test]
+fn table_cell_style_sets_size() {
+    let dir = common::temp_dir("tablecell-size");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-cell-style", sample(), dst.to_str().unwrap(), "slide:1/table/1", "1", "2", "size=40",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let style_id: u64 = out.split("样式 #").nth(1)
+        .and_then(|s| s.split(['，', ' ', '\n']).next())
+        .and_then(|s| s.parse().ok()).expect("应能解析样式 ident");
+    let (c2, o2, e2) = common::run_kn(&["get", dst.to_str().unwrap(), &format!("object:{style_id}"), "char_properties.font_size"]);
+    assert_eq!(c2, 0, "{e2}");
+    assert!(o2.contains("40"), "字号应为 40：{o2}");
 }

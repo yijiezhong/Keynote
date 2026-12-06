@@ -131,7 +131,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
 /// 改单个单元格的文字颜色（2026-12-06 逆向确认的机制）：
 /// `styleTable`（STYLE 列表）→ `ListEntry { key, reference: ParagraphStyleArchive }`，
 /// 单元格 buffer 第 9 字节 = `0x40 | key`（0x40 表示「本格有样式」）。
-pub fn set_cell_color(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, hex: &str) -> Result<(), String> {
+pub fn set_cell_style(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, pairs: &[String]) -> Result<(), String> {
     use prost::Message;
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
@@ -158,15 +158,30 @@ pub fn set_cell_color(src: &str, dst: &str, ref_str: &str, row: u32, col: u32, h
     let key_byte = buf.get(s + 8).copied().unwrap_or(1);
     let key = (key_byte & 0x3F) as u32;
     let style_id = *key_to_style.get(&key).ok_or(format!("样式键 {key} 不在 styleTable 里（现有键：{:?}）", key_to_style.keys().collect::<Vec<_>>()))?;
-    // 改该样式的 font_color + tsd_fill.color（Keynote 要求两处同色）
+    // 改该样式的字符属性（color 要同时写 font_color + tsd_fill.color）
     let mut docs2 = write::load_docs(src)?;
     let (di, si, oi) = write::find_object(&docs2, style_id, "").ok_or("找不到样式对象")?;
     let mut ps = reflect::decode_bytes("TSWP.ParagraphStyleArchive", docs2[di].segs[si].objs[oi].as_slice())?;
-    reflect::set_path(&mut ps, "char_properties.font_color", hex)?;
-    reflect::set_path(&mut ps, "char_properties.tsd_fill.color", hex)?;
+    let mut applied: Vec<String> = Vec::new();
+    for p in pairs {
+        let (k, v) = p.split_once('=').ok_or_else(|| format!("参数应为 key=value：{p}"))?;
+        match k.trim() {
+            "color" => {
+                reflect::set_path(&mut ps, "char_properties.font_color", v)?;
+                reflect::set_path(&mut ps, "char_properties.tsd_fill.color", v)?;
+                applied.push(format!("color={v}"));
+            }
+            "size" => { reflect::set_path(&mut ps, "char_properties.font_size", v)?; applied.push(format!("size={v}")); }
+            "bold" => { reflect::set_path(&mut ps, "char_properties.bold", v)?; applied.push(format!("bold={v}")); }
+            "italic" => { reflect::set_path(&mut ps, "char_properties.italic", v)?; applied.push(format!("italic={v}")); }
+            "font" => { reflect::set_path(&mut ps, "char_properties.font_name", v)?; applied.push(format!("font={v}")); }
+            other => return Err(format!("未知属性：{other}（支持 color/size/bold/italic/font）")),
+        }
+    }
+    if applied.is_empty() { return Err("没有可设置的属性".into()) }
     docs2[di].segs[si].objs[oi] = ps.encode_to_vec();
     write::save_docs(src, dst, &docs2)?;
-    println!("表格 {ref_str} 第 {row} 行第 {col} 列：文字颜色 → {hex}（样式 #{style_id}，样式键 {key}）");
+    println!("表格 {ref_str} 第 {row} 行第 {col} 列：{}（样式 #{style_id}，样式键 {key}）", applied.join(" "));
     Ok(())
 }
 

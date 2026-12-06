@@ -7398,3 +7398,17 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 **测试**：`tests/tablecell.rs`（2 例：改色读回 + 行越界报错）→ **2/2 通过**。
 
 **命令数 160 → 161**。
+
+## 2026-12-06 20:00 · table-cell-style 扩展（color/size/bold/italic/font）
+
+`tablecmd::set_cell_style(src, dst, ref, row, col, pairs)` 现在支持 5 个属性：
+
+| 属性 | 写入字段 |
+|---|---|
+| `color=#RRGGBB` | `char_properties.font_color` + `tsd_fill.color`（**必须同色**） |
+| `size=40` | `char_properties.font_size` |
+| `bold=true` / `italic=true` | 对应字段 |
+| `font=…` | `char_properties.font_name` |
+
+**验证**：`color=#00CC00 size=40` 同时写入，读回 `font_color` 绿 + `font_size=40` ✅
+**测试**：`tests/tablecell.rs` 扩到 **3 例**（改色 / 越界 / 字号）→ 3/3 通过；定向 guide/counts 通过；冒烟 161/161。

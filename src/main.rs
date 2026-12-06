@@ -506,10 +506,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("table-cell-style") => {
-            if args.len() < 7 { eprintln!("用法: kn table-cell-style <src> <dst> <表格ref> <行> <列> <#RRGGBB>"); std::process::exit(2); }
+            if args.len() < 7 { eprintln!("用法: kn table-cell-style <src> <dst> <表格ref> <行> <列> k=v...（color/size/bold/italic/font）"); std::process::exit(2); }
             let row: u32 = args[4].parse().map_err(|_| "行号不是整数")?;
             let col: u32 = args[5].parse().map_err(|_| "列号不是整数")?;
-            tablecmd::set_cell_color(&args[1], &args[2], &args[3], row, col, &args[6]).map_err(|e| e.to_string())?;
+            tablecmd::set_cell_style(&args[1], &args[2], &args[3], row, col, &args[6..]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("table-style") => {
