@@ -143,6 +143,7 @@ fn usage() {
   kn chart    <src> <dst> <ref> k=v...      图表类型/方向/标题/标签/图例/样式/多数据索引
   kn chart-props <deck.key> <ref> [--json]   查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
+  kn chart-labels <src> <dst> <ref> col:0=名,row:1=名  改图表行/列标签
   kn chart-csv <deck> <chart:ident> [--range r1:c1-r2:c2] [--json]  图表数据导出 CSV/JSON
   kn chart-style <src> <dst> <ref> <序号> [--fill HEX] [--opacity F] 图表系列样式
   kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] 图表轴/网格线

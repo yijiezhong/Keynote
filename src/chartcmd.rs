@@ -996,6 +996,51 @@ pub fn set_data(src: &str, dst: &str, ref_str: &str, spec: &str) -> Result<usize
     Ok(n)
 }
 
+/// 改图表的行/列标签（图例与坐标轴上显示的系列名/类别名）。
+/// spec 形如 `col:0=产品A,col:1=产品B,row:0=一月`。
+/// 2026-12-07 新增：`ChartGridArchive` 的 `column_name`/`row_name` 是 Vec<String>，可直接改。
+pub fn set_labels(src: &str, dst: &str, ref_str: &str, spec: &str) -> Result<usize, String> {
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let ident = object::resolve(&map, ref_str)?.ident;
+    let (t, b) = map.get(&ident).ok_or("图表不存在")?;
+    if schema::type_name(*t) != Some("TSCH.ChartDrawableArchive") {
+        return Err(format!("{ref_str} 不是图表对象"));
+    }
+    let mut chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
+    let grid = chart.grid.as_mut().ok_or("图表没有数据网格")?;
+    let mut n = 0usize;
+    for pair in spec.split(',').filter(|s| !s.trim().is_empty()) {
+        let (pos, val) = pair
+            .split_once('=')
+            .ok_or_else(|| format!("参数应为 col:N=名 或 row:N=名：{pair}"))?;
+        let (kind, idx) = pos
+            .split_once(':')
+            .ok_or_else(|| format!("缺少序号：{pos}"))?;
+        let idx: usize = idx.trim().parse().map_err(|_| "序号不是整数")?;
+        match kind.trim() {
+            "col" | "column" => {
+                let total = grid.column_name.len();
+                let slot = grid.column_name.get_mut(idx).ok_or_else(|| format!("列越界：{idx}（共 {total} 列）"))?;
+                *slot = val.trim().to_string();
+                n += 1;
+            }
+            "row" => {
+                let total = grid.row_name.len();
+                let slot = grid.row_name.get_mut(idx).ok_or_else(|| format!("行越界：{idx}（共 {total} 行）"))?;
+                *slot = val.trim().to_string();
+                n += 1;
+            }
+            other => return Err(format!("未知类型：{other}（用 col 或 row）")),
+        }
+    }
+    chart.is_dirty = Some(true);
+    let new_bytes = write_chart(b, &chart);
+    let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到图表对象")?;
+    write::save_rewrite(src, dst, &docs[di].name, si, oi, &new_bytes)?;
+    Ok(n)
+}
+
 /// 从一段字节里取 series 样式项（field 2，内含名称与 20 字节颜色）。
 #[allow(dead_code)]
 fn series_items(v: &[u8]) -> Option<Vec<usize>> {
