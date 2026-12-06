@@ -70,7 +70,7 @@ fn usage() {
     println!("  kn set-transition <src> <dst> <页> <effect> [duration]   转场（也支持 effect=… duration=…）");
     println!("  kn add-build <src> <dst> <页> <路径> [effect]   加构建（effect=… 或位置参数）");
     println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true] [effect=…] [animation-type=…] [delay=…] [direction=…] [delivery=…]");
-    println!("  kn transitions <deck.key> [--json]");
+    println!("  kn transitions <deck.key> [--json] [--limit N]  列出转场");
     println!("  kn audit <deck.key> [--json]           文档体检（空标题/空正文/无备注/重复 identifier）
   kn stats <deck.key> [--json]             页数/字数统计");
     println!("  kn notes <deck.key> [页码] [--json]      读取演讲者备注
@@ -1845,7 +1845,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("transitions") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
-            inspect2::transitions(p, json).map_err(|e| e.to_string())?;
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
+            inspect2::transitions(p, json, limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("builds") | Some("builds-list") => {

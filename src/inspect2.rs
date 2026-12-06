@@ -77,13 +77,15 @@ fn record_link(id: u64, url: &str, json: bool, rows: &mut Vec<serde_json::Value>
     *n += 1;
 }
 
-pub fn transitions(path: &str, json: bool) -> Result<(), String> {
+pub fn transitions(path: &str, json: bool, limit: Option<usize>) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     let slides = write::slides(&map);
     let mut n = 0usize;
     let mut rows = Vec::new();
+    let cap = limit.unwrap_or(usize::MAX);
     for (i, sa) in slides.iter().enumerate() {
+        if n >= cap { break }
         let attrs = sa.transition.attributes.animation_attributes.as_ref();
         let effect = attrs.and_then(|a| a.effect.clone()).unwrap_or_default();
         let dur = attrs.and_then(|a| a.duration).unwrap_or(0.0);

@@ -7052,3 +7052,9 @@ kn 的 `chart-csv` 从数据源读值（已验证与图表显示一致）。
 help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 
 至此列表类命令的 `--limit` 覆盖：**refs / shapes / images / tables / charts / colors / registry**（7 个）。
+
+## 2026-12-06 13:20 · kn transitions 加 --limit
+
+`transitions --json --limit 1` → 数组 1 条 ✅（文本分支同样截断）。
+
+**`--limit` 覆盖扩到 8 个**：refs / shapes / images / tables / charts / transitions / colors / registry。
