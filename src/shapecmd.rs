@@ -772,7 +772,7 @@ pub fn boolean(src: &str, dst: &str, ref1: &str, ref2: &str, op: &str) -> Result
 }
 
 /// 列出文档里所有形状（TSWP.ShapeInfoArchive 带文字的形状 + TSD.ShapeArchive 纯形状）。
-pub fn list(path: &str, json_out: bool, only_page: Option<usize>) -> Result<usize, String> {
+pub fn list(path: &str, json_out: bool, only_page: Option<usize>, limit: Option<usize>) -> Result<usize, String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     // --page N：只列该页 owned_drawables 里的形状
@@ -840,8 +840,9 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>) -> Result<usiz
         rows.push((*id, name.to_string(), pos, size));
     }
     if rows.is_empty() { return Err("文档中没有形状".into()) }
+    let cap = limit.unwrap_or(usize::MAX);
     if json_out {
-        let arr: Vec<serde_json::Value> = rows.iter().map(|(id, t, p, s)| serde_json::json!({
+        let arr: Vec<serde_json::Value> = rows.iter().take(cap).map(|(id, t, p, s)| serde_json::json!({
             "ident": id, "type": t,
             "x": p.map(|x| x.0), "y": p.map(|x| x.1),
             "w": s.map(|x| x.0), "h": s.map(|x| x.1),
@@ -850,7 +851,7 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>) -> Result<usiz
         return Ok(rows.len());
     }
     println!("共 {} 个形状：", rows.len());
-    for (id, t, p, s) in &rows {
+    for (id, t, p, s) in rows.iter().take(cap) {
         let pos = p.map(|(x, y)| format!("({x:.0},{y:.0})")).unwrap_or_default();
         let sz = s.map(|(w, h)| format!("{w:.0}x{h:.0}")).unwrap_or_default();
         println!("  {id:<10} {t:<28} pos={pos} {sz}");

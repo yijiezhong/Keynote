@@ -1722,6 +1722,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("shapes") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
             let mut page: Option<usize> = None;
             let mut i = 2;
             while i < args.len() {
@@ -1730,7 +1733,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     i += 2;
                 } else { i += 1; }
             }
-            shapecmd::list(p, json, page).map_err(|e| e.to_string())?;
+            shapecmd::list(p, json, page, limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("del-image") => {
