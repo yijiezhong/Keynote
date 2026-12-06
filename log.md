@@ -6989,3 +6989,10 @@ kn 的 `chart-csv` 从数据源读值（已验证与图表显示一致）。
 ```
 
 字段完整（ident / 行列名 / 维度 / 数据），与文本模式一致。
+
+## 2026-12-06 12:20 · HiddenStateFormulaOwnerArchive（筛选阈值，非隐藏行列）
+
+3 字段：`owner_id`（表 UUID）/ **`threshold_value`（[]TSCE.CellValueArchive）** / `needs_to_update_filter_set_for_import`。
+
+**结论**：这是**筛选（filter）的阈值**状态，**不是**「隐藏行列」——隐藏行列的真实机制仍未知
+（可能在 `TST.Tile` 的每行/列标志里；需在 Keynote 手工隐藏一行做前后字节对照才能定位）。
