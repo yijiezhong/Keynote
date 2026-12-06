@@ -12,6 +12,9 @@ echo "== cargo test =="
 cargo test --release 2>&1 | tail -5
 
 echo
+echo "== 参数一致性（usage 声称 vs 实际处理） =="
+python3 scripts/check-param-consistency.py
+echo
 echo "== 全命令冒烟 =="
 scripts/smoke-all-commands.sh
 

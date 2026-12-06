@@ -8283,3 +8283,17 @@ kn set-build … 2653222 effect=apple:dissolve direction=2 delay=0.5
 
 **教训**：这类「**help 声称支持、实现却没做**」的问题比崩溃更隐蔽——用户会以为改了。
 以后新增参数时，**在 usage 里写什么就必须在实现里处理什么**。
+
+## 2026-12-06 20:15 · 系统性排查「usage 声称但未处理」的参数（新增静态检查脚本）
+
+受 `set-build` 静默丢弃 bug 的启发，写了 `scripts/check-param-consistency.py`：
+扫描 `main.rs` 里每个命令分支，比对「usage 里出现的 `key=` 参数」与「分支内实际处理的键」
+（`strip_prefix("k=")` / `match k { "k" => }` / `k == "k"` 都算处理）。
+
+**排查结果：0 处真问题** ✅
+（唯一疑似 `set-shape-geometry: x` 是**假阳性**——它用 `match k { "x" => }` 处理，
+脚本第一版只认 `strip_prefix`，已修正为三种写法都认。）
+
+**已接入 `scripts/check-all.sh`**（在冒烟之前跑），以后新增参数如果 usage 写了却没实现，会被直接挡住。
+
+**价值**：这类 bug（静默丢弃 + 不报错）最难被发现，现在有了自动防线。
