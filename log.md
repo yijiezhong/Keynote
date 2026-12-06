@@ -7354,3 +7354,21 @@ kn 读单元格时遍历 `TileStorage.tiles` → 每个 Tile 的 `rowInfos`（�
 **这彻底解释了 `table-style text-color` 为何不生效**：它改的是**表格基样式**，而**逐格颜色**是**独立的 variation 样式**。
 
 **另**：单元格 buffer 本身**不含**颜色（同格红/蓝的 buffer 逐字节相同）——之前的 `41` 标志与颜色无关（是别的语义）。
+
+## 2026-12-06 18:40 · 逐格样式关联机制（styleTable + buffer 第 9 字节）
+
+**完整链路（已确认）**：
+```
+TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listType=STYLE）
+  └ entries[] → ListEntry { key: 1, reference: #7035952（红字 ParagraphStyleArchive）}
+             → ListEntry { key: 2, reference: #7035220（另一个样式）}
+单元格 buffer 第 9 字节 = 0x41 = 0x40 | 0x01  →  「本格使用样式键 1」
+```
+
+**决定性证据**：同格红/蓝两文件里**同一个** `#7035952` 对象内容不同（红/蓝），
+而**单元格 buffer 逐字节完全相同**（都是 `41`）——**颜色由样式表引用决定，不在 buffer 里**。
+
+**机制总结**：
+1. `styleTable` 加/改 entry（`key=N` → 新的 `TSWP.ParagraphStyleArchive`，含 `font_color` + `tsd_fill`）
+2. 单元格 buffer **第 9 字节** = `0x40 | N`
+3. 样式必须 `is_variation=true` + `parent` 指向表格基样式 + `stylesheet` 指向文档样式表
