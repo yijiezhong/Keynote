@@ -6952,3 +6952,10 @@ kn 现有 `shape` 命令改 fill/stroke 走 `super.super.style`（ShapeStyleArch
 `--limit` 与 `--kind`/`--page`/`--json` 可组合。
 
 （按新口径：定向测试 `--test guide/--test counts` + 冒烟，**不跑全量**。）
+
+## 2026-12-06 11:30 · refs --json 也遵守 --limit（修）
+
+此前 `refs --json --limit 2` 返回 **6 条**（JSON 分支在文本循环之前，没截断）。
+已加 `.take(cap_json)`——现在返回 **2 条**。
+
+（定向测试 + 冒烟通过；不跑全量。）

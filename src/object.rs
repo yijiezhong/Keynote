@@ -289,10 +289,12 @@ pub fn list(path: &str, kind_filter: Option<&str>, page_filter: Option<usize>, j
     };
 
     if json {
+        let cap_json = limit.unwrap_or(usize::MAX);
         let rows: Vec<serde_json::Value> = objs
             .iter()
             .filter(|o| kind_filter.map(|k| o.kind == k).unwrap_or(true))
             .filter(|o| page_filter.map(|p| o.page == p).unwrap_or(true))
+            .take(cap_json)
             .map(|o| serde_json::json!({
                 "ref": ref_of(o),
                 "ident": o.ident,
