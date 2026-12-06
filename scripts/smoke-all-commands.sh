@@ -8,7 +8,8 @@ BIN=./bin/kn
 TMP=$(mktemp)
 trap 'rm -f "$TMP"' EXIT
 
-"$BIN" help 2>&1 | grep -E '^  kn ' | awk '{print $2}' > "$TMP"
+# 2026-12-08：只数「完整命令列表」之后的行——「最常用」区块也是 "  kn xxx" 格式，会重复计数
+"$BIN" help 2>&1 | awk '/^完整命令列表/{found=1; next} found && /^  kn /{print $2}' > "$TMP"
 
 total=0; pass=0; panics=""; unexpected=""
 while IFS= read -r cmd; do

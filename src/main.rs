@@ -87,7 +87,19 @@ fn suggest_command(input: &str) -> Option<&'static str> {
 fn usage() {
     println!("kn (Rust) — Apple Keynote .key 工具");
     println!();
-    println!("用法：");
+    // 2026-12-08：常用命令速查（新手 90% 的需求都在这里，不用翻完整列表）
+    println!("最常用（90% 的场景）：");
+    println!("  kn outline  <deck.key>                    看每页标题/正文/备注");
+    println!("  kn audit    <deck.key> [--strict]         体检：结构/内容/排版/无障碍/媒体/分辨率");
+    println!("  kn texts    <deck.key> [关键字] [--page N] 列出所有文字对象");
+    println!("  kn set-text <src> <dst> <页> <title|body> <文本>   改文字");
+    println!("  kn para     <src> <dst> <ref> [--line-spacing F] [--align X]   改段落");
+    println!("  kn text-style <src> <dst> <ref> [--size N] [--color HEX]       改字号/颜色");
+    println!("  kn restyle-pages <src> <dst> <页范围> [选项]   批量改 100+ 页的排版（快 200 倍）");
+    println!("  kn export-png <deck.key> <目录> [dpi]     导出 PNG");
+    println!("  kn new      <dst.key> [--title T] [--body B]   新建文档");
+    println!();
+    println!("完整命令列表（{} 条）：", ALL_COMMANDS.len());
     println!("  kn list   <deck.key>             列出 zip 条目");    println!("  kn list-style <src> <dst> <ref> <样式ident>  套用列表样式（与 kn list 区分）");
 
     println!("  kn verify <deck.key> [--json]    IWA / 段 / 对象 / slides 统计");

@@ -12694,3 +12694,39 @@ kn audit deck.key --json | jq -e '.summary.checks | index("a11y:missing-alt-text
 **列出来的就是实际跑的**，不是「支持的」。
 
 **测试**：`tests/auditcmd.rs` 加 1 例（≥10 类 + 含 6 个命名空间）→ **32/32**；冒烟 172/172；clippy 0。
+
+## 2026-12-08 13:50 · `kn help` 加「最常用（90% 的场景）」区块
+
+### 改动
+`kn help` 开头新增一块速查（完整列表之前）：
+```
+kn (Rust) — Apple Keynote .key 工具
+
+最常用（90% 的场景）：
+  kn outline  <deck.key>                    看每页标题/正文/备注
+  kn audit    <deck.key> [--strict]         体检：结构/内容/排版/无障碍/媒体/分辨率
+  kn texts    <deck.key> [关键字] [--page N] 列出所有文字对象
+  kn set-text <src> <dst> <页> <title|body> <文本>   改文字
+  kn para     <src> <dst> <ref> [--line-spacing F] [--align X]   改段落
+  kn text-style <src> <dst> <ref> [--size N] [--color HEX]       改字号/颜色
+  kn restyle-pages <src> <dst> <页范围> [选项]   批量改 100+ 页的排版（快 200 倍）
+  kn export-png <deck.key> <目录> [dpi]     导出 PNG
+  kn new      <dst.key> [--title T] [--body B]   新建文档
+
+完整命令列表（172 条）：
+```
+
+**理由**：172 条命令全列在一起，新用户不知道从哪看起。这 9 条覆盖 90% 的日常需求。
+
+### 顺带修了冒烟脚本的一个 bug
+加完之后冒烟报「命令总数：**181**」（多 9 个）——因为脚本用 `grep -E '^  kn '` 提取命令，
+**「最常用」区块也是同样缩进**，被重复计数了。
+
+**修法**：只数「完整命令列表」之后的行：
+```bash
+"$BIN" help | awk '/^完整命令列表/{found=1; next} found && /^  kn /{print $2}'
+```
+
+**这正好说明冒烟脚本的价值**——它立刻发现了我的改动破坏了计数。
+
+**测试**：冒烟 172/172；clippy 0。
