@@ -1493,6 +1493,53 @@ para fill、shape opacity/x/stroke-width、image exposure、fill-gradient linear
 - `kn help` 是**一个大字符串**，加行要裸字符串、不要引号
 - `样例.key` 自带 10 页「跳过」标记，导出永远报 154 vs 164（**不是 kn 的问题**）
 
+#### 四·六十二、第十四周期（round 81-120，2026-12-08）
+
+**状态**：命令 **171** / 测试文件 **111** / clippy **0** / 冒烟 171/171 / limits **18 条** / 参数一致性 0。
+
+**新命令（1 个）**：
+- **`kn movies`**（round 114）：列出影片/音频（页/时长/循环/音量/自动播放）
+
+**新参数 / 新能力（9 项）**：
+- **`kn para-pages`**（round 91）：批量改多页段落，**50 页 0.9 秒（比逐个快 47 倍）**
+- **`kn char-pages`**（round 93）：批量改多页字符，50 页 0.49 秒
+- **`kn restyle-pages`**（round 94）：一次读写同时改段落+字符，50 页 **0.39 秒（总计快 215 倍）**
+- `kn tables --page N`（round 100）
+- `kn charts --page N`（round 101）
+- `kn texts --page N`（round 103）
+- `kn audit --strict`（round 89）+ 纳入排版体检（round 105）
+- `kn audit` 五类体检：**重复标题**（round 108）、**正文超长**（round 104）、**影片海报帧**（round 115）
+- `kn outline` 显示页名（round 81）、`transitions` 显示 timing/delivery（round 82）、`builds` 补 4 字段（round 83）、`shapes rot=`（round 85）、`tables` 行高列宽（round 86）、`images` alt-text（round 87）
+
+**页码统一（round 109-112）**：shapes/tables/images/charts/texts **五个 list 命令**全部输出页码 + JSON `page` 字段。
+
+**两个真 bug 修复**：
+1. **`kn check` 输出措辞歧义**（round 79 后续）：「可解码 1039/1076」看起来像 37 个失败，实际是不在检查范围
+2. **`kn texts` 混入模板页**（round 102）：38 行噪音 → 4 行真实内容
+
+**一次重构（round 113）**：抽出 `write::page_map()`，合并 shapes/images/charts 三份重复代码。
+
+**逆向成果**：
+- **图表数据网格**：`ChartArchive.f10000.f7` = f1 行名 / f2 列名 / f3 数据行（f64）
+- **三种页码映射方式**：直接 contains（shapes/images/charts） / varint 匹配（tables） / IWA 文件名（texts）
+- `series_types` 要穿三层（mediator → ChartInfo → ChartModel），**未完成、未封闭**
+- `links --page` **已封闭**（链接→storage→shape→页 三级反查不划算）
+- 「孤立对象」检查**失败封闭**（owned_drawables 不是唯一引用路径，误报 470 个）
+
+**方法论沉淀**：
+- **插入代码后必须验证输出**（round 115 曾「以为修好了其实没插进去」）
+- **改 Rust 源码默认用行号定位**（字符串替换连续失败 4 次）
+- **测退出码不要经过管道**（`$?` 会拿到管道末端的退出码）
+- **加 help 行要搜 `println!("  kn xxx`**，不能搜 `kn xxx` 文本
+- **先在小样本看合理性，再用大样本验证**（孤立对象检查的教训）
+
+**已封闭的方向（别再试）**：
+- `chart-axis --min/--max`（轴范围不在文档内，四轮排查）
+- `links --page`（三级反查不划算）
+- `restyle-pages --color`（颜色对占位符不生效，三次尝试失败，已加明确警告）
+- 孤立对象检查（前提错误）
+- 2015 年老 .key 文件不能用作验证样本（导出必 -1712 超时，原文件也超时）
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
