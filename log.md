@@ -9649,3 +9649,34 @@ kn text-style … slide:1/body --size 28
 ### 意义
 之前 40+ 轮都在做**单项**验证。这一轮证明：**多项叠加不会互相破坏**，
 说明这些能力写入的是**不同的子字段**（`para_properties` vs `char_properties`），互不覆盖。
+
+## 2026-12-07 11:30 · 组合验证发现缺口 → 新增 `table-style h-align`（写入不重绘，B 档）
+
+### 起因
+尝试「表格样式 + 段落样式」组合时发现：
+```
+kn para … slide:1/table/1 --align 2
+→ Error: "TST.TableInfoArchive 不是文本对象"
+```
+`kn para` 只接受**文本对象**，表格有自己的一套。而 `table-style` **只有 `v-align`（垂直），没有水平对齐**——
+这是**功能缺口**。
+
+### 新增
+`kn table-style … h-align=left|center|right`
+写入 `body_text_style` 的 `para_properties.alignment`（与 `kn para` 同字段）。
+
+### 验证：**写入成功但不重绘**（B 档）
+```
+h-align=right → 14130 像素变化（0.36%），bbox 2026x699
+```
+但**裁剪对比前后两张图，数字位置完全相同**——14130 像素是抗锯齿噪声级别的差异。
+
+**结论**：与 `table-style text-color` 同类——**写入生效、Keynote 不重绘**。
+已加进 `kn limits`（17 条）。
+
+### 为什么保留而不是移除
+- **写入是真的**（`para_properties.alignment` 确实改了），只是导出不反映
+- 未来 Keynote 版本或不同表格类型可能重绘
+- limits 里写清楚了「写入不重绘」，用户不会误以为能用
+
+**测试**：`tests/tabledeps.rs` 加 1 例（h-align 不报错、文件可解析）→ 4/4；冒烟 166/166。

@@ -680,6 +680,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart-axis", "--min / --max", "❌ 未定位", "用 Keynote UI 改轴范围"),
                     ("media", "shadow", "❌ 不渲染", "用 Keynote UI（reflection 对视频也无效）"),
                     ("table-style", "text-color", "❌ 不渲染（根因待查）", "用 Keynote UI 改单元格字色"),
+                    ("table-style", "h-align", "⚠️ 写入不重绘", "用 Keynote UI 改水平对齐"),
                 ];
                 println!("| 命令 | 功能 | 状态 | 替代方案 |");
                 println!("|---|---|---|---|");
@@ -705,6 +706,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart-axis", "min-max", "broken", "轴范围字段未定位（已排除 Style.f11/f13/f8、NonStyle.f10001/f10002）", "用 Keynote UI 改轴范围"),
                     ("media", "shadow", "broken", "视频层不应用（shadow 与 reflection 都不渲染）", "用 Keynote UI"),
                     ("table-style", "text-color", "broken", "写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）", "用 Keynote UI 改单元格字色"),
+                    ("table-style", "h-align", "broken", "写入 para_properties.alignment 后 Keynote 不重绘（与 text-color 同类）", "用 Keynote UI 改水平对齐"),
                     ("chart", "style-color", "broken", "与 style-size 同：写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
                     ("chart-style", "--stroke", "broken", "系列描边字段结构未确认，调用会明确报错", "用 Keynote UI 改描边"),
                     ("chart", "style-font", "partial", "参数是样式池索引（数字），不是字体名", "先 kn chart-styles 查索引"),
@@ -719,7 +721,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             println!("kn 已知限制（这些能力写入成功但 Keynote 不渲染，或部分可用）");
             println!();
-            let rows: [(&str, &str); 16] = [
+            let rows: [(&str, &str); 17] = [
                 ("shape", "❌ shape fill-image            图片填充不渲染 —— 替代：kn image 插入图片对象"),
                 ("shape", "⚠️  shape fill-gradient radial  径向渐变成纯色（不再消失，颜色不生效）—— 用 linear + 角度"),
                 ("text-style", "❌ text-style title --size     标题字号不生效（由主题控制）—— 正文有效，标题请用 Keynote UI"),
@@ -736,6 +738,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ("chart", "❌ chart style-color            与 style-size 同：写入生效但 Keynote 不重绘"),
                 ("chart", "⚠️  chart style-font             参数是样式池索引（数字），不是字体名"),
                 ("chart-axis", "❌ chart-axis --min/--max        轴范围字段未定位，调用会报错 —— 用 Keynote UI"),
+                ("table-style", "⚠️  table-style h-align           写入不重绘（与 text-color 同类）—— 用 Keynote UI"),
             ];
             for (cmd, line) in rows {
                 if let Some(k) = &cmd_filter { if cmd != k.as_str() { continue } }

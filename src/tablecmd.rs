@@ -379,7 +379,8 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
     let mut footer_text: Vec<(String, String)> = Vec::new();
     let mut header_col_fill: Option<String> = None;
     let mut footer_fill: Option<String> = None;
-    let mut body_align: Option<String> = None;
+    let mut body_align: Option<String> = None;    let mut body_halign: Option<String> = None;
+
     let mut body_wrap: Option<String> = None;
     let mut body_padding: Option<String> = None;
     for pair in pairs {
@@ -393,6 +394,7 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
             "footer-fill" => footer_fill = Some(v.to_string()),
             "fill" => body_fill = Some(v.to_string()),
             "v-align" => body_align = Some(v.to_string()),
+            "h-align" => body_halign = Some(v.to_string()),
             "wrap" => body_wrap = Some(v.to_string()),
             "padding" => body_padding = Some(v.to_string()),
             "header-fill" => header_fill = Some(v.to_string()),
@@ -447,6 +449,15 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
     if let Some(c) = body_fill.clone() {
         apply_ref_style(&mut docs, &map, "body_cell_style", &|m| {
             reflect::set_path(m, "cell_properties.cell_fill.color", &c)
+        })?;
+    }
+    if let Some(a) = body_halign.clone() {
+        // 水平对齐在文字样式的段落属性上（与 kn para 的 alignment 同字段）
+        apply_ref_style(&mut docs, &map, "body_text_style", &|m| {
+            reflect::set_path(m, "para_properties.alignment", match a.as_str() {
+                "left" | "0" => "0", "center" | "1" => "2", "right" | "2" => "1",
+                other => other,
+            })
         })?;
     }
     if let Some(a) = body_align.clone() {

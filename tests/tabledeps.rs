@@ -23,3 +23,15 @@ fn table_cond_rules_with_ref_reports_unsupported() {
     assert_ne!(code, 0);
     assert!(err.contains("不支持按 ref 过滤"), "{err}");
 }
+
+/// table-style h-align：新增参数（写入不重绘，B 档；至少不应报错或损坏文件）。
+#[test]
+fn table_style_h_align_writes() {
+    let dir = common::temp_dir("halign");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["table-style", "tests/samples/对照-同格红.key", dst.to_str().unwrap(), "slide:1/table/1", "h-align=right"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}
