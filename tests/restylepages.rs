@@ -35,3 +35,29 @@ fn restyle_pages_rejects_bad_range() {
     assert!(err.contains("页范围") || err.contains("整数"), "{err}");
     let _ = std::fs::remove_file("/tmp/rsbad.key");
 }
+
+/// --dry-run 只统计不写文件（2026-12-08 新增）。
+#[test]
+fn restyle_pages_dry_run_writes_nothing() {
+    let dir = common::temp_dir("restyle-dry");
+    let dst = dir.join("never.key");
+    let (code, out, err) = common::run_kn(&[
+        "restyle-pages", "tests/samples/样例.key", dst.to_str().unwrap(), "1-5",
+        "--first-line-indent", "40", "--dry-run",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("dry-run"), "应说明是 dry-run：{out}");
+    assert!(out.contains("5 页"), "应报告会改 5 页：{out}");
+    assert!(!dst.exists(), "dry-run 不应创建文件");
+}
+
+/// 带 --dry-run 时 --dry-run 本身不应被当成未知参数。
+#[test]
+fn restyle_pages_dry_run_not_unknown_arg() {
+    let (_c, _o, err) = common::run_kn(&[
+        "restyle-pages", "tests/samples/样例.key", "/tmp/never2.key", "1-1",
+        "--size", "20", "--dry-run",
+    ]);
+    assert!(!err.contains("未知参数"), "不应报未知参数：{err}");
+    let _ = std::fs::remove_file("/tmp/never2.key");
+}

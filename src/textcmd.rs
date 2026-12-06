@@ -968,6 +968,7 @@ pub fn restyle_pages(
     pages: &[usize],
     para_opts: &ParaOpts,
     char_opts: &CharOpts,
+    dry_run: bool,
 ) -> Result<(usize, usize), String> {
     let mut docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
@@ -1094,6 +1095,10 @@ pub fn restyle_pages(
             n_char += 1;
         }
         docs[di].segs[si].objs[oi] = st.encode_to_vec();
+    }
+    // 2026-12-08：--dry-run 时只统计不写盘
+    if dry_run {
+        return Ok((n_para, n_char));
     }
     write::save_docs(src, dst, &docs)?;
     Ok((n_para, n_char))

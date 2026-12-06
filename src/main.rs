@@ -461,6 +461,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "--tracking" if i + 1 < args.len() => { co.tracking = Some(args[i+1].parse().map_err(|_| "--tracking 不是数字")?); i += 2; }
                     "--bold" => { co.bold = Some(true); i += 1; }
                     "--italic" => { co.italic = Some(true); i += 1; }
+                    "--dry-run" => { i += 1; }
                     other => {
                         let hint = wrong_cmd_hint(other).map(|h| format!("；{h}")).unwrap_or_default();
                         return Err(format!("未知参数：{other}{hint}").into())
@@ -470,9 +471,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if co.color.is_some() {
                 eprintln!("⚠️  --color 对占位符（title/body）可能不生效（已试 3 种写法仍未成功）；改颜色请用 kn text-style");
             }
+            let dry = args.iter().any(|x| x == "--dry-run");
             let pages: Vec<usize> = (a..=b).collect();
-            let (np, nc) = textcmd::restyle_pages(&args[1], &args[2], &pages, &po, &co).map_err(|e| e.to_string())?;
-            println!("已写出 {}（{np} 页段落 + {nc} 页字符已更新）", args[2]);
+            let (np, nc) = textcmd::restyle_pages(&args[1], &args[2], &pages, &po, &co, dry).map_err(|e| e.to_string())?;
+            if dry {
+                println!("[dry-run] 会改 {np} 页段落 + {nc} 页字符（未写文件）");
+            } else {
+                println!("已写出 {}（{np} 页段落 + {nc} 页字符已更新）", args[2]);
+            }
             Ok(())
         }
         Some("shape") => {
