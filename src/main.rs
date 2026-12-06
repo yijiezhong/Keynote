@@ -1927,6 +1927,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut dly: Option<f64> = None;
             let mut aty: Option<String> = None;
             let mut div: Option<String> = None;
+            let mut rseed: Option<u32> = None;
             for a in &args[4..] {
                 if let Some(v) = a.strip_prefix("duration=") { dur = v.parse().ok(); }
                 else if let Some(v) = a.strip_prefix("automatic=") { auto = Some(v == "true" || v == "1"); }
@@ -1935,9 +1936,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 else if let Some(v) = a.strip_prefix("delay=") { dly = v.parse().ok(); }
                 else if let Some(v) = a.strip_prefix("animation-type=") { aty = Some(v.to_string()); }
                 else if let Some(v) = a.strip_prefix("delivery=") { div = Some(v.to_string()); }
+                else if let Some(v) = a.strip_prefix("random-seed=") { rseed = v.parse().ok(); }
             }
             inspect2::set_build(&args[1], &args[2], ident, dur, auto,
-                eff.as_deref(), dir, dly, aty.as_deref(), div.as_deref()).map_err(|e| e.to_string())?;
+                eff.as_deref(), dir, dly, aty.as_deref(), div.as_deref(), rseed).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("transitions") => {

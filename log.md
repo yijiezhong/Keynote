@@ -8297,3 +8297,15 @@ kn set-build … 2653222 effect=apple:dissolve direction=2 delay=0.5
 **已接入 `scripts/check-all.sh`**（在冒烟之前跑），以后新增参数如果 usage 写了却没实现，会被直接挡住。
 
 **价值**：这类 bug（静默丢弃 + 不报错）最难被发现，现在有了自动防线。
+
+## 2026-12-06 20:30 · `set-build` 加 `random-seed`（可复现的随机动画）
+
+**背景**：`KN.AnimationAttributesArchive.random_number_seed` 字段此前未覆盖。
+某些动画（如「随机出现」类）带随机性，设固定种子可让**每次播放一致**（便于录制/演示）。
+
+**语法**：`kn set-build <src> <dst> <块ident> random-seed=42`
+
+**验证（B 档，读回）**：`random_number_seed` = **42** ✅
+
+**测试**：`tests/setbuild.rs` 扩到 **3 例**（effect/direction/delay、duration、random-seed）→ 3/3；
+参数一致性检查 **0 疑似**；冒烟 166/166。

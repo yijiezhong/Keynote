@@ -30,3 +30,15 @@ fn set_build_still_handles_duration() {
     assert_eq!(c, 0);
     assert!(o.contains("2.5"), "时长应为 2.5：{o}");
 }
+
+/// random-seed：可复现的随机动画种子。
+#[test]
+fn set_build_writes_random_seed() {
+    let dir = common::temp_dir("setbuild-seed");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["set-build", S, dst.to_str().unwrap(), B, "random-seed=42"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    let (c, o, _e) = common::run_kn(&["get", dst.to_str().unwrap(), &format!("object:{B}"), "attributes.animationAttributes.random_number_seed"]);
+    assert_eq!(c, 0);
+    assert!(o.trim().ends_with("42") || o.contains("42"), "种子应为 42：{o}");
+}

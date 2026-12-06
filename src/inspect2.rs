@@ -331,7 +331,7 @@ pub fn set_build(
     src: &str, dst: &str, ident: u64,
     duration: Option<f64>, automatic: Option<bool>,
     effect: Option<&str>, direction: Option<u32>, delay: Option<f64>,
-    anim_type: Option<&str>, delivery: Option<&str>,
+    anim_type: Option<&str>, delivery: Option<&str>, random_seed: Option<u32>,
 ) -> Result<(), String> {
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
@@ -383,6 +383,9 @@ pub fn set_build(
         }
         if let Some(dv) = delivery {
             crate::reflect::set_path(&mut msg, "attributes.animationAttributes.custom_text_delivery_type", dv)?;
+        }
+        if let Some(rs) = random_seed {
+            crate::reflect::set_path(&mut msg, "attributes.animationAttributes.random_number_seed", &rs.to_string())?;
         }
         let (di, si, oi) = write::find_object(&docs, ident, "").ok_or("找不到 BuildArchive")?;
         write::save_rewrite(src, dst, &docs[di].name, si, oi, &msg.encode_to_vec())?;
