@@ -79,6 +79,20 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             if n > 200 { long_body_pages.push((i + 1, n)) }
         }
     }
+    // 媒体体检（2026-12-08）：影片是否设了海报帧（posterTime）、是否有音量/循环等基本配置
+    let mut movie_total = 0usize;
+    let mut movies_no_poster: Vec<u64> = Vec::new();
+    for (id, (t, b)) in &map {
+        if crate::schema::type_name(*t) != Some("TSD.MovieArchive") { continue }
+        movie_total += 1;
+        #[allow(deprecated)]
+        let has_poster = <crate::tsd::MovieArchive as prost::Message>::decode(b.as_slice())
+            .ok()
+            .and_then(|m| m.poster_time)
+            .map(|p| p > 0.0)
+            .unwrap_or(false);
+        if !has_poster { movies_no_poster.push(*id) }
+    }
     let dups: Vec<u64> = idents.iter().filter(|(_, c)| **c > 1).map(|(id, _)| *id).collect();
     if json {
         let out = serde_json::json!({
@@ -93,6 +107,8 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             "images_total": images_total,
             "images_without_alt_text": images_no_alt,
             "duplicate_titles": dup_titles.iter().map(|(t, pgs)| serde_json::json!({"title": t, "pages": pgs})).collect::<Vec<_>>(),
+            "movies_total": movie_total,
+            "movies_without_poster": movies_no_poster.clone(),
             "long_body_pages": long_body_pages.iter().map(|(p, n)| serde_json::json!({"page": p, "chars": n})).collect::<Vec<_>>(),
         });
         println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
@@ -106,7 +122,9 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
                 .collect();
             println!("内容体检补充：{} 个标题重复：{}", dup_titles.len(), list.join("；"));
         }
+            if !long_body_pages.is_empty() {
             println!("排版体检：{} 页正文超过 200 字：{}", long_body_pages.len(), list.join("、"));
+            }
         }
         if images_total > 0 {
             println!(
@@ -114,6 +132,9 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
                 images_no_alt.len(),
                 if images_no_alt.is_empty() { String::new() } else { format!("（ident: {:?}）", images_no_alt.iter().take(5).collect::<Vec<_>>()) }
             );
+        }
+        if movie_total > 0 {
+            println!("媒体体检：{movie_total} 个影片，{} 个没设海报帧", movies_no_poster.len());
         }
         println!("IWA 文档：{} 个", docs.len());
         println!("段：{segments}，对象：{objects}，页面：{}", slides.len());

@@ -128,3 +128,29 @@ fn audit_json_has_duplicate_titles() {
     assert!(!arr.is_empty(), "164 页样本应有重复标题：{out}");
     assert!(arr[0]["pages"].as_array().map(|p| p.len() >= 2).unwrap_or(false), "应有 ≥2 页");
 }
+
+/// audit 应报媒体体检（影片没设海报帧，2026-12-08 新增）。
+#[test]
+fn audit_reports_movies_without_poster() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/图片验证样本.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("媒体体检"), "应有媒体体检：{out}");
+    assert!(out.contains("没设海报帧"), "{out}");
+}
+
+#[test]
+fn audit_json_has_movie_fields() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/图片验证样本.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    assert_eq!(v["movies_total"].as_u64(), Some(2), "应有 2 个影片：{out}");
+    assert!(v["movies_without_poster"].as_array().map(|a| a.len() == 2).unwrap_or(false), "{out}");
+}
+
+/// 无影片的样本不应报媒体体检。
+#[test]
+fn audit_no_movies_no_report() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/对照-同格红.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(!out.contains("媒体体检"), "无影片不应报：{out}");
+}
