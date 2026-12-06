@@ -12550,3 +12550,37 @@ chartfill: 8 passed, 1 ignored
 ```
 
 **测试**：冒烟 172/172；clippy 0。
+
+## 2026-12-08 12:45 · 依赖安全审计受阻（网络不可达），改为「依赖清单记录」
+
+### 尝试
+1. **装 `cargo-audit`**：✅ 成功（`cargo install cargo-audit --locked`，3 分 33 秒）
+2. **跑 `cargo audit`**：❌ `couldn't fetch advisory database: git operation failed`（GitHub timeout）
+3. **用镜像 `ghfast.top` 手动 clone**：❌ `fetch-pack: unexpected disconnect while reading sideband packet`
+
+**网络环境**：GitHub 直连和国内镜像都不可用。
+
+### 替代产出：依赖清单记录
+**直接依赖 6 个**（都是主流、活跃维护的 crate）：
+| crate | 版本 | 用途 |
+|---|---|---|
+| `prost` | 0.13.5 | protobuf 编解码 |
+| `prost-reflect` | 0.14.7 | protobuf 动态反射（kn 的反射内核） |
+| `regex` | 1.13.2 | 正则（`replace-text --regex`） |
+| `serde_json` | 1.0.154 | JSON 输出 |
+| `snap` | 1.1.2 | Snappy 压缩（IWA 容器） |
+| `zip` | 9.0.5 | zip 容器读写 |
+| `prost-build` | 0.13.5 | 构建期代码生成 |
+
+**传递依赖 52 个**（`cargo tree` 共 90 行）。
+
+### 建议（等网络恢复）
+```bash
+cargo install cargo-audit --locked
+cargo audit
+```
+
+**如果发现漏洞**：优先升级 `zip`（读写外部文件，攻击面最大）和 `snap`（解压），
+`prost`/`serde_json` 是纯解析库，风险相对低。
+
+**本轮：网络受限，无代码改动，但留下了依赖清单与审计步骤。**
