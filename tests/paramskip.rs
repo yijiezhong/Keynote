@@ -71,3 +71,13 @@ fn set_text_style_italic() {
     assert_eq!(c2, 0);
     assert!(o2.contains("objects="), "{o2}");
 }
+
+/// `--md` 模式的 --limit 也生效（2026-12-08 补修）。
+#[test]
+fn outline_limit_md_works() {
+    let (code, out, err) = common::run_kn(&["outline", S, "--md", "--limit", "3"]);
+    assert_eq!(code, 0, "{err}");
+    let n = out.lines().filter(|l| l.starts_with("## ")).count();
+    assert!(n <= 3, "--md --limit 3 应有 ≤3 个标题行，实际 {n}：{}", &out[..200.min(out.len())]);
+    assert!(!out.contains("## 4. ") && !out.contains("## 第 4 页"), "不应有第 4 页：{}", &out[..200.min(out.len())]);
+}

@@ -991,7 +991,7 @@ pub fn outline(path: &str, json: bool, md: bool, notes: bool, numbers: bool, lim
     }
     if md {
         // Markdown 大纲：`## 标题` + 正文段落；无标题的页用「第 N 页」
-        for (i, sa) in slides.iter().enumerate() {
+        for (i, sa) in slides.iter().take(limit.unwrap_or(usize::MAX)).enumerate() {
             let title = placeholder_text(&map, &sa.title_placeholder).unwrap_or_default();
             let body = placeholder_text(&map, &sa.body_placeholder).unwrap_or_default();
             let head = title.trim();

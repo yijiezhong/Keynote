@@ -12194,3 +12194,32 @@ grep -n 'println!("共 {} 页' src/legacy.rs    # 找文本输出的锚点
 先找 `println!("共 {} 页`，紧跟着的 `for` 就是文本分支。
 
 **测试**：`tests/paramskip.rs` 的 `outline_limit` 去掉 `#[ignore]`，**8/8 全绿**（含 JSON 对照组）。
+
+## 2026-12-08 10:05 · `outline --limit` 三个分支全修好
+
+### 修复汇总
+| 分支 | 修复前 | 修复后 |
+|---|---|---|
+| `--json` | ✅ 一直生效 | — |
+| **文本（默认）** | ❌ 948 行 | ✅ **17 行**（round 148） |
+| **`--md`** | ❌ 772 行 | ✅ **9 行**（本轮） |
+
+### 这轮的方法（和上轮一样）
+```bash
+grep -n 'if md {' src/legacy.rs        # 992：找 md 分支起点
+sed -n '990,996p' src/legacy.rs        # 看紧接着的循环
+# 994: for (i, sa) in slides.iter().enumerate() {    ← 补 take
+```
+
+**从「分支起点」反推紧邻的循环**——比猜行号可靠，也和 round 148 用的
+「从输出锚点 `println!` 反推循环」是一个思路：**找确定的地标，再看它旁边的代码**。
+
+### 三个分支的 limit 现在都生效
+```
+kn outline 样例.key                  → 948 行（164 页）
+kn outline 样例.key --limit 3        → 17 行（3 页）✅
+kn outline 样例.key --md --limit 3   → 9 行（3 页）✅
+kn outline 样例.key --limit 3 --json → 3 条 ✅
+```
+
+**测试**：`tests/paramskip.rs` 加 1 例 → **9/9**（含 txt/md/json 三种模式）；冒烟 172/172。
