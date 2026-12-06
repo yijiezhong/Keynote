@@ -12865,3 +12865,36 @@ echo "$out" | python3 -c "json.load(...)"  # 截断的 JSON 当然解析失败
 13 个命令一个跑了，比逐个手测可靠。
 
 **测试**：新增 `tests/jsonvalid.rs` 1 例（内循环 13 个命令）→ 1/1；冒烟 172/172；clippy 0。
+
+## 2026-12-08 14:55 · `kn audit --json` 加 `by_category`（看哪类问题最多）
+
+### 新字段
+```json
+"by_category": {
+  "structure": 0,
+  "content": 89,
+  "layout": 5,
+  "a11y": 103,
+  "media": 1,
+  "resolution": 29,
+  "image": 6
+}
+```
+
+**样例的实测**：`a11y`（缺 alt-text）**103** 最多，`content`（空标题/空正文/重复标题）**89** 次之。
+
+### 用途
+```bash
+# 看哪类问题最多（排序）
+kn audit deck.key --json | jq '.summary.by_category | to_entries | sort_by(-.value)'
+```
+
+**指导修复优先级**：先修数量最多的那类，投入产出比最高。
+
+### 一个一致性测试
+`audit_by_category_matches_details`：断言 `by_category.structure` == `duplicate_identifiers` 数组长度、
+`by_category.media` == 两项之和。
+
+**这类测试防止「明细字段改了但 by_category 没跟着改」**——两个地方算同一个东西，容易走偏。
+
+**测试**：`tests/auditcmd.rs` 加 2 例 → **36/36**；冒烟 172/172；clippy 0。

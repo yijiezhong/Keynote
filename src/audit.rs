@@ -140,6 +140,16 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
                 "errors": dups.len() + empty_title + empty_body + images_no_alt.len() + long_body_pages.len(),
                 "warnings": dup_titles.len() + movies_no_poster.len() + movies_zero_duration.len() + images_upscaled.len() + reused_images.len(),
                 "ok": dups.is_empty() && empty_title == 0 && empty_body == 0 && images_no_alt.is_empty() && long_body_pages.is_empty(),
+                // 2026-12-08：按类别给明细数字（看哪类问题最多）
+                "by_category": {
+                    "structure": dups.len(),
+                    "content": empty_title + empty_body + dup_titles.len(),
+                    "layout": long_body_pages.len(),
+                    "a11y": images_no_alt.len(),
+                    "media": movies_no_poster.len() + movies_zero_duration.len(),
+                    "resolution": images_upscaled.len(),
+                    "image": reused_images.len(),
+                },
                 // 2026-12-08：列出这次实际跑过的检查类，避免「以为查了其实没查」
                 "checks": [
                     "structure:duplicate-identifier",

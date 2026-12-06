@@ -328,3 +328,31 @@ fn audit_verdict_matches_summary() {
     let errors = v["summary"]["errors"].as_u64().unwrap_or(0);
     assert!(text.contains(&format!("{errors} 项错误")), "文本里的错误数应与 summary 一致（{errors}）：{text}");
 }
+
+/// summary.by_category 应按类别给明细数字（2026-12-08 新增）。
+#[test]
+fn audit_summary_has_by_category() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let c = v["summary"]["by_category"].as_object().expect("应有 by_category");
+    for k in ["structure", "content", "layout", "a11y", "media", "resolution", "image"] {
+        assert!(c.contains_key(k), "缺类别 {k}：{out}");
+        assert!(c[k].is_u64(), "{k} 应为数字");
+    }
+    // 各类之和应 ≥ summary.errors（因为 errors 只取部分类别）
+    let total: u64 = c.values().filter_map(|x| x.as_u64()).sum();
+    let errors = v["summary"]["errors"].as_u64().unwrap_or(0);
+    assert!(total >= errors, "各类之和 {total} 应 ≥ errors {errors}");
+}
+
+/// by_category 的数字应与顶层字段一致（防止两套计算走偏）。
+#[test]
+fn audit_by_category_matches_details() {
+    let (code, out, _e) = common::run_kn(&["audit", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0);
+    let v: serde_json::Value = serde_json::from_str(out.trim()).unwrap();
+    let c = &v["summary"]["by_category"];
+    assert_eq!(c["structure"].as_u64(), Some(v["duplicate_identifiers"].as_array().map(|a| a.len()).unwrap_or(0) as u64), "structure 应等于 duplicate_identifiers 长度");
+    assert_eq!(c["media"].as_u64(), Some(v["movies_without_poster"].as_array().map(|a| a.len()).unwrap_or(0) as u64 + v["movies_zero_duration"].as_array().map(|a| a.len()).unwrap_or(0) as u64), "media 应等于两项之和");
+}
