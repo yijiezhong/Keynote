@@ -7639,3 +7639,18 @@ schema 里看不到，但**实际数据在**——kn 大量使用这个机制（
 **这给 `table-cell-style` 一个硬性约束**：如果要**新建**格样式（而非改已有），必须设
 `is_variation=true` + `parent` 指向表格的 `body_text_style`，否则渲染会走父链、忽略本体 char_properties。
 **当前实现**只改**已有**样式（样本里每格都有 key），因此天然满足——但**新建**路径必须带上这两项。
+
+## 2026-12-06 13:25 · table-cell-style 对「无样式格」的报错（清晰可行动）
+
+对 key=0 的普通格执行改色：
+```
+Error: "样式键 0 不在 styleTable 里（现有键：[2, 1]）"
+```
+**可行动**：用户能直接看到现有键，知道该格**没有**独立样式。
+
+**新建样式路径暂不做**（诚实记录）：`write.rs` 只有读/改/写，**没有**「新建对象」函数；
+新建需 ① 分配 ident ② 编码 ParagraphStyleArchive（is_variation=true + parent）③ 插入 Doc/seg/objs
+④ 加 styleTable entry ⑤ 改 buffer 第 9 字节——**五步**都靠手写对象管理，风险高于收益。
+
+**当前边界**：`table-cell-style` 只能改**已有样式**的格（表头格、以及任何在 styleTable 里有 key 的格）；
+普通格需先在 Keynote 里设置一次格式（这样会生成 variation 样式）。
