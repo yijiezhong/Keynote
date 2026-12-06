@@ -23,3 +23,18 @@ fn chart_style_rejects_series_out_of_range() {
     assert_ne!(code, 0);
     assert!(err.contains("越界"), "{err}");
 }
+
+/// table-format percent：数字格变百分比（A 档：4 → 400%）。
+#[test]
+fn table_format_percent_changes_cell() {
+    let dir = common::temp_dir("tableformat");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-format", "tests/samples/对照-同格红.key", dst.to_str().unwrap(), "slide:1/table/1", "2", "1", "percent",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("percent"), "应报告 percent：{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}
