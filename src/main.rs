@@ -542,6 +542,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if !json_out { eprintln!("已导出 {n} 行 CSV"); }
             Ok(())
         }
+        Some("chart-labels") => {
+            if args.len() < 5 { eprintln!("用法: kn chart-labels <src> <dst> <ref> col:0=名,row:1=名"); std::process::exit(2); }
+            let n = chartcmd::set_labels(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
+            println!("已写出 {}（{n} 个标签已更新）", args[2]);
+            Ok(())
+        }
         Some("chart-data") => {
             if args.len() < 5 { eprintln!("用法: kn chart-data <src> <dst> <ref> \"0:0=12,0:1=34\""); std::process::exit(2); }
             let n = chartcmd::set_data(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
