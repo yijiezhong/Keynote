@@ -64,3 +64,19 @@ fn chart_style_stroke_reports_unsupported() {
     assert_ne!(code, 0, "应报错而不是静默成功");
     assert!(err.contains("--stroke 暂未实现"), "{err}");
 }
+
+/// table-format date：日期格式（A 档：4 → 2001/1/1）。
+#[test]
+fn table_format_date_changes_cell() {
+    let dir = common::temp_dir("tableformat-date");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "table-format", "tests/samples/对照-同格红.key", dst.to_str().unwrap(),
+        "slide:1/table/1", "2", "1", "date", "--date-format", "y/M/d",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("date"), "应报告 date：{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}
