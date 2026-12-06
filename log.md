@@ -8006,3 +8006,17 @@ kn table-cell-info /tmp/new.key …
 **命令数 165 → 166**（guide/README 已同步）。
 
 **注**：参考线只影响 Keynote 编辑器里的对齐辅助，**不影响导出渲染**——所以只能 B 档（结构）验证。
+
+## 2026-12-06 17:10 · TableModelArchive 的行列尺寸/隐藏相关字段
+
+| 字段 | 编号 | 说明 |
+|---|---|---|
+| `header_rows_frozen` / `header_columns_frozen` | 12/13 | 表头冻结 |
+| `default_row_height` / `default_column_width` | 16/17 | 默认行高/列宽 |
+| **`number_of_hidden_rows`** / `number_of_hidden_columns` | 14/15 | 隐藏**计数** |
+| **`number_of_user_hidden_rows`** | 41 | 用户隐藏计数 |
+| `hidden_state_formula_owner_for_rows/columns` | 34/35 | 筛选条件的隐藏状态 |
+
+**仍找不到「哪一行是隐藏的」**——这里**只有计数**，没有 per-row flag。
+**结论**：per-row 隐藏状态仍在 `TST.Tile` / `HeaderStorageBucket` 的未知字段里，
+**需要「手工隐藏一行」的样本**才能定位（与之前结论一致，但这次把 85 字段全查了一遍，排除了留在 TableModelArchive 的可能）。
