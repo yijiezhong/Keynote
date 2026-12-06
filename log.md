@@ -12263,3 +12263,37 @@ $ kn set-table-fill … --band "#EEEEEE"
 - Keynote **部分可用**：`set-table-fill` 能执行，但 `export-png` 仍超时
 
 **测试**：`tests/paramskip.rs` 加 1 例 → **10/10**；冒烟 172/172；clippy 0。
+
+## 2026-12-08 10:40 · 补 4 个未测参数（add-col/add-row/dup-shape/edit）
+
+### 一次「先问清楚用法」的教训
+我第一次试这 4 个命令时**全部报错**：
+```
+add-col … slide:1/table/1 --at 2  → "ident 不是整数"
+dup-shape … slide:1/shape/0 --offset 100 → "页码不是整数"
+edit … --resize → "没有找到要替换的字符串"
+```
+
+**以为发现了 bug**——查 `kn help` 的精确用法后才知道**是我传错参数形式**：
+
+| 命令 | 我传的 | 正确 |
+|---|---|---|
+| `add-col` | `slide:1/table/1` | **`7031029`**（整数 ident） |
+| `add-row` | `slide:1/table/1` | **`7031029 1`**（ident + 源行） |
+| `dup-shape` | `slide:1/shape/0` | **`1 slide:1/shape/0`**（页号是整数，路径在后） |
+| `edit` | `--resize` 当成改尺寸 | **`edit src dst - 旧串 新串 --resize`**（是文本替换） |
+
+**用正确形式后 4 个全部工作**。
+
+### 教训
+**「报错 ≠ bug」**——先 `kn help | grep 'kn xxx '` 看精确用法，
+再判断是「用法错」还是「真 bug」。这轮如果直接标记成 4 个 bug 就闹笑话了。
+
+### 补的测试
+`add_col_at` / `add_row_at` / `dup_shape_offset` / `edit_replace_with_resize`
+—— 都是**读回验证**（不只看命令输出，还查 `tables --json` 的行列数）。
+
+### 参数覆盖率
+**93 → 97 / 124**（78%）。
+
+**测试**：`tests/paramskip.rs` **14/14**；冒烟 172/172；clippy 0。

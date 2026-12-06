@@ -97,3 +97,58 @@ fn set_table_size_row_height_col_width() {
     assert_eq!(arr[0]["row_heights"][0].as_f64(), Some(80.0), "行高应为 80：{json}");
     assert_eq!(arr[0]["column_widths"][0].as_f64(), Some(200.0), "列宽应为 200：{json}");
 }
+
+/// add-col --at：在指定位置加列（2026-12-08 补测）。
+#[test]
+fn add_col_at() {
+    let dir = common::temp_dir("paramaddcol");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["add-col", "tests/samples/对照-同格红.key", dst.to_str().unwrap(), "7031029", "--at", "2"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("4 → 5"), "列数应 4→5：{out}");
+    let (c2, json, _e2) = common::run_kn(&["tables", dst.to_str().unwrap(), "--json"]);
+    assert_eq!(c2, 0);
+    let v: serde_json::Value = serde_json::from_str(json.trim()).unwrap();
+    assert_eq!(v[0]["columns"].as_u64(), Some(5), "读回应为 5 列：{json}");
+}
+
+/// add-row --at：复制某行并插到指定位置（2026-12-08 补测）。
+#[test]
+fn add_row_at() {
+    let dir = common::temp_dir("paramaddrow");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["add-row", "tests/samples/对照-同格红.key", dst.to_str().unwrap(), "7031029", "1", "--at", "2"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("5 → 6"), "行数应 5→6：{out}");
+    let (c2, json, _e2) = common::run_kn(&["tables", dst.to_str().unwrap(), "--json"]);
+    assert_eq!(c2, 0);
+    let v: serde_json::Value = serde_json::from_str(json.trim()).unwrap();
+    assert_eq!(v[0]["rows"].as_u64(), Some(6), "读回应为 6 行：{json}");
+}
+
+/// dup-shape --offset：复制形状并偏移（2026-12-08 补测）。
+#[test]
+fn dup_shape_offset() {
+    let dir = common::temp_dir("paramdupshape");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["dup-shape", "tests/samples/对照-形状阴影.key", dst.to_str().unwrap(), "1", "slide:1/shape/0", "--offset", "100,100"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("已复制"), "应报告已复制：{out}");
+    assert!(out.contains("offset 100,100"), "应确认 offset：{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0);
+    assert!(o2.contains("objects="), "{o2}");
+}
+
+/// edit --resize：文本替换（--resize 表示文件尺寸变了，要重算）2026-12-08 补测。
+#[test]
+fn edit_replace_with_resize() {
+    let dir = common::temp_dir("paramedit");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["edit", "tests/samples/标准验证样本.key", dst.to_str().unwrap(), "-", "验证", "校验", "--resize"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("已替换"), "应报告替换数：{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0);
+    assert!(o2.contains("objects="), "{o2}");
+}
