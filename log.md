@@ -6874,3 +6874,12 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 - **文本模式**：`序号  类型名`（如 `1 KN.DocumentArchive`）
 
 **结论**：Keynote 全量类型表完整；34 KB 合理（脚本可解析，人看建议 `| head`）。
+
+## 2026-12-06 10:10 · NAS 不可达（本轮未推送）
+
+- `git push nas main` → 「Please make sure you have the correct access rights and the repository exists」
+- `ssh gitcommiter@nas …` → `connect to host nas918.local port 22: Undefined error: 0`
+
+**判断**：NAS 主机**关机或不在线**（不是仓库/密钥问题——此前几分钟前还能推送）。
+
+**处置**：按项目规则**跳过本次推送**，本地提交保留；恢复可达后补推（`git log nas/main..HEAD` 可查未推数量）。
