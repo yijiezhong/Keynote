@@ -7798,3 +7798,17 @@ Error: "没有该命令的限制：nonexistent\n现有命令：shape / shape-boo
 
 **风险**：步骤 6-8 都是「加对象/改字节」，若 ainfo 结构不对会导致文档打不开；
 **必须**在副本上先做、再导出验证，确认后再接进 CLI。
+
+## 2026-12-06 14:10 · 已实现 variation_style_bytes（新建样式的构造函数，暂未接入）
+
+函数已就位并可编译：
+```rust
+fn variation_style_bytes(parent_id, stylesheet, pairs) -> Result<Vec<u8>, String>
+```
+- 用 `reflect::decode_bytes("TSWP.ParagraphStyleArchive", &[])` 建空消息
+- 应用 color（双写）/size/bold/italic/font
+- 设 `super.is_variation=true` + `super.parent.identifier` + `super.stylesheet.identifier`
+
+**暂未接入** `set_cell_style`（当前标 `#[allow(dead_code)]`）——原因是接入要同时改三处：
+① push 新 Segment ② styleTable 追加 entry ③ 单元格 buffer 第 9 字节，三处都在 `docs2` 上做，
+且要保证 ainfo 结构正确，否则文档可能打不开。**下一步专门做接入与副本验证。**

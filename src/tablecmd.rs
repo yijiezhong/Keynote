@@ -128,6 +128,38 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
 }
 
 /// 表格整体文字样式与单元格填充（正文/表头）。
+/// 构造一个「逐格用的 variation 样式」字节（`is_variation=true` + parent + stylesheet）。
+/// 2026-12-06 由样本 `对照-同格红.key` 逆向确认：逐格颜色就是这种变体样式。
+#[allow(dead_code)] // 下一步接进 set_cell_style（新建 variation 样式路径）
+fn variation_style_bytes(
+    parent_id: u64,
+    stylesheet: Option<u64>,
+    pairs: &[String],
+) -> Result<Vec<u8>, String> {
+    use prost::Message;
+    let mut ps = reflect::decode_bytes("TSWP.ParagraphStyleArchive", &[])?;
+    for p in pairs {
+        let (k, v) = p.split_once('=').ok_or_else(|| format!("参数应为 key=value：{p}"))?;
+        match k.trim() {
+            "color" => {
+                reflect::set_path(&mut ps, "char_properties.font_color", v)?;
+                reflect::set_path(&mut ps, "char_properties.tsd_fill.color", v)?;
+            }
+            "size" => { reflect::set_path(&mut ps, "char_properties.font_size", v)?; }
+            "bold" => { reflect::set_path(&mut ps, "char_properties.bold", v)?; }
+            "italic" => { reflect::set_path(&mut ps, "char_properties.italic", v)?; }
+            "font" => { reflect::set_path(&mut ps, "char_properties.font_name", v)?; }
+            other => return Err(format!("未知属性：{other}（支持 color/size/bold/italic/font）")),
+        }
+    }
+    reflect::set_path(&mut ps, "super.is_variation", "true")?;
+    reflect::set_path(&mut ps, "super.parent.identifier", &parent_id.to_string())?;
+    if let Some(ss) = stylesheet {
+        reflect::set_path(&mut ps, "super.stylesheet.identifier", &ss.to_string())?;
+    }
+    Ok(ps.encode_to_vec())
+}
+
 /// 查看某个单元格当前的文字样式（与 `set_cell_style` 配套）。
 pub fn cell_info(path: &str, ref_str: &str, row: u32, col: u32, json: bool) -> Result<(), String> {
     use prost::Message;
