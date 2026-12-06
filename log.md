@@ -8804,3 +8804,20 @@ text-style tracking/baseline、para fill、shape opacity/x、image exposure
 ### 写法注意
 `stroke=#RRGGBB` **单独**用在无块形状上会失败；但 `stroke-width` 用在有块形状上正常。
 如果想**新建**描边，目前只能先在 Keynote 里手动加一次。
+
+## 2026-12-07 02:45 · B 档验证：`media` 的播放参数（volume / start-time / plays-across-slides）
+
+```
+kn media … slide:1/movie/0 volume=0.5 start-time=2 plays-across-slides=on
+→ volume = 0.5 ✅
+→ startTime = 2.0 ✅
+→ playsAcrossSlides = true ✅
+```
+
+**为什么是 B 档而不是 A 档**：这三个是**播放行为**属性（音量、起始时间、跨页播放），
+**不影响导出的静态画面**——导出 PNG 看不出差异，只能读回验证。
+
+**A 档不可行的诚实说明**：要验证播放行为，需要在 Keynote 里实际播放并观察，
+这无法用「导出静态图 + 像素对比」判定。**不假装做了 A 档**。
+
+**测试**：`tests/mediaurl.rs` 扩到 2 例 → 2/2；冒烟 166/166。
