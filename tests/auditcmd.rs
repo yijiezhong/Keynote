@@ -172,3 +172,22 @@ fn audit_strict_exit_code_is_one() {
     let (code, _o, _e) = common::run_kn(&["audit", "tests/samples/对照-同格红.key", "--strict"]);
     assert_eq!(code, 1, "空标题/空正文应让 --strict 返回 1");
 }
+
+/// audit 应报分辨率体检（图片被放大，2026-12-08 新增）。
+#[test]
+fn audit_reports_upscaled_images() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("分辨率体检"), "应有分辨率体检：{out}");
+    assert!(out.contains("放大"), "应说明放大：{out}");
+}
+
+#[test]
+fn audit_json_has_upscaled_field() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v["images_upscaled"].as_array().expect("应有 images_upscaled");
+    assert!(!arr.is_empty(), "164 页样本应有放大的图：{}", &out[..150.min(out.len())]);
+    assert!(arr[0]["ratio"].as_f64().unwrap_or(0.0) > 1.5, "ratio 应 >1.5");
+}

@@ -53,6 +53,18 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         });
         if alt.is_none() { images_no_alt.push(*id) }
     }
+    // 分辨率体检（2026-12-08）：图片被放大超过 1.5 倍时，投影到 1920x1080 会明显模糊。
+    let mut images_upscaled: Vec<(u64, f32)> = Vec::new();
+    for (id, (t, b)) in &map {
+        if crate::schema::type_name(*t) != Some("TSD.ImageArchive") { continue }
+        let Ok(m) = <crate::tsd::ImageArchive as prost::Message>::decode(b.as_slice()) else { continue };
+        let (Some(nat), Some(geo)) = (m.natural_size.as_ref(), m.super_.geometry.as_ref()) else { continue };
+        let Some(sz) = geo.size.as_ref() else { continue };
+        if nat.width <= 0.0 || nat.height <= 0.0 || sz.width <= 0.0 || sz.height <= 0.0 { continue }
+        let ratio = (sz.width / nat.width).max(sz.height / nat.height);
+        if ratio > 1.5 { images_upscaled.push((*id, ratio)) }
+    }
+    images_upscaled.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
     // 排版体检：正文超长的页（2026-12-07 新增；演讲时正文超过 ~120 字通常说明该拆页）
     // 内容体检补充：重复标题（2026-12-07；同一标题多次出现，多半是复制页没改标题）
     let mut dup_titles: Vec<(String, Vec<usize>)> = Vec::new();
@@ -106,6 +118,7 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             "duplicate_identifiers": dups,
             "images_total": images_total,
             "images_without_alt_text": images_no_alt,
+            "images_upscaled": images_upscaled.iter().map(|(id, r)| serde_json::json!({"ident": id, "ratio": r})).collect::<Vec<_>>(),
             "duplicate_titles": dup_titles.iter().map(|(t, pgs)| serde_json::json!({"title": t, "pages": pgs})).collect::<Vec<_>>(),
             "movies_total": movie_total,
             "movies_without_poster": movies_no_poster.clone(),
@@ -141,6 +154,10 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         }
         if movie_total > 0 {
             println!("媒体体检：{movie_total} 个影片，{} 个没设海报帧", movies_no_poster.len());
+        }
+        if !images_upscaled.is_empty() {
+            let list: Vec<String> = images_upscaled.iter().take(3).map(|(id, r)| format!("{id}(放大{r:.1}倍)")).collect();
+            println!("分辨率体检：{} 张图片被放大超过 1.5 倍（投影会糊）：{}", images_upscaled.len(), list.join("、"));
         }
         println!("IWA 文档：{} 个", docs.len());
         println!("段：{segments}，对象：{objects}，页面：{}", slides.len());
