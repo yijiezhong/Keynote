@@ -646,6 +646,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("text-style", "title --size", "❌ 不生效", "标题用 Keynote UI；正文可用"),
                     ("shape-boolean", "渲染", "⚠️ 部分可用", "用 Keynote UI 做布尔"),
                     ("shape", "fill（继承 fill）", "⚠️ 部分可用", "先给形状写自身 fill"),
+                    ("shape", "stroke（无描边块）", "⚠️ 需先有描边", "先在 Keynote 里加描边"),
                     ("chart", "style-size", "⚠️ 写入不重绘", "改主题或用 Keynote UI"),
                     ("chart", "series-direction", "⚠️ 写入不重绘", "用 Keynote UI 改"),
                     ("chart", "style-color", "❌ 不重绘", "改主题或用 Keynote UI"),
@@ -670,6 +671,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("text-style", "title-size", "broken", "标题字号不生效（主题控制）", "标题用 Keynote UI；正文可用"),
                     ("shape-boolean", "render", "partial", "坐标/顶点/合并已修，渲染未完全正确", "用 Keynote UI 做布尔"),
                     ("shape", "fill-inherited", "partial", "对没有自己 fill 块的形状不生效", "先给形状写自身 fill"),
+                    ("shape", "stroke-no-block", "partial", "形状没有 stroke 块时，写 stroke 颜色会报「样式里没找到颜色块」", "先在 Keynote 里给该形状加描边，再改色/虚线"),
                     ("chart", "style-size", "partial", "写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
                     ("chart", "series-direction", "partial", "写入生效但不重绘", "用 Keynote UI 改"),
                     ("chart-axis", "width-opacity", "partial", "写入生效但不重绘（--color 正常）", "颜色可用；宽度/透明度用 UI"),
@@ -692,6 +694,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("  ❌ text-style title --size     标题字号不生效（由主题控制）—— 正文有效，标题请用 Keynote UI");
             println!("  ⚠️  shape-boolean               坐标/顶点/合并已修好，最终渲染仍不完全正确");
             println!("  ⚠️  shape fill（继承 fill 的形状） 对没有自己 fill 块的形状不生效");
+            println!("  ⚠️  shape stroke（无描边块）     没有 stroke 块时写颜色会报错 —— 先在 Keynote 里加描边");
             println!("  ⚠️  chart style-size             写入生效但 Keynote 不重绘");
             println!("  ⚠️  chart series-direction       写入生效但 Keynote 不重绘");
             println!("  ⚠️  chart-axis --width/--opacity        同上传写不重绘（--color 正常）");

@@ -7458,3 +7458,12 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **说明**：`stroke` 的颜色写入依赖**已有**的 `stroke` 子消息；没有时需先创建（与 fill 的「必须已有」同类）。
 **待办（低风险）**：让 `stroke` 在无块时**自动创建** `TSD.StrokeArchive`（9 个字段，创建成本不高）。
+
+## 2026-12-06 21:10 · limits 加第 14 条（stroke 无描边块）
+
+`kn limits` **三态都是 14 条**（默认/`--json`/`--md` 一致）✅
+
+新增条目：**`shape … stroke`（无描边块）**——partial，「形状没有 stroke 块时，写 stroke 颜色会报『样式里没找到颜色块』」，
+替代方案「先在 Keynote 里给该形状加描边」。
+
+`--test limits`（三态一致）2/2 通过；冒烟 162/162。
