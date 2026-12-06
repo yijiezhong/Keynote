@@ -7106,3 +7106,11 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 - **同一分钟内** `ssh gitcommiter@nas "ls …"` **成功**（仓库存在、用户正常）
 
 **结论**：**NAS 网络间歇性不稳**（非仓库/密钥问题）。**66 个本地提交待补推**，恢复稳定后执行 `git push nas main`。
+
+## 2026-12-06 14:40 · GalleryItem 结构（9 字段）
+
+`offset`/`scale`（每张图的定位与缩放）/ `image_data` + `thumbnail_image_data`（原图/缩略图）/
+`image_adjustments` + `adjusted_image_data`（调整后版本）/ **`caption_storage`（图注）** / **`accessibility_description`（无障碍描述）**。
+
+**结论**：kn 的 `gallery`/`gallery-add`/`gallery-remove` 操作的就是这个结构；
+图注与无障碍描述是**可选字符串/引用**，可直接写（可作为后续增强）。
