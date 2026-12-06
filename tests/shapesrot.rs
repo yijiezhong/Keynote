@@ -32,3 +32,20 @@ fn shapes_omits_zero_rotation() {
     assert_eq!(code, 0, "{err}");
     assert!(!out.contains("rot="), "无旋转时不应有 rot=：{out}");
 }
+
+/// shapes 输出应含页码（2026-12-07 新增）。
+#[test]
+fn shapes_shows_page_number() {
+    let (code, out, err) = common::run_kn(&["shapes", "tests/samples/对照-形状阴影.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("第1页"), "应显示页码：{out}");
+}
+
+#[test]
+fn shapes_json_has_page_field() {
+    let (code, out, err) = common::run_kn(&["shapes", "tests/samples/对照-形状阴影.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v.as_array().expect("应为数组");
+    assert!(arr[0].get("page").is_some(), "应有 page 字段：{out}");
+}

@@ -11015,3 +11015,23 @@ $ kn audit 样例.key
 以后写测试优先用 `tests/samples/` 里的静态文件。
 
 **结果**：auditcmd 14/14 全绿。
+
+## 2026-12-08 00:05 · `kn shapes` 输出页码（ident → 页映射）
+
+### 问题
+`kn shapes` 列 14 个形状时**不告诉你在哪页**——多页文档里根本没法定位。
+JSON 也只有 `ident/type/x/y/w/h/angle`。
+
+### 修复
+建立 `ident → 页码` 映射（遍历所有页的 `owned_drawables`）：
+```
+共 14 个形状：
+  2653515    TSWP.ShapeInfoArchive        pos=(1050,125) 754x415 第1页
+  2651997    TSWP.ShapeInfoArchive        pos=(95,187) 1730x74          ← 不在第1页，无页码
+```
+JSON 加 `"page": 1` 字段。
+
+**注意**：只有**当前页的** owned_drawables 里的对象才有页码——
+多页文档里其他页的形状不显示（合理，因为它不属于任何「被引用」的页）。
+
+**测试**：`tests/shapesrot.rs` 加 2 例 → 5/5；冒烟 170/170。

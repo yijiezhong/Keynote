@@ -803,7 +803,16 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>, limit: Option<
         None => None,
     };
     #[allow(clippy::type_complexity)]
-    let mut rows: Vec<(u64, String, Option<(f32, f32)>, Option<(f32, f32)>, f32)> = Vec::new();
+    // 2026-12-07：ident → 页码映射（JSON 与文本都输出 page，方便定位对象）
+    let page_of: std::collections::HashMap<u64, usize> = {
+        let mut m = std::collections::HashMap::new();
+        for (i, sa) in write::slides(&map).iter().enumerate() {
+            for r in &sa.owned_drawables { m.insert(r.identifier, i + 1); }
+        }
+        m
+    };
+    #[allow(clippy::type_complexity)]
+    let mut rows: Vec<(u64, String, Option<(f32, f32)>, Option<(f32, f32)>, f32, Option<usize>)> = Vec::new();
     for (id, (t, b)) in &map {
         let name = schema::type_name(*t).unwrap_or("");
         if name != "TSWP.ShapeInfoArchive" && name != "TSD.ShapeArchive" { continue }
@@ -857,26 +866,27 @@ pub fn list(path: &str, json_out: bool, only_page: Option<usize>, limit: Option<
             .and_then(|(_n, m)| crate::reflect::get_path(&m, "super.super.geometry.angle").ok())
             .and_then(|v| v.as_f64())
             .unwrap_or(0.0) as f32;
-        rows.push((*id, name.to_string(), pos, size, angle));
+        rows.push((*id, name.to_string(), pos, size, angle, page_of.get(id).copied()));
     }
     if rows.is_empty() { return Err("文档中没有形状".into()) }
     let cap = limit.unwrap_or(usize::MAX);
     if json_out {
-        let arr: Vec<serde_json::Value> = rows.iter().take(cap).map(|(id, t, p, s, a)| serde_json::json!({
+        let arr: Vec<serde_json::Value> = rows.iter().take(cap).map(|(id, t, p, s, a, pg)| serde_json::json!({
             "ident": id, "type": t,
             "x": p.map(|x| x.0), "y": p.map(|x| x.1),
             "w": s.map(|x| x.0), "h": s.map(|x| x.1),
-            "angle": a,
+            "angle": a, "page": pg,
         })).collect();
         println!("{}", serde_json::to_string_pretty(&arr).map_err(|e| e.to_string())?);
         return Ok(rows.len());
     }
     println!("共 {} 个形状：", rows.len());
-    for (id, t, p, s, a) in rows.iter().take(cap) {
+    for (id, t, p, s, a, pg) in rows.iter().take(cap) {
         let pos = p.map(|(x, y)| format!("({x:.0},{y:.0})")).unwrap_or_default();
         let sz = s.map(|(w, h)| format!("{w:.0}x{h:.0}")).unwrap_or_default();
         let ang = if a.abs() > 0.01 { format!(" rot={a:.0}°") } else { String::new() };
-        println!("  {id:<10} {t:<28} pos={pos} {sz}{ang}");
+        let pgt = pg.map(|p| format!(" 第{p}页")).unwrap_or_default();
+        println!("  {id:<10} {t:<28} pos={pos} {sz}{ang}{pgt}");
     }
     Ok(rows.len())
 }
