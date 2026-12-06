@@ -8753,3 +8753,21 @@ kn image … slide:1/image/3 exposure=0.6
 **这解释了 `image` 命令输出里的「烘焙」提示**，也说明这类调整**不能撤销**（除非保留原文件）。
 
 **测试**：`tests/imageadjust.rs` 1 例（烘焙提示 + 文件可解析）→ 1/1；冒烟 166/166。
+
+## 2026-12-07 02:00 · A 档验证：`shape x=` 生效，且发现 geometry 与 style 的作用域不同
+
+`kn shape … slide:1/shape/0 x=400` → **309996 像素变化（7.75%）**
+看图确认：**只有目标形状**右移，**其他形状不动** ✅
+
+### ★ 一个重要区分（此前没明确记过）
+| 类别 | 字段位置 | 作用域 |
+|---|---|---|
+| **geometry**（`x/y/w/h/angle`） | `DrawableArchive.geometry`（**每个对象独立**） | **只影响目标对象** ✅ |
+| **style**（fill/stroke/shadow/reflection） | `TSS.StyleArchive`（**可能被多个对象共享**） | **inplace 时影响所有共享者**（需 `--copy-style`） |
+
+**这解释了为什么 `shape fill=...` 会同时改多个形状，而 `shape x=...` 不会**——
+前者写共享样式，后者写对象自己的 geometry。
+
+**实用建议**（写进文档）：
+- 改**位置/尺寸/旋转**：直接改，只影响目标；
+- 改**填充/描边/阴影**：默认改共享样式（会波及同款形状），要单改加 `--copy-style`。
