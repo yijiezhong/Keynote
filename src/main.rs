@@ -64,7 +64,7 @@ fn usage() {
     println!("  kn images <deck.key> [--json] [--page N] [--limit N]  列出图片");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
     println!("  kn links <deck.key> [--json]");
-    println!("  kn builds <deck.key> [--json]   列出构建块");
+    println!("  kn builds <deck.key> [--json] [--limit N]   列出构建块");
     println!("  kn builds-list <deck.key>       builds 的别名");
     println!("  kn set-link <src> <dst> <ident> <url>");
     println!("  kn set-transition <src> <dst> <页> <effect> [duration]   转场（也支持 effect=… duration=…）");
@@ -1853,7 +1853,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("builds") | Some("builds-list") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            inspect2::builds(p, args[0] == "builds-list", args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
+            inspect2::builds(p, args[0] == "builds-list", args.iter().any(|a| a == "--json"), limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("audit") => {

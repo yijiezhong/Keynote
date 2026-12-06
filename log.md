@@ -7058,3 +7058,9 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 `transitions --json --limit 1` → 数组 1 条 ✅（文本分支同样截断）。
 
 **`--limit` 覆盖扩到 8 个**：refs / shapes / images / tables / charts / transitions / colors / registry。
+
+## 2026-12-06 13:30 · kn builds 加 --limit
+
+`builds --json --limit 2` → 数组 2 条（共 3 个构建动画）✅（文本分支同样截断）。
+
+**`--limit` 覆盖扩到 9 个**：refs / shapes / images / tables / charts / transitions / builds / colors / registry。

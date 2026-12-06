@@ -136,8 +136,9 @@ fn collect_builds(path: &str) -> Result<(Vec<serde_json::Value>, usize), String>
     Ok((rows, pages))
 }
 
-pub fn builds(path: &str, detail: bool, json: bool) -> Result<(), String> {
+pub fn builds(path: &str, detail: bool, json: bool, limit: Option<usize>) -> Result<(), String> {
     let (rows, pages) = collect_builds(path)?;
+    let rows: Vec<_> = rows.into_iter().take(limit.unwrap_or(usize::MAX)).collect();
     let total = rows.len();
     if json {
         println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
