@@ -7833,3 +7833,22 @@ kn table-cell-info /tmp/new.key …
 
 **下一步（正确做法）**：不要凭空构造 Segment，而是**复制一个现有样式的 Segment 骨架**
 （保留其 ainfo 的 field 2 结构），只替换 ident 与 objs 内容。
+
+## 2026-12-06 14:40 · 新建 variation 样式：结构成功、渲染不生效（重要进展 + 明确边界）
+
+**改法（复制骨架版）**：不凭空造 Segment，而是**复制一个现有样式段**（保留其 `ainfo.field 2`
+元信息 `{f1:type, f2:flags, f3:size, f4:{…}}`），只改 `ainfo.field 1` 的 ident、换 `objs`；
+`serialize_segments` 会自动更新 f3(size)。第一版失败正是**漏了 field 2** → IWA 非法（wire type 3）。
+
+**实测结果**：
+| 层面 | 结果 |
+|---|---|
+| 文档完整性 | ✅ **不再损坏**（能正常读回） |
+| 结构写入 | ✅ 新样式 #7036058、样式键 3、`font_color=r0.8/g0/b0` 全部读回正确 |
+| **渲染** | ❌ **不生效**（导出图 sha 与原始样本**完全相同**，行2格1 的「4」仍是黑色） |
+
+**结论**：仅「挂 styleTable + 改 buffer 第 9 字节」**不足以**让新建样式参与渲染。
+**下一步候选**：① 在样式表的 `identifier_to_style_map` 注册新样式；② 补 `override_count`；
+③ stylesheet 的 cache/派生数据需要同步。
+
+**代码状态**：复制骨架的实现在工作区**未提交**（渲染未通过，先不并入）；需要时从本记录重建。
