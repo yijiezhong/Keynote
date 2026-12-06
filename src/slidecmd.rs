@@ -150,6 +150,7 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String], inplace: boo
             "page-number-y" => reflect::set_path(&mut slide_msg, "slideNumberPlaceholderGeometry.position.y", value)?,
             "page-number-w" => reflect::set_path(&mut slide_msg, "slideNumberPlaceholderGeometry.size.width", value)?,
             "page-number-h" => reflect::set_path(&mut slide_msg, "slideNumberPlaceholderGeometry.size.height", value)?,
+            "name" => reflect::set_path(&mut slide_msg, "name", value)?,
             other => return Err(format!("未知幻灯片属性：{other}")),
         }
     }

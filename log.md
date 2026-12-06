@@ -7955,3 +7955,10 @@ kn table-cell-info /tmp/new.key …
 
 **已覆盖**：`owned_drawables` / 占位符 / `transition` / `builds`（绝大多数命令）。
 **未覆盖**：`staticGuides`（参考线）、`name` 的读写（`kn slide` 目前只管背景/渐变/显隐）。
+
+## 2026-12-06 16:20 · `kn slide` 加 `name=`（页名）
+
+`kn slide <src> <dst> <slide:N> name=封面页` → 写 `KN.SlideArchive.name`。
+**验证**：读回「封面页」✅；help 与用法串均已加 `name`。
+**测试**：`tests/slidename.rs` 1/1；guide/counts 通过；冒烟 165/165。
+**命令数不变（165）**——这是给已有命令加参数。
