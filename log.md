@@ -8889,3 +8889,27 @@ kn export-png                                     → 正常导出，无 -1712
 以后验证形状类能力，**用它造干净样本**比拿旧样本试更可靠。
 
 **测试**：新增 `tests/gradient.rs` 1 例（new → insert-shape → fill-gradient → verify 全链路）→ 1/1；冒烟 166/166。
+
+## 2026-12-07 03:55 · 【复核】`fill-image` 在**干净新样本**上仍不渲染（排除样本因素）
+
+### 做法（比之前更严谨）
+用 `kn new` + `insert-image` + `insert-shape` 造一个**全新干净文档**：
+```
+kn new /tmp/fi.key --title "图片填充测试"
+kn insert-image … 1 /tmp/test.png 100 150        → slide:1/image/3（绿底黄圆）
+kn insert-shape … 1 400 200 300 300              → slide:1/shape/4
+kn shape … slide:1/shape/4 fill-image=slide:1/image/3
+kn export-png
+```
+
+### 结果
+- **图片对象**（左边）：绿底黄圆，**正常渲染** ✅
+- **应用了 fill-image 的形状**（右边）：**纯黑**，**没有**图片纹理 ❌
+
+**结论**：`fill-image` **确实不渲染**——而且这次是**干净新样本**上的结果，
+**排除了「旧样本有问题」这个可能**（上轮 fill-gradient 就吃过这个亏，这轮特意避开）。
+
+**与既有记录一致**：`kn limits` 里「shape fill-image 不渲染 → 用 kn image 插入图片对象」**正确**。
+
+**方法论收获**：以后判定「某能力不渲染」时，**必须**用 `kn new` 造的干净样本复核一次，
+否则可能是样本本身的渲染问题（fill-gradient 就曾被误判）。
