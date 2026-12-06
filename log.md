@@ -7085,3 +7085,9 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 `links` 现在也支持 `--limit`（样本无超链接，逻辑与其他列表类一致）。
 
 **`--limit` 覆盖 11 个**：refs / shapes / images / tables / charts / transitions / builds / outline / links / colors / registry。
+
+## 2026-12-06 14:10 · ShortcutControllerArchive（1 字段，UI 状态）
+
+`entries`（[]ShortcutMapEntry）——**快捷键映射**（用户自定义键盘）。
+
+**结论**：与 `FunctionBrowserStateArchive` 同类，是**编辑器 UI 状态**，不影响文档内容；kn 无需暴露。
