@@ -251,3 +251,22 @@ fn audit_strict_scope_mentions_media_placeholder() {
         assert!(err.contains("媒体空占位"), "边界说明应含媒体空占位：{err}");
     }
 }
+
+/// audit 应报图片 data 复用（2026-12-08 新增；样例有 6 份重复 data）。
+#[test]
+fn audit_reports_reused_image_data() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("图片复用"), "应报图片复用：{out}");
+    assert!(out.contains("6 份"), "样例应有 6 份重复 data：{out}");
+}
+
+#[test]
+fn audit_json_has_reused_field() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v["reused_image_data"].as_array().expect("应有该字段");
+    assert_eq!(arr.len(), 6, "应有 6 份重复 data：{out}");
+    assert!(arr[0]["uses"].as_u64().unwrap_or(0) > 1, "uses 应 >1");
+}

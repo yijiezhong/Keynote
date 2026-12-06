@@ -65,6 +65,16 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         if ratio > 1.5 { images_upscaled.push((*id, ratio)) }
     }
     images_upscaled.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+    // 图片复用统计（2026-12-08）：同一个 data 被多张图引用 = 同一张图在文档里出现多次。
+    // 不是问题（Keynote 已去重存储），但对「这张图用了多少次」有用。
+    let mut data_use: std::collections::BTreeMap<u64, usize> = std::collections::BTreeMap::new();
+    for (id, (t, b)) in &map {
+        if crate::schema::type_name(*t) != Some("TSD.ImageArchive") { continue }
+        let Ok(m) = <crate::tsd::ImageArchive as prost::Message>::decode(b.as_slice()) else { continue };
+        if let Some(d) = m.data.as_ref() { *data_use.entry(d.identifier).or_insert(0) += 1 }
+        let _ = id;
+    }
+    let reused_images: Vec<(u64, usize)> = data_use.into_iter().filter(|(_, n)| *n > 1).collect();
     // 排版体检：正文超长的页（2026-12-07 新增；演讲时正文超过 ~120 字通常说明该拆页）
     // 内容体检补充：重复标题（2026-12-07；同一标题多次出现，多半是复制页没改标题）
     let mut dup_titles: Vec<(String, Vec<usize>)> = Vec::new();
@@ -129,6 +139,7 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             "images_total": images_total,
             "images_without_alt_text": images_no_alt,
             "images_upscaled": images_upscaled.iter().map(|(id, r)| serde_json::json!({"ident": id, "ratio": r})).collect::<Vec<_>>(),
+            "reused_image_data": reused_images.iter().map(|(d, n)| serde_json::json!({"data": d, "uses": n})).collect::<Vec<_>>(),
             "duplicate_titles": dup_titles.iter().map(|(t, pgs)| serde_json::json!({"title": t, "pages": pgs})).collect::<Vec<_>>(),
             "movies_total": movie_total,
             "movies_without_poster": movies_no_poster.clone(),
@@ -172,6 +183,9 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         if !images_upscaled.is_empty() {
             let list: Vec<String> = images_upscaled.iter().take(3).map(|(id, r)| format!("{id}(放大{r:.1}倍)")).collect();
             println!("分辨率体检：{} 张图片被放大超过 1.5 倍（投影会糊）：{}", images_upscaled.len(), list.join("、"));
+        }
+        if !reused_images.is_empty() {
+            println!("图片复用：{} 份 data 被多张图引用（Keynote 已去重存储，不占额外空间）", reused_images.len());
         }
         println!("IWA 文档：{} 个", docs.len());
         println!("段：{segments}，对象：{objects}，页面：{}", slides.len());
