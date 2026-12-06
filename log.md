@@ -7167,3 +7167,8 @@ Host nas
 
 **印证**：kn 的 `shadow=on` 必须**同时**写 `angle`/`color`/`type` 才渲染——这正是 2026-12-05 修的「黑块」根因。
 **未覆盖**：contact/curved 两种阴影的子结构（kn 目前只做 drop shadow）。
+
+## 2026-12-06 15:30 · ReflectionArchive（1 字段：opacity）
+
+`TSD.ReflectionArchive` **只有** `opacity`——**倒影强度**。kn 的 `reflection=0.5` 就写它
+（A 档已验证：4 个形状都出现倒影，因为写的是**共享样式**——这也解释了 inplace 的全局影响）。
