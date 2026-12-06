@@ -10547,3 +10547,42 @@ kn restyle-pages <src> <dst> 1-50 \
 | **`kn restyle-pages`** | **两者一起** | **0.39 秒** |
 
 **测试**：新增 `tests/restylepages.rs` 3 例 → 3/3；冒烟 **170/170**（命令 169→170）。
+
+## 2026-12-07 19:55 · 【重要发现】占位符文字的颜色必须「双写」，`restyle-pages --color` 暂不生效
+
+### 渲染验证结果
+```
+kn restyle-pages 标准验证样本.key /tmp/rv.key 1-1 \
+  --first-line-indent 40 --line-spacing 1.6 --size 36 --color "#CC0000"
+```
+| 项 | 是否生效 |
+|---|---|
+| 首行缩进 | ✅ |
+| 行距 1.6 | ✅ |
+| 字号 36 | ✅ |
+| **颜色 #CC0000** | ❌ **仍是黑色** |
+
+### 根因：占位符的颜色要走**段落样式的 char_properties**
+用单页 `kn text-style --color "#CC0000"` 对比测试 → **生效**（深色像素平均 RGB = [184,3,3]，红色）。
+
+读 `style_text` 源码发现它在 `apply_range` **之后**还做了一件关键的事：
+```
+// 标题等占位符的文字样式实际在 table_para_style 里；Keynote 的做法是「新建段落样式 + 改引用」
+```
+具体是：**复制现有段落样式 → 改它的 `char_properties`（字号/字体/粗体）→ 颜色则字节级写 `f11.f7`(font_color) 与 `f11.f46`(同色副本)**。
+
+**而 `restyle_pages` 只写了 `table_char_style`**（字符样式表），对**占位符**（title/body）**不够**——
+Keynote 读的是段落样式里的 char_properties。
+
+### 这意味着
+`restyle_pages` 的 **段落属性**（缩进/行距/对齐/背景）**全部生效**，
+但**字符属性里的颜色**对占位符**不生效**（字号看起来生效了，可能因为字号同时被 `table_char_style` 与渲染路径读取）。
+
+### 下轮修法
+把 `style_text` 里那段「新建带 char_properties 的段落样式 + 字节级写颜色」抽成函数，
+在 `restyle_pages` 里调用（保持一次读写）。
+
+**目前的使用建议**：需要改**颜色**时，用 `kn text-style`（单页）；
+`restyle-pages` 适合批量改**排版**（缩进/行距/字号/对齐/背景）。
+
+**诚实标注**：这条限制尚未写进 `kn limits`，下轮修好后一起处理。
