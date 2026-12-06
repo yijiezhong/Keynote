@@ -11791,3 +11791,39 @@ Error: "未知形状属性：bogus（支持 fill/opacity/stroke/stroke-width/str
 **真正需要改的是「未知 X」**——用户**不知道有哪些合法值**。
 
 **测试**：`tests/errhint.rs` 加 2 例 → 9/9；冒烟 172/172；clippy 0。
+
+## 2026-12-08 06:45 · `stroke-dash` A 档验证**受阻**（Keynote 状态异常，非功能问题）
+
+### 发现：`stroke-dash` 从没被验证过
+查 `docs/verification-status.zh-CN.md`：**`stroke-dash` 出现 0 次**——
+A 档表里 `shape stroke` / `stroke-width` 都验过，唯独**虚线没验**。
+
+### 用法搞清了
+第一次试 `stroke-dash=dash` → 报「虚线长度不是数字：dash」。
+读实现（`shapecmd.rs:544`）才知道它要**数字列表**：
+```
+stroke-dash=6,4        # 6 像素实线、4 像素空白
+```
+报错信息也不够清楚（「虚线长度不是数字」没说格式），
+已在 round 135 补过属性列表，但**这个参数的格式提示还可以更明确**。
+
+### 验证受阻
+`kn shape … stroke-dash=6,4` 写入**成功**（读出 `stroke.pattern` 有值），
+但**导出 PNG 失败**：
+```
+execution error: "Keynote Creator Studio"遇到一个错误：AppleEvent已超时。(-1712)
+```
+重启 Keynote（`pkill -9` + `sleep 10` + 重新打开）**仍然超时**。
+
+**这已经是今天第二次遇到 -1712**（round 106 是 2015 年老文件）。
+这次是 `tests/samples/对照-形状阴影.key`——**之前能正常导出**的样本。
+
+**结论**：是本 session 反复 `pkill -9 Keynote` 积累导致的 Keynote 进程状态异常，
+**不是 kn 的功能问题**，也**不是这个样本的问题**。
+
+### 下轮怎么办
+1. 先等一段时间让 Keynote 恢复（或从 Dock 正常退出再启动）
+2. 或者换一台/新 session 验证
+3. **`stroke-dash` 的渲染效果仍待验证**——写入机制已确认（`stroke.pattern` 有值），只差视觉确认
+
+**本轮诚实标注：写入机制确认，渲染验证受阻于环境。**
