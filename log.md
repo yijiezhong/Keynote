@@ -10698,3 +10698,34 @@ kn raw <file> slide:1 | grep -A2 'f..' # 看 owned_drawables 里有什么
 ### 这两轮的自我评价
 **都没有实质产出**。原因是：**想当然地假设结构**（`owned_drawables` 里是 TableInfo、`apply_style` 能简单复用）。
 **下次**：改动前先 `kn raw` 看一次实际结构，5 分钟就能避免这 20 分钟的返工。
+
+## 2026-12-07 21:15 · 【修好】`kn tables --page N`：上一轮失败的原因找到了
+
+### 上一轮（round 99）为什么失败
+我用 `mid.to_le_bytes()` 在这些字节里搜 TableModelArchive 的 ident——
+**但 IWA 的 ident 是 varint 编码，不是 8 字节 little-endian**，所以一个都搜不到，
+`--page 1` 就返回「文档中没有表格」。
+
+### 这一轮的做法（先验证再动手）
+1. **先** `kn raw <file> slide:1`：看到 `f7`（owned_drawables）里有两个引用
+2. 查这两个 ident 的类型：`KN.PlaceholderArchive` 和 **`TST.TableInfoArchive`** ✅
+3. **确认** owned_drawables 里确实有 TableInfoArchive，再改代码
+4. 用 `crate::iwa::uvarint_encode(mid)` 编码后搜（与 `delete_table` 的做法一致）
+
+### 结果
+```
+kn tables 对照-同格红.key --page 1
+→ 共 1 个表格：ident=7031029  5 行 × 4 列  "表格 1"
+     行高：160/160/160/160/160
+     列宽：414/414/414/414
+
+kn tables … --page 9
+→ Error: "页码越界：1..1"   ✅
+```
+
+### 这轮的教训（比功能本身更重要）
+**round 99 我花了 20 分钟猜结构、写代码、失败、回退；这一轮先花 2 分钟验证结构，10 分钟就做对了。**
+
+> 上次的教训写在 round 99 的记录里，这次真的照做了——**顺序对了，效率差 10 倍。**
+
+**测试**：`tests/tablesize.rs` 加 2 例（--page 1 有结果、--page 99 越界）→ 4/4；冒烟 170/170。

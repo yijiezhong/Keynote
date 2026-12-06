@@ -18,9 +18,34 @@ fn tables_from(docs: &[write::Doc]) -> Vec<(u64, tst::TableModelArchive)> {
     out
 }
 
-pub fn list(path: &str, json: bool, limit: Option<usize>) -> Result<(), String> {
+pub fn list(path: &str, json: bool, limit: Option<usize>, only_page: Option<usize>) -> Result<(), String> {
     let docs = write::load_docs(path)?;
-    let tables = tables_from(&docs);
+    let map0 = write::ident_map(&docs);
+    // 2026-12-07 新增 --page N：只列该页的表格。
+    // 关键：IWA 的 ident 是 **varint 编码**，不能用 to_le_bytes() 搜（round 99 踩过这个坑）。
+    let page_filter: Option<std::collections::HashSet<u64>> = match only_page {
+        Some(pg) => {
+            let slides = write::slides(&map0);
+            if pg == 0 || pg > slides.len() { return Err(format!("页码越界：1..{}", slides.len())) }
+            Some(slides[pg - 1].owned_drawables.iter().map(|r| r.identifier).collect())
+        }
+        None => None,
+    };
+    let mut tables = tables_from(&docs);
+    if let Some(f) = &page_filter {
+        // 只保留「该页引用的 TableInfoArchive 里出现过的 TableModelArchive」
+        let info_bytes: Vec<Vec<u8>> = f
+            .iter()
+            .filter(|id| map0.get(*id).map(|(t, _)| crate::schema::type_name(*t) == Some("TST.TableInfoArchive")).unwrap_or(false))
+            .filter_map(|id| map0.get(id).map(|(_, b)| b.clone()))
+            .collect();
+        tables.retain(|(mid, _)| {
+            // 把 mid 编码成 varint 后在这些 TableInfo 的字节里找
+            let mut enc = Vec::new();
+            crate::iwa::uvarint_encode(&mut enc, *mid);
+            info_bytes.iter().any(|b| b.windows(enc.len()).any(|w| w == enc.as_slice()))
+        });
+    }
     if tables.is_empty() {
         return Err("文档中没有表格".into());
     }

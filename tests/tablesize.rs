@@ -27,3 +27,18 @@ fn tables_json_has_size_arrays() {
     assert!(arr[0].get("column_widths").is_some(), "应有 column_widths：{out}");
     assert!(!arr[0]["row_heights"].as_array().unwrap_or(&vec![]).is_empty(), "行高不应为空");
 }
+
+/// tables --page N：只列该页的表格（2026-12-07 新增，用 varint 匹配 TableInfo 引用）。
+#[test]
+fn tables_page_filter() {
+    let (code, out, err) = common::run_kn(&["tables", S, "--page", "1"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("共 1 个表格"), "第 1 页应有 1 个表格：{out}");
+}
+
+#[test]
+fn tables_page_out_of_range() {
+    let (code, _o, err) = common::run_kn(&["tables", S, "--page", "99"]);
+    assert_ne!(code, 0);
+    assert!(err.contains("越界"), "{err}");
+}
