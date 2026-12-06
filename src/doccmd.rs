@@ -136,7 +136,17 @@ pub fn apply(src: &str, dst: &str, pairs: &[String], scale: bool) -> Result<(), 
                 reflect::set_path(&mut doc_msg, "super.document_language", value)?;
                 doc_changed = true;
             }
-            other => return Err(format!("未知文档属性：{other}（支持 width/height/slide-numbers/loop/autoplay/autoplay-delay/idle-timer/idle-delay/mode/language）")),
+            // 区域标识（影响日期/数字/货币格式），TSK.DocumentArchive.locale_identifier
+            "locale" => {
+                // locale_identifier 在 TSK.DocumentArchive 上；doc 对象的类型决定路径前缀
+                // 层级：KN.DocumentArchive → super(TSA.DocumentArchive) → super(TSK.DocumentArchive)
+                let ok = reflect::set_path(&mut doc_msg, "super.super.locale_identifier", value).is_ok()
+                    || reflect::set_path(&mut doc_msg, "super.locale_identifier", value).is_ok()
+                    || reflect::set_path(&mut doc_msg, "locale_identifier", value).is_ok();
+                if !ok { return Err(format!("该文档没有 locale_identifier 字段（无法设 locale={value}）")) }
+                doc_changed = true;
+            }
+            other => return Err(format!("未知文档属性：{other}（支持 width/height/slide-numbers/loop/autoplay/autoplay-delay/idle-timer/idle-delay/mode/language/locale）")),
         }
     }
 

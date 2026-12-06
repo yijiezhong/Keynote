@@ -8532,3 +8532,32 @@ TSP.Path { elements: [ {type: moveTo=1, points: [...]},
 | 工作区 | 干净 |
 
 HANDOVER 四·五十九已写：本轮 4 个新命令 + 8 处参数扩展 + 4 个真 bug 修复 + 验证方法论修正 + 3 类自我错误 + 仍需样本的 5 项。
+
+## 2026-12-06 23:10 · `kn doc locale=` + 搞清文档对象的**三层继承结构**
+
+### 关键结构（之前一直没弄清）
+```
+KN.DocumentArchive          ← `kn doc` 操作的对象
+  ├ show: TSP.Reference
+  └ super: TSA.DocumentArchive
+        ├ document_language
+        ├ template_identifier
+        └ super: TSK.DocumentArchive
+              ├ locale_identifier          ← 区域标识（本轮新增）
+              ├ creation_locale_identifier
+              ├ has_user_defined_locale
+              └ formatting_symbols …
+```
+
+**这解释了为什么 `language` 用 `super.document_language` 能成功、而 `locale_identifier` 必须用 `super.super.locale_identifier`**——
+两者在**不同层级**上。
+
+### 新增参数
+`kn doc … locale=zh_CN` → 写 `super.super.locale_identifier`（并置 `has_user_defined_locale=true`）。
+**验证**：`super.super.locale_identifier` 读回 `zh_CN` ✅
+**实现**：依次尝试三层路径（`super.super.` / `super.` / 直接），任一成功即止——因为不同文档层级可能不同。
+
+**测试**：`tests/doclocale.rs` 1 例 → 1/1；冒烟 166/166。
+
+**教训（第四次同类）**：又是「假设字段在同一层」——这次靠**依次尝试三层路径**解决，
+比硬编码某一层更稳（也顺便告诉用户层级真实在哪）。
