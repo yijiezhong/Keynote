@@ -7475,3 +7475,12 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **印证**：`fill-image` 写的就是 `fill.image`（`ImageFillArchive`），之前「不渲染」的定论观察对象正确。
 **另**：`gradient`（`TSD.GradientArchive`）是**独立子消息**，径向渐变的问题也在这里（type/transformgradient）。
+
+## 2026-12-06 21:30 · GradientArchive（6 字段，radial 的完整字段清单）
+
+`type`（Linear=0 / **Radial=1**）/ `stops[]` / `opacity` / `advancedGradient` /
+**`anglegradient`**（AngleGradientArchive）/ **`transformgradient`**（TransformGradientArchive）。
+
+**关于 radial 问题**：kn 目前只写 `type=1` + `transformgradient`（试过仍形状消失）——
+**还有** `anglegradient` 与 `advancedGradient` **两个字段没试**。
+**下次可试**：`type=1` + `anglegradient`（角度渐变）组合，可能才是 radial 的正确配套。
