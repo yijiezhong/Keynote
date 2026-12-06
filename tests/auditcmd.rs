@@ -72,3 +72,30 @@ fn audit_without_strict_still_exits_zero() {
     let (code, _o, _e) = common::run_kn(&["audit", "tests/samples/图片验证样本.key"]);
     assert_eq!(code, 0, "不加 --strict 时应正常退出");
 }
+
+/// audit 应报排版体检（正文超长页，2026-12-07 新增）。
+#[test]
+fn audit_reports_long_body_pages() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("排版体检"), "应有排版体检：{out}");
+    assert!(out.contains("正文超过 200 字"), "{out}");
+}
+
+#[test]
+fn audit_json_has_long_body_field() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--json"]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).expect("应为 JSON");
+    let arr = v["long_body_pages"].as_array().expect("应有 long_body_pages 数组");
+    assert!(!arr.is_empty(), "164 页样本应有超长正文页：{out}");
+    assert!(arr[0]["chars"].as_u64().unwrap_or(0) > 200, "字数应 >200");
+}
+
+/// 短正文样本不应报排版问题。
+#[test]
+fn audit_short_sample_has_no_long_body() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/标准验证样本.key"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(!out.contains("排版体检"), "短样本不应报排版问题：{out}");
+}

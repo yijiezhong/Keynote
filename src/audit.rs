@@ -53,6 +53,17 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         });
         if alt.is_none() { images_no_alt.push(*id) }
     }
+    // 排版体检：正文超长的页（2026-12-07 新增；演讲时正文超过 ~120 字通常说明该拆页）
+    let mut long_body_pages: Vec<(usize, usize)> = Vec::new();
+    for (i, sa) in slides.iter().enumerate() {
+        let (_, b) = write::title_body_storage_ids(&map, sa);
+        let Some(sid) = b else { continue };
+        let Some((_, raw)) = map.get(&sid) else { continue };
+        if let Ok(st) = <crate::tswp::StorageArchive as prost::Message>::decode(raw.as_slice()) {
+            let n = st.text.join("").chars().count();
+            if n > 200 { long_body_pages.push((i + 1, n)) }
+        }
+    }
     let dups: Vec<u64> = idents.iter().filter(|(_, c)| **c > 1).map(|(id, _)| *id).collect();
     if json {
         let out = serde_json::json!({
@@ -66,10 +77,15 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
             "duplicate_identifiers": dups,
             "images_total": images_total,
             "images_without_alt_text": images_no_alt,
+            "long_body_pages": long_body_pages.iter().map(|(p, n)| serde_json::json!({"page": p, "chars": n})).collect::<Vec<_>>(),
         });
         println!("{}", serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?);
     } else {
         println!("内容体检：空标题 {empty_title} 页，空正文 {empty_body} 页，无备注 {no_note} 页");
+        if !long_body_pages.is_empty() {
+            let list: Vec<String> = long_body_pages.iter().take(5).map(|(p, n)| format!("第{p}页({n}字)")).collect();
+            println!("排版体检：{} 页正文超过 200 字：{}", long_body_pages.len(), list.join("、"));
+        }
         if images_total > 0 {
             println!(
                 "无障碍体检：{images_total} 张图片，{} 张缺 alt-text{}",
