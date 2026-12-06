@@ -142,6 +142,11 @@ fn collect_builds(path: &str) -> Result<(Vec<serde_json::Value>, usize), String>
             let anim = build.attributes.animation_attributes.as_ref();
             let effect = anim.and_then(|a| a.effect.clone()).unwrap_or_default();
             let dur = anim.and_then(|a| a.duration).unwrap_or(0.0);
+            // 2026-12-07 改进：一并展示 round 9-17 加的这些字段（此前写入支持但这里看不到）
+            let direction = anim.and_then(|a| a.direction);
+            let delay = anim.and_then(|a| a.delay);
+            let automatic = anim.and_then(|a| a.is_automatic);
+            let seed = anim.and_then(|a| a.random_number_seed);
             rows.push(serde_json::json!({
                 "page": i + 1,
                 "ident": r.identifier,
@@ -149,6 +154,10 @@ fn collect_builds(path: &str) -> Result<(Vec<serde_json::Value>, usize), String>
                 "delivery": build.delivery,
                 "effect": effect,
                 "duration": dur,
+                "direction": direction,
+                "delay": delay,
+                "automatic": automatic,
+                "random_seed": seed,
             }));
         }
     }
@@ -164,8 +173,22 @@ pub fn builds(path: &str, detail: bool, json: bool, limit: Option<usize>) -> Res
         return Ok(());
     }
     if detail {
+        // 2026-12-07 改进：此前是裸 JSON，改成可读的表格行
         for row in &rows {
-            println!("{row}");
+            let mut extra = String::new();
+            if let Some(d) = row["direction"].as_u64() { extra.push_str(&format!("  dir={d}")); }
+            if let Some(d) = row["delay"].as_f64() { if d != 0.0 { extra.push_str(&format!("  delay={d}")); } }
+            if let Some(a) = row["automatic"].as_bool() { extra.push_str(&format!("  auto={a}")); }
+            if let Some(sd) = row["random_seed"].as_u64() { extra.push_str(&format!("  seed={sd}")); }
+            println!(
+                "  页{}  #{}  {}  {}s  {}{}",
+                row["page"],
+                row["ident"],
+                row["effect"].as_str().unwrap_or(""),
+                row["duration"].as_f64().unwrap_or(0.0),
+                row["delivery"].as_str().unwrap_or(""),
+                extra
+            );
         }
     }
     if detail {

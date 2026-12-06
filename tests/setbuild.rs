@@ -42,3 +42,18 @@ fn set_build_writes_random_seed() {
     assert_eq!(c, 0);
     assert!(o.trim().ends_with("42") || o.contains("42"), "种子应为 42：{o}");
 }
+
+/// builds-list 应显示 direction/delay/random_seed（此前是裸 JSON 且字段不全）。
+#[test]
+fn builds_list_shows_extra_fields() {
+    let dir = common::temp_dir("buildslist");
+    let dst = dir.join("out.key");
+    let (c1, _o1, e1) = common::run_kn(&["set-build", S, dst.to_str().unwrap(), B, "direction=2", "delay=0.5", "random-seed=42"]);
+    assert_eq!(c1, 0, "{e1}");
+    let (c2, out, e2) = common::run_kn(&["builds-list", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "{e2}");
+    assert!(out.contains("dir=2"), "应显示 direction：{out}");
+    assert!(out.contains("delay=0.5"), "应显示 delay：{out}");
+    assert!(out.contains("seed=42"), "应显示 random_seed：{out}");
+    assert!(!out.contains("{\""), "不应再输出裸 JSON：{out}");
+}

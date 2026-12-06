@@ -10163,3 +10163,33 @@ JSON 也加了 `"timing"` / `"delivery"` 字段（中文值，可读性更好）
 **规律**：加新参数时，要同步检查**所有读取该字段的地方**是否也更新了。
 
 **测试**：`tests/transition.rs` 加 2 例（文本输出含 timing/delivery、JSON 字段名正确）→ 4/4；冒烟 167/167。
+
+## 2026-12-07 16:10 · 修「设了但看不到」第 3 例：`kn builds-list` 显示 direction/delay/seed
+
+### 问题
+`kn builds` 默认只打印「共 3 个构建动画」——**什么详情都没有**；
+`kn builds-list` 才显示详情，但输出是**裸 JSON**，而且**字段不全**：
+```
+{"automatic":null,"delay":0.5,"delivery":"All at Once","direction":2,...}
+```
+（`--json` 里也没有 direction/delay/random_seed）
+
+### 修复（两处）
+1. **`collect_builds` 补 4 个字段**：`direction` / `delay` / `automatic` / `random_seed`
+2. **`builds-list` 改可读格式**（不再是裸 JSON）：
+```
+页1  #2653222  apple:movie-start  0.5s  All at Once  dir=2  delay=0.5  seed=42
+页1  #2653006  apple:move in character  1s  All at Once  seed=1392782987
+```
+
+### 三次同类问题的总结
+| 轮次 | 命令 | 缺什么 |
+|---|---|---|
+| round 81 | `outline` | 不显示 `slide name` |
+| round 82 | `transitions` | 不显示 `timing`/`delivery` |
+| **round 83** | **`builds`/`builds-list`** | **不显示 `direction`/`delay`/`seed`；且裸 JSON** |
+
+**共性**：加写入参数时，**读取侧没同步更新**。
+以后加新参数，应该**立刻**在对应 `list`/`show` 命令里加上展示，并加测试。
+
+**测试**：`tests/setbuild.rs` 加 1 例（builds-list 含 dir/delay/seed 且无裸 JSON）→ 4/4；冒烟 167/167。
