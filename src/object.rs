@@ -418,3 +418,28 @@ pub fn set_alt_text(src: &str, dst: &str, ref_str: &str, text: &str) -> Result<(
     println!("对象 {}（{type_name}）：无障碍描述已设置", r.ident);
     Ok(())
 }
+
+
+/// 锁定/解锁对象（`TSD.DrawableArchive.locked`）。
+pub fn set_locked(src: &str, dst: &str, ref_str: &str, locked: bool) -> Result<(), String> {
+    use prost::Message;
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let r = resolve(&map, ref_str)?;
+    let (t, _) = map.get(&r.ident).ok_or(format!("找不到对象 {}", r.ident))?;
+    let type_name = crate::schema::type_name(*t).ok_or("未知对象类型")?.to_string();
+    let (di, si, oi) = write::find_object(&docs, r.ident, "").ok_or("找不到对象字节")?;
+    let mut m = crate::reflect::decode_bytes(&type_name, docs[di].segs[si].objs[oi].as_slice())?;
+    let val = if locked { "true" } else { "false" };
+    let mut done = false;
+    for path in ["super.super.locked", "super.locked", "locked"] {
+        if crate::reflect::set_path(&mut m, path, val).is_ok() { done = true; break }
+    }
+    if !done { return Err(format!("该类型（{type_name}）没有 locked 字段")) }
+    let mut docs2 = write::load_docs(src)?;
+    let (di2, si2, oi2) = write::find_object(&docs2, r.ident, "").ok_or("找不到对象字节")?;
+    docs2[di2].segs[si2].objs[oi2] = m.encode_to_vec();
+    write::save_docs(src, dst, &docs2)?;
+    println!("对象 {}（{type_name}）：{}", r.ident, if locked { "已锁定" } else { "已解锁" });
+    Ok(())
+}

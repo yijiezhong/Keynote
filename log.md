@@ -7902,3 +7902,14 @@ kn table-cell-info /tmp/new.key …
 **命令数 162 → 163**（guide/README 已同步）。
 
 **教训（第 6 次）**：用正则改 help 行又把相邻行的 `println!(` 前缀吞了——**以后 help 一律用「按行号整行插入」**，不再用正则匹配行内容。
+
+## 2026-12-06 15:30 · 新增 `kn lock`（锁定/解锁对象）
+
+`kn lock <src> <dst> <ref> on|off`：写 `TSD.DrawableArchive.locked`（同样按类型层级试三条路径）。
+
+**验证**：`lock … on` → `super.super.locked` 读回 `true` ✅；`off` → `false` ✅
+**测试**：`tests/lock.rs`（锁定 + 解锁）1/1；guide/counts 通过；冒烟 **164/164**。
+**命令数 163 → 164**（guide/README 已同步）。
+
+**教训（第 7 次）**：插入 help 行必须是**完整的** `    println!("...");`，不能只写内容——
+这次插了个裸行导致语法错误。**help 一律「整行完整插入」。**
