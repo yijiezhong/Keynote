@@ -8128,3 +8128,22 @@ CellRange {
 `table-style` 的 usage 从「text-size/text-color/...」扩到**完整参数表**（文字/填充/单元格三类）。
 
 **测试**：`tests/tablestyle.rs` 2 例（v-align 写出后可解析 / wrap+padding 四值）→ 2/2；guide/counts 通过；冒烟 166/166。
+
+## 2026-12-06 18:30 · 两个验证：chart-axis 颜色（A 档）与 wrap=off（负结果）
+
+### 1. `chart-axis --color` **A 档生效** ✅
+```
+kn chart-axis 图表标签样本.key /tmp/ca.key chart:2655295 value --color "#FF0000"
+```
+导出图里**网格线（100/75/50/25 的横线）全部变成红色**，肉眼确认。
+→ 这条限制里「颜色可用；宽度/透明度不重绘」的「颜色可用」**有 A 档实据**了。
+
+**同时发现用法细节**：`chart-axis` 必须带 `<value|category>` 位置参数，
+少写会报「未知参数：#FF0000」——help 里已有但容易被忽略。
+
+**测试**：`tests/chartaxis.rs` 2 例（颜色写出后可解析 / 非法轴类型报错）→ 2/2。
+
+### 2. `table-style wrap=off` —— **负结果**
+`wrap=off` 导出后 **sha 与原样本完全相同**（`8ea3788e`）。
+**原因**：该样本表格格子里是短数字，本来就不换行，所以关掉换行也看不出差异。
+**结论**：`wrap` **无法**用当前样本验证，需要一份「单元格内长文本」的样本。
