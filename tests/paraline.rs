@@ -23,7 +23,9 @@ fn para_style_parent_points_to_original() {
     let dst = dir.join("out.key");
     let (code, out, _err) = common::run_kn(&["para", S, dst.to_str().unwrap(), "slide:1/body", "--line-spacing", "2.0"]);
     assert_eq!(code, 0);
-    let id: String = out.split("ident=").nth(1).unwrap_or("").trim().to_string();
+    // 输出形如「…（新段落样式 ident=1223288）」，要只取数字
+    let id: String = out.split("ident=").nth(1).unwrap_or("")
+        .chars().take_while(|c| c.is_ascii_digit()).collect();
     assert!(!id.is_empty(), "应输出新样式 ident：{out}");
     // `kn get` 对嵌套字段会返回整个对象，所以用 JSON 解析判断
     let (c, o, e) = common::run_kn(&["get", dst.to_str().unwrap(), &format!("object:{id}")]);
