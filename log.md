@@ -8733,3 +8733,23 @@ render-diff: 差异 25.99%（阈值 0.5%）✅
 单位是 **pt**，正文一般用 **3~8** 效果明显。
 
 **测试**：`tests/texttracking.rs` 扩到 2 例 → 2/2；冒烟 166/166。
+
+## 2026-12-07 01:45 · A 档验证：`image exposure` 生效（走「烘焙」路线）
+
+```
+kn image … slide:1/image/3 exposure=0.6
+→ 输出：已按 exposure/contrast/saturation 烘焙（替换 Data/testimg-4600.png）
+→ 像素变化 131252（8.64%）
+→ 看图：图片区域明显变亮 ✅
+```
+
+### 一个重要机制（值得记住）
+`image` 的像素级调整（exposure/contrast/saturation/highlights/shadows/sharpness/denoise/temperature/tint/bottom-level/top-level）
+**不是**写 `imageAdjustments` 字段让 Keynote 渲染，而是**用 PIL 直接改原图**、再把新图替换进 `Data/`。
+
+**为什么这样设计**：Keynote 不认外部写入的 `imageAdjustments`（字段写了也不渲染），
+所以 kn 选择「**烘焙**」——代价是**不可逆**（原图被替换），收益是**真的生效**。
+
+**这解释了 `image` 命令输出里的「烘焙」提示**，也说明这类调整**不能撤销**（除非保留原文件）。
+
+**测试**：`tests/imageadjust.rs` 1 例（烘焙提示 + 文件可解析）→ 1/1；冒烟 166/166。
