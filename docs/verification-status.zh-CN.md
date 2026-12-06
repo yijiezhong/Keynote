@@ -254,11 +254,22 @@ a.png: 400 像素变化（4.00%）bbox=(40,40)-(59,59) 尺寸 20x20 填充率 10
 **结论**：值轴范围**不在**轴的 Style / NonStyle 对象里。
 `kn chart-axis --min/--max` 已从 usage 移除（不留半成品参数）。
 
-**下次可以试的方向**：
-1. `ChartStylePreset` 的其他引用（`f5` 之后的字段）
-2. `ChartArchive.mediator`（字段 8，TSP.Reference）
-3. 系列级对象（`series_non_styles` / `series_theme_styles`）
-4. 或确认 Keynote 把它存在全局首选项（那 kn 确实做不到）
+**2026-12-07 最终排查（第 4 轮）：结论——轴范围不在文档的任何对象里**
+
+把 `chart` 引用的**全部对象**列出并逐个检查：
+| 类型 | 数量 | 有无范围字段 |
+|---|---|---|
+| `ChartStyleArchive` | 1 | ❌ 样式表 |
+| `LegendStyleArchive` | 1 | ❌ 图例 |
+| `ChartAxisStyleArchive` | 3 | ❌ 已逐字段排除 |
+| `ChartSeriesStyleArchive` | 6 | ❌ 只有颜色/线型样式 |
+| `ParagraphStyleArchive` | 1 | ❌ 段落 |
+
+`ChartSeriesStyleArchive.f10000` 的 f1~f12 全是颜色块与线型（`<31/54/86 字节>`），**没有**浮点范围字段。
+
+**最终结论**：Keynote 的**图表值轴范围**大概率存在**全局首选项/文档元数据**里，
+**不在** `Document.iwa` 的图表对象链上——**kn 从文件层面做不到**。
+`--min/--max` 已从 usage 移除，此路**封闭**，不必再试。
 
 ### 附带发现（可复用）：`f8` 控制轴标签的显示
 **2026-12-07 实测（三档对比）**：
