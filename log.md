@@ -12297,3 +12297,44 @@ edit … --resize → "没有找到要替换的字符串"
 **93 → 97 / 124**（78%）。
 
 **测试**：`tests/paramskip.rs` **14/14**；冒烟 172/172；clippy 0。
+
+## 2026-12-08 10:55 · 参数覆盖率 96%：补 `--copy-style` / `colors --used` / `set-table-fill --band`
+
+### 一、`--copy-style` 的语义搞清了（实测）
+```bash
+# 带 --copy-style：新增样式对象
+$ kn shape … fill="#FF0000" --copy-style
+已写出 …（形状属性已更新，新样式 ident=2655619）
+$ kn diff 原 改 --type ShapeStyle
++ #2655619 TSWP.ShapeStyleArchive（仅右侧存在）     ← 新增
+
+# 不带：原地改
+$ kn shape … fill="#00FF00"
+已写出 …（形状属性已更新，新样式 ident=2653559）
+$ kn diff 原 改 --type ShapeStyle
+~ #2653559 TSWP.ShapeStyleArchive（字节 135 → 135）  ← 修改
+```
+
+**这正是两个模式的差异**：`--copy-style` 保护共享样式不被改动（新建一份），
+不带则直接改共享样式（影响所有共用它的对象）。
+
+**测试里用 `diff --type ShapeStyle` 断言**「新增 1」vs「不新增」——
+比只看命令输出更硬。
+
+### 二、补的 3 个测试
+`shape_copy_style_adds_new_style` / `colors_used` / `set_table_fill_band`
+
+**`set_table_fill_band` 的写法**：因为依赖 Keynote（环境不稳定），
+断言改成「**不应再出现变量未定义错误**」——这正好验证 round 150 修的 bug。
+
+### 三、参数覆盖率
+| 项 | 之前 | 现在 |
+|---|---|---|
+| 已覆盖 | 115 | **119** |
+| 未覆盖 | 9 | **5** |
+| 覆盖率 | 93% | **96%** |
+
+**剩 5 个全部依赖 Keynote**：`add-slide --after/--replace`、`export-png --pages`、
+`new --layout/--theme`——环境恢复后才能测。
+
+**测试**：`tests/paramskip.rs` **17/17**；冒烟 172/172；clippy 0。
