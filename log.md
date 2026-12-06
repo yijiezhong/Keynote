@@ -7888,3 +7888,17 @@ kn table-cell-info /tmp/new.key …
 
 **印证**：`set-link` 写的就是 `hyperlink_url`（字段 4）✅
 **未覆盖的可用能力**：`locked`（锁定对象）、`title`/`caption`（对象题注）、`accessibility_description`（无障碍）。
+
+## 2026-12-06 15:20 · 新增 `kn alt-text`（对象无障碍描述，A 档）
+
+`kn alt-text <src> <dst> <ref> <文字>`：写 `TSD.DrawableArchive.accessibility_description`。
+路径按类型层级自动尝试三条（`super.super.*` / `super.*` / 直接字段），成功即止。
+
+**验证**（`标准验证样本.key` 的 `slide:1/shape/1`，`TSWP.ShapeInfoArchive`）：
+- 写入「一个绿色矩形」→ `kn get … super.super.accessibility_description` **读回正确** ✅
+- 传空串 → **清除成功** ✅
+
+**测试**：新增 `tests/alttext.rs`（写入 + 清除）→ 1/1 通过；guide/counts 通过；冒烟 **163/163**。
+**命令数 162 → 163**（guide/README 已同步）。
+
+**教训（第 6 次）**：用正则改 help 行又把相邻行的 `println!(` 前缀吞了——**以后 help 一律用「按行号整行插入」**，不再用正则匹配行内容。

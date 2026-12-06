@@ -66,6 +66,7 @@ fn usage() {
     println!("  kn links <deck.key> [--json] [--limit N]");
     println!("  kn builds <deck.key> [--json] [--limit N]   列出构建块");
     println!("  kn builds-list <deck.key>       builds 的别名");
+    println!("  kn alt-text <src> <dst> <ref> <文字>  设置对象无障碍描述（Accessibility）");
     println!("  kn set-link <src> <dst> <ident> <url>");
     println!("  kn set-transition <src> <dst> <页> <effect> [duration]   转场（也支持 effect=… duration=…）");
     println!("  kn add-build <src> <dst> <页> <路径> [effect]   加构建（effect=… 或位置参数）");
@@ -1822,6 +1823,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .and_then(|i| args.get(i + 1))
                 .and_then(|v| v.parse::<usize>().ok());
             inspect2::links(p, json, limit).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        Some("alt-text") => {
+            if args.len() < 5 { eprintln!("用法: kn alt-text <src> <dst> <ref> <描述文字（空串=清除）>"); std::process::exit(2); }
+            object::set_alt_text(&args[1], &args[2], &args[3], &args[4]).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("set-link") => {

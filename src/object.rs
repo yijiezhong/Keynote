@@ -393,3 +393,28 @@ pub fn list_masters(path: &str, json: bool) -> Result<(), String> {
     println!("共 {} 个版式", list.len());
     Ok(())
 }
+
+
+/// 设置/清除对象的无障碍描述（`TSD.DrawableArchive.accessibility_description`）。
+/// 路径因类型层级不同：多数是 `super.super`，部分类型直接挂 `super`，所以两条都试。
+pub fn set_alt_text(src: &str, dst: &str, ref_str: &str, text: &str) -> Result<(), String> {
+    use prost::Message;
+    let docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let r = resolve(&map, ref_str)?;
+    let (t, _) = map.get(&r.ident).ok_or(format!("找不到对象 {}", r.ident))?;
+    let type_name = crate::schema::type_name(*t).ok_or("未知对象类型")?.to_string();
+    let (di, si, oi) = write::find_object(&docs, r.ident, "").ok_or("找不到对象字节")?;
+    let mut m = crate::reflect::decode_bytes(&type_name, docs[di].segs[si].objs[oi].as_slice())?;
+    let mut done = false;
+    for path in ["super.super.accessibility_description", "super.accessibility_description", "accessibility_description"] {
+        if crate::reflect::set_path(&mut m, path, text).is_ok() { done = true; break }
+    }
+    if !done { return Err(format!("该类型（{type_name}）没有无障碍描述字段")) }
+    let mut docs2 = write::load_docs(src)?;
+    let (di2, si2, oi2) = write::find_object(&docs2, r.ident, "").ok_or("找不到对象字节")?;
+    docs2[di2].segs[si2].objs[oi2] = m.encode_to_vec();
+    write::save_docs(src, dst, &docs2)?;
+    println!("对象 {}（{type_name}）：无障碍描述已设置", r.ident);
+    Ok(())
+}
