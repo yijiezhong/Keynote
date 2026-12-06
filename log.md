@@ -8236,3 +8236,24 @@ python3 scripts/render-diff.py /tmp/vbase /tmp/vcur   # >0.5% 视为生效
 - `dissolve` → `effect=dissolve duration=1.5` ✅
 - `wipe-left` → `effect=wipe-left duration=1.5` ✅
 - `slide` → `effect=slide duration=1.5` ✅
+
+## 2026-12-06 19:45 · `set-transition` 加 `timing=` / `delivery=`（缓动 + 文字出现方式）
+
+**语法**：`kn set-transition <src> <dst> <页> <effect> [duration] timing=1..5 delivery=1..4`
+
+| 参数 | 取值 | 写入字段 |
+|---|---|---|
+| `timing=` | 1=Linear / 2=EaseIn / 3=EaseOut / **4=EaseInEaseOut** / 5=Custom | `transition.attributes.custom_timing_curve` |
+| `delivery=` | 1=按对象 / **2=按词** / 3=按字 / 4=按行 | `transition.attributes.custom_text_delivery_type` |
+
+**验证（B 档，读回）**：
+```
+kn set-transition … 1 dissolve duration=1.5 timing=4 delivery=2
+→ 输出：effect=dissolve duration=1.5 timing=4 delivery=2
+→ get … custom_timing_curve            = TransitionCustomAttributesTimingCurveTypeEaseInEaseOut ✅
+→ get … custom_text_delivery_type      = TransitionCustomAttributesTextDeliveryTypeByWord ✅
+```
+
+**越界校验**：`timing=9` → 报错「timing 需 1..5」；`delivery` 同理。
+
+**测试**：`tests/transition.rs` 2 例 → 2/2；guide/counts 通过；冒烟 166/166。

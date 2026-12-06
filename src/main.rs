@@ -71,7 +71,7 @@ fn usage() {
     println!("  kn lock <src> <dst> <ref> on|off   锁定/解锁对象");
     println!("  kn alt-text <src> <dst> <ref> <文字>  设置对象无障碍描述（Accessibility）");
     println!("  kn set-link <src> <dst> <ident> <url>");
-    println!("  kn set-transition <src> <dst> <页> <effect> [duration]   转场（也支持 effect=… duration=…）");
+    println!("  kn set-transition <src> <dst> <页> <effect> [duration]   转场（也支持 effect=/duration=/timing=1..5/delivery=1..4）");
     println!("  kn add-build <src> <dst> <页> <路径> [effect]   加构建（effect=… 或位置参数）");
     println!("  kn set-build <src> <dst> <块ident> [duration=2.5] [automatic=true] [effect=…] [animation-type=…] [delay=…] [direction=…] [delivery=…]");
     println!("  kn transitions <deck.key> [--json] [--limit N]  列出转场");
@@ -1871,13 +1871,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // 既支持位置参数（<effect> [duration]），也支持 k=v 形式（effect=… duration=…）
             let mut effect: Option<String> = None;
             let mut dur: Option<f64> = None;
+            let mut timing: Option<i32> = None;
+            let mut delivery: Option<i32> = None;
             for a in &args[4..] {
                 if let Some(v) = a.strip_prefix("effect=") {
                     effect = Some(v.to_string());
                 } else if let Some(v) = a.strip_prefix("duration=") {
                     dur = v.parse::<f64>().ok();
+                } else if let Some(v) = a.strip_prefix("timing=") {
+                    timing = Some(v.parse::<i32>().map_err(|_| "timing 不是整数")?);
+                } else if let Some(v) = a.strip_prefix("delivery=") {
+                    delivery = Some(v.parse::<i32>().map_err(|_| "delivery 不是整数")?);
                 } else if a.starts_with("--") {
-                    eprintln!("用法: kn set-transition <src> <dst> <页> <effect> [duration]（或 effect=… duration=…）");
+                    eprintln!("用法: kn set-transition <src> <dst> <页> <effect> [duration]（或 effect=… duration=… timing=1..5 delivery=1..4）");
                     std::process::exit(2);
                 } else if effect.is_none() {
                     effect = Some(a.clone());
@@ -1886,7 +1892,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             let effect = effect.ok_or("缺少 effect")?;
-            inspect2::set_transition(&args[1], &args[2], page, &effect, dur).map_err(|e| e.to_string())?;
+            inspect2::set_transition(&args[1], &args[2], page, &effect, dur, timing, delivery).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("add-build") => {

@@ -294,7 +294,7 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<us
 }
 
 
-pub fn set_transition(src: &str, dst: &str, page: usize, effect: &str, duration: Option<f64>) -> Result<(), String> {
+pub fn set_transition(src: &str, dst: &str, page: usize, effect: &str, duration: Option<f64>, timing: Option<i32>, delivery: Option<i32>) -> Result<(), String> {
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
     let ids = write::slide_node_ids(&map);
@@ -308,8 +308,21 @@ pub fn set_transition(src: &str, dst: &str, page: usize, effect: &str, duration:
     let attrs = sa.transition.attributes.animation_attributes.get_or_insert_with(Default::default);
     attrs.effect = Some(effect.to_string());
     if let Some(d) = duration { attrs.duration = Some(d); }
+    // 缓动曲线与文字出现方式（2026-12-06 逆向确认在 TransitionAttributesArchive 上）
+    let ta = &mut sa.transition.attributes;
+    if let Some(t) = timing {
+        if !(1..=5).contains(&t) { return Err("timing 需 1..5（1=Linear 2=EaseIn 3=EaseOut 4=EaseInEaseOut 5=Custom）".into()) }
+        ta.custom_timing_curve = Some(t);
+    }
+    if let Some(d) = delivery {
+        if !(1..=4).contains(&d) { return Err("delivery 需 1..4（1=按对象 2=按词 3=按字 4=按行）".into()) }
+        ta.custom_text_delivery_type = Some(d);
+    }
     write::save_rewrite(src, dst, &docs[di].name, si, oi, &sa.encode_to_vec())?;
-    println!("第 {page} 页转场 → effect={effect} duration={}", duration.map(|d| d.to_string()).unwrap_or_else(|| "(不变)".into()));
+    let mut extra = Vec::new();
+    if let Some(t) = timing { extra.push(format!("timing={t}")) }
+    if let Some(d) = delivery { extra.push(format!("delivery={d}")) }
+    println!("第 {page} 页转场 → effect={effect} duration={}{}", duration.map(|d| d.to_string()).unwrap_or_else(|| "(不变)".into()), if extra.is_empty() { String::new() } else { format!(" {}", extra.join(" ")) });
     Ok(())
 }
 
