@@ -115,7 +115,7 @@ fn usage() {
   kn version [--json]                        显示版本（--json 机器可读）
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
-  kn theme-colors <deck.key>                列出主题色
+  kn theme-colors <deck.key> [--json]       列出主题色板
   kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
   kn table-props <deck.key> <ref> [--json]  查看表格模型全字段
   kn table-style <src> <dst> <ref> k=v...   表格文字样式/单元格填充
@@ -536,7 +536,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("theme-colors") => {
             let p = args.get(1).ok_or("缺少文件")?;
-            themecmd::list(p).map_err(|e| e.to_string())?;
+            themecmd::list(p, args.iter().any(|a| a == "--json")).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("comment-add") => {

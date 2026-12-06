@@ -6831,3 +6831,11 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 - `theme-colors`：**主题色板**（少量、有序）——看**配色体系**
 - `colors --used`：**全量实例去重计数**——看**实际用量**
 - `colors`（默认）：全量 3139 条——调试用
+
+## 2026-12-06 09:20 · kn theme-colors 加 --json
+
+```json
+[{"hex":"#FFFFFF","index":0},{"hex":"#D5D5D5","index":1},…]
+```
+
+此前 `--json` 被忽略（仍输出文本）。现文本 / JSON 两版都正常，`kn help` 已标注。全量测试无 FAILED，clippy 0。
