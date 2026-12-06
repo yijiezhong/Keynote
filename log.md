@@ -10292,3 +10292,35 @@ HeaderStorageBucket.headers[i].size                            → 行高/列宽
 **这一类问题的根因都一样**：加写入能力时只想着「能改」，没检查「改完怎么看」。
 
 **测试**：`tests/tablesize.rs` 加 2 例（文本含行高列宽、JSON 含数组）→ 5/5；冒烟 167/167。
+
+## 2026-12-07 17:25 · 修「写入 vs 展示」第 6 例：`kn images` 显示 alt-text
+
+### 问题
+`kn alt-text … slide:1/image/3 "描述"` 能写入，但 `kn images` 的输出**只有位置/尺寸/data id**——
+**alt-text 完全看不到**。JSON 里连 `page` 字段都没有。
+
+### 修复
+```
+   1222514  pos=(100,400) 300x225  natural=400x300      data=4600
+   1221791  pos=(-164,54) 879x659  natural=1964x1473    data=3273  «一碗宽意大利面配有欧芹黄油、烤榛子和帕尔马干酪»
+   1221836  pos=(-80,-83) 1136x909 natural=3368x2248    data=1745  «一碗沙拉配有炒饭、水煮蛋和一双筷子»
+```
+JSON 加了 `alt_text` 字段。
+
+### 意外收获：样本里很多图**本来就有** alt-text
+修复后立刻看到 8 张图都有 Keynote **自动生成**的描述（「鳄梨和酸橙」「一碗三文鱼饼…」）——
+**这些信息此前在 kn 里完全不可见**。
+
+**对做无障碍检查很有用**：现在可以一眼看出哪些图没有 alt-text。
+
+### 六例总结
+| 轮次 | 命令 | 补上的展示 |
+|---|---|---|
+| 81 | `outline` | 页名 |
+| 82 | `transitions` | timing/delivery |
+| 83 | `builds` | direction/delay/seed |
+| 85 | `shapes` | rot= 旋转角 |
+| 86 | `tables` | 行高/列宽 |
+| **87** | **`images`** | **alt-text** |
+
+**测试**：新增 `tests/imagesalt.rs` 3 例（JSON 有字段 / 样本自带 alt ≥3 张 / 写入后能读回）→ 3/3；冒烟 167/167。

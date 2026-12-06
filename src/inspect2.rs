@@ -297,12 +297,26 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<us
         if let Ok(m) = <tsd::ImageArchive as Message>::decode(b.as_slice()) {
             let Some(data) = m.data.as_ref() else { continue };
             if let Some(f) = &page_filter { if !f.contains(id) { continue } }
+            // 2026-12-07 改进：读 alt-text（`kn alt-text` 写入后此前看不到）
+            let alt = crate::reflect::decode_ident(&map, *id)
+                .ok()
+                .and_then(|(_n, msg)| {
+                    for path in ["super.super.accessibility_description", "super.accessibility_description", "accessibility_description"] {
+                        if let Ok(v) = crate::reflect::get_path(&msg, path) {
+                            if let Some(t) = v.as_str() {
+                                if !t.is_empty() { return Some(t.to_string()) }
+                            }
+                        }
+                    }
+                    None
+                });
             if json {
                 rows.push(serde_json::json!({
                     "ident": id,
                     "data": data.identifier,
                     "natural_width": m.natural_size.as_ref().map(|s| s.width),
                     "natural_height": m.natural_size.as_ref().map(|s| s.height),
+                    "alt_text": alt,
                 }));
                 n += 1;
                 continue;
@@ -321,7 +335,10 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<us
                     format!("({p}) {s}")
                 })
                 .unwrap_or_else(|| "?".into());
-            println!("{id:>10}  pos={geo:<18} natural={nat:<12} data={}", data.identifier);
+            let alt_note = alt.as_ref()
+                .map(|t| format!("  «{}»", if t.chars().count() > 24 { t.chars().take(24).collect::<String>() + "…" } else { t.clone() }))
+                .unwrap_or_default();
+            println!("{id:>10}  pos={geo:<18} natural={nat:<12} data={}{}", data.identifier, alt_note);
             n += 1;
         }
     }
