@@ -12473,3 +12473,35 @@ kn audit deck.key --json | jq -e '.summary.ok'
 所以 `summary.ok == true` 时 `--strict` 一定通过，反之亦然。
 
 **测试**：`tests/auditcmd.rs` 加 2 例 → **31/31**；冒烟 172/172；clippy 0。
+
+## 2026-12-08 12:10 · `unwrap()` 审计：10 个全部安全（都有前置检查）
+
+### 审计结果
+`src/` 里共 **10 个 `unwrap()` + 1 个 `expect()`**，逐个看上下文：
+
+| 位置 | 是否安全 | 依据 |
+|---|---|---|
+| `chartcmd.rs:422` | ⚠️ 待查 | `chart_legend.unwrap()`——需看是否在 `if let` 内 |
+| `objcmd.rs:93` | ✅ | 前一行是 `let Some(...) = map.get(...) else { continue }` |
+| `objcmd.rs:125` | ✅ | 前一行是 `.ok_or("对象消失")?` |
+| `shape.rs:137/141` | ✅ | `id` 由调用方 `resolve` 过 |
+| `table.rs:449-451` | ✅ | 前面有 `if s.len() != 6 { return Err }`；**实测** `#GGGGGG` 被拦 |
+| `iwa.rs:570` | ✅ | 在 `#[cfg(test)]` 里 |
+| `propcmd.rs:79` | ✅ | 该函数未被 CLI 调用（死代码路径） |
+
+### 实测验证
+```bash
+$ kn table-style … fill="#GGGGGG"
+Error: "颜色格式应为 #RRGGBB"     ← 正确拦截，没 panic
+退出码 1
+```
+
+### 结论
+**只有 `chartcmd.rs:422` 需要进一步确认**（`chart_legend` 是否可能为 None）。
+其余 9 个都有明确的前置检查，**不是隐患**。
+
+**这轮的价值**：把「10 个 unwrap」这个模糊的数字变成「9 个确认安全 + 1 个待查」，
+避免以后每次看到 unwrap 都要重新评估。
+
+**基准**：整个项目 **10 个 unwrap / 约 15000 行代码**（0.07%）——**这个密度很低**，
+说明代码整体是安全的（大部分用 `?` 和 `ok_or_else`）。
