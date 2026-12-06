@@ -1150,6 +1150,18 @@ pub fn set_axis_style(
         return Err(format!("{ref_str} 不是图表对象"));
     }
     let chart = chart_of(b).ok_or("图表没有 ChartArchive 扩展字段")?;
+    // 轴范围在 **NonStyle** 对象里（2026-12-07 逆向：ChartAxisNonStyleArchive 的 f10001/f10002）
+    let nonstyle_id = match which {
+        "value" => chart.value_axis_nonstyles.first().map(|r| r.identifier),
+        "category" => chart.category_axis_nonstyles.first().map(|r| r.identifier),
+        _ => None,
+    };
+    // 2026-12-07 两轮实测排除：f10000.f11/f13（Style）与 f10001/f10002（NonStyle）都**不是**轴范围，
+    // 写入后导出零像素变化。范围字段仍未定位，传 --min/--max 时明确报错，不静默忽略。
+    if min.is_some() || max.is_some() {
+        let _ = nonstyle_id;
+        return Err("--min/--max 暂未实现：轴范围字段未定位（已排除 Style.f11/f13 与 NonStyle.f10001/f10002）".into());
+    }
     let sid = match which {
         "value" => chart.value_axis_styles.first().map(|r| r.identifier),
         "category" => chart.category_axis_styles.first().map(|r| r.identifier),
@@ -1174,11 +1186,6 @@ pub fn set_axis_style(
         }
     }
     let mut ext = ext.ok_or("轴样式没有扩展字段 10000")?;
-    // 2026-12-07 实测：f10000 的 f11/f13 **不是**值轴 min/max——写 f13=200 后导出零像素变化。
-    // 轴范围字段尚未定位，传 --min/--max 时明确报错，不静默忽略。
-    if min.is_some() || max.is_some() {
-        return Err("--min/--max 暂未实现：轴范围字段未定位（实测 f10000.f11/f13 不是），请用 Keynote UI 改轴范围".into());
-    }
     for n in ext.iter_mut() {
         // 字段 17 / 23 是轴线/网格线样式（颜色 f1、透明度 f2、宽度 f5）
         if n.field != 17 && n.field != 23 {
@@ -1245,7 +1252,8 @@ pub fn set_axis_style(
         }
         n.value = iwa::NodeValue::Bytes(iwa::pb_serialize_nodes(&sub));
     }
-    if !changed {
+    // 传了 --min/--max 时即使样式没改也是有效调用（范围写在 NonStyle 上）
+    if !changed && min.is_none() && max.is_none() {
         return Err(format!(
             "该图表的轴样式里没有可修改的字段（f17/f23）；\
              可能这个图表的轴没有显式样式，或样式字段在别的位置。\
