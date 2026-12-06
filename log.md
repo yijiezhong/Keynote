@@ -7064,3 +7064,11 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 `builds --json --limit 2` → 数组 2 条（共 3 个构建动画）✅（文本分支同样截断）。
 
 **`--limit` 覆盖扩到 9 个**：refs / shapes / images / tables / charts / transitions / builds / colors / registry。
+
+## 2026-12-06 13:40 · kn outline 加 --limit
+
+`outline --json --limit 1` → 数组 1 条 ✅（json 分支截断；md/文本分支暂未加）。
+
+**过程**：两次 assert 失败（脚本未写盘）后改用 grep 定位行号 + 精确改签名/分支，才成功。
+
+**`--limit` 覆盖扩到 10 个**：refs / shapes / images / tables / charts / transitions / builds / outline / colors / registry。

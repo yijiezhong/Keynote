@@ -15,7 +15,7 @@ fn usage() {
     println!("  kn types  <deck.key> [条数] [--json]  对象类型计数（默认全量）
   kn registry [模块前缀] [--json] [--limit N]   IWA 类型注册表（632 个）");
     println!("  kn slides  <deck.key> [--json] [--page N]  列出幻灯片（加 --page 看单页详情）");
-    println!("  kn outline <deck.key> [--json|--md] [--notes] [--numbers]  按页导出标题/正文");
+    println!("  kn outline <deck.key> [--json|--md] [--notes] [--numbers] [--limit N]  按页导出标题/正文");
     println!("  kn set-text <src> <dst> <页> <title|body> <文本>");
     println!("  kn skip <src> <dst> <页码|1-3,7> [--off]");
     println!("  kn skip-many <src> <dst> <表达式> [--off]");
@@ -1305,8 +1305,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("outline") => {
             let p = args.get(1).ok_or("缺少文件")?;
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
             legacy::outline(p, args.iter().any(|a| a == "--json"), args.iter().any(|a| a == "--md"),
-                args.iter().any(|a| a == "--notes"), args.iter().any(|a| a == "--numbers"))
+                args.iter().any(|a| a == "--notes"), args.iter().any(|a| a == "--numbers"), limit)
                 .map_err(|e| e.to_string())?;
             Ok(())
         }

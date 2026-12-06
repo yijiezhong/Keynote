@@ -964,7 +964,7 @@ pub fn slides(path: &str, json: bool, only_page: Option<usize>) -> Result<(), Bo
     Ok(())
 }
 
-pub fn outline(path: &str, json: bool, md: bool, notes: bool, numbers: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn outline(path: &str, json: bool, md: bool, notes: bool, numbers: bool, limit: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
     let map = ident_map(path)?;
     let slides = slides_of(&map);
     if slides.is_empty() {
@@ -972,7 +972,7 @@ pub fn outline(path: &str, json: bool, md: bool, notes: bool, numbers: bool) -> 
         return Ok(());
     }
     if json {
-        let rows: Vec<serde_json::Value> = slides.iter().enumerate().map(|(i, sa)| {
+        let rows: Vec<serde_json::Value> = slides.iter().take(limit.unwrap_or(usize::MAX)).enumerate().map(|(i, sa)| {
             let title = placeholder_text(&map, &sa.title_placeholder).unwrap_or_default();
             let body = placeholder_text(&map, &sa.body_placeholder).unwrap_or_default();
             serde_json::json!({ "page": i + 1, "title": title, "body": body })
