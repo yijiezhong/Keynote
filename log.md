@@ -10487,3 +10487,32 @@ kn para-pages 标准验证样本.key /tmp/pf.key 1-1 --fill "#FFEEAA"
 与 `kn para --fill`（round 5 验证过）效果一致——说明批量路径复用的 `apply_para_opts` 是同一套逻辑。
 
 **测试**：`tests/parapages.rs` 加 1 例（fill+align 批量）→ 4/4；冒烟 168/168。
+
+## 2026-12-07 19:15 · 新命令 `kn char-pages`：批量改多页字符样式（50 页 0.49 秒）
+
+### 背景
+round 91 做了 `para-pages`（段落属性批量，47× 提速）。`text-style`（字符属性）有**同样**的「一次一页」问题。
+
+### 实现
+```bash
+kn char-pages <src> <dst> 1-50 --size 20 --color "#FF0000" --bold --highlight "#FFEEAA"
+```
+支持 8 个选项：`--size` / `--color` / `--highlight` / `--font` / `--baseline` / `--tracking` / `--bold` / `--italic`
+
+**重构**：把 `style_text` 里 66 行「把 CharOpts 应用到字符属性」抽成 `apply_char_opts()`，单页/批量共用。
+
+### 实测（164 页文档，改 50 页字符样式）
+```
+50 页：0.486 秒（para-pages 是 0.907 秒，字符版更快）
+文件：entries=969 iwa=545（完好）
+```
+
+### 现在有两个批量命令
+| 命令 | 属性 | 50 页耗时 |
+|---|---|---|
+| `kn para-pages` | **段落**（缩进/行距/对齐/背景） | 0.91 秒 |
+| **`kn char-pages`** | **字符**（字号/颜色/加粗/高亮） | **0.49 秒** |
+
+两者配合可一次改完整个 deck 的排版——**从原来的 40+ 秒降到 1.4 秒**。
+
+**测试**：新增 `tests/charpages.rs` 3 例 → 3/3；冒烟 **169/169**（命令 168→169）。

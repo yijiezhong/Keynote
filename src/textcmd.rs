@@ -390,6 +390,77 @@ fn color_of(rgb: (f32, f32, f32)) -> tsp::Color {
 }
 
 /// 改字符样式（范围默认整个文本，可 --substr 限定）。
+/// 把 CharOpts 应用到字符属性上（从 `style_text` 抽出，供单页/批量共用）。
+fn apply_char_opts(cp: &mut tswp::CharacterStylePropertiesArchive, opts: &CharOpts) -> Result<(), String> {
+if let Some(v) = opts.size { cp.font_size = Some(v); }
+if let Some(v) = &opts.font { cp.font_name = Some(v.clone()); cp.font_name_null = Some(false); }
+if let Some(v) = opts.bold { cp.bold = Some(v); }
+if let Some(v) = opts.italic { cp.italic = Some(v); }
+if let Some(c) = opts.color { cp.font_color = Some(color_of(c)); cp.font_color_null = Some(false); }
+if let Some(c) = opts.outline_color { cp.outline_color = Some(color_of(c)); cp.outline_color_null = Some(false); }
+if let Some(c) = opts.highlight { cp.background_color = Some(color_of(c)); cp.background_color_null = Some(false); }
+if let Some(l) = &opts.language {
+    cp.language = Some(l.clone());
+    cp.language_null = Some(false);
+}
+if let Some(d) = &opts.direction {
+    cp.writing_direction = Some(match d.as_str() {
+        "ltr" | "left-to-right" => 0,
+        "rtl" | "right-to-left" => 1,
+        other => other.parse::<i32>().map_err(|_| format!("未知方向：{other}"))?,
+    });
+}
+if let Some(c) = opts.underline_color { cp.underline_color = Some(color_of(c)); cp.underline_color_null = Some(false); }
+if let Some(v) = opts.underline_width { cp.underline_width = Some(v); }
+if let Some(c) = opts.strike_color { cp.strikethru_color = Some(color_of(c)); cp.strikethru_color_null = Some(false); }
+if let Some(e) = &opts.emphasis {
+    cp.emphasis_marks = if e == "none" { None } else { Some(e.clone()) };
+    cp.emphasis_marks_null = Some(e == "none");
+}
+if opts.shadow.is_some() || opts.shadow_color.is_some() || opts.shadow_offset.is_some() || opts.shadow_radius.is_some() || opts.shadow_opacity.is_some() {
+    let mut sh = cp.shadow.unwrap_or_default();
+    if let Some(v) = opts.shadow { sh.is_enabled = Some(v); }
+    if let Some(c) = opts.shadow_color { sh.color = Some(color_of(c)); }
+    if let Some(v) = opts.shadow_offset { sh.offset = Some(v); }
+    if let Some(v) = opts.shadow_radius { sh.radius = Some(v); }
+    if let Some(v) = opts.shadow_opacity { sh.opacity = Some(v); }
+    if sh.is_enabled.is_none() { sh.is_enabled = Some(true); }
+    cp.shadow = Some(sh);
+    cp.shadow_null = Some(false);
+}
+if let Some(v) = opts.outline { cp.outline = Some(v); }
+if let Some(v) = opts.baseline { cp.baseline_shift = Some(v); }
+if let Some(v) = opts.tracking { cp.tracking = Some(v); }
+if let Some(v) = &opts.underline {
+    cp.underline = Some(match v.as_str() {
+        "none" | "kNoUnderline" => 0,
+        "single" | "kSingleUnderline" => 1,
+        "double" | "kDoubleUnderline" => 2,
+        "wavy" | "kWavyUnderline" => 3,
+        other => other.parse::<i32>().map_err(|_| format!("未知下划线类型：{other}"))?,
+    });
+}
+if let Some(v) = &opts.strikethru {
+    cp.strikethru = Some(match v.as_str() {
+        "none" | "kNoStrikethru" => 0,
+        "single" | "kSingleStrikethru" => 1,
+        "double" | "kDoubleStrikethru" => 2,
+        "triple" | "kTripleStrikethru" => 3,
+        other => other.parse::<i32>().map_err(|_| format!("未知删除线类型：{other}"))?,
+    });
+}
+if let Some(v) = &opts.caps {
+    cp.capitalization = Some(match v.as_str() {
+        "none" | "kNoCaps" => 0,
+        "all" | "kAllCaps" => 1,
+        "small" | "kSmallCaps" => 2,
+        "title" | "kTitled" => 3,
+        other => other.parse::<i32>().map_err(|_| format!("未知大小写类型：{other}（可用 none/all/small/title 或 0..3）"))?,
+    });
+}
+    Ok(())
+}
+
 pub fn style_text(
     src: &str,
     dst: &str,
@@ -415,72 +486,7 @@ pub fn style_text(
         None => tswp::CharacterStylePropertiesArchive::default(),
     };
 
-    if let Some(v) = opts.size { cp.font_size = Some(v); }
-    if let Some(v) = &opts.font { cp.font_name = Some(v.clone()); cp.font_name_null = Some(false); }
-    if let Some(v) = opts.bold { cp.bold = Some(v); }
-    if let Some(v) = opts.italic { cp.italic = Some(v); }
-    if let Some(c) = opts.color { cp.font_color = Some(color_of(c)); cp.font_color_null = Some(false); }
-    if let Some(c) = opts.outline_color { cp.outline_color = Some(color_of(c)); cp.outline_color_null = Some(false); }
-    if let Some(c) = opts.highlight { cp.background_color = Some(color_of(c)); cp.background_color_null = Some(false); }
-    if let Some(l) = &opts.language {
-        cp.language = Some(l.clone());
-        cp.language_null = Some(false);
-    }
-    if let Some(d) = &opts.direction {
-        cp.writing_direction = Some(match d.as_str() {
-            "ltr" | "left-to-right" => 0,
-            "rtl" | "right-to-left" => 1,
-            other => other.parse::<i32>().map_err(|_| format!("未知方向：{other}"))?,
-        });
-    }
-    if let Some(c) = opts.underline_color { cp.underline_color = Some(color_of(c)); cp.underline_color_null = Some(false); }
-    if let Some(v) = opts.underline_width { cp.underline_width = Some(v); }
-    if let Some(c) = opts.strike_color { cp.strikethru_color = Some(color_of(c)); cp.strikethru_color_null = Some(false); }
-    if let Some(e) = &opts.emphasis {
-        cp.emphasis_marks = if e == "none" { None } else { Some(e.clone()) };
-        cp.emphasis_marks_null = Some(e == "none");
-    }
-    if opts.shadow.is_some() || opts.shadow_color.is_some() || opts.shadow_offset.is_some() || opts.shadow_radius.is_some() || opts.shadow_opacity.is_some() {
-        let mut sh = cp.shadow.unwrap_or_default();
-        if let Some(v) = opts.shadow { sh.is_enabled = Some(v); }
-        if let Some(c) = opts.shadow_color { sh.color = Some(color_of(c)); }
-        if let Some(v) = opts.shadow_offset { sh.offset = Some(v); }
-        if let Some(v) = opts.shadow_radius { sh.radius = Some(v); }
-        if let Some(v) = opts.shadow_opacity { sh.opacity = Some(v); }
-        if sh.is_enabled.is_none() { sh.is_enabled = Some(true); }
-        cp.shadow = Some(sh);
-        cp.shadow_null = Some(false);
-    }
-    if let Some(v) = opts.outline { cp.outline = Some(v); }
-    if let Some(v) = opts.baseline { cp.baseline_shift = Some(v); }
-    if let Some(v) = opts.tracking { cp.tracking = Some(v); }
-    if let Some(v) = &opts.underline {
-        cp.underline = Some(match v.as_str() {
-            "none" | "kNoUnderline" => 0,
-            "single" | "kSingleUnderline" => 1,
-            "double" | "kDoubleUnderline" => 2,
-            "wavy" | "kWavyUnderline" => 3,
-            other => other.parse::<i32>().map_err(|_| format!("未知下划线类型：{other}"))?,
-        });
-    }
-    if let Some(v) = &opts.strikethru {
-        cp.strikethru = Some(match v.as_str() {
-            "none" | "kNoStrikethru" => 0,
-            "single" | "kSingleStrikethru" => 1,
-            "double" | "kDoubleStrikethru" => 2,
-            "triple" | "kTripleStrikethru" => 3,
-            other => other.parse::<i32>().map_err(|_| format!("未知删除线类型：{other}"))?,
-        });
-    }
-    if let Some(v) = &opts.caps {
-        cp.capitalization = Some(match v.as_str() {
-            "none" | "kNoCaps" => 0,
-            "all" | "kAllCaps" => 1,
-            "small" | "kSmallCaps" => 2,
-            "title" | "kTitled" => 3,
-            other => other.parse::<i32>().map_err(|_| format!("未知大小写类型：{other}（可用 none/all/small/title 或 0..3）"))?,
-        });
-    }
+    apply_char_opts(&mut cp, opts)?;
 
     let stylesheet = style_sheet_of_storage(&map, sid).or_else(|| style_id.and_then(|id| stylesheet_of(&map, id)));
     let base = base_char_style(&map);
@@ -853,6 +859,53 @@ pub fn style_para(
     append_object(&mut docs, di, type_id, blob, new_id, tpl.as_ref());
     write::save_docs(src, dst, &docs)?;
     Ok(new_id)
+}
+
+/// 批量对多页的正文应用同一组**字符**选项：一次读、一次写（2026-12-07，同 `para_pages` 思路）。
+pub fn char_pages(
+    src: &str,
+    dst: &str,
+    pages: &[usize],
+    opts: &CharOpts,
+) -> Result<usize, String> {
+    let mut docs = write::load_docs(src)?;
+    let map = write::ident_map(&docs);
+    let slides = write::slides(&map);
+    let type_id = schema::type_id("TSWP.CharacterStyleArchive").ok_or("registry 缺 CharacterStyleArchive")?;
+    let mut next_id = max_ident(&docs) + 1;
+    let mut done = 0usize;
+    for &pg in pages {
+        if pg == 0 || pg > slides.len() { return Err(format!("页码越界：{pg}（1..{}）", slides.len())) }
+        let sa = &slides[pg - 1];
+        let Some(body_id) = sa.body_placeholder.as_ref().map(|r| r.identifier) else { continue };
+        let Ok(sid) = storage_of(&map, body_id) else { continue };
+        let Ok((di, si, oi, mut st)) = load_storage(&docs, sid) else { continue };
+
+        let style_id = st.table_char_style.as_ref()
+            .and_then(|t| t.entries.first())
+            .and_then(|e| e.object.as_ref())
+            .map(|r| r.identifier);
+        let mut cp = match style_id { Some(id) => merged_char_props(&map, id), None => tswp::CharacterStylePropertiesArchive::default() };
+        apply_char_opts(&mut cp, opts)?;
+        let stylesheet = style_sheet_of_storage(&map, sid).or_else(|| style_id.and_then(|id| stylesheet_of(&map, id)));
+        let base = base_char_style(&map);
+        let new_id = next_id;
+        next_id += 1;
+        let cs = make_char_style(cp, base, stylesheet, &format!("kn 批量字符 {new_id}"));
+        let blob = cs.encode_to_vec();
+
+        let text_len = st.text.iter().map(|t| t.chars().count()).sum::<usize>();
+        let tbl = st.table_char_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
+        apply_range(tbl, 0, text_len, new_id, text_len);
+        docs[di].segs[si].objs[oi] = st.encode_to_vec();
+
+        let template = style_id.and_then(|sid| write::find_object(&docs, sid, "").map(|(d2, s2, _)| (d2, s2)));
+        let tpl = template.and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
+        append_object(&mut docs, di, type_id, blob, new_id, tpl.as_ref());
+        done += 1;
+    }
+    write::save_docs(src, dst, &docs)?;
+    Ok(done)
 }
 
 /// 批量对多页的正文应用同一组段落选项：**一次读、一次写**（2026-12-07 性能优化）。
