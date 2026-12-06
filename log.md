@@ -8213,3 +8213,26 @@ python3 scripts/render-diff.py /tmp/vbase /tmp/vcur   # >0.5% 视为生效
 → **A 档生效** ✅（远超阈值，不是编码噪声）
 
 **价值**：以后再也不用「只看 sha」猜——有统一的量化判据。
+
+## 2026-12-06 19:30 · TransitionAttributesArchive 完整清单（9 个未覆盖的参数）与转场效果验证
+
+### 结构（17 字段，其中 9 个 custom 参数未覆盖）
+`KN.TransitionAttributesArchive`：
+- 基础：`database_animation_type` / `database_effect` / `database_duration` / `database_direction` /
+  `database_delay` / `database_is_automatic` / `database_color`
+- 动画属性：`animationAttributes`（`KN.AnimationAttributesArchive`）
+- **未覆盖的 custom 参数**：
+  `custom_twist`（扭转角度）/ `custom_mosaic_size` + `custom_mosaic_type`（马赛克尺寸/类型）/
+  `custom_bounce` / `custom_magic_move_fade_unmatched_objects` /
+  **`custom_timing_curve`**（Linear/EaseIn/EaseOut/EaseInEaseOut/Custom）/
+  **`custom_text_delivery_type`**（ByObject/ByWord/ByCharacter/ByLine）/
+  **`custom_motion_blur`** / **`custom_travel_distance`**
+
+**其中 4 个是「通用且有价值」的**：`timing_curve`（缓动）、`text_delivery_type`（文字按词/字/行出现）、
+`motion_blur`（运动模糊）、`travel_distance`（移动距离）——**下一步可加进 `set-transition`**。
+
+### 效果验证（B 档，读回）
+`set-transition … 1 <effect> 1.5` 三种效果都写入并读回一致：
+- `dissolve` → `effect=dissolve duration=1.5` ✅
+- `wipe-left` → `effect=wipe-left duration=1.5` ✅
+- `slide` → `effect=slide duration=1.5` ✅
