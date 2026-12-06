@@ -9926,3 +9926,42 @@ kn chart … chart:2655295 type=stacked-column
 `ChartModelArchive.series_types` 是**内嵌 repeated uint32**（不是引用），
 访问它需要在 `ChartStylePreset → ChartInfoArchive → ChartModelArchive` 这条链上做多层解码，
 且不确定它的取值语义（可能是「每个系列用哪种图」）。**没有样本对照，先不做**。
+
+## 2026-12-07 13:55 · 逆向新模块：`TSA.` 命名空间与「图注/标题」结构
+
+### `TSA.` 42 个类型里值得看的
+绝大多数是**命令**（撤销/重做用的 `*CommandArchive`），真正有内容的是：
+
+| 类型 | 用途 |
+|---|---|
+| **`TSA.CaptionInfoArchive`** | **图注/标题对象**（3 字段） |
+| **`TSA.CaptionPlacementArchive`** | **图注锚点位置**（2 字段） |
+| `TSA.Object3DInfoArchive` 系列 | 3D 对象（无样本，跳过） |
+
+### 图注/标题的结构（逆向结果）
+```
+TSA.CaptionInfoArchive {
+  super:          TSWP.ShapeInfoArchive,       // 它是「形状」的子类
+  placement:      TSP.Reference → CaptionPlacementArchive,
+  childInfoKind:  Caption=1 | Title=2          // ★ 区分图注还是标题
+}
+
+TSA.CaptionPlacementArchive {
+  caption_anchor_location:  int32,
+  drawable_anchor_location: int32
+}
+```
+
+**这就是 Keynote「图片/形状下方加标题」功能的底层结构**：
+一个带 `childInfoKind` 的 `ShapeInfoArchive` 子类 + 一个锚点位置对象。
+
+### 样本里有现成的图注对象
+`图表图例字体8.key`、`对照-单元格红字.key`、`对照-单元格蓝字.key` 各含 **1 个 `CaptionInfoArchive`**——
+可以做「改现有图注」的验证，不必从零创建（新建对象风险高，有过失败经历）。
+
+### 下轮要做的
+1. 用 `kn types` + `kn refs` 找到那个 `CaptionInfoArchive` 的 ident（本轮 `kn types` 不输出 ident，需要换方法）
+2. 改它的 `childInfoKind`（Caption ↔ Title）看渲染差异
+3. 若能改通，加 `kn caption` 命令
+
+**注**：本轮没做成任何命令，只把结构查清楚了——算「结构逆向结论」，下轮出功能。
