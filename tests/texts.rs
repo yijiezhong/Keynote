@@ -29,3 +29,19 @@ fn texts_json_excludes_templates() {
         "JSON 里不应有模板页：{out}"
     );
 }
+
+/// texts --page N：只列该页文字（2026-12-07 新增，此前明确拒绝该参数）。
+#[test]
+fn texts_page_filter() {
+    let (code, out, err) = common::run_kn(&["texts", "tests/samples/标准验证样本.key", "--page", "1"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("第1页"), "应只列第 1 页：{out}");
+    assert!(!out.contains("第2页"), "不应有第 2 页：{out}");
+}
+
+#[test]
+fn texts_page_beyond_range_is_empty() {
+    let (code, out, err) = common::run_kn(&["texts", "tests/samples/标准验证样本.key", "--page", "50"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("0 个"), "越界页应为 0 个：{out}");
+}

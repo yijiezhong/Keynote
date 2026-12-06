@@ -646,7 +646,7 @@ pub fn search(path: &str, keyword: &str, json: bool, page: Option<usize>, regex_
     Ok(())
 }
 
-pub fn texts(path: &str, keyword: Option<&str>, json: bool) -> Result<(), Box<dyn std::error::Error>> {
+pub fn texts(path: &str, keyword: Option<&str>, json: bool, only_page: Option<usize>) -> Result<(), Box<dyn std::error::Error>> {
     use prost::Message;
     // 收集所有页的标题 storage id，用于把「标题」与「正文」区分开（2026-12-06）
     // 文件名 Slide-<ident>.iwa → 页码
@@ -706,6 +706,10 @@ pub fn texts(path: &str, keyword: Option<&str>, json: bool) -> Result<(), Box<dy
                         let short = name.rsplit('/').next().unwrap_or(&name);
                         let page = short.strip_prefix("Slide-").and_then(|x| x.strip_suffix(".iwa"))
                             .and_then(|x| x.parse::<u64>().ok()).and_then(|id| page_of.get(&id).copied());
+                        // 2026-12-07 新增 --page N：按页过滤（修掉模板页后 page_of 已可用）
+                        if let Some(want) = only_page {
+                            if page != Some(want) { continue }
+                        }
                         let p = page.map(|p| format!("第{p}页")).unwrap_or_default();
                         let kind = if title_storage_ids.contains(&seg_id) { "标题" } else { "正文" };
                         if json {
