@@ -7492,3 +7492,18 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 
 **下次改法**：把形状的 `naturalSize`（或 `geometry.size`）写进 `baseNaturalSize` 再试 radial。
 （若仍失败，则 radial 确实是 Keynote 编辑器的内部限制，保持「用 linear」的结论。）
+
+## 2026-12-06 21:50 · radial 补 baseNaturalSize：形状不再消失，但仍渲染成纯色
+
+给 `transformgradient` 补 `baseNaturalSize`（100×100）后，`fill-gradient=…,radial` 导出：
+
+| 项 | 之前 | 现在 |
+|---|---|---|
+| 形状可见性 | ❌ **完全消失** | ✅ **正常显示** |
+| 渐变效果 | — | ⚠️ **纯色**（不是径向红→绿） |
+
+**结论**：`baseNaturalSize` **消除了「消失」问题**，但 radial 的**颜色映射**仍未生效——
+可能还缺 `advancedGradient` 或别的字段（或 Keynote 对**样式级 radial** 有额外要求）。
+
+**改善**：`fill-gradient … radial` 从「形状消失」降级为「纯色」——**风险大幅降低**（不再破坏形状），
+但**功能**仍未达成，「建议用 linear」的提示保留。
