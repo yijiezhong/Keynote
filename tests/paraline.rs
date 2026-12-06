@@ -47,3 +47,16 @@ fn para_left_indent_changes_layout() {
     assert_eq!(c2, 0, "写出后应可解析");
     assert!(o2.contains("objects="), "{o2}");
 }
+
+/// kn para --first-line-indent：首行缩进（A 档：50501 像素，首行右移、后续行顶格）。
+#[test]
+fn para_first_line_indent_changes_layout() {
+    let dir = common::temp_dir("paraline-fli");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&["para", S, dst.to_str().unwrap(), "slide:1/body", "--first-line-indent", "60"]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    assert!(out.contains("新段落样式"), "{out}");
+    let (c2, o2, _e2) = common::run_kn(&["verify", dst.to_str().unwrap()]);
+    assert_eq!(c2, 0, "写出后应可解析");
+    assert!(o2.contains("objects="), "{o2}");
+}

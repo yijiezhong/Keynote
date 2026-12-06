@@ -9559,3 +9559,23 @@ kn para … slide:1/body --left-indent 60
 | `--space-after` / `--right-indent` / `--first-line-indent` | 待验证 |
 
 **测试**：`tests/paraline.rs` 扩到 3 例 → 3/3；冒烟 166/166。
+
+## 2026-12-07 10:30 · A 档验证：`kn para --first-line-indent` 生效（首行缩进）
+
+```
+kn para … slide:1/body --first-line-indent 60
+→ 50501 像素变化（3.37%），bbox 1247x145（正文区）
+→ 看图：**首行右移（缩进），后续行顶格** ✅
+```
+
+### 与 `--left-indent` 正好互补
+| 参数 | 效果（看图确认） |
+|---|---|
+| `--left-indent 60` | 首行**顶格**，后续行**右移**（悬挂缩进） |
+| `--first-line-indent 60` | 首行**右移**，后续行**顶格**（传统段首缩进） |
+
+**这两个是中文排版最常用的两种缩进风格**，现在都有 A 档实据：
+- 中文正式文档：`--first-line-indent 40`（缩进两字）
+- 悬挂列表：`--left-indent 40`
+
+**测试**：`tests/paraline.rs` 扩到 4 例 → 4/4；冒烟 166/166。
