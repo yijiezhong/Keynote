@@ -7537,3 +7537,9 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 `image … exposure/contrast/saturation/highlights/denoise/sharpness/temperature/tint` **一一对应**。
 
 **未覆盖**：`bottom_level`/`top_level`（电平，类似黑白场）——可作为后续增强。
+
+## 2026-12-06 22:40 · image 加 bottom-level / top-level（黑白场）
+
+`kn image … bottom-level=0.1 top-level=0.9` → 写入 `bottom_level=0.1` / `top_level=0.9` ✅
+
+这两个是**电平**（黑白场），与曝光/对比度同属 `ImageAdjustmentsArchive`；help 已补参数名。

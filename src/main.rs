@@ -292,7 +292,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("image") => {
-            if args.len() < 5 { eprintln!("用法: kn image <src> <dst> <ref> key=value...（x/y/w/h/width/height/angle/rotation/opacity/border/border-width/shadow*/reflection/exposure/contrast/saturation/highlights/denoise/enhance/sharpness/temperature/tint）"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn image <src> <dst> <ref> key=value...（x/y/w/h/width/height/angle/rotation/opacity/border/border-width/shadow*/reflection/exposure/contrast/saturation/highlights/denoise/enhance/sharpness/temperature/tint/bottom-level/top-level）"); std::process::exit(2); }
             let id = imagecmd::apply(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（图像属性已更新{}）", args[2], if id > 0 { format!("，新样式 ident={id}") } else { String::new() });
             Ok(())

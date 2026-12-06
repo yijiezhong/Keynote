@@ -52,6 +52,8 @@ fn adjust_key(key: &str) -> Option<&'static str> {
         "temperature" => "temperature",
         "tint" => "tint",
         "enhance" => "enhance",
+        "bottom-level" => "bottom_level",
+        "top-level" => "top_level",
         _ => return None,
     })
 }
