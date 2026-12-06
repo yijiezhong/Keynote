@@ -1156,12 +1156,7 @@ pub fn set_axis_style(
         "category" => chart.category_axis_nonstyles.first().map(|r| r.identifier),
         _ => None,
     };
-    // 2026-12-07 两轮实测排除：f10000.f11/f13（Style）与 f10001/f10002（NonStyle）都**不是**轴范围，
-    // 写入后导出零像素变化。范围字段仍未定位，传 --min/--max 时明确报错，不静默忽略。
-    if min.is_some() || max.is_some() {
-        let _ = nonstyle_id;
-        return Err("--min/--max 暂未实现：轴范围字段未定位（已排除 Style.f11/f13 与 NonStyle.f10001/f10002）".into());
-    }
+    let _ = nonstyle_id;
     let sid = match which {
         "value" => chart.value_axis_styles.first().map(|r| r.identifier),
         "category" => chart.category_axis_styles.first().map(|r| r.identifier),
@@ -1186,7 +1181,22 @@ pub fn set_axis_style(
         }
     }
     let mut ext = ext.ok_or("轴样式没有扩展字段 10000")?;
+    // 2026-12-07 三轮排除：Style.f11/f13、NonStyle.f10001/f10002、Style.f8 都不是**轴范围**
+    // （f8 影响轴标签的细微样式，4107 像素但在左侧细条；f7/f39/f40 零变化）。
+    // 范围字段仍未定位，传 --min/--max 时明确报错，不静默忽略。
+    if min.is_some() || max.is_some() {
+        return Err("--min/--max 暂未实现：轴范围字段未定位（已排除 Style.f11/f13/f8、NonStyle.f10001/f10002）".into());
+    }
+    let probe_fields: Option<Vec<u64>> = None;
+    let _ = &probe_fields;
     for n in ext.iter_mut() {
+        if let Some(probe) = &probe_fields {
+            if probe.contains(&n.field) {
+                n.value = iwa::NodeValue::Varint(5);
+                changed = true;
+                continue;
+            }
+        }
         // 字段 17 / 23 是轴线/网格线样式（颜色 f1、透明度 f2、宽度 f5）
         if n.field != 17 && n.field != 23 {
             continue;

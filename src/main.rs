@@ -703,7 +703,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart", "style-size", "partial", "写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
                     ("chart", "series-direction", "partial", "写入生效但不重绘", "用 Keynote UI 改"),
                     ("chart-axis", "width-opacity", "partial", "写入生效但不重绘（--color 正常）", "颜色可用；宽度/透明度用 UI"),
-                    ("chart-axis", "min-max", "broken", "轴范围字段未定位（已排除 Style.f11/f13 与 NonStyle.f10001/f10002）", "用 Keynote UI 改轴范围"),
+                    ("chart-axis", "min-max", "broken", "轴范围字段未定位（已排除 Style.f11/f13/f8、NonStyle.f10001/f10002）", "用 Keynote UI 改轴范围"),
                     ("media", "shadow", "broken", "视频层不应用（shadow 与 reflection 都不渲染）", "用 Keynote UI"),
                     ("table-style", "text-color", "broken", "写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）", "用 Keynote UI 改单元格字色"),
                     ("chart", "style-color", "broken", "与 style-size 同：写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
