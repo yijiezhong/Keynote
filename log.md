@@ -9735,3 +9735,33 @@ kn text-style … slide:1/body --size 48
 **这也解释了为什么 round 65 的三项排版能叠加**：它们分别落在 `para_properties` / `char_properties` / `cell_properties`。
 
 **测试**：新增 `tests/combo.rs` 1 例（全链路：new → insert-shape → shape fill → text-style → verify）→ 1/1；冒烟 166/166。
+
+## 2026-12-07 12:20 · 实战：用 kn 生成一份完整中文演示文稿（全链路）
+
+### 一条命令链做完
+```bash
+kn new        /tmp/deck.key --title "kn 排版实战" --body "用命令行生成中文演示文稿的第一步。"
+kn add-slide  /tmp/deck.key /tmp/deck2.key "标题与项目符号" \
+              --title "第二页：能力清单" --body "首行缩进、行距、字号、高亮都能叠加使用。"
+kn para       … slide:1/body --first-line-indent 40 --line-spacing 1.4
+kn para       … slide:2/body --first-line-indent 40 --line-spacing 1.4
+kn text-style … slide:2/body --highlight "#FFF3B0"
+kn verify     → entries=55 iwa=26（文件完好）
+kn export-png → 2 张 PNG（150 dpi）
+```
+
+### 结果（看图确认）
+- **第 2 页标题**：「第二页：能力清单」✅
+- **正文缩进 + 行距**：✅
+- **高亮**：浅黄背景覆盖整句 ✅
+
+**这是第一次用 kn 完整走通「建文档 → 加页 → 排版 → 导出」的全链路**，
+而且**每一环都用的是前 68 轮验证过的能力**。
+
+### 说明
+- 成果文件在 `/tmp/demo/`（测试产物，未入库）
+- 没有发现新 bug——这说明前面各轮的单点验证**组合起来是可靠的**
+
+### 意义
+前 68 轮做了大量单点与组合验证，这轮是**验收**：
+用已验证的能力拼出一份真实产物，没有踩坑，说明验证结论站得住。
