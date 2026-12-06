@@ -239,6 +239,31 @@ a.png: 400 像素变化（4.00%）bbox=(40,40)-(59,59) 尺寸 20x20 填充率 10
 | `image` 的即时 Alpha | 无样本 |
 | 大部分 `animcmd` / `mediacmd` 子命令 | 只做过读取；`media` 的寻址已在 2026-12-04 补上（见 B 档） |
 
+## 已排除的假设（别再重复试）
+
+> 这一节记录**试过但确认无效**的字段假设，避免以后重复走同一条路。
+
+### 图表值轴范围（min/max）——三轮均失败，`--min/--max` 已移除
+| 候选 | 位置 | 实测结果 |
+|---|---|---|
+| `f10000.f11` / `.f13` | `TSCH.ChartAxisStyleArchive` | ❌ 写 f13=200 后 **0 像素变化** |
+| `f10001` / `f10002` | `TSCH.ChartAxisNonStyleArchive` | ❌ 写 0/200 后 **0 像素变化** |
+| `f10000.f7` / `.f39` / `.f40` | `ChartAxisStyleArchive` | ❌ 单独写均 **0 像素变化** |
+| `f10000.f8` | `ChartAxisStyleArchive` | ⚠️ **有变化（4107 像素）但不是范围**——影响轴标签的细微样式 |
+
+**结论**：值轴范围**不在**轴的 Style / NonStyle 对象里。
+`kn chart-axis --min/--max` 已从 usage 移除（不留半成品参数）。
+
+**下次可以试的方向**：
+1. `ChartStylePreset` 的其他引用（`f5` 之后的字段）
+2. `ChartArchive.mediator`（字段 8，TSP.Reference）
+3. 系列级对象（`series_non_styles` / `series_theme_styles`）
+4. 或确认 Keynote 把它存在全局首选项（那 kn 确实做不到）
+
+### 附带发现（可复用）
+`ChartAxisStyleArchive.f10000.f8` **是一个可写的轴显示属性**（影响左侧标签区 71×656 的像素）——
+未来若要做「轴标签样式」类功能，从这里入手。
+
 ## 重要限制（别踩）
 
 0. **`export-png` 可能导出「当前打开的另一份文档」**（2026-12-04 定位，2026-12-05 复测）：
