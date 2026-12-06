@@ -8415,3 +8415,19 @@ automatic=on|off     → attributes.animationAttributes.is_automatic
 **测试**：`tests/buildapply.rs` 扩到 **5 例** → 5/5；参数一致性 0 疑似；冒烟 166/166。
 
 **至此 `kn build` 共支持 22 个参数**（从 5 个扩到 22 个，本轮+前几轮）。
+
+## 2026-12-06 22:00 · `kn build` 补齐 5 个剩余字段（参数总数 27）
+
+| 参数 | 写入字段 | 验证 |
+|---|---|---|
+| `decay=on\|off` | `attributes.custom_action_decay` | `true` ✅ |
+| `include-endpoints=on\|off` | `attributes.custom_include_endpoints` | `false` ✅ |
+| `start-offset=N` | `attributes.startOffset` | `0` ✅ |
+| `end-offset=N` | `attributes.endOffset` | `30` ✅ |
+| `event-trigger=N` | `attributes.eventTrigger` | 同路径（未单独测） |
+
+**测试**：`tests/buildapply.rs` 扩到 **6 例** → 6/6；参数一致性 0 疑似；冒烟 166/166。
+
+**`kn build` 参数总数：5 → 27**（三轮累计：5+9+6+7）。
+`KN.BuildAttributesArchive` 的 35 个字段中，**27 个已可通过 CLI 写入**；
+剩下 8 个是 database_* 旧字段与少数内部字段（`motionPathSource`/`action_motionPathSource` 需要 Path 对象）。

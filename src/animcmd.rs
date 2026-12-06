@@ -55,9 +55,15 @@ pub fn build_apply(src: &str, dst: &str, build_id: u64, pairs: &[String]) -> Res
             "rotation-direction" => reflect::set_path(&mut build, "attributes.action_rotationDirection", value)?,
             "scale-size" => reflect::set_path(&mut build, "attributes.action_scaleSize", value)?,
             "color-alpha" => reflect::set_path(&mut build, "attributes.action_colorAlpha", value)?,
+            // 剩余可写字段（2026-12-06 逆向）
+            "decay" => reflect::set_path(&mut build, "attributes.custom_action_decay", bool_str(value))?,
+            "include-endpoints" => reflect::set_path(&mut build, "attributes.custom_include_endpoints", bool_str(value))?,
+            "start-offset" => reflect::set_path(&mut build, "attributes.startOffset", value)?,
+            "end-offset" => reflect::set_path(&mut build, "attributes.endOffset", value)?,
+            "event-trigger" => reflect::set_path(&mut build, "attributes.eventTrigger", value)?,
             "random-seed" => reflect::set_path(&mut build, "attributes.animationAttributes.random_number_seed", value)?,
             "automatic" => reflect::set_path(&mut build, "attributes.animationAttributes.is_automatic", bool_str(value))?,
-            other => return Err(format!("未知构建属性：{other}（支持 effect/animation-type/duration/delay/direction/delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/acceleration/curve-style/shine/bounce/motion-path/rotation-angle/rotation-direction/scale-size/color-alpha/random-seed/automatic）")),
+            other => return Err(format!("未知构建属性：{other}（支持 effect/animation-type/duration/delay/direction/delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/acceleration/curve-style/shine/bounce/motion-path/rotation-angle/rotation-direction/scale-size/color-alpha/decay/include-endpoints/start-offset/end-offset/event-trigger/random-seed/automatic）")),
         }
     }
     let blob = build.encode_to_vec();

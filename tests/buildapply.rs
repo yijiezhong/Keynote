@@ -83,3 +83,25 @@ fn build_writes_motion_and_action_params() {
         assert!(o.contains(want), "{field} 应为 {want}：{o}");
     }
 }
+
+/// 剩余字段：decay / include-endpoints / start-offset / end-offset。
+#[test]
+fn build_writes_remaining_fields() {
+    let dir = common::temp_dir("buildapply-rest");
+    let dst = dir.join("out.key");
+    let (code, out, err) = common::run_kn(&[
+        "build", S, dst.to_str().unwrap(), B,
+        "decay=on", "include-endpoints=off", "start-offset=0", "end-offset=30",
+    ]);
+    assert_eq!(code, 0, "{err}\n{out}");
+    for (field, want) in [
+        ("custom_action_decay", "true"),
+        ("custom_include_endpoints", "false"),
+        ("startOffset", "0"),
+        ("endOffset", "30"),
+    ] {
+        let (c, o, e) = common::run_kn(&["get", dst.to_str().unwrap(), &format!("object:{B}"), &format!("attributes.{field}")]);
+        assert_eq!(c, 0, "{e}");
+        assert!(o.contains(want), "{field} 应为 {want}：{o}");
+    }
+}
