@@ -508,6 +508,32 @@ kn movies  deck.key              # 影片/音频（页/时长/循环/音量/自�
 
 ---
 
+## 七·六·五、看差异：`kn diff`（2026-12-08 补）
+
+```bash
+kn diff a.key b.key                    # 对象级差异（新增/删除/修改）
+kn diff a.key b.key --summary          # 只看统计
+kn diff a.key b.key --type Paragraph   # 只看某类型
+kn diff a.key b.key --page 5           # 只看第 5 页（文档级对象始终显示）
+```
+
+**输出示例**：
+```
+~ #1221897 TSWP.StorageArchive（字节 253 → 253，共同前缀 198）
++ #1223288 TSWP.ParagraphStyleArchive（仅右侧存在）
+差异：新增 1，仅左侧 0，修改 1
+```
+
+**用途**：
+- 确认改动真的写进去了（比 sha 更细）
+- 对比两个 deck 的结构差异
+- `--summary` 在脚本里判断「改没改」
+
+**注意**：`--page` 对**文档级对象**（page=0，如段落样式、样式表）不生效——
+它们不属于任何页，换页过滤结果仍相同。**这是设计，不是 bug。**
+
+---
+
 ## 七·七、体检体系：交付前该查什么（2026-12-08）
 
 ```bash

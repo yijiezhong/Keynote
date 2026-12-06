@@ -12087,3 +12087,35 @@ $ kn movies 样例.key --video-only   # 只看视频
 **更好的做法**：写之前想清楚，不要先写错的再删。
 
 **测试**：`tests/auditcmd.rs` 加 2 例 → **29/29**；冒烟 172/172；clippy 0。
+
+## 2026-12-08 09:20 · 补 `kn diff` 的 `--type` / `--page` 测试 + 文档
+
+### 之前的状态
+`tests/diffcmd.rs` 只测了 `--summary`（round 141 加的），
+`--type` / `--page` 从 **round 1 就有** 但**从没测过**。
+
+### 补测发现
+`--type` 工作正常：
+```
+$ kn diff a b --type Paragraph
++ #1223288 TSWP.ParagraphStyleArchive（仅右侧存在）
+差异：新增 1，仅左侧 0，修改 0
+```
+
+`--page 9`（越界页）**仍显示差异**——查代码发现是**设计**：
+```rust
+let p = ...unwrap_or(0);
+p == 0 || p == want    // p == 0（文档级对象）始终通过
+```
+**段落样式、样式表这类文档级对象不属于任何页**，所以换 `--page` 结果不变。
+
+**已写成测试** `diff_page_keeps_document_level_objects`——把「设计」固化成断言，
+避免以后有人当 bug 改掉。
+
+### 文档补充
+`docs/kn-guide.zh-CN.md` 新增「七·六·五、看差异」章节：
+四种用法 + 输出示例 + **明确说明 `--page` 对文档级对象不生效**。
+
+**这个说明很重要**——用户遇到「加 `--page` 没反应」时查文档就能明白。
+
+**测试**：`tests/diffcmd.rs` 加 2 例 → 4/4；冒烟 172/172；clippy 0。
