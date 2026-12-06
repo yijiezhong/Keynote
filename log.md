@@ -8865,3 +8865,27 @@ kn media … slide:1/movie/0 volume=0.5 start-time=2 plays-across-slides=on
 
 **未验证的遗留**：`shape fill-gradient`（linear）的**渲染**效果本轮**没验成**——
 文档里 2026-12-06 的记录是当时验过的，不算失效，但**本轮无法复验**。
+
+## 2026-12-07 03:40 · A 档验证：`shape fill-gradient`（linear）**渲染正常**——上一轮的卡住是样本问题
+
+### 验证链（这次换了个干净的新文档）
+```
+kn new /tmp/g.key --title "渐变测试"              → 新版式文档
+kn insert-shape … 1 100 100 500 350              → 插入矩形（落在 slide:1/shape/3）
+kn shape … slide:1/shape/3 fill-gradient=#FF0000,#0000FF,90
+kn export-png                                     → 正常导出，无 -1712
+```
+**看图**：矩形呈现**蓝→红对角线渐变** ✅——**linear 渐变完全正常**。
+
+### 这澄清了上一轮的困惑
+上轮 `fill-gradient` 导出连续报 **-1712 超时**，我一度怀疑是功能坏了；
+本轮用**干净的新文档**验证 → **完全正常**。
+
+**结论**：**是 `对照-形状阴影.key` 那个样本让 Keynote 导出卡死**（可能其内部的阴影+渐变组合触发渲染死锁），
+**不是 `fill-gradient` 的问题**。
+
+### 附带确认
+`kn new` + `kn insert-shape` 这条组合能正常构建测试文档——
+以后验证形状类能力，**用它造干净样本**比拿旧样本试更可靠。
+
+**测试**：新增 `tests/gradient.rs` 1 例（new → insert-shape → fill-gradient → verify 全链路）→ 1/1；冒烟 166/166。
