@@ -144,7 +144,7 @@ fn usage() {
   kn chart-props <deck.key> <ref> [--json]   查看图表字段
   kn chart-data <src> <dst> <ref> 数据列表  批量改图表数值
   kn chart-csv <deck> <chart:ident> [--range r1:c1-r2:c2] [--json]  图表数据导出 CSV/JSON
-  kn chart-style <src> <dst> <ref> <序号> [--fill HEX] [--stroke HEX] [--opacity F] 图表系列样式
+  kn chart-style <src> <dst> <ref> <序号> [--fill HEX] [--opacity F] 图表系列样式
   kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] 图表轴/网格线
   kn slide    <src> <dst> <slide:N> k=v...  幻灯片背景/渐变/显隐/页名（默认原地改，--copy-style 才复制）
   kn slide-props <deck.key> <slide:N> [--json]       查看幻灯片样式
@@ -666,6 +666,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart", "style-size", "⚠️ 写入不重绘", "改主题或用 Keynote UI"),
                     ("chart", "series-direction", "⚠️ 写入不重绘", "用 Keynote UI 改"),
                     ("chart", "style-color", "❌ 不重绘", "改主题或用 Keynote UI"),
+                    ("chart-style", "--stroke", "❌ 未实现", "用 Keynote UI 改描边"),
                     ("chart", "style-font", "⚠️ 参数是索引", "先 kn chart-styles 查索引"),
                     ("chart-axis", "--width / --opacity", "⚠️ 写入不重绘", "颜色可用；宽度/透明度用 UI"),
                     ("media", "shadow", "❌ 不渲染", "用 Keynote UI（reflection 对视频也无效）"),
@@ -695,6 +696,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("media", "shadow", "broken", "视频层不应用（shadow 与 reflection 都不渲染）", "用 Keynote UI"),
                     ("table-style", "text-color", "broken", "写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）", "用 Keynote UI 改单元格字色"),
                     ("chart", "style-color", "broken", "与 style-size 同：写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
+                    ("chart-style", "--stroke", "unsupported", "系列描边字段结构未确认，调用会明确报错", "用 Keynote UI 改描边"),
                     ("chart", "style-font", "partial", "参数是样式池索引（数字），不是字体名", "先 kn chart-styles 查索引"),
                 ];
                 let arr: Vec<serde_json::Value> = items.iter()
@@ -707,7 +709,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             println!("kn 已知限制（这些能力写入成功但 Keynote 不渲染，或部分可用）");
             println!();
-            let rows: [(&str, &str); 14] = [
+            let rows: [(&str, &str); 15] = [
                 ("shape", "❌ shape fill-image            图片填充不渲染 —— 替代：kn image 插入图片对象"),
                 ("shape", "⚠️  shape fill-gradient radial  径向渐变成纯色（不再消失，颜色不生效）—— 用 linear + 角度"),
                 ("text-style", "❌ text-style title --size     标题字号不生效（由主题控制）—— 正文有效，标题请用 Keynote UI"),
@@ -716,6 +718,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ("table", "⚠️  table-cell-style（普通格） 只能改已有 variation 样式的格 —— 先在 Keynote 里设一次格式"),
                 ("shape", "⚠️  shape stroke（无描边块）     没有 stroke 块时写颜色会报错 —— 先在 Keynote 里加描边"),
                 ("chart", "⚠️  chart style-size             写入生效但 Keynote 不重绘"),
+                ("chart-style", "❌ chart-style --stroke          未实现（字段结构未确认），调用会报错 —— 用 Keynote UI"),
                 ("chart", "⚠️  chart series-direction       写入生效但 Keynote 不重绘"),
                 ("chart-axis", "⚠️  chart-axis --width/--opacity        同上传写不重绘（--color 正常）"),
                 ("media", "❌ media shadow / reflection    视频层都不应用 —— 用 Keynote UI（图片的 reflection 可正常用）"),

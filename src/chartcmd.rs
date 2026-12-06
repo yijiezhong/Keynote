@@ -1071,7 +1071,12 @@ pub fn set_series_fill(src: &str, dst: &str, ref_str: &str, series: usize, hex: 
     let updated = set_fill_color(&orig, hex, opacity)?;
     docs[di].segs[si].objs[oi] = updated;
     write::save_docs(src, dst, &docs)?;
-    let _ = stroke;
+    // 2026-12-07 修复：--stroke 此前被静默丢弃（报告成功但无效果）。
+    // f10000 里 fill 确认在 f13，但 stroke 候选 f2 的结构（[1,2,3,5]）与 fill（[1]）不同，
+    // 未确认前不猜——明确报错，避免用户以为改了。
+    if stroke.is_some() {
+        return Err("--stroke 暂未实现（f10000 里 stroke 字段结构未确认），请用 Keynote UI 改系列描边".into());
+    }
     Ok(1)
 }
 

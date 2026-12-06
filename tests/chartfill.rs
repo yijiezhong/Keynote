@@ -54,3 +54,13 @@ fn table_format_currency_changes_cell() {
     assert_eq!(c2, 0, "写出后应可解析");
     assert!(o2.contains("objects="), "{o2}");
 }
+
+/// --stroke 此前被静默丢弃（报告成功但无效果），现应明确报错。
+#[test]
+fn chart_style_stroke_reports_unsupported() {
+    let dir = common::temp_dir("chartstyle-stroke");
+    let dst = dir.join("out.key");
+    let (code, _o, err) = common::run_kn(&["chart-style", S, dst.to_str().unwrap(), C, "0", "--stroke", "#FF0000"]);
+    assert_ne!(code, 0, "应报错而不是静默成功");
+    assert!(err.contains("--stroke 暂未实现"), "{err}");
+}
