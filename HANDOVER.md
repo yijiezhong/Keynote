@@ -1381,6 +1381,43 @@ ls -l target/release/kn   # 确认时间戳
 - **NAS 推送失败根因**：`~/.ssh/config` 把 `10.0.0.2` 归入 `nas` 块，HostName 强制为 `nas918.local`（mDNS 间歇解析失败）
   ——建议改用 `HostName 10.0.0.2`
 
+#### 四·五十九、第十一周期（round 1-20，2026-12-06 新目标）
+
+**状态**：命令 **166** / 测试文件 **92** / clippy **0** / 冒烟 166/166 / limits **15 条** / 参数一致性 **0 疑似**。
+
+**新增能力（按命令）**：
+| 命令 | 本轮新增 |
+|---|---|
+| `kn build` | 参数 **5 → 27**（delivery/delivery-option/repeat/scale/jiggle/motion-blur/travel/acceleration/curve-style/shine/bounce/motion-path/rotation-*/scale-size/color-alpha/decay/include-endpoints/start-offset/end-offset/event-trigger/random-seed/automatic） |
+| `kn table` | `row-size=行:高`、`col-size=列:宽`（A 档：size 序列与图 sha 双证）、`merge=`（实现完成待样本） |
+| `kn table-style` | `padding` 支持 CSS 四值；usage 补全全部参数 |
+| `kn media` | `movie-url`/`streaming`/`attribution-*` |
+| `kn set-transition` | `timing=1..5`（缓动）、`delivery=1..4`（文字按词/字/行） |
+| `kn alt-text` / `kn lock` / `kn attribution` / `kn guide` | 4 个新命令（无障碍/锁定/图片版权/参考线） |
+| `kn slide` | `name=`（页名） |
+| `kn para` | `--fill`（段落背景色，A 档） |
+
+**真 bug 修复（4 个）**：
+1. `set-build` 的 `effect/direction/delay/animation-type/delivery` 此前**静默丢弃**（usage 写了但没实现）
+2. `kn build` 的 delivery 写**顶层 string**（应写 `attributes.custom_textDelivery` 枚举）
+3. `bool` 参数只认 `true/false`（`shine=on` 报错）——加 `bool_str()` 统一
+4. 4 处「未知 X」报错**不列合法取值**（用户只能猜）
+
+**验证方法论修正（重要）**：
+- **图 sha 不能作为效果生效的唯一判据**：`--caps all` 的 sha 变了但**像素差异 = 0**（PNG 编码差异）
+- 标准改为 `scripts/render-diff.py` 三段式（差异 > 0.5% 才算生效）
+- 已写进 `docs/verification-status.zh-CN.md`
+
+**新增工具**：`scripts/check-param-consistency.py`（静态检查「usage 声称 vs 实际处理」，已接入 `check-all.sh`）
+
+**我这三轮犯的同类错误（已记录）**：
+1. 跨类型假设字段可互换（`BuildAttributesArchive.delivery` vs `TransitionAttributesArchive.custom_text_delivery_type`）
+2. 再次跨类型假设（`LineEndArchive.path` 是 `TSP.Path`，不是 `BezierPathSourceArchive.path_string`）
+3. 用 sha 当判据（caps 误判）
+**共同教训**：**核对具体类型的具体字段**，不要类比推断
+
+**仍需样本的 5 项**：隐藏行真机制 / 合并单元格 / 单元格 wrap / 箭头线端 / 逐格新建样式（已确认 Keynote 内部限制）
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
