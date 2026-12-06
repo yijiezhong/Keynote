@@ -9502,3 +9502,35 @@ kn chart-style … chart:2655295 0 --opacity 0.3
 3. 修好后重新验证 `--line-spacing`
 
 **注**：`--line-spacing` 的值是否真不生效，要等字号问题修好后再测（现在被字号变化掩盖了）。
+
+## 2026-12-07 10:00 · 【真 bug 修复】`kn para` 新建样式丢掉原字号（parent 指错）
+
+### 根因
+```rust
+// 旧：parent 指向「文档基础样式」（名字是 "无"/"None" 的那个）
+let base = base_para_style(&map);
+let ps = make_para_style(pp, base, stylesheet, ...);
+```
+`make_para_style` 里 `char_properties: None`——字符属性（**字号**/字体/颜色）**全部**依赖
+`parent` 继承。parent 指到「无」基础样式 → **原字号丢失** → 用户只说「改行距」，
+结果**文字整体变小**。
+
+### 修复
+```rust
+// 新：parent 指向**原样式**，字符属性从它继承，只覆盖段落属性
+let base = style_id.or_else(|| base_para_style(&map));
+```
+
+### 验证（A 档）
+修复前：`--line-spacing 2.0` → 正文**从 3 行变 1 行、字号明显变小**（39366 像素，且 `2.0`/`40`/`relative` 三组**完全相同**——说明值根本没生效）
+修复后：`--line-spacing 2.0` → **字号保持正常，行距明显变大**（33379 像素，bbox 1204x220）✅
+
+**这也顺带回答了 round 59 的疑问**：`--line-spacing` 的值其实**是生效的**，
+只是被「字号变小」这个更严重的 bug 掩盖了——三组结果相同是因为字号变化主导了像素差异。
+
+### 测试
+新增 `tests/paraline.rs` 2 例（文件可解析 + parent 指向原样式而非 0）→ 2/2；冒烟 166/166。
+
+### 影响面
+**所有用 `kn para` 的调用**（`--align`/`--line-spacing`/`--space-before`/`--indent`/`--fill` 等）
+此前都会丢原字号——这是本轮最有价值的修复。

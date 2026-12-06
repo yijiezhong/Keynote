@@ -820,7 +820,10 @@ pub fn style_para(
     }
 
     let stylesheet = style_sheet_of_storage(&map, sid).or_else(|| style_id.and_then(|id| stylesheet_of(&map, id)));
-    let base = base_para_style(&map);
+    // 2026-12-07 修复：parent 必须指向**原样式**而不是文档的「无」基础样式。
+    // 否则新样式只带段落属性（对齐/行距），字符属性（字号/字体/颜色）全部丢失——
+    // 用户改行距时字号会莫名变小。parent 指向原样式后，字符属性从它继承。
+    let base = style_id.or_else(|| base_para_style(&map));
     let new_id = max_ident(&docs) + 1;
     let ps = make_para_style(pp, base, stylesheet, &format!("kn 自定义段落 {new_id}"));
     let blob = ps.encode_to_vec();
