@@ -59,9 +59,9 @@ fn usage() {
     println!("  kn batch <in-dir> <out-dir> <子命令> [参数...]");
     println!("  kn gallery-add <src> <dst> <画廊ident> <图片ident>   往画廊加图");
     println!("  kn gallery-remove <src> <dst> <画廊ident> <索引>      从画廊删图");
-    println!("  kn gallery <deck.key>              列出图片画廊
-  kn del-image <src> <dst> <页> <ident>   删除页上的图片
-  kn images <deck.key> [--json] [--page N]");
+    println!("  kn gallery <deck.key>              列出图片画廊");
+    println!("  kn del-image <src> <dst> <页> <ident>   删除页上的图片");
+    println!("  kn images <deck.key> [--json] [--page N] [--limit N]  列出图片");
     println!("  kn image-info <deck.key> <图片ident>   单张图片的 data 字节与编码尺寸");
     println!("  kn links <deck.key> [--json]");
     println!("  kn builds <deck.key> [--json]   列出构建块");
@@ -1746,6 +1746,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("images") => {
             let p = args.get(1).ok_or("缺少文件")?;
             let json = args.iter().any(|a| a == "--json");
+            let limit = args.iter().position(|a| a == "--limit")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|v| v.parse::<usize>().ok());
             let mut page: Option<usize> = None;
             let mut i = 2;
             while i < args.len() {
@@ -1754,7 +1757,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     i += 2;
                 } else { i += 1; }
             }
-            inspect2::images(p, json, page).map_err(|e| e.to_string())?;
+            inspect2::images(p, json, page, limit).map_err(|e| e.to_string())?;
             Ok(())
         }
         Some("links") => {

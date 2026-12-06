@@ -7029,3 +7029,12 @@ kn 的 `chart-csv` 从数据源读值（已验证与图表显示一致）。
 此前记待办的原因（输出循环分散）——实际两条分支（json/文本）都在同一函数内，**改两处即可**。
 
 （定向测试 guide/counts + 冒烟，不跑全量。）
+
+## 2026-12-06 12:50 · kn images 加 --limit
+
+- `images --limit 1` → 文本 1 条 ✅
+- `images --json --limit 1` → 数组 1 条 ✅
+
+**踩坑第 5 次**：改 `kn images` 的 help 行时，正则替换**又**把相邻三行（gallery/del-image/images）
+变成了未闭合字符串——修复后靠 `cargo build` 立即发现。
+**这已是系统性风险**：`replace` 跨行/半行替换极易破坏 `println!`。**以后改 help 只做「整行+前后各一行」的精确替换**。

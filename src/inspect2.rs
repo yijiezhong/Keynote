@@ -227,7 +227,7 @@ pub fn set_link(src: &str, dst: &str, ident: u64, url: &str) -> Result<(), Strin
 }
 
 
-pub fn images(path: &str, json: bool, only_page: Option<usize>) -> Result<(), String> {
+pub fn images(path: &str, json: bool, only_page: Option<usize>, limit: Option<usize>) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let map = write::ident_map(&docs);
     // --page N：只列该页 owned_drawables 里的图片
@@ -246,7 +246,9 @@ pub fn images(path: &str, json: bool, only_page: Option<usize>) -> Result<(), St
     };
     let mut n = 0usize;
     let mut rows = Vec::new();
+    let cap = limit.unwrap_or(usize::MAX);
     for (id, (_t, b)) in &map {
+        if n >= cap { break }
         if let Ok(m) = <tsd::ImageArchive as Message>::decode(b.as_slice()) {
             let Some(data) = m.data.as_ref() else { continue };
             if let Some(f) = &page_filter { if !f.contains(id) { continue } }
