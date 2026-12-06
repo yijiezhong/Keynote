@@ -72,6 +72,9 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
     let mut model = table_msg(&map, model_id)?;
     let mut style_changed = false;
     let mut style_ops: Vec<(String, String)> = Vec::new();
+    // 单行行高 / 单列列宽（写 HeaderStorageBucket.Header.size，2026-12-06 A 档确认）
+    let mut row_sizes: Vec<(usize, f32)> = Vec::new();
+    let mut col_sizes: Vec<(usize, f32)> = Vec::new();
 
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
@@ -81,6 +84,16 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
             "footer-rows" => "number_of_footer_rows",
             "header-rows-frozen" => "header_rows_frozen",
             "header-cols-frozen" => "header_columns_frozen",
+            "row-size" => {
+                let (n, sz) = value.split_once(':').ok_or_else(|| format!("row-size 格式应为 行:高，如 2:80：{value}"))?;
+                row_sizes.push((n.trim().parse::<usize>().map_err(|_| "行号不是整数")?, sz.trim().parse::<f32>().map_err(|_| "行高不是数字")?));
+                continue;
+            }
+            "col-size" => {
+                let (n, sz) = value.split_once(':').ok_or_else(|| format!("col-size 格式应为 列:宽，如 3:120：{value}"))?;
+                col_sizes.push((n.trim().parse::<usize>().map_err(|_| "列号不是整数")?, sz.trim().parse::<f32>().map_err(|_| "列宽不是数字")?));
+                continue;
+            }
             "row-height" => "default_row_height",
             "col-width" => "default_column_width",
             "name" => "table_name",
@@ -123,6 +136,33 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
 
     let (di, si, oi) = write::find_object(&docs, model_id, "").ok_or("找不到表格模型")?;
     docs[di].segs[si].objs[oi] = model.encode_to_vec();
+
+    // 应用单行行高 / 单列列宽：改 HeaderStorageBucket.headers[n].size
+    if !row_sizes.is_empty() || !col_sizes.is_empty() {
+        use prost::Message;
+        let (_, tb) = map.get(&model_id).ok_or("找不到表格模型")?;
+        let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+        let buckets: Vec<Option<u64>> = vec![
+            tm.base_data_store.row_headers.buckets.first().map(|r| r.identifier),
+            Some(tm.base_data_store.column_headers.identifier),
+        ];
+        for (bi, want) in [(0usize, &row_sizes), (1usize, &col_sizes)] {
+            if want.is_empty() { continue }
+            let Some(bid) = buckets[bi] else { continue };
+            let Some((bdi, bsi, boi)) = write::find_object(&docs, bid, "") else { continue };
+            let mut hb = <tst::HeaderStorageBucket as Message>::decode(docs[bdi].segs[bsi].objs[boi].as_slice()).map_err(|e| e.to_string())?;
+            let total = hb.headers.len();
+            for (n, sz) in want {
+                // 用户用 1-based（第 2 行 => n=2）
+                if *n == 0 || *n > total {
+                    return Err(format!("{} 越界：1..{}", if bi == 0 { "行号" } else { "列号" }, total));
+                }
+                hb.headers[*n - 1].size = *sz;
+            }
+            docs[bdi].segs[bsi].objs[boi] = hb.encode_to_vec();
+        }
+    }
+
     write::save_docs(src, dst, &docs)?;
     Ok(model_id)
 }

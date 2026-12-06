@@ -120,7 +120,7 @@ fn usage() {
   kn tabs     <src> <dst> <ref> 制表位列表      段落制表位（坑位:对齐）
   kn dropcap  <src> <dst> <ref> on|off [行数] 首字下沉
   kn theme-colors <deck.key> [--json]       列出主题色板
-  kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽/交替行色
+  kn table    <src> <dst> <ref> k=v...      表格结构/表头表尾/行高列宽（含单行 row-size=行:高、单列 col-size=列:宽）/交替行色
   kn table-props <deck.key> <ref> [--json]  查看表格模型全字段
   kn table-cell-info <deck.key> <表格ref> <行> <列> [--json]  查看单格文字样式
   kn table-cell-style <src> <dst> <表格ref> <行> <列> <#RRGGBB>  单格文字颜色

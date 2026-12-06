@@ -8044,3 +8044,17 @@ kn table-cell-info /tmp/new.key …
 
 **这解决了两件事**：① 单行行高/单列列宽是可写的（**下一步做 `row-size`/`col-size` 参数**）；
 ② 「隐藏行列」仍**未解决**（`hidingState` 不是它，per-row 隐藏标志仍未找到）。
+
+## 2026-12-06 17:30 · `kn table` 加 row-size / col-size（单行行高、单列列宽，A 档）
+
+**语法**：`kn table <src> <dst> <ref> row-size=行:高 col-size=列:宽`（**1-based**，如 `row-size=2:80`）。
+
+**实现**：改 `DataStore.rowHeaders.buckets[0]` / `columnHeaders` 指向的 `HeaderStorageBucket.headers[n-1].size`。
+
+**A 档验证**：
+- `row-size=2:80` → `headers` 的 size 序列 `[160,80,160,160,160]` ✅
+- 导出图 sha **`638ab3e8`**——与「直接改 index=1 的 size」**完全相同**，说明等价 ✅
+- 肉眼确认：第 2 行明显变窄
+
+**测试**：`tests/tablesize.rs` 3 例（行高 1-based / 列宽 / 越界报错）→ **3/3 通过**；guide/counts 通过；冒烟 166/166。
+**命令数不变（166）**——给 `kn table` 加参数。
