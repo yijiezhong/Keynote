@@ -7223,3 +7223,14 @@ HANDOVER 四·五十八 已写：200 轮完整成果 + 6 处自我误判 + 测�
 所以 `table-style text-color` 改的**不是**单元格样式（而是 `TableModelArchive.body_text_style`），
 **逐格**的文字样式在 `TST.DataStore.rich_text_table` 里（不在已逆字段内）。
 **这解释了「样式级被单元格级覆盖」的已知限制**。
+
+## 2026-12-06 16:20 · RichTextPayloadArchive（逐格富文本的真实载体）
+
+3 字段：**`storage`（TSP.Reference → StorageArchive）** / `range`（TSP.Range）/ **`cellid`（TST.CellID）**。
+
+**关键发现**：**逐格**的文字内容与样式存在**独立的 StorageArchive** 里（与文本框**同一类型**），
+通过 `cellid` 关联到具体单元格——**这才是 `table-style text-color` 被覆盖的根源**：
+改表格级 `body_text_style` 不生效，因为每格有自己的 StorageArchive 字符属性。
+
+**可行修法（未来）**：做 `table-cell-style` 命令——改目标格的 StorageArchive 的 `table_char_style`，
+比改表格级样式可靠得多（与 `text-style` 对文本框的做法一致）。
