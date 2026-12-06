@@ -464,9 +464,16 @@ pub fn apply_style(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Res
         })?;
     }
     if let Some(p) = body_padding.clone() {
+        // 支持单值（四边同值）或四值 `上,右,下,左`（CSS 顺序）
+        let parts: Vec<String> = p.split(',').map(|t| t.trim().to_string()).collect();
+        let (top, right, bottom, left) = match parts.len() {
+            1 => (parts[0].clone(), parts[0].clone(), parts[0].clone(), parts[0].clone()),
+            4 => (parts[0].clone(), parts[1].clone(), parts[2].clone(), parts[3].clone()),
+            _ => return Err(format!("padding 需要 1 个值（四边同值）或 4 个值（上,右,下,左）：{p}")),
+        };
         apply_ref_style(&mut docs, &map, "body_cell_style", &|m| {
-            for k in ["left", "top", "right", "bottom"] {
-                reflect::set_path(m, &format!("cell_properties.padding.{k}"), &p)?;
+            for (k, v) in [("top", &top), ("right", &right), ("bottom", &bottom), ("left", &left)] {
+                reflect::set_path(m, &format!("cell_properties.padding.{k}"), v)?;
             }
             Ok(())
         })?;

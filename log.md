@@ -8112,3 +8112,19 @@ CellRange {
 不会破坏文件。
 
 **验证所需**：一份「**手工合并过单元格**」的 .key 样本——有了它可同时反推 `packedData` 编码。
+
+## 2026-12-06 18:15 · 验证 `v-align` 生效（A 档）+ `padding` 支持四值
+
+**1. `v-align` 验证（已有功能，此前未验证）**
+`kn table-style … v-align=top` → 导出图 **sha `a1f495f2`**（原 `8ea3788e`），
+肉眼确认**表格文字明显靠上**（原来垂直居中）→ **A 档生效** ✅
+
+**2. `padding` 从单值扩展为 CSS 四值**
+- 旧：`padding=6` → 四边**同值**（代码把同一个值写 left/top/right/bottom）
+- 新：`padding=上,右,下,左`（如 `padding=4,6,8,10`），单值时仍四边同值
+- 报错更明确：值个数不是 1 或 4 时提示格式
+
+**3. 文档补齐**
+`table-style` 的 usage 从「text-size/text-color/...」扩到**完整参数表**（文字/填充/单元格三类）。
+
+**测试**：`tests/tablestyle.rs` 2 例（v-align 写出后可解析 / wrap+padding 四值）→ 2/2；guide/counts 通过；冒烟 166/166。

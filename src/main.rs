@@ -526,7 +526,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("table-style") => {
-            if args.len() < 5 { eprintln!("用法: kn table-style <src> <dst> <ref> k=v...（text-size/text-color/text-bold/text-font/header-text-*/fill/header-fill）"); std::process::exit(2); }
+            if args.len() < 5 { eprintln!("用法: kn table-style <src> <dst> <ref> k=v...（文字：text-size/-color/-bold/-font、header-text-*、header-col-text-*、footer-text-*；填充：fill/header-fill/header-col-fill/footer-fill；单元格：v-align=top|middle|bottom、wrap=on|off、padding=上,右,下,左）"); std::process::exit(2); }
             tablecmd::apply_style(&args[1], &args[2], &args[3], &args[4..]).map_err(|e| e.to_string())?;
             println!("已写出 {}（表格文字/填充样式已更新）", args[2]);
             Ok(())
