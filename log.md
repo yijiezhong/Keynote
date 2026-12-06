@@ -8091,3 +8091,24 @@ DataStore.merge_region_map（TSP.Reference）→ TST.MergeRegionMapArchive
 
 **下一步**：按推测实现 `kn table merge=行,列,行数,列数`，导出看是否真的合并；
 若无效则需要一份「手工合并过单元格」的样本反推 packed 编码。
+
+## 2026-12-06 18:00 · `kn table` 加 `merge=` 参数（实现完成，待样本验证）
+
+**语法**：`kn table <src> <dst> <ref> merge=行,列,行数,列数`（1-based，如 `merge=2,1,2,2` = 从第 2 行第 1 列起合并 2×2）。
+
+**实现**：往 `DataStore.merge_region_map`（`TST.MergeRegionMapArchive`）的 `cell_range` 追加一条：
+```rust
+CellRange {
+  origin: CellId { packed_data: (row-1)<<16 | (col-1) },
+  size:   TableSize { packed_data: (nrows-1)<<16 | (ncols-1), num_columns, num_rows },
+}
+```
+
+**当前状态：无法验证**——两个原因：
+1. 现有所有样本的 `merge_region_map` 都是**空/缺失**（optional 字段）
+2. 缺失时需要**新建** MergeRegionMapArchive 对象，而 kn 不能可靠新建对象（table-cell-style 已证）
+
+**兜底**：无 `merge_region_map` 时**明确报错**「该表格没有 merge_region_map（无法加合并区域）」，
+不会破坏文件。
+
+**验证所需**：一份「**手工合并过单元格**」的 .key 样本——有了它可同时反推 `packedData` 编码。

@@ -75,6 +75,8 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
     // 单行行高 / 单列列宽（写 HeaderStorageBucket.Header.size，2026-12-06 A 档确认）
     let mut row_sizes: Vec<(usize, f32)> = Vec::new();
     let mut col_sizes: Vec<(usize, f32)> = Vec::new();
+    // 合并单元格（写 merge_region_map，格式 行,列,行数,列数，1-based）
+    let mut merges: Vec<(u32, u32, u32, u32)> = Vec::new();
 
     for pair in pairs {
         let (key, value) = pair.split_once('=').ok_or_else(|| format!("参数应为 key=value：{pair}"))?;
@@ -87,6 +89,15 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
             "row-size" => {
                 let (n, sz) = value.split_once(':').ok_or_else(|| format!("row-size 格式应为 行:高，如 2:80：{value}"))?;
                 row_sizes.push((n.trim().parse::<usize>().map_err(|_| "行号不是整数")?, sz.trim().parse::<f32>().map_err(|_| "行高不是数字")?));
+                continue;
+            }
+            "merge" => {
+                let parts: Vec<&str> = value.split(',').map(|t| t.trim()).collect();
+                if parts.len() != 4 { return Err(format!("merge 格式应为 行,列,行数,列数（如 1,1,2,2）：{value}")) }
+                let n = |i: usize, what: &str| -> Result<u32, String> {
+                    parts[i].parse::<u32>().map_err(|_| format!("{what}不是整数"))
+                };
+                merges.push((n(0, "行号")?, n(1, "列号")?, n(2, "行数")?, n(3, "列数")?));
                 continue;
             }
             "col-size" => {
@@ -160,6 +171,42 @@ pub fn apply(src: &str, dst: &str, ref_str: &str, pairs: &[String]) -> Result<u6
                 hb.headers[*n - 1].size = *sz;
             }
             docs[bdi].segs[bsi].objs[boi] = hb.encode_to_vec();
+        }
+    }
+
+    // 合并单元格：往 merge_region_map 里加 cell_range
+    if !merges.is_empty() {
+        use prost::Message;
+        let (_, tb) = map.get(&model_id).ok_or("找不到表格模型")?;
+        let tm = <tst::TableModelArchive as Message>::decode(tb.as_slice()).map_err(|e| e.to_string())?;
+        let mrm = tm.base_data_store.merge_region_map.as_ref().map(|r| r.identifier);
+        let (mut mr, loc) = match mrm {
+            Some(id) => {
+                let (mdi, msi, moi) = write::find_object(&docs, id, "").ok_or("找不到合并区域表")?;
+                let blob = docs[mdi].segs[msi].objs[moi].clone();
+                let dec = <tst::MergeRegionMapArchive as Message>::decode(blob.as_slice()).map_err(|e| e.to_string())?;
+                (dec, Some((mdi, msi, moi)))
+            }
+            None => return Err("该表格没有 merge_region_map（无法加合并区域）".into()),
+        };
+        for (row, col, nrows, ncols) in &merges {
+            if *row == 0 || *col == 0 || *nrows == 0 || *ncols == 0 {
+                return Err("merge 的行/列/行数/列数都必须 >= 1（1-based）".into());
+            }
+            mr.cell_range.push(tst::CellRange {
+                origin: tst::CellId {
+                    packed_data: ((row - 1) << 16) | (col - 1),
+                    expanded_coord: None,
+                },
+                size: tst::TableSize {
+                    packed_data: ((nrows - 1) << 16) | (ncols - 1),
+                    num_columns: Some(*ncols),
+                    num_rows: Some(*nrows),
+                },
+            });
+        }
+        if let Some((mdi, msi, moi)) = loc {
+            docs[mdi].segs[msi].objs[moi] = mr.encode_to_vec();
         }
     }
 
