@@ -7879,3 +7879,12 @@ kn table-cell-info /tmp/new.key …
 
 **印证**：kn 的 `table … banded-rows` / `table-style fill` 等写的就是这里；
 81 个字段里很大一部分是**旧版 stroke**（`deprecated_*`），新版改用 `TSD.StrokeArchive`。
+
+## 2026-12-06 15:10 · DrawableArchive（13 字段，可绘制对象基类）
+
+`geometry` / `parent` / `exterior_text_wrap` / **`hyperlink_url`** / **`locked`** / `comment` /
+`aspect_ratio_locked` / **`accessibility_description`** / `pencil_annotations` /
+**`title`** / **`caption`** / `title_hidden` / `caption_hidden`
+
+**印证**：`set-link` 写的就是 `hyperlink_url`（字段 4）✅
+**未覆盖的可用能力**：`locked`（锁定对象）、`title`/`caption`（对象题注）、`accessibility_description`（无障碍）。
