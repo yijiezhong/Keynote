@@ -10643,3 +10643,33 @@ if co.color.is_some() {
 
 **当前状态**：`--color` 有明确警告（「可能不生效，用 kn text-style」），段落属性和字号完全可用。
 **下轮不再纠颜色**——按目标「每轮要有实质成果」，在同一个点上耗第 3 轮不划算，转向别的功能。
+
+## 2026-12-07 20:45 · `char-pages` 渲染验证 + 把「批量改色不生效」写进 limits（18 条）
+
+### `char-pages` 验证结果（与 `restyle-pages` 一致）
+```
+kn char-pages 标准验证样本.key /tmp/cpv.key 1-1 --size 44 --color "#CC0000"
+```
+| 属性 | 结果 |
+|---|---|
+| **字号 44** | ✅ **明显变大**（文字撑满整行，深色像素 20747 → 48746） |
+| **颜色** | ❌ 仍是黑色（平均 RGB [9,9,10]） |
+
+**所以「颜色对占位符不生效」是批量路径的共性问题**（`char_pages` 与 `restyle_pages` 都有），
+单页 `text-style` 正常。
+
+### 处理
+1. **两个命令都加明确警告**（`--color` 时提示「改颜色请用 kn text-style」）
+2. **写进 `kn limits`**（18 条）：
+   `text-style / 批量颜色 / broken / --color 对占位符不生效（char/restyle-pages 同）；单页正常`
+
+### 又一次在 limits 上栽跟头（第二次同样错误）
+`kn limits` 有**三个独立数组**，我这次：
+1. 先只加了 **md** 分支 → counts 18/17/18
+2. 测试 `limits_three_forms_agree` 立刻失败
+3. 补 JSON 分支后才一致
+
+**同一个坑 round 50 踩过一次**（当时也是漏了一个分支）。
+**改进**：以后改 limits 就按「默认 rows / json items / md items」顺序**一次改完三处**，然后跑 `--test limits`。
+
+**状态**：命令 170 / 测试 109 / clippy 0 / 冒烟 170/170 / limits **18 条**。
