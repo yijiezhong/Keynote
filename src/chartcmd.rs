@@ -1139,6 +1139,8 @@ pub fn set_axis_style(
     color: Option<&str>,
     width: Option<f32>,
     opacity: Option<f32>,
+    min: Option<f32>,
+    max: Option<f32>,
 ) -> Result<(), String> {
     let docs = write::load_docs(src)?;
     let map = write::ident_map(&docs);
@@ -1172,6 +1174,11 @@ pub fn set_axis_style(
         }
     }
     let mut ext = ext.ok_or("轴样式没有扩展字段 10000")?;
+    // 2026-12-07 实测：f10000 的 f11/f13 **不是**值轴 min/max——写 f13=200 后导出零像素变化。
+    // 轴范围字段尚未定位，传 --min/--max 时明确报错，不静默忽略。
+    if min.is_some() || max.is_some() {
+        return Err("--min/--max 暂未实现：轴范围字段未定位（实测 f10000.f11/f13 不是），请用 Keynote UI 改轴范围".into());
+    }
     for n in ext.iter_mut() {
         // 字段 17 / 23 是轴线/网格线样式（颜色 f1、透明度 f2、宽度 f5）
         if n.field != 17 && n.field != 23 {

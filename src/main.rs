@@ -591,18 +591,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Some("chart-axis") => {
-            if args.len() < 6 { eprintln!("用法: kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] [--opacity F]"); std::process::exit(2); }
+            if args.len() < 6 { eprintln!("用法: kn chart-axis <src> <dst> <ref> <value|category> [--color HEX] [--width F] [--opacity F] [--min F] [--max F]"); std::process::exit(2); }
             let mut color = None; let mut width = None; let mut opacity = None;
+            let mut amin: Option<f32> = None; let mut amax: Option<f32> = None;
             let mut i = 5usize;
             while i < args.len() {
                 match args[i].as_str() {
                     "--color" if i + 1 < args.len() => { color = Some(args[i+1].clone()); i += 2; }
                     "--width" if i + 1 < args.len() => { width = Some(args[i+1].parse().map_err(|_| "--width 不是数字")?); i += 2; }
                     "--opacity" if i + 1 < args.len() => { opacity = Some(args[i+1].parse().map_err(|_| "--opacity 不是数字")?); i += 2; }
+                    "--min" if i + 1 < args.len() => { amin = Some(args[i+1].parse().map_err(|_| "--min 不是数字")?); i += 2; }
+                    "--max" if i + 1 < args.len() => { amax = Some(args[i+1].parse().map_err(|_| "--max 不是数字")?); i += 2; }
                     other => return Err(format!("未知参数：{other}").into()),
                 }
             }
-            chartcmd::set_axis_style(&args[1], &args[2], &args[3], &args[4], color.as_deref(), width, opacity).map_err(|e| e.to_string())?;
+            chartcmd::set_axis_style(&args[1], &args[2], &args[3], &args[4], color.as_deref(), width, opacity, amin, amax).map_err(|e| e.to_string())?;
             println!("已写出 {}（坐标轴样式已更新）", args[2]);
             Ok(())
         }
@@ -675,6 +678,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart-style", "--stroke", "❌ 未实现", "用 Keynote UI 改描边"),
                     ("chart", "style-font", "⚠️ 参数是索引", "先 kn chart-styles 查索引"),
                     ("chart-axis", "--width / --opacity", "⚠️ 写入不重绘", "颜色可用；宽度/透明度用 UI"),
+                    ("chart-axis", "--min / --max", "❌ 未定位", "用 Keynote UI 改轴范围"),
                     ("media", "shadow", "❌ 不渲染", "用 Keynote UI（reflection 对视频也无效）"),
                     ("table-style", "text-color", "❌ 不渲染（根因待查）", "用 Keynote UI 改单元格字色"),
                 ];
@@ -699,6 +703,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     ("chart", "style-size", "partial", "写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
                     ("chart", "series-direction", "partial", "写入生效但不重绘", "用 Keynote UI 改"),
                     ("chart-axis", "width-opacity", "partial", "写入生效但不重绘（--color 正常）", "颜色可用；宽度/透明度用 UI"),
+                    ("chart-axis", "min-max", "broken", "轴范围字段未定位（实测 f10000.f11/f13 不是）", "用 Keynote UI 改轴范围"),
                     ("media", "shadow", "broken", "视频层不应用（shadow 与 reflection 都不渲染）", "用 Keynote UI"),
                     ("table-style", "text-color", "broken", "写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）", "用 Keynote UI 改单元格字色"),
                     ("chart", "style-color", "broken", "与 style-size 同：写入生效但 Keynote 不重绘", "改主题或用 Keynote UI"),
@@ -715,7 +720,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             println!("kn 已知限制（这些能力写入成功但 Keynote 不渲染，或部分可用）");
             println!();
-            let rows: [(&str, &str); 15] = [
+            let rows: [(&str, &str); 16] = [
                 ("shape", "❌ shape fill-image            图片填充不渲染 —— 替代：kn image 插入图片对象"),
                 ("shape", "⚠️  shape fill-gradient radial  径向渐变成纯色（不再消失，颜色不生效）—— 用 linear + 角度"),
                 ("text-style", "❌ text-style title --size     标题字号不生效（由主题控制）—— 正文有效，标题请用 Keynote UI"),
@@ -731,6 +736,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ("table-style", "❌ table-style text-color       写入不渲染（根因待查：样本无逐格富文本，非简单覆盖）"),
                 ("chart", "❌ chart style-color            与 style-size 同：写入生效但 Keynote 不重绘"),
                 ("chart", "⚠️  chart style-font             参数是样式池索引（数字），不是字体名"),
+                ("chart-axis", "❌ chart-axis --min/--max        轴范围字段未定位，调用会报错 —— 用 Keynote UI"),
             ];
             for (cmd, line) in rows {
                 if let Some(k) = &cmd_filter { if cmd != k.as_str() { continue } }
