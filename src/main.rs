@@ -364,6 +364,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     other => return Err(format!("未知参数：{other}").into()),
                 }
             }
+            if co.color.is_some() {
+                eprintln!("⚠️  --color 对占位符（title/body）可能不生效（已试 3 种写法仍未成功）；改颜色请用 kn text-style");
+            }
             let pages: Vec<usize> = (a..=b).collect();
             let (np, nc) = textcmd::restyle_pages(&args[1], &args[2], &pages, &po, &co).map_err(|e| e.to_string())?;
             println!("已写出 {}（{np} 页段落 + {nc} 页字符已更新）", args[2]);

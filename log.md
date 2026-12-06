@@ -10586,3 +10586,33 @@ Keynote 读的是段落样式里的 char_properties。
 `restyle-pages` 适合批量改**排版**（缩进/行距/字号/对齐/背景）。
 
 **诚实标注**：这条限制尚未写进 `kn limits`，下轮修好后一起处理。
+
+## 2026-12-07 20:10 · `restyle-pages --color` 修复尝试失败（三次），改为明确警告
+
+### 三次尝试
+| # | 做法 | 结果 |
+|---|---|---|
+| 1 | 只写 `table_char_style` | ❌ 不生效 |
+| 2 | 加：新段落样式的 `char_properties`（字号/粗体走 reflect，颜色字节级 f11.f7+f46） | ❌ 仍黑 |
+| 3 | 再加：`shape_properties.paragraph_style` 改指向新样式（照 `style_text` 的第三步） | ❌ 仍黑 |
+
+**对比**：单页 `kn text-style --color "#CC0000"` 生效（平均 RGB [184,3,3]）；
+`kn restyle-pages --color` 三次都不生效（始终 [14,14,14]）。
+
+**说明还有未发现的差异**——`style_text` 里除了这三步，可能还有别的写操作
+（比如它对 `ident` 的解析方式、或者对占位符 vs 文本框走了不同分支）。
+
+### 处理（诚实，不假装支持）
+```rust
+if co.color.is_some() {
+    eprintln!("⚠️  --color 对占位符（title/body）可能不生效（已试 3 种写法仍未成功）；改颜色请用 kn text-style");
+}
+```
+
+**段落属性（缩进/行距/对齐/背景）与字号仍然完全可用**——这两类是 `restyle-pages` 的主力用途。
+
+### 保留的三步代码
+虽然没让颜色生效，但「写段落样式 char_properties + 改 shape 引用」这两步是**正确方向**
+（`style_text` 就是这么做的），保留下来，等找到缺失的第四步时只需补一处。
+
+**测试**：`tests/restylepages.rs` 3 例仍全绿（测试不依赖颜色）；冒烟 170/170。

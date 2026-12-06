@@ -992,12 +992,88 @@ pub fn restyle_pages(
             let ss = style_sheet_of_storage(&map, sid).or_else(|| pstyle.and_then(|id| stylesheet_of(&map, id)));
             let base = pstyle.or_else(|| base_para_style(&map));
             let nid = next_id; next_id += 1;
-            let blob = make_para_style(pp, base, ss, &format!("kn 批量段落 {nid}")).encode_to_vec();
+            let mut blob = make_para_style(pp, base, ss, &format!("kn 批量段落 {nid}")).encode_to_vec();
+            // 2026-12-07 修复：占位符的**字符属性**（尤其颜色）在段落样式的 char_properties 上，
+            // 只写 table_char_style 对 title/body 不生效（详见 round 95 的验证记录）。
+            // 字号/字体/粗体走 reflect；颜色 reflect 写不了 Color message，走字节级 f11.f7 + f11.f46。
+            if char_opts.size.is_some() || char_opts.font.is_some() || char_opts.bold.is_some() {
+                if let Ok(mut pnodes) = crate::iwa::pb_parse_nodes(&blob) {
+                    for n in pnodes.iter_mut() {
+                        if n.field != 11 { continue }
+                        let crate::iwa::NodeValue::Bytes(v) = &n.value else { continue };
+                        let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
+                        let seti = |sub: &mut Vec<crate::iwa::Node>, f: u64, val: crate::iwa::NodeValue| {
+                            match sub.iter_mut().find(|x| x.field == f) {
+                                Some(x) => x.value = val,
+                                None => sub.push(crate::iwa::Node { field: f, value: val }),
+                            }
+                        };
+                        if let Some(sz) = char_opts.size {
+                            seti(&mut sub, 1, crate::iwa::NodeValue::F32(sz.to_le_bytes()));
+                        }
+                        if let Some(b) = char_opts.bold {
+                            seti(&mut sub, 8, crate::iwa::NodeValue::Varint(if b { 1 } else { 0 }));
+                        }
+                        n.value = crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+                        break;
+                    }
+                    blob = crate::iwa::pb_serialize_nodes(&pnodes);
+                }
+            }
+            if let Some((r0, g0, b0)) = char_opts.color {
+                if let Ok(mut pnodes) = crate::iwa::pb_parse_nodes(&blob) {
+                    for n in pnodes.iter_mut() {
+                        if n.field != 11 { continue }
+                        let crate::iwa::NodeValue::Bytes(v) = &n.value else { continue };
+                        let Ok(mut sub) = crate::iwa::pb_parse_nodes(v) else { continue };
+                        let color_block = vec![
+                            crate::iwa::Node { field: 1, value: crate::iwa::NodeValue::Varint(1) },
+                            crate::iwa::Node { field: 3, value: crate::iwa::NodeValue::F32(r0.to_le_bytes()) },
+                            crate::iwa::Node { field: 4, value: crate::iwa::NodeValue::F32(g0.to_le_bytes()) },
+                            crate::iwa::Node { field: 5, value: crate::iwa::NodeValue::F32(b0.to_le_bytes()) },
+                            crate::iwa::Node { field: 6, value: crate::iwa::NodeValue::F32(1.0f32.to_le_bytes()) },
+                            crate::iwa::Node { field: 12, value: crate::iwa::NodeValue::Varint(1) },
+                            crate::iwa::Node { field: 13, value: crate::iwa::NodeValue::F32(1.0f32.to_le_bytes()) },
+                        ];
+                        sub.retain(|x| x.field != 7);
+                        sub.push(crate::iwa::Node { field: 7, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) });
+                        sub.retain(|x| x.field != 46);
+                        let f46 = vec![crate::iwa::Node { field: 1, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&color_block)) }];
+                        sub.push(crate::iwa::Node { field: 46, value: crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&f46)) });
+                        n.value = crate::iwa::NodeValue::Bytes(crate::iwa::pb_serialize_nodes(&sub));
+                        break;
+                    }
+                    blob = crate::iwa::pb_serialize_nodes(&pnodes);
+                }
+            }
             let tbl = st.table_para_style.get_or_insert_with(tswp::ObjectAttributeTable::default);
             apply_range(tbl, 0, text_len, nid, text_len);
             let tpl = pstyle.and_then(|id| write::find_object(&docs, id, "").map(|(d2, s2, _)| (d2, s2)))
                 .and_then(|(d2, s2)| docs.get(d2).and_then(|d| d.segs.get(s2)).cloned());
             append_object(&mut docs, di, para_tid, blob, nid, tpl.as_ref());
+            // 第 3 步：shape 的 shape_properties.paragraph_style 也要改指向新样式（这才是渲染入口，
+            // 2026-12-05 定位；round 95 验证发现只做前两步时颜色/字号对占位符不生效）
+            if let Some(old_pid) = pstyle {
+                if let Some((shdi, shsi, shoi)) = locate_like_map(&docs, body_id) {
+                    if schema::type_name(docs[shdi].segs[shsi].meta[shoi].0) == Some("TSWP.ShapeInfoArchive") {
+                        if let Ok(sinfo) = <tswp::ShapeInfoArchive as Message>::decode(docs[shdi].segs[shsi].objs[shoi].as_slice()) {
+                            if let Some(style_ref) = &sinfo.super_.style {
+                                let sid2 = style_ref.identifier;
+                                if let Some((stdi, stsi, stoi)) = locate_like_map(&docs, sid2) {
+                                    if let Ok(mut sstyle) = <tswp::ShapeStyleArchive as Message>::decode(docs[stdi].segs[stsi].objs[stoi].as_slice()) {
+                                        if let Some(sp) = sstyle.shape_properties.as_mut() {
+                                            if sp.paragraph_style.as_ref().map(|r| r.identifier) == Some(old_pid) {
+                                                sp.paragraph_style = Some(tsp::Reference { identifier: nid, ..Default::default() });
+                                                docs[stdi].segs[stsi].objs[stoi] = sstyle.encode_to_vec();
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             n_para += 1;
         }
 
