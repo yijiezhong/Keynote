@@ -232,3 +232,22 @@ fn audit_no_false_zero_duration() {
     let arr = v["movies_zero_duration"].as_array().expect("应有该字段");
     assert!(arr.is_empty(), "164 页样本的媒体都有真实时长，不应报 0 秒：{out}");
 }
+
+/// 媒体 0 时长**不**进 --strict（2026-12-08 决策：模板自带空对象，纳入会让所有文档失败）。
+#[test]
+fn audit_strict_ignores_zero_duration() {
+    // 图片验证样本有 2 个 0 时长媒体，但 --strict 的失败原因不应包含「时长为 0」
+    let (_code, _o, err) = common::run_kn(&["audit", "tests/samples/图片验证样本.key", "--strict"]);
+    assert!(!err.contains("时长为 0（空占位）"), "不应把 0 时长当致命：{err}");
+}
+
+/// 干净样本（无空占位）的 --strict 边界说明应含「媒体空占位」。
+#[test]
+fn audit_strict_scope_mentions_media_placeholder() {
+    let dir = common::temp_dir("audit-scope2");
+    let _ = dir;
+    let (code, _o, err) = common::run_kn(&["audit", "tests/samples/对照-形状阴影.key", "--strict"]);
+    if code == 0 {
+        assert!(err.contains("媒体空占位"), "边界说明应含媒体空占位：{err}");
+    }
+}

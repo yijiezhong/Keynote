@@ -193,7 +193,7 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
     if problems.is_empty() {
         // 2026-12-08：明确告知 --strict 的检查边界（哪些算致命、哪些故意不查）
         if strict {
-            eprintln!("--strict 已检查：结构/内容/排版/无障碍；未含：媒体（海报帧）、分辨率（放大图）、备注（用 kn check-notes）");
+            eprintln!("--strict 已检查：结构/内容/排版/无障碍；未含：媒体（海报帧/0 时长）、分辨率（放大图）、备注（用 kn check-notes）");
         }
         Ok(())
     } else {
