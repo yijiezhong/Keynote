@@ -1418,6 +1418,43 @@ ls -l target/release/kn   # 确认时间戳
 
 **仍需样本的 5 项**：隐藏行真机制 / 合并单元格 / 单元格 wrap / 箭头线端 / 逐格新建样式（已确认 Keynote 内部限制）
 
+#### 四·六十、第十二周期（round 21-50，2026-12-06/07）
+
+**状态**：命令 **166** / 测试文件 **99** / clippy **0** / 冒烟 166/166 / limits **16 条** / 参数一致性 **0 疑似**。
+
+**核心成果：修掉 6 个「静默」类 bug**（用户输入被无声吞掉，比崩溃更伤）
+| # | bug | 表现 |
+|---|---|---|
+| 1 | `set-build` 的 effect/direction/delay/animation-type/delivery | usage 写了，实现只处理 duration/automatic |
+| 2 | `kn build` 的 delivery 路径 | 写顶层 string，应写 `attributes.custom_textDelivery` 枚举 |
+| 3 | `chart-style --stroke` | 代码里 `let _ = stroke`，报告成功但无效果 |
+| 4 | `table-deps` / `table-cond-rules` 的 ref | `_ref_str` 忽略，传了不生效 |
+| 5 | `dropcap 行数` / `export-png dpi` / `--offset` | 非法值静默变默认值 |
+
+**新增能力**：
+- `kn build` 参数 **5 → 27 个**（覆盖 `BuildAttributesArchive` 35 字段中的 27 个）
+- `kn media` 加 `movie-url`/`streaming`/`attribution-*`
+- `kn doc` 加 `locale`/`currency-code`/`decimal-separator`/`grouping-separator`/`date-pattern`
+- `kn set-transition` 加 `timing`（缓动）/`delivery`（文字出现方式）
+
+**验证方法论三次修订（final）**：
+1. sha 不能当判据（`--caps all` sha 变了但像素 0）
+2. 比例阈值不够（`labels=off` 只 0.30%）→ 改绝对像素
+3. 绝对像素还不够（`media shadow` 1497 像素全在最右一列）→ **必须看 bbox + 填充率**
+   - `render-diff.py` 现在自动输出 `bbox/尺寸/填充率/贴边/分类`
+
+**新增工具**：`scripts/check-param-consistency.py` 扩到检查 `--flag` 形式
+
+**逆向进展**：
+- 搞清文档三层继承：`KN.DocumentArchive → TSA.DocumentArchive → TSK.DocumentArchive`
+- 定位图表轴对象链：`ChartDrawableArchive → ChartStylePreset → ChartAxisStyleArchive ×3`
+- **排除** `f10000.f11/f13` 作为轴范围（实测 0 像素）
+- `TSK.FormattingSymbolsArchive`（48 字段，区域格式表）
+
+**A 档新增实据**（16 项见 docs）：chart type/title/title-text/labels/chart-style fill、
+table row-size/format percent/currency/date/v-align、text-style tracking/baseline、
+para fill、shape opacity/x/stroke-width、image exposure、fill-gradient linear
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
