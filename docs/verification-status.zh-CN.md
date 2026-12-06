@@ -57,11 +57,12 @@ python3 scripts/render-diff.py /tmp/vbase /tmp/vcur
 | `insert-image-paste` | ✅ **2026-12-05 视觉验证**：插入 300×200 红色 PNG 后 100dpi 导出**红色像素 116,622**、`check` OK。用法：`kn insert-image-paste <src> <dst> <页码> <图片>`（**无 x/y**，位置由 Keynote 默认放置） |
 | `shape … head-arrow/tail-arrow --inplace` | none 去箭头、换 `filled circle` 右端变圆点 |
 | ~~`chart … labels=on/off`~~（旧写法） | ⚠️ **2026-12-04 复验推翻**——但那是旧的 `ChartNonStyleArchive.f30` 写法；**真实开关是系列级 `ChartSeriesNonStyleArchive.f10000.f39`，已有效**（见本表下方第 69 行） |
-| `chart … title=on/off` | off 后标题消失 |
-| `chart … title-text="文字"` | ✅ **2026-12-05 新增**：`title-text="销售数据"` 后标题占位符渲染出文字（150dpi 导出目检，与用户手工样本 `对照-图表标题.key` 的标题区域像素一致）；关键 = 补 `SlideArchive.f7/f42` 渲染列表 |
+| `chart … title=on/off` | off 后标题消失；**2026-12-06 复核（像素级）**：`title=on` → 标题出现，**3893 像素变化** |
+| `chart … title-text="文字"` | **2026-12-06 像素级复核**：`title-text="销售趋势"` 配合 `title=on` → **25242 像素变化（0.63%）** ✅。此前 **2026-12-05 新增**：`title-text="销售数据"` 后标题占位符渲染出文字（150dpi 导出目检，与用户手工样本 `对照-图表标题.key` 的标题区域像素一致）；关键 = 补 `SlideArchive.f7/f42` 渲染列表 |
 | `chart … legend-opacity` | ✅ 新增（2026-12-04）：`legend-opacity=0.25` 后图例文字与色块一起变淡，md5 `0762a1cc`→`3d45b58e`；字段 `LegendStyleArchive.f10000.f3`（f32 0..1） |
 | `chart … legend-font` | ✅ 2026-12-04 干净导出复核：`legend-font=5` 写回 `LegendStyleArchive.f10000.f2`（14→5），图例文字明显变粗变大，md5 `0762a1cc`→`a97dc60e`。旧实现只读不写，曾「无效」 |
 | `chart … legend-size` | ✅ 2026-12-04 干净导出复核：`legend-size=96` 后图例文字明显变大，md5 `0762a1cc`→`eed704e7` |
+| `kn chart-style … <系列> --fill` | ✅ **2026-12-06 像素级验证**：`--fill #FF0000` → 该系列柱子变色，**309861 像素变化（7.75%）**。字段在 `ChartSeriesStyleArchive.f10000.f13.1.{3,4,5}`（每个系列独立）；**注意**：这是 `chart-style` 的参数，不是 `chart` 的 |
 | `shape … fill` | ✅ **2026-12-04 修复并验证**：旧实现「复制样式 + 新 ident」会让 Keynote 渲染成无填充（形状消失）；改为默认原地改原样式 + 节点级写色块后，`fill="#E63946"` 导出为红色矩形（md5 `5768a7df`）；`opacity=0.5` 也确认生效 |
 | **`text-style --color/--size/--bold` 与 `set-text-color`（title/body）** | ✅ **2026-12-05 修复**：改为「新建段落样式（parent=原样式、不设名字）+ `char_properties.f7` + **`f46`**（同色副本）+ 样式表 `f5` 映射 + storage 指向」。像素验证：body 红 721、title 红 264、字号 60pt 加粗目检通过。**关键：只写 f7 不生效，f7+f46 才生效**。<br>⚠️ **2026-12-08 补充**：`title` 的 **`--color` 有效**（红 10,782 像素）、**`--size` 无效**（标题字号由主题/占位符尺寸控制）；**正文 `--size` 有效** |
 | **`slide … bg-gradient`** | ✅ **2026-12-05 修复**：改为原地改原样式后渐变正常渲染（左上 `(254,108,108)` → 左下 `(79,204,195)`，像素级确认） |
