@@ -7484,3 +7484,11 @@ TableModelArchive.base_data_store.styleTable（#7031002，TableDataList，listTy
 **关于 radial 问题**：kn 目前只写 `type=1` + `transformgradient`（试过仍形状消失）——
 **还有** `anglegradient` 与 `advancedGradient` **两个字段没试**。
 **下次可试**：`type=1` + `anglegradient`（角度渐变）组合，可能才是 radial 的正确配套。
+
+## 2026-12-06 21:40 · radial 的 transformgradient 缺 baseNaturalSize
+
+`shapecmd` 的 radial 分支**已写** `transformgradient` 的 `start`（0.5,0.5）与 `end`（1.0,1.0），
+**但缺第 3 个字段 `baseNaturalSize`**（`TSP.Size`，形状的自然尺寸）——**可能**是渲染失败的**关键**。
+
+**下次改法**：把形状的 `naturalSize`（或 `geometry.size`）写进 `baseNaturalSize` 再试 radial。
+（若仍失败，则 radial 确实是 Keynote 编辑器的内部限制，保持「用 linear」的结论。）
