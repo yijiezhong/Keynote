@@ -13191,3 +13191,27 @@ pattern.set_field_by_name("type", prost_reflect::Value::EnumNumber(0));  // TSDP
 ### 这轮的价值
 **从「写入成功但不渲染」推进到「知道是 type 字段没设对」**——
 之前三次尝试都卡在「环境不可用」，这次环境恢复才看清真正原因。
+
+## 2026-12-08 17:56 · `stroke-dash` 写入完全正确，但渲染仍不生效（调试结论）
+
+### 调试结果（`KN_DEBUG_DASH=1`）
+```
+[dash] 全部 set 后: type=Some(EnumNumber(0)) count=Some(U32(2)) pattern=Some(List([F32(8.0), F32(5.0)]))
+```
+
+**三个字段全部设对了**：
+- `type = 0`（TSDPattern，虚线）
+- `count = 2`
+- `pattern = [8.0, 5.0]`
+
+**但渲染还是实线**（`export-png` 与基线差异 < 0.5%，PASS）。
+
+### 结论
+**kn 的写入是正确的**——问题在别处：
+1. 可能 Keynote 需要 `phase` 字段（当前未设）
+2. 可能 `StrokeArchive` 还有别的字段参与虚线判定（如 `frame` f8 / `patterned_stroke` f9）
+3. 或 Keynote 缓存的样式池问题（本文件 shape-props 读回是 Solid，说明 Keynote 自己也没认）
+
+**留下调试代码**（`KN_DEBUG_DASH=1` 才输出），供后续排查。
+
+**这是本 session 最后一个未解的技术问题**——不是没找到原因，而是找到了「写入正确但渲染不认」这一层。

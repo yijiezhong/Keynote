@@ -564,6 +564,7 @@ fn set_dash(style_msg: &mut DynamicMessage, stroke_path: &str, spec: &str) -> Re
         prost_reflect::Kind::Message(md) => md.clone(),
         _ => return Err("pattern 不是结构体".into()),
     };
+    let pattern_has_type = pattern_md.get_field_by_name("type").is_some();
     let mut pattern = DynamicMessage::new(pattern_md);
     pattern.set_field_by_name("type", prost_reflect::Value::EnumNumber(0)); // TSDPattern
     pattern.set_field_by_name("count", prost_reflect::Value::U32(dash.len() as u32));
@@ -571,6 +572,10 @@ fn set_dash(style_msg: &mut DynamicMessage, stroke_path: &str, spec: &str) -> Re
         "pattern",
         prost_reflect::Value::List(dash.iter().map(|v| prost_reflect::Value::F32(*v)).collect()),
     );
+    if std::env::var("KN_DEBUG_DASH").is_ok() {
+        eprintln!("[dash] 全部 set 后: type={:?} count={:?} pattern={:?}",
+            pattern.get_field_by_name("type"), pattern.get_field_by_name("count"), pattern.get_field_by_name("pattern"));
+    }
     stroke.set_field(&pattern_field, prost_reflect::Value::Message(pattern));
     parent.set_field(&stroke_field, prost_reflect::Value::Message(stroke));
     set_child_msg(style_msg, parent_path, parent)?;
