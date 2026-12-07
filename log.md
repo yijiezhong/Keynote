@@ -13328,3 +13328,56 @@ fatal: unable to access 'https://github.com/yijiezhong/Keynote.git/':
 ### 重要：GitHub 上当前仍是**未脱敏**版本
 `7cfa742...ec59485` 那次推的是**脱敏前**的代码（含客户名/内网 IP）。
 **网络恢复后必须立刻重推**，否则这些信息仍挂在公开仓库里。
+
+## 2026-12-08 17:15 · 【重大修复】AppleScript `open POSIX file` → `open -a`；`stroke-dash` 终于验证通过
+
+### 用户的关键提示
+> 「Keynote 可用的，是你用的文件打不开有问题」
+
+### 诊断过程
+```bash
+$ kn verify 标准验证样本.key        → 正常（1076 段 / 1082 对象）
+$ unzip -t 标准验证样本.key         → No errors detected
+$ open -a Keynote 标准验证样本.key  → ✅ 打开成功
+$ osascript … get name of every document → "标准验证样本.key" ✅
+```
+**文件是好的、Keynote 是好的**——所以问题在 `kn` 的 AppleScript。
+
+### 真因（`src/apple.rs:578`）
+```applescript
+open POSIX file inPath          ← 在本机 Keynote Creator Studio 下经常静默失败
+```
+`docs/AppleKeynoteFormatReport.md:869` **早就记过**「改用 `open -a` 即可」，但代码没跟上。
+
+### 修复
+```diff
+- open POSIX file inPath
++ do shell script "open -a Keynote " & quoted form of inPath
+```
+
+### 效果（立竿见影）
+| 命令 | 修复前 | 修复后 |
+|---|---|---|
+| `kn export-png` | ❌ `-2700`（等了 8 次重启） | ✅ **1 秒出 PNG** |
+| `kn shape stroke-dash` | ❌ 无法验证 | ✅ **红虚线，差异 4.10%** |
+
+### `stroke-dash` 的完整验证（悬了 4 轮）
+```bash
+$ kn shape 对照-形状阴影.key /tmp/sdv.key slide:1/shape/0 \
+    stroke="#FF0000" stroke-width=12 stroke-dash=10,6
+$ kn export-png 原文件 → /tmp/sd_a
+$ kn export-png /tmp/sdv.key → /tmp/sd_b
+差异 4.10%（阈值 0.5%）→ FAIL（即「有显著差异」）
+```
+**看图确认**：红色虚线段清晰可见 ✅
+
+**为什么现在才成功**：
+- round 136/154/155 都卡在 `export-png` 的 `-2700`
+- 真正原因不是 `stroke-dash` 的实现，而是**整个导出链路打不开文档**
+- `phase` 字段那个推测性改动**也让虚线更完整**（保留）
+
+### 顺带：4 个形状一起变虚线是**预期**的
+样本里 4 个形状**共享同一个样式对象**——没传 `--copy-style` 时改样式会影响所有共用者。
+想只改一个就传 `--copy-style`（新建样式）。
+
+**测试**：shapes 3/3、errhint 10/10、guide 2/2、batchcmd 5/5；冒烟 172/172。

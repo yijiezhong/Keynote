@@ -246,7 +246,7 @@ a.png: 400 像素变化（4.00%）bbox=(40,40)-(59,59) 尺寸 20x20 填充率 10
 
 | 项目 | 写入验证 | 渲染验证 | 说明 |
 |---|---|---|---|
-| **`shape stroke-dash`**（虚线） | ✅ 读回 `stroke.pattern` 有值 | ❌ **环境受限** | round 136/154/155 三次尝试，`export-png` 全部 `-1712`/`-2700` |
+| **`shape stroke-dash`**（虚线） | ✅ | ✅ **2026-12-08 像素级验证** | **红虚线清晰渲染，差异 4.10%**（阈值 0.5%）。关键修复见下 |
 | `kn outline --limit`（**已修**） | ✅ | — | round 148/149 修好，纯文件验证已足够 |
 
 ### Keynote 自动化环境的实际表现（2026-12-08 记录）
@@ -264,6 +264,43 @@ a.png: 400 像素变化（4.00%）bbox=(40,40)-(59,59) 尺寸 20x20 填充率 10
 ### 待环境恢复后要做的
 1. `stroke-dash=8,5` 的导出视觉确认（实线/空白交替）
 2. 5 个依赖 Keynote 的参数测试：`add-slide --after/--replace`、`export-png --pages`、`new --layout/--theme`
+
+## 【重大修复】AppleScript `open POSIX file` → `open -a`（2026-12-08）
+
+### 症状
+`kn export-png` / `new` / `add-slide` / `insert-image` 等所有依赖 Keynote 的命令
+长期报 `-2700 打开后没有文档（等待 60 秒）` 或 `-1712 AppleEvent 已超时`。
+
+### 误判
+我一度以为「Keynote 进程状态损坏」，反复 `pkill -9` 重启了 8 次，全部无效。
+**用户指出：Keynote 是好的，是你用的文件打不开。**
+
+### 真因
+`src/apple.rs:578` 用：
+```applescript
+open POSIX file inPath
+```
+本机（Keynote Creator Studio）下**这条 AppleScript 经常静默失败**。
+手动 `open -a Keynote <文件>` 则**正常**。
+
+`docs/AppleKeynoteFormatReport.md:869` **早就记过这个差异**，但 `apple.rs` 一直没改。
+
+### 修复
+```diff
+- open POSIX file inPath
++ do shell script "open -a Keynote " & quoted form of inPath
+```
+
+### 效果
+| 命令 | 修复前 | 修复后 |
+|---|---|---|
+| `kn export-png` | ❌ `-2700` | ✅ **1 秒出 PNG** |
+| `kn shape stroke-dash` + 导出 | ❌ 无法验证 | ✅ **红虚线渲染，差异 4.10%** |
+
+**教训**：`-2700` / `-1712` **不是**「Keynote 坏了」，先怀疑**打开方式**。
+诊断顺序应为：
+1. `open -a Keynote <文件>` 能否打开（能 → 是 kn 的 AppleScript 问题）
+2. 不能 → 才是环境问题
 
 ## `series_types` 逆向南墙（2026-12-08 第三次尝试后封闭）
 

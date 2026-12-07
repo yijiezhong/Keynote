@@ -575,7 +575,9 @@ on run argv
 			end try
 		end repeat
 		delay 0.5
-		open POSIX file inPath
+		-- 2026-12-08 修复：AppleScript 的 `open POSIX file` 在本机常报 -2700；
+		-- 用 `open -a` 走 LaunchServices（实测可靠，见 AppleKeynoteFormatReport.md）
+		do shell script "open -a Keynote " & quoted form of inPath
 		-- 大文件打开慢，轮询等待文档出现（最多 60 秒）
 		-- 注意：这里只等「有文档」，不保证是目标文档；多文档时会导出
 		-- `document 1`（可能是旧的）。Rust 侧 export_pdf 用页数防御兜底。
