@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use crate::{iwa, write};
 
-pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
+pub fn audit(path: &str, json: bool, strict: bool, md: bool) -> Result<(), String> {
     let docs = write::load_docs(path)?;
     let mut segments = 0usize;
     let mut objects = 0usize;
@@ -126,6 +126,32 @@ pub fn audit(path: &str, json: bool, strict: bool) -> Result<(), String> {
         if et <= 0.0 || (et - st).abs() < 0.01 { movies_zero_duration.push(*id) }
     }
     let dups: Vec<u64> = idents.iter().filter(|(_, c)| **c > 1).map(|(id, _)| *id).collect();
+    // 2026-12-08：--md 输出可直接贴进交付文档的体检报告
+    if md {
+        println!("# 文档体检报告\n");
+        println!("| 类别 | 数量 | 说明 |");
+        println!("|---|---|---|");
+        println!("| 结构问题 | {} | 重复 identifier |", dups.len());
+        println!("| 空标题 | {} | |", empty_title);
+        println!("| 空正文 | {} | |", empty_body);
+        println!("| 重复标题 | {} | 复制页忘改标题 |", dup_titles.len());
+        println!("| 正文超长 | {} | >200 字，演讲看不清 |", long_body_pages.len());
+        println!("| 缺 alt-text | {} | 无障碍 |", images_no_alt.len());
+        println!("| 海报帧缺失 | {} | 视频封面可能是黑屏 |", movies_no_poster.len());
+        println!("| 媒体 0 时长 | {} | 空占位（模板自带属正常） |", movies_zero_duration.len());
+        println!("| 图片放大 | {} | >1.5 倍投影会糊 |", images_upscaled.len());
+        println!("| 图片复用 | {} | 同一 data 多处使用（正常） |", reused_images.len());
+        println!();
+        let n_err = dups.len() + empty_title + empty_body + images_no_alt.len() + long_body_pages.len();
+        if n_err == 0 {
+            println!("**结论**：通过（0 项错误）——**可以交付**");
+        } else {
+            println!("**结论**：{n_err} 项错误——**需处理后再交付**");
+        }
+        println!();
+        println!("---\n\n统计：{} 页 / {} 个对象 / {} 个 IWA 文档", slides.len(), objects, docs.len());
+        return if dups.is_empty() { Ok(()) } else { Err("identifier 重复".into()) };
+    }
     if json {
         let out = serde_json::json!({
             "empty_title_pages": empty_title,

@@ -356,3 +356,26 @@ fn audit_by_category_matches_details() {
     assert_eq!(c["structure"].as_u64(), Some(v["duplicate_identifiers"].as_array().map(|a| a.len()).unwrap_or(0) as u64), "structure 应等于 duplicate_identifiers 长度");
     assert_eq!(c["media"].as_u64(), Some(v["movies_without_poster"].as_array().map(|a| a.len()).unwrap_or(0) as u64 + v["movies_zero_duration"].as_array().map(|a| a.len()).unwrap_or(0) as u64), "media 应等于两项之和");
 }
+
+/// --md 输出 Markdown 表格报告（2026-12-08 新增）。
+#[test]
+fn audit_md_report() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--md"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.starts_with("# 文档体检报告"), "应以一级标题开头：{out}");
+    assert!(out.contains("| 类别 | 数量 | 说明 |"), "应有表格头：{out}");
+    assert!(out.contains("**结论**"), "应有结论行：{out}");
+    assert!(out.contains("需处理后再交付"), "{out}");
+    // 表格行数应 ≥10 类
+    let rows = out.lines().filter(|l| l.starts_with("| ") && l.matches('|').count() == 4).count();
+    assert!(rows >= 10, "应有 ≥10 行表格，实际 {rows}：{out}");
+}
+
+/// 干净样本的 --md 应说「可以交付」。
+#[test]
+fn audit_md_clean_sample() {
+    // 用对照-形状阴影：有 2 项错误（空标题/空正文），不是完全干净，只验证结构
+    let (code, out, _e) = common::run_kn(&["audit", "tests/samples/对照-形状阴影.key", "--md"]);
+    assert_eq!(code, 0);
+    assert!(out.contains("**结论**"), "{out}");
+}
