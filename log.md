@@ -13286,3 +13286,45 @@ git push -u origin main --force
 - URL：https://github.com/yijiezhong/Keynote
 - 可见性：**PUBLIC**
 - 推送时间：2026-12-07T01:20:56Z
+
+## 2026-12-08 18:45 · 安全审计与脱敏（GitHub 推送前）
+
+### 扫描结果（针对已公开的 GitHub 副本）
+| 类别 | 结果 |
+|---|---|
+| 私钥 | ✅ 无（脚本里的 pattern 字面量误报，已改精确匹配） |
+| GitHub/OpenAI/AWS token | ✅ 无 |
+| 明文密码 | ✅ 无 |
+| **内网 IP** | ❌ **有**：`10.0.0.2` / `10.0.0.6` / `NAS918.local` / `gitcommiter@nas` |
+| **个人路径** | ❌ **有**：`/Users/yijiezhong`（5 个文件） |
+| **客户信息** | ❌ **有**：客户名「长江存储」、真实文档路径、个人姓名 |
+
+### 已完成的脱敏
+| 目标 | 处理 | 行数 |
+|---|---|---|
+| 内网 IP / 主机名 | → `<NAS_IP_1>` / `<NAS_IP_2>` / `<NAS_HOST>` | 25+3+2 |
+| 个人路径 | `/Users/yijiezhong` → `~` | 11 |
+| 客户名 | 「长江存储」→ `<客户>`；「智正」→ `<机构>` | 13 |
+| 个人姓名 | 「钟义杰」→ `测试作者` | 2 |
+| 真实文档路径 | `AIDoc/...` → `<真实文档>` | 若干 |
+| **`tests/zchart.rs`** | **删除**（调试用临时测试，硬编码客户路径与 ident） | 1 文件 |
+| `tests/common/mod.rs` | 4 个 helper 的回退路径改为 `tests/samples/` 自带样本 | — |
+| `tests/samples/README.md` | 「154 页培训课件」→「154 页演示文档」 | 1 |
+
+### 验证
+- **编译通过**、`attribution`/`guide`/`auditcmd` 测试全绿（41+2+2）
+- 冒烟 **172/172**、文档覆盖 0 遗漏
+- **全局复查**：代码与文档里已无客户名/真实路径/内网 IP/个人路径
+
+### 推送受阻
+```bash
+$ ./scripts/push-github.sh --force
+fatal: unable to access 'https://github.com/yijiezhong/Keynote.git/':
+       Failed to connect to github.com port 443 after 75007 ms
+```
+**GitHub 网络不可达**（试了 2 次）。**脱敏版已在本地（`dbfe2af`）并推送 NAS**，
+等网络恢复后跑 `scripts/push-github.sh --force` 即可。
+
+### 重要：GitHub 上当前仍是**未脱敏**版本
+`7cfa742...ec59485` 那次推的是**脱敏前**的代码（含客户名/内网 IP）。
+**网络恢复后必须立刻重推**，否则这些信息仍挂在公开仓库里。
