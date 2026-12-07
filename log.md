@@ -13234,3 +13234,55 @@ pattern.set_field_by_name("phase", prost_reflect::Value::F32(0.0));
 3. **最可靠的办法**：用 Keynote UI 手动画一条虚线，导出，**对比 bytes**——看它到底设了哪些字段
 
 **路线图已记在 `log.md`**，下次接着做。
+
+## 2026-12-08 18:20 · 首次推送 GitHub（samples 已剔除）
+
+### 用户要求
+「提交 Github」+「samples 不要提交到 github」
+
+### 关键约束
+**GitHub 单文件上限 100 MB**，而本仓库有两个超大文件：
+| 文件 | 大小 |
+|---|---|
+| `tests/samples/样例.key` | **163 MB** |
+| `tests/样例.key` | **155.5 MB** |
+
+**光从当前索引移除不够**——`git` 历史里仍有这两个 blob，推送必被拒。
+
+### 采用方案：隔离重写（不动本地仓库与 NAS）
+```bash
+# 1. 克隆到临时目录
+git clone ~/PARA/8.Code/Keynote /tmp/gh-clean
+
+# 2. 在那份克隆里剔除两个大文件的历史
+cd /tmp/gh-clean
+git filter-repo --path tests/samples --invert-paths --force
+git filter-repo --path tests/样例.key --invert-paths --force
+
+# 3. 重新配 remote（filter-repo 会清空 remote）
+git remote add origin https://github.com/yijiezhong/Keynote.git
+gh auth setup-git        # 用 gh 的 token（SSH key 未配 GitHub）
+
+# 4. 强推
+git push -u origin main --force
+```
+
+### 效果
+| 指标 | 清理前 | 清理后 |
+|---|---|---|
+| `.git` 大小 | 303 MB | **14 MB** |
+| GitHub `diskUsage` | — | **2 MB**（压缩后） |
+| 大对象（>50MB） | 2 个 | **0 个** |
+| 提交数 | 1951 | **1951**（历史完整保留，只是大文件被剔除） |
+
+**远端验证**：`git ls-tree -r origin/main | grep '\.key'` → **无输出**（没有 .key 大文件）✅
+
+### 重要说明
+- **本地仓库与 NAS 完全未受影响**（仍是完整的 303 MB / 含 samples）
+- GitHub 上是**清理版**：代码、文档、测试源码都在，只有 `tests/samples/*.key` 和 `tests/样例.key` 被剔除
+- **测试在 GitHub 克隆上跑不了**（缺 samples）——这是预期行为，样本太大不适合放 GitHub
+
+### GitHub 仓库信息
+- URL：https://github.com/yijiezhong/Keynote
+- 可见性：**PUBLIC**
+- 推送时间：2026-12-07T01:20:56Z
