@@ -13140,3 +13140,54 @@ crate::util::format_local_time(st)     // ← 假设有这个函数
 ### 收尾的意义
 **交接文档的价值在于「准确」**——如果顶部写着 151 条命令，接手的人会以为只做了 151 条，
 实际有 172 条，21 条新能力的线索就丢了。
+
+## 2026-12-08 17:25 · 【重大发现】`stroke-dash` 写了 `pattern.pattern` 但 `type` 没改成虚线（所以不渲染）
+
+### 用户说「Keynote 好了」——环境恢复，立刻验证
+```bash
+$ kn export-png 对照-形状阴影.key /tmp/sd_base 100 --pages 1
+已导出 1 张 PNG          ← Keynote 恢复 ✅
+
+$ kn shape … stroke="#FF0000" stroke-width=10 stroke-dash=8,5
+$ kn export-png … /tmp/sd_new
+差异：PASS（<0.5%）        ← 虚线**没有生效**！
+```
+
+### 根因（对比两个文件的 pattern 结构）
+**原文件**（实线，无 dash 参数）：
+```json
+{"count": 0, "pattern": [0,0,…], "phase": 0.0, "type": "TSDEmptyPattern"}
+```
+
+**改后**（传了 `stroke-dash=8,5`）：
+```json
+{"count": 2, "pattern": [8.0, 5.0], "type": "TSDSolidPattern"}   ← 还是 Solid！
+```
+
+**`pattern` 数组写对了（8,5），但 `type` 仍是 `TSDSolidPattern`（=1）**。
+
+### proto 定义（`proto/TSDArchives.proto:168`）
+```protobuf
+enum StrokePatternType {
+  TSDPattern = 0;        // ← 虚线应该是这个
+  TSDSolidPattern = 1;   // ← 当前是这个
+  TSDEmptyPattern = 2;   // ← 实线（无 pattern）
+}
+```
+
+**Keynote 靠 `type` 判断怎么渲染 pattern**——`type=1`（Solid）时它忽略数组，
+所以边框还是实线。**必须 `type=0`（TSDPattern）才画虚线。**
+
+### 代码里明明设了 0
+`src/shapecmd.rs:568`：
+```rust
+pattern.set_field_by_name("type", prost_reflect::Value::EnumNumber(0));  // TSDPattern
+```
+
+**设了 0，但读回是 1**——说明**中间被覆盖或序列化时丢了**。
+**下轮要查**：`DynamicMessage::new(pattern_md)` 之后 `set_field_by_name` 是否真的写进去了，
+或者后续 `stroke.set_field(pattern_field, …)` 时被旧值覆盖。
+
+### 这轮的价值
+**从「写入成功但不渲染」推进到「知道是 type 字段没设对」**——
+之前三次尝试都卡在「环境不可用」，这次环境恢复才看清真正原因。
