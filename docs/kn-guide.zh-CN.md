@@ -508,6 +508,45 @@ kn movies  deck.key              # 影片/音频（页/时长/循环/音量/自�
 
 ---
 
+## 七·六·四、2026-12-08 新增参数速查
+
+| 参数 | 命令 | 用途 |
+|---|---|---|
+| `--md` | `kn audit` | 输出 Markdown 表格报告（可直接 `md2pdf` 成 PDF） |
+| `--summary` | `kn diff` | 只看统计（新增/删除/修改数），不列每个对象 |
+| `--dry-run` | `kn restyle-pages` | 只统计会改多少页，**不写文件** |
+| `--dry-run` | `kn batch` | 只列会处理哪些文件，**不建目录、不执行** |
+| `--audio-only` / `--video-only` | `kn movies` | 只看音频 / 只看视频 |
+| `--copy-style` | `kn shape` / `kn slide` | **复制**样式而非原地改（保护共享样式） |
+
+### `kn audit --json` 的 summary 结构
+
+```json
+"summary": {
+  "errors": 196,          // 客观错误数（= --strict 判据）
+  "warnings": 37,         // 建议数（不阻断交付）
+  "ok": false,            // errors == 0
+  "checks": ["structure:duplicate-identifier", …],   // 实际跑过的 11 类检查
+  "by_category": {        // 按类别明细，看哪类最多
+    "structure": 0, "content": 89, "layout": 5,
+    "a11y": 103, "media": 1, "resolution": 29, "image": 6
+  }
+}
+```
+
+**脚本用法**：
+```bash
+kn audit deck.key --json | jq -e '.summary.ok'      # 判断能否交付
+kn audit deck.key --json | jq '.summary.by_category | to_entries | sort_by(-.value)'  # 按数量排序
+```
+
+### `--dry-run` 的语义
+
+**除了读，什么都不做**——不只是「不执行主操作」，连「顺手创建输出目录」这类副作用也排除。
+（round 133 修过一个 bug：`batch --dry-run` 第一版还会创建空目录。）
+
+---
+
 ## 七·六·五、看差异：`kn diff`（2026-12-08 补）
 
 ```bash
