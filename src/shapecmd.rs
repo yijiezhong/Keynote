@@ -568,6 +568,8 @@ fn set_dash(style_msg: &mut DynamicMessage, stroke_path: &str, spec: &str) -> Re
     let mut pattern = DynamicMessage::new(pattern_md);
     pattern.set_field_by_name("type", prost_reflect::Value::EnumNumber(0)); // TSDPattern
     pattern.set_field_by_name("count", prost_reflect::Value::U32(dash.len() as u32));
+    // 2026-12-08：phase 也要显式写（0 = 从实线开始），否则 Keynote 可能不认虚线
+    pattern.set_field_by_name("phase", prost_reflect::Value::F32(0.0));
     pattern.set_field_by_name(
         "pattern",
         prost_reflect::Value::List(dash.iter().map(|v| prost_reflect::Value::F32(*v)).collect()),

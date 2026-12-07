@@ -13215,3 +13215,22 @@ pattern.set_field_by_name("type", prost_reflect::Value::EnumNumber(0));  // TSDP
 **留下调试代码**（`KN_DEBUG_DASH=1` 才输出），供后续排查。
 
 **这是本 session 最后一个未解的技术问题**——不是没找到原因，而是找到了「写入正确但渲染不认」这一层。
+
+## 2026-12-08 17:58 · `stroke-dash` 补 `phase` 字段（最后一次尝试，环境又卡）
+
+### 改动
+```rust
+// phase 也显式写（0 = 从实线起点开始），否则 Keynote 可能不认虚线
+pattern.set_field_by_name("phase", prost_reflect::Value::F32(0.0));
+```
+
+### 验证受阻
+导出改后文件时 Keynote 又报 `-2700 打开后没有文档（等待 60 秒）`——
+**环境在两次导出之间就卡了**（基线那次成功）。
+
+**结论**：`phase` 只是推测，**没有验证成功**。下次环境稳定时要验证的是：
+1. `phase = 0` 是否让虚线出现
+2. 如果还不行，查 `StrokeArchive.frame`（f8）/ `patterned_stroke`（f9）
+3. **最可靠的办法**：用 Keynote UI 手动画一条虚线，导出，**对比 bytes**——看它到底设了哪些字段
+
+**路线图已记在 `log.md`**，下次接着做。
