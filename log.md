@@ -12997,3 +12997,34 @@ kn audit deck.key --json | jq '.summary.by_category | to_entries | sort_by(-.val
 改成 `|(p, n)| format!("第{p}页({n}字)")` 后修好。
 
 **测试**：`tests/auditcmd.rs` 加 2 例（含「干净文档不出空章节」）→ **40/40**；冒烟 172/172；clippy 0。
+
+## 2026-12-08 15:55 · 端到端验证：`kn audit --md` → 交付级 PDF
+
+### 验证流程
+```bash
+$ kn audit 样例.key --md > /tmp/report.md     # 44 行 Markdown
+$ md2pdf /tmp/report.md -o /tmp/report.pdf
+✅ 2 页｜书签 5 条｜苹方简 2 种（Regular + Semibold）· 字形已全部子集内嵌 ✓
+门禁：通过 —— 内建门禁通过（五项 + PDF 结构）
+```
+
+### 意义
+**`kn audit --md` 的输出可以直接变成交付级 PDF**——不需要任何手工调整：
+- 表格被 Typst 正确渲染
+- 标题层级生成书签
+- 苹方简字体自动内嵌
+- 版式门禁五项全过（无孤行、无孤页、留白达标）
+
+**完整链路**：
+```
+.key 文件 → kn audit --md → Markdown → md2pdf → 交付级 PDF
+```
+
+**用途**：给客户/领导交付演示文稿时，附一份「文档体检报告」PDF，
+证明「这份 deck 已经过系统性检查」。
+
+### 这轮没做成的事
+**Keynote 环境仍未恢复**（第 8 次尝试失败：`timeout 55` 退出码 124）。
+`stroke-dash` 的渲染验证**留到用户重启机器后再做**。
+
+**文件**：`/tmp/report.pdf`（2 页，已删除）
