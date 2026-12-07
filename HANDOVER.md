@@ -1540,6 +1540,65 @@ para fill、shape opacity/x/stroke-width、image exposure、fill-gradient linear
 - 孤立对象检查（前提错误）
 - 2015 年老 .key 文件不能用作验证样本（导出必 -1712 超时，原文件也超时）
 
+#### 四·六十三、第十五周期（round 121-170，2026-12-08）
+
+**状态**：命令 **172** / 测试文件 **116** / 测试用例 **465** / clippy **0** / 冒烟 172/172 /
+limits **18 条** / 参数覆盖 **96%**（124/129）/ 文档覆盖 **0 遗漏**。
+
+**新命令（2 个）**：
+- **`kn movies`**（round 114）：列出影片/音频（页/时长/循环/音量/自动播放/音频视频区分）
+- **`kn list-style`**（round 124）：`kn list` 的双语义拆分（列出 zip 条目 vs 套用列表样式）
+
+**新参数 / 新能力（16 项）**：
+- **批量排版三件套**（round 91/93/94）：`para-pages` / `char-pages` / `restyle-pages`，
+  50 页 **0.39 秒（比逐个改快 215 倍）**
+- `--dry-run`：`restyle-pages`（round 132）+ `batch`（round 133）
+- `--page N`：`tables`（100）/ `charts`（101）/ `texts`（103）；五个 list 命令全支持
+- **`kn audit` 六类体检**：重复标题（108）、正文超长（104）、影片海报帧（115）、
+  媒体 0 时长（140）、图片放大（127）、图片复用（145）、`--strict`（89/105）、`--md`（169）
+- `kn audit --json` 的 `summary`（errors/warnings/ok/checks/by_category，156/163/168）
+- `kn diff --summary`（141）；`-version` 加命令数（162）
+- 页码输出：`shapes`（109）/ `tables`（110）/ `images`（111）/ `charts`（112）
+- `--copy-style` 语义搞清（152）
+
+**真 bug 修复（4 个）**：
+1. **`kn texts` 混入模板页**（round 102）：38 行噪音 → 4 行真实内容
+2. **`kn check` 输出措辞歧义**（round 79 后续）：可解码 N/总数 → 明确「检查范围内」
+3. **`kn outline --limit` 三处漏 take**（round 147-149）：文本/md 模式 limit 完全不生效
+4. **`set-table-fill --band` AppleScript 变量名笔误**（round 150）：`hr` → `nHr`，整个功能坏掉
+
+**一次重构（round 113）**：抽出 `write::page_map()`，合并 shapes/images/charts 三份重复代码。
+
+**两个自动检查脚本**：
+- `scripts/check-docs-coverage.py`（123）：找出 19 个无文档命令
+- `scripts/check-param-coverage.py`（147）：找出 31 个未测参数，最终补到 96%
+
+**方法论沉淀**：
+- **改代码前先找「输出这个内容的代码」在哪**（从 println 锚点反推循环）
+- **插入代码后必须验证输出**（round 115 曾「以为修好了其实没插进去」）
+- **改 Rust 源码默认用行号**（字符串替换失败 6 次）
+- **测退出码不要经过管道**（犯 3 次）
+- **写检查前先用 `kn schema` 看字段类型**（`Reference` vs `DataReference`）
+- **新判据要先在所有样本上跑一遍**（媒体 0 时长是模板自带）
+
+**已封闭的方向（7 个，别再试）**：
+1. `chart-axis --min/--max`（轴范围不在文档内）
+2. `links --page`（三级反查不划算）
+3. `restyle-pages --color`（颜色对占位符不生效）
+4. 孤立对象检查（`owned_drawables` 不是唯一引用路径）
+5. 2015 年老 .key 不能当验证样本（导出必超时）
+6. `series_types`（`ChartInfo`/`ChartModel` 不可达）
+7. 图片 data 完整性检查（`DataReference` ≠ `Reference`）
+
+**环境限制（已归档）**：
+- **Keynote 自动化**：round 106 起偶发 `-1712`，round 138 起持续 `-2700`，
+  多次重启无效。**恢复方法**：从 Dock 正常退出 → 重启机器。
+- **NAS**：round 165-167 短暂不可达（`ping` 100% 丢包），round 168 恢复。
+
+**待环境恢复后的清单**：
+- `stroke-dash` 渲染验证（写入已确认，三次尝试渲染都失败）
+- 5 个依赖 Keynote 的参数测试：`add-slide --after/--replace`、`export-png --pages`、`new --layout/--theme`
+
 #### 五、下一步
 2. 转 `media` 放映验证、`animcmd` 剩余子命令
 3. 全量测试最近一次：194 用例 0 失败
