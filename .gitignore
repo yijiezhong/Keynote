@@ -24,3 +24,10 @@ tools/rea/thin/*
 tests/samples/对照-动画.key
 tests/samples/对照-媒体.key
 tests/samples/对照-媒体-播放.key
+
+# 超大样本（>100MB，GitHub 单文件上限；本地保留，不入任何远端）
+# 2026-12-08：这两个文件曾导致 GitHub 推送被拒
+tests/samples/样例.key
+tests/样例.key
+# 兜底：任何超过 GitHub 限制的 .key 都不入库（按目录规则，避免误加）
+# 注意：小的对照样本仍需入库（测试依赖），所以不能整体忽略 tests/samples/*.key
