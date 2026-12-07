@@ -36,8 +36,8 @@ analyzeHeadless <项目目录> <项目名> -process <程序名> -noanalysis \
 ```
 
 **环境要求**（本机已装）：
-- Ghidra 12.1.4：`/Users/yijiezhong/ghidra/ghidra_12.1.4_PUBLIC`
-- Ghidra 12.2：`/Users/yijiezhong/tools/ghidra_12.2_PUBLIC`
+- Ghidra 12.1.4：`~/ghidra/ghidra_12.1.4_PUBLIC`
+- Ghidra 12.2：`~/tools/ghidra_12.2_PUBLIC`
 - JDK 21：`/opt/homebrew/opt/openjdk@21`
 - JDK 25：`/opt/homebrew/opt/openjdk@25`
 

@@ -142,7 +142,7 @@ kn add-slide … / kn insert-table … / kn insert-chart …
 kn export-png deck4.key /tmp/out 100 --pages 1
 ```
 
-标题居中、项目符号、**页脚「© 钟义杰 版权所有」+ 页码自动递增**、表格与图表正常渲染。
+标题居中、项目符号、**页脚「© 测试作者 版权所有」+ 页码自动递增**、表格与图表正常渲染。
 完整流程已写进 `docs/kn-guide.zh-CN.md` 第八章。
 
 ### 四条已知限制（已定稿）

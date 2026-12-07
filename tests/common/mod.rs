@@ -2,14 +2,14 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// 样例 deck：优先环境变量 KN_SAMPLE_DECK，否则用本机 AIDoc 里的一份真实文件。
+/// 样例 deck：优先环境变量 KN_SAMPLE_DECK，否则用仓库自带的测试样本。
 pub fn sample_deck() -> Option<PathBuf> {
     if let Ok(p) = std::env::var("KN_SAMPLE_DECK") {
         let p = PathBuf::from(p);
         return p.exists().then_some(p);
     }
     let p = PathBuf::from(
-        "/Users/yijiezhong/PARA/8.Code/AIDoc/Karpathy的LLM-Wiki搭建操作指南.key",
+        "tests/samples/标准验证样本.key",
     );
     p.exists().then_some(p)
 }
@@ -21,7 +21,7 @@ pub fn sample_deck_rich() -> Option<PathBuf> {
         return p.exists().then_some(p);
     }
     let p = PathBuf::from(
-        "/Users/yijiezhong/PARA/8.Code/AIDoc/设计规范/liquid-glass/LiquidGlass模板-4C培训设计系统.key",
+        "tests/samples/对照-形状阴影.key",
     );
     p.exists().then_some(p)
 }
@@ -32,7 +32,7 @@ pub fn sample_deck_anim() -> Option<PathBuf> {
         let p = PathBuf::from(p);
         return p.exists().then_some(p);
     }
-    let p = PathBuf::from("/Users/yijiezhong/PARA/8.Code/AIDoc/实战项目管理/实战项目管理V4.key");
+    let p = PathBuf::from("tests/samples/对照-形状阴影.key");
     p.exists().then_some(p)
 }
 
@@ -42,7 +42,7 @@ pub fn sample_deck_chart() -> Option<PathBuf> {
         let p = PathBuf::from(p);
         return p.exists().then_some(p);
     }
-    let p = PathBuf::from("/Users/yijiezhong/PARA/8.Code/AIDoc/长江存储/培训课件/长江存储培训-Day4-大规模敏捷.key");
+    let p = PathBuf::from("tests/samples/图表标签样本.key");
     p.exists().then_some(p)
 }
 
@@ -57,7 +57,7 @@ pub fn sample_deck_table() -> Option<PathBuf> {
         let p = PathBuf::from(p);
         return p.exists().then_some(p);
     }
-    let p = PathBuf::from("/Users/yijiezhong/PARA/8.Code/AIDoc/自建知识库-选型与实现.key");
+    let p = PathBuf::from("tests/samples/标准验证样本.key");
     p.exists().then_some(p)
 }
 

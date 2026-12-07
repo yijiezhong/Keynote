@@ -318,7 +318,7 @@ CPU 从 100% 降到 **1.1%**，日志停在反编译 WARN——**卡死**。
 **装了**：`openjdk@25`（25.0.5.1，`/opt/homebrew/opt/openjdk@25`）——**Ghidra 12.2 需要 Java 24+**，
 之前用 openjdk21 跑 12.2 会报 `Unrecognized VM option 'UseCompactObjectHeaders'`。
 
-**重试**：`JAVA_HOME=...openjdk@25 ... /Users/yijiezhong/tools/ghidra_12.2_PUBLIC/support/analyzeHeadless`
+**重试**：`JAVA_HOME=...openjdk@25 ... ~/tools/ghidra_12.2_PUBLIC/support/analyzeHeadless`
 → **启动成功**（CPU 105%），错误只是 Objective-C 类型签名的警告（不致命）。
 
 **工具链矩阵（更新）**：
@@ -1233,7 +1233,7 @@ git branch --set-upstream-to=nas/main main
 → branch 'main' set up to track 'nas/main'
 ```
 
-**现在**：`main [nas/main]`，`git push` 默认推 NAS（ssh://gitcommiter@nas/volume2/gitrepos/Keynote.git）。
+**现在**：`main [nas/main]`，`git push` 默认推 NAS（ssh://git@<NAS_HOST>/volume2/gitrepos/Keynote.git）。
 
 **注意**：`origin` 这个 remote 仍然存在（GitHub），只是不再是上游。要彻底防误推可以
 `git remote remove origin`（但保留它做只读镜像也有价值，所以暂时留着）。
@@ -3637,7 +3637,7 @@ kn insert-table … 2 3 2 100 200 600 300
 kn insert-chart … 2 700 200 600 300
 → check：引用完整性 OK；outline 两页正确
 → 100dpi 导出：第 2 页标题「第二页」、3×2 表格（表头深蓝）、柱状图、
-  页脚「© 钟义杰 版权所有」、页码「2」全部正常
+  页脚「© 测试作者 版权所有」、页码「2」全部正常
 ```
 
 **结论**：新建 → 加页 → 插表格/图表 → 导出，当前二进制下全通。
@@ -4306,7 +4306,7 @@ search 四选项、export-text --json、get 省略路径、version build 号—�
 **现象**：`export-pdf` 与 `export-png` **同时**报 AppleEvent 超时（-1712），即使清空文档、加长超时（300s）仍超时。
 
 **排查**：
-- `pgrep`/`ps` 发现 **CUPS 队列里有 154 页打印任务**（`长江存储培训-Day1-需求治理.key` → HP 打印机）正在处理
+- `pgrep`/`ps` 发现 **CUPS 队列里有 154 页打印任务**（`<客户>培训-Day1-需求治理.key` → HP 打印机）正在处理
 - `cancel -a` 取消任务、`pkill -9` 重启 Keynote 后，AppleScript 可连接（版本 16.0）但 `open POSIX file` 仍超时（120s）
 - 正常 quit + 重新 `open -a` 后 **12 秒无窗口**（GUI 未恢复）
 
@@ -6052,7 +6052,7 @@ frame/scale 字段，或 imagedata 引用方式与原生不同。**列为待逆�
 `kn doctor` 新增一项：`shape_bool（shape-boolean）`——从可执行文件位置向上找 `tools/bin/shape_bool`
 （与 `run_bool_tool` 相同逻辑），找到显示路径、找不到给出编译命令提示。JSON 版同步加 `shape_bool` 字段。
 
-**实测**：`✅ /Users/yijiezhong/PARA/8.Code/Keynote/tools/bin/shape_bool`
+**实测**：`✅ ~/PARA/8.Code/Keynote/tools/bin/shape_bool`
 
 ## 2026-12-08 13:20 · kn doctor 增加 pdfinfo 检查
 
@@ -6878,7 +6878,7 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 ## 2026-12-06 10:10 · NAS 不可达（本轮未推送）
 
 - `git push nas main` → 「Please make sure you have the correct access rights and the repository exists」
-- `ssh gitcommiter@nas …` → `connect to host nas918.local port 22: Undefined error: 0`
+- `ssh git@<NAS_HOST> …` → `connect to host <NAS_HOST> port 22: Undefined error: 0`
 
 **判断**：NAS 主机**关机或不在线**（不是仓库/密钥问题——此前几分钟前还能推送）。
 
@@ -6915,7 +6915,7 @@ kn colors deck.key --limit 5   # 只显示前 5 条
 
 ## 2026-12-06 10:35 · NAS 离线确认（ping 100% 丢包）
 
-`ping nas918.local` → **100% packet loss**；`ssh` 报 connect 失败——**NAS 主机离线**（关机或断网）。
+`ping <NAS_HOST>` → **100% packet loss**；`ssh` 报 connect 失败——**NAS 主机离线**（关机或断网）。
 本轮及后续本地提交保留，**恢复可达后补推**（`git log nas/main..HEAD` 查未推数量）。
 
 ## 2026-12-06 10:40 · TSD.ContainerArchive 结构（3 字段）
@@ -7101,9 +7101,9 @@ help 行用「整行匹配 + 保留结尾」方式改，**未破坏引号**。
 
 ## 2026-12-06 14:30 · NAS 间歇性可达（66 个提交待补推）
 
-- `ping nas918.local` 曾出现 **0% 丢包**（短暂恢复）
-- 但 `git push` 仍报 `ssh: connect to host nas918.local port 22: Undefined error: 0` → `Could not read from remote repository`
-- **同一分钟内** `ssh gitcommiter@nas "ls …"` **成功**（仓库存在、用户正常）
+- `ping <NAS_HOST>` 曾出现 **0% 丢包**（短暂恢复）
+- 但 `git push` 仍报 `ssh: connect to host <NAS_HOST> port 22: Undefined error: 0` → `Could not read from remote repository`
+- **同一分钟内** `ssh git@<NAS_HOST> "ls …"` **成功**（仓库存在、用户正常）
 
 **结论**：**NAS 网络间歇性不稳**（非仓库/密钥问题）。**66 个本地提交待补推**，恢复稳定后执行 `git push nas main`。
 
@@ -7125,24 +7125,24 @@ StorageArchive 并挂到画廊条目的扩展字段（`f200`）里，路径与 `
 
 ## 2026-12-06 15:00 · NAS 推送失败根因定位（mDNS 名解析间歇失败）
 
-**症状**：`git push nas main` 报 `ssh: connect to host nas918.local port 22: Undefined error: 0`，但：
-- `ping nas918.local` **0% 丢包**
-- `ssh gitcommiter@nas` / `@NAS918.local` / `@nas918.local` / `@10.0.0.2` **手动全部 OK**
+**症状**：`git push nas main` 报 `ssh: connect to host <NAS_HOST> port 22: Undefined error: 0`，但：
+- `ping <NAS_HOST>` **0% 丢包**
+- `ssh git@<NAS_HOST>` / `@<NAS_HOST>` / `@<NAS_HOST>` / `@<NAS_IP_1>` **手动全部 OK**
 
 **根因**：`~/.ssh/config` 的 Host 行是
 ```
-Host nas NAS918.local nas918.local 10.0.0.2 10.0.0.6
-  HostName NAS918.local
+Host nas <NAS_HOST> <NAS_HOST> <NAS_IP_1> <NAS_IP_2>
+  HostName <NAS_HOST>
 ```
-`ssh -G 10.0.0.2` 显示 **hostname 被强制解析成 `nas918.local`**——所以即使给 IP，最终还是连 `nas918.local`。
+`ssh -G <NAS_IP_1>` 显示 **hostname 被强制解析成 `<NAS_HOST>`**——所以即使给 IP，最终还是连 `<NAS_HOST>`。
 而该 **mDNS 名间歇性解析失败**（ping/ssh 时好时坏），git 恰好撞上失败窗口。
 
-**临时绕法（未生效，记录备查）**：`GIT_SSH_COMMAND="ssh -o HostName=10.0.0.2"` 未能覆盖（git 仍走 config 的 HostName）。
+**临时绕法（未生效，记录备查）**：`GIT_SSH_COMMAND="ssh -o HostName=<NAS_IP_1>"` 未能覆盖（git 仍走 config 的 HostName）。
 
 **给用户的建议**：把 `~/.ssh/config` 里该块改为
 ```
 Host nas
-  HostName 10.0.0.2
+  HostName <NAS_IP_1>
   User gitcommiter
   IdentityFile ~/.ssh/dsh_nas918
   IdentitiesOnly yes
@@ -7204,7 +7204,7 @@ HANDOVER 四·五十八 已写：200 轮完整成果 + 6 处自我误判 + 测�
 - ✅ 机制成果落进 kn（`limits`/`--limit`/`--used`/`--json` 等 + 7 类真 bug 修复）
 - ✅ 每 20 轮更新进展记录（HANDOVER 四·四十一 ~ 四·五十八）
 - ⚠️ 推 NAS：**大部分周期成功**（共推进 9 次），最后一周期因 **NAS mDNS 名间歇解析失败** 未能推送
-  —— 根因已定位（`~/.ssh/config` 的 HostName 强制为 `nas918.local`），待用户改为 IP 后一次补推
+  —— 根因已定位（`~/.ssh/config` 的 HostName 强制为 `<NAS_HOST>`），待用户改为 IP 后一次补推
 - ✅ 不响铃（按 goal 明确要求）
 
 ## 2026-12-06 16:00 · kn gallery 加 --limit（覆盖扩到 12 个）
@@ -7302,17 +7302,17 @@ kn 读单元格时遍历 `TileStorage.tiles` → 每个 Tile 的 `rowInfos`（�
 **下一步**：那 4 字节是 RGBA 还是样式索引，需要再对照一格改**蓝字**的样本确认（一次只变一个变量）。
 **当前**：至少**定位到了差异位置**，不再靠猜。
 
-## 2026-12-06 17:50 · NAS 推送恢复（真实 IP 是 10.0.0.6）
+## 2026-12-06 17:50 · NAS 推送恢复（真实 IP 是 <NAS_IP_2>）
 
 **排查过程**：
 1. 备份 `~/.ssh/config`（→ `config.bak-20261206102837`）
-2. 按用户给的 IP 改为 `HostName 10.0.0.2` → **ssh 超时**
-3. 查 `arp -a`：`10.0.0.2` 是 **(incomplete)**（不在线）；**`10.0.0.6`** 的 MAC 是 `00:11:32:b7:7e:c9`
+2. 按用户给的 IP 改为 `HostName <NAS_IP_1>` → **ssh 超时**
+3. 查 `arp -a`：`<NAS_IP_1>` 是 **(incomplete)**（不在线）；**`<NAS_IP_2>`** 的 MAC 是 `00:11:32:b7:7e:c9`
    ——`00:11:32` 是**群晖（Synology）**的厂商 OUI，**这才是 NAS**
-4. 改为 `HostName 10.0.0.6` → `ssh … "echo SSH_OK; hostname"` 返回 **`SSH_OK` / `NAS918`**
+4. 改为 `HostName <NAS_IP_2>` → `ssh … "echo SSH_OK; hostname"` 返回 **`SSH_OK` / `NAS918`**
 5. `git push nas main` → **`1a9fb58..78d7752`** 成功，**83 个提交补齐**，未推送归零 ✅
 
-**根因确认**：`HostName` 用 mDNS 名（`NAS918.local`）间歇解析失败；改用**实际 IP 10.0.0.6**（靠 MAC 的群晖 OUI 认出来的）后稳定。
+**根因确认**：`HostName` 用 mDNS 名（`<NAS_HOST>`）间歇解析失败；改用**实际 IP <NAS_IP_2>**（靠 MAC 的群晖 OUI 认出来的）后稳定。
 
 ## 2026-12-06 18:00 · 红/蓝样本对比（发现 `41` 标志 + 疑似颜色索引）
 
@@ -12784,7 +12784,7 @@ fatal: Could not read from remote repository.
 Please make sure you have the correct access rights and the repository exists.
 ```
 
-**远端**：`ssh://gitcommiter@nas/volume2/gitrepos/Keynote.git`
+**远端**：`ssh://git@<NAS_HOST>/volume2/gitrepos/Keynote.git`
 `git ls-remote nas` 返回 0 行（空）但退出码 0——**连接能通但读不到 ref**，可能是 NAS 端服务异常。
 
 **结果**：本轮提交在本地（`ec81b30`），**未推送**。下轮重试。
@@ -12794,11 +12794,11 @@ Please make sure you have the correct access rights and the repository exists.
 ### NAS 不可达的**具体原因**（本轮查清）
 ```
 $ git push nas main
-ssh: connect to host 10.0.0.6 port 22: Operation timed out
+ssh: connect to host <NAS_IP_2> port 22: Operation timed out
 fatal: Could not read from remote repository.
 ```
 
-**不是权限问题、不是仓库问题**——是 **NAS 主机 10.0.0.6 的 22 端口连不上**（网络不通）。
+**不是权限问题、不是仓库问题**——是 **NAS 主机 <NAS_IP_2> 的 22 端口连不上**（网络不通）。
 可能是 NAS 关机/休眠，或本机不在同一网段。
 
 **待推送 2 个提交**（`ec81b30` + docs）。恢复网络后 `git push nas main` 即可。

@@ -13,8 +13,8 @@
 #   3. 用 Ghidra 12.1.4 headless 跑 DumpFuncs.java（函数清单）与 DumpDecomp.java（伪代码）
 #
 # 环境要求（本机已满足）:
-#   - Ghidra 12.1.4: /Users/yijiezhong/ghidra/ghidra_12.1.4_PUBLIC + JDK 21（默认，稳定）
-#   - Ghidra 12.2:  /Users/yijiezhong/tools/ghidra_12.2_PUBLIC + JDK 25（大文件用，环境变量 GHIDRA_VER=12.2）
+#   - Ghidra 12.1.4: ~/ghidra/ghidra_12.1.4_PUBLIC + JDK 21（默认，稳定）
+#   - Ghidra 12.2:  ~/tools/ghidra_12.2_PUBLIC + JDK 25（大文件用，环境变量 GHIDRA_VER=12.2）
 #   注意：Ghidra 12.2 需要 Java 24+，用 openjdk21 会报 UseCompackObjectHeaders
 #
 # 用法:
@@ -27,10 +27,10 @@ OUT_DIR="${2:-/tmp/ghidra-$(echo "$FRAMEWORK" | tr 'A-Z' 'a-z')}"
 
 APP="/Applications/Keynote Creator Studio.app/Contents/Frameworks/${FRAMEWORK}.framework/Versions/A/${FRAMEWORK}"
 if [ "${GHIDRA_VER:-12.1.4}" = "12.2" ]; then
-  GHIDRA="/Users/yijiezhong/tools/ghidra_12.2_PUBLIC"
+  GHIDRA="~/tools/ghidra_12.2_PUBLIC"
   JAVA_HOME="/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home"
 else
-  GHIDRA="/Users/yijiezhong/ghidra/ghidra_12.1.4_PUBLIC"
+  GHIDRA="~/ghidra/ghidra_12.1.4_PUBLIC"
   JAVA_HOME="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
 fi
 SCRIPTS="$(cd "$(dirname "$0")/ghidra_scripts" && pwd)"

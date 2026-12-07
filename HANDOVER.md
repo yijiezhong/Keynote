@@ -347,7 +347,7 @@ TSCharts（15 MB）本机 Ghidra 12.1.4/12.2 都无法完成分析，结论存�
 - 结论：`image` 保持原实现
 
 **V9 主题端到端验证（交付场景）**
-- `kn new --theme V9 --layout "标题项目符号"` → 标题居中 + 页脚「© 钟义杰 版权所有」+ 页码
+- `kn new --theme V9 --layout "标题项目符号"` → 标题居中 + 页脚「© 测试作者 版权所有」+ 页码
 - `add-slide` 加第二页 → 页码自动递增到 2
 - `insert-table` / `insert-chart` → 表格与图表都正常渲染
 
@@ -1362,7 +1362,7 @@ ls -l target/release/kn   # 确认时间戳
 **测试口径变更（用户明确要求）**：**不做全量回归测试**，默认只跑**定向测试**（`--test <相关文件>`）+ **冒烟**（`scripts/smoke-all-commands.sh`）。
 全量 `cargo test` 仅在用户明确要求时执行。
 
-**NAS 状态**：本周期后段 NAS **离线**（`ping nas918.local` 100% 丢包），47+ 个本地提交**待补推**。
+**NAS 状态**：本周期后段 NAS **离线**（`ping <NAS_HOST>` 100% 丢包），47+ 个本地提交**待补推**。
 
 #### 四·五十八、goal 终点总结（round 200，2026-12-06）
 
@@ -1383,8 +1383,8 @@ ls -l target/release/kn   # 确认时间戳
 
 **重要规则变更（用户明确）**：
 - **测试**：默认**不做全量回归**，只跑定向测试 + 冒烟
-- **NAS 推送失败根因**：`~/.ssh/config` 把 `10.0.0.2` 归入 `nas` 块，HostName 强制为 `nas918.local`（mDNS 间歇解析失败）
-  ——建议改用 `HostName 10.0.0.2`
+- **NAS 推送失败根因**：`~/.ssh/config` 把 `<NAS_IP_1>` 归入 `nas` 块，HostName 强制为 `<NAS_HOST>`（mDNS 间歇解析失败）
+  ——建议改用 `HostName <NAS_IP_1>`
 
 #### 四·五十九、第十一周期（round 1-20，2026-12-06 新目标）
 

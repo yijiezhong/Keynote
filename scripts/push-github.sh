@@ -68,7 +68,8 @@ check() {
   fi
 }
 
-check "私钥"        'BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY'
+# 用精确头部匹配，避免把本脚本里的 pattern 字面量误判
+check "私钥"        '-----BEGIN [A-Z ]*PRIVATE KEY-----'
 check "GitHub token" 'gh[pousr]_[A-Za-z0-9]{20,}'
 check "OpenAI key"   'sk-[A-Za-z0-9]{20,}'
 check "AWS key"      'AKIA[A-Z0-9]{16}'
