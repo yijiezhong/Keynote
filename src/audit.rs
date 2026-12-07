@@ -128,7 +128,14 @@ pub fn audit(path: &str, json: bool, strict: bool, md: bool) -> Result<(), Strin
     let dups: Vec<u64> = idents.iter().filter(|(_, c)| **c > 1).map(|(id, _)| *id).collect();
     // 2026-12-08：--md 输出可直接贴进交付文档的体检报告
     if md {
+        // 2026-12-08：报告头带文件名与生成时间，贴给别人时能看出来源
+        let fname = std::path::Path::new(path)
+            .file_name()
+            .map(|f| f.to_string_lossy().to_string())
+            .unwrap_or_else(|| path.to_string());
         println!("# 文档体检报告\n");
+        println!("- 文件：`{fname}`");
+        println!("- 统计：{} 页 / {} 个对象\n", slides.len(), objects);
         println!("| 类别 | 数量 | 说明 |");
         println!("|---|---|---|");
         println!("| 结构问题 | {} | 重复 identifier |", dups.len());

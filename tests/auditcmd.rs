@@ -403,3 +403,12 @@ fn audit_md_no_empty_appendix() {
         assert!(!out.contains("## 具体位置"), "没有明细时不应输出空章节：{out}");
     }
 }
+
+/// --md 报告头应带文件名（2026-12-08 新增）。
+#[test]
+fn audit_md_has_filename_header() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--md"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("- 文件：`样例.key`"), "应带文件名：{}", &out[..200.min(out.len())]);
+    assert!(out.contains("- 统计：164 页"), "应带统计：{}", &out[..200.min(out.len())]);
+}
