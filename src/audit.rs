@@ -150,6 +150,40 @@ pub fn audit(path: &str, json: bool, strict: bool, md: bool) -> Result<(), Strin
         }
         println!();
         println!("---\n\n统计：{} 页 / {} 个对象 / {} 个 IWA 文档", slides.len(), objects, docs.len());
+        // 2026-12-08：附录——列出具体位置，方便直接跳到那页去改
+        let mut has_appendix = false;
+        let mut appendix: Vec<String> = Vec::new();
+        if !dup_titles.is_empty() {
+            appendix.push("### 重复标题\n".to_string());
+            for (t, pages) in &dup_titles {
+                let ps: Vec<String> = pages.iter().map(|p| format!("第{p}页")).collect();
+                appendix.push(format!("- 「{t}」出现在 {}", ps.join("、")));
+            }
+            appendix.push(String::new());
+            has_appendix = true;
+        }
+        if !long_body_pages.is_empty() {
+            appendix.push("### 正文超长的页\n".to_string());
+            let ps: Vec<String> = long_body_pages.iter().take(20).map(|(p, n)| format!("第{p}页({n}字)")).collect();
+            appendix.push(format!("- {}", ps.join("、")));
+            appendix.push(String::new());
+            has_appendix = true;
+        }
+        if !images_upscaled.is_empty() {
+            appendix.push("### 放大的图片（可能糊）\n".to_string());
+            for (id, r) in images_upscaled.iter().take(10) {
+                appendix.push(format!("- 对象 #{id}：放大 {r:.1} 倍"));
+            }
+            if images_upscaled.len() > 10 {
+                appendix.push(format!("- …另有 {} 张", images_upscaled.len() - 10));
+            }
+            appendix.push(String::new());
+            has_appendix = true;
+        }
+        if has_appendix {
+            println!("## 具体位置\n");
+            for l in &appendix { println!("{l}"); }
+        }
         return if dups.is_empty() { Ok(()) } else { Err("identifier 重复".into()) };
     }
     if json {

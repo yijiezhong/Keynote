@@ -379,3 +379,27 @@ fn audit_md_clean_sample() {
     assert_eq!(code, 0);
     assert!(out.contains("**结论**"), "{out}");
 }
+
+/// --md 应有「具体位置」附录（2026-12-08 新增）：重复标题的具体页、超长页、放大图。
+#[test]
+fn audit_md_has_appendix() {
+    let (code, out, err) = common::run_kn(&["audit", "tests/samples/样例.key", "--md"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("## 具体位置"), "应有具体位置章节：{out}");
+    assert!(out.contains("### 重复标题"), "应有重复标题明细：{out}");
+    assert!(out.contains("第43页、第44页"), "应指出具体页：{out}");
+    assert!(out.contains("### 正文超长的页"), "{out}");
+    assert!(out.contains("### 放大的图片"), "{out}");
+    assert!(out.contains("放大 6.1 倍"), "应报最大放大倍数：{out}");
+}
+
+/// 干净样本不应有冗余的「具体位置」空章节。
+#[test]
+fn audit_md_no_empty_appendix() {
+    // 对图片验证样本：没有重复标题、没有超长页、没有放大图 → 不应有具体位置章节
+    let (code, out, _e) = common::run_kn(&["audit", "tests/samples/图片验证样本.key", "--md"]);
+    assert_eq!(code, 0);
+    if !out.contains("### 重复标题") && !out.contains("### 正文超长的页") && !out.contains("### 放大的图片") {
+        assert!(!out.contains("## 具体位置"), "没有明细时不应输出空章节：{out}");
+    }
+}
