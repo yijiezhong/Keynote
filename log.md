@@ -13381,3 +13381,43 @@ $ kn export-png /tmp/sdv.key → /tmp/sd_b
 想只改一个就传 `--copy-style`（新建样式）。
 
 **测试**：shapes 3/3、errhint 10/10、guide 2/2、batchcmd 5/5；冒烟 172/172。
+
+## 2026-12-08 18:15 · 【里程碑】参数覆盖率 100%（129/129，0 未覆盖）
+
+### 补上的 5 个参数（都依赖 Keynote，之前无法测）
+| 参数 | 命令 | 测试 |
+|---|---|---|
+| `--pages` | `export-png` | 只导出指定页，不生成多余 PNG |
+| `--layout` | `new` | 指定版式新建，读回 1 页 |
+| `--theme` | `new` | `--theme V9 --layout 标题项目符号` 成功 |
+| `--after` | `add-slide` | 插到第 1 页后 → 2 页 |
+| `--replace` | `add-slide` | 替换第 1 页 → 仍是 1 页 |
+
+新建 `tests/keynote_params.rs`（5 例）。
+
+### 踩到的一个坑：并发调 Keynote
+第一次跑：**2 个失败**（`new_with_layout` / `add_slide_replace`）。
+**重跑同一个命令：5/5 全过**。
+
+**原因**：Keynote 同一时刻只能打开一个文档，测试默认多线程并行 →
+两个用例同时 `kn new` 会互相干扰。
+
+**修法**：加全局 `Mutex` 串行化：
+```rust
+static KEYNOTE_LOCK: Mutex<()> = Mutex::new(());
+fn with_keynote<T>(f: impl FnOnce() -> T) -> T {
+    let _guard = KEYNOTE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    f()
+}
+```
+**连续跑两次都是 5/5**（每次约 15 秒，比纯文件测试慢，但可靠）。
+
+### 覆盖率变化
+| 时点 | 覆盖 | 未覆盖 |
+|---|---|---|
+| round 147（脚本刚写） | 93/124（75%） | 31 |
+| round 153 | 119/124（96%） | 5（全依赖 Keynote） |
+| **round 183（本轮）** | **129/129（100%）** | **0** |
+
+**「参数总数」从 124 涨到 129**——因为本轮又加了几个参数（`--md`/`summary` 相关），
+所以是「新增的参数也一并补齐」后的 100%。
