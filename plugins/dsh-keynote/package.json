@@ -1,6 +1,6 @@
 {
   "name": "dsh-keynote",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "description": "Expose the Rust kn CLI (phase 1, read-only) to DeepSeek Harness as the keynote_kn tool.",
   "license": "MIT",
   "type": "module",
@@ -20,7 +20,8 @@
     "README.md"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.1"
   },
   "dsh": {
     "bundle": {
@@ -28,6 +29,7 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "~0.2.0-rc.2"
-  }
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.1"
+  },
+  "build": "20261213104113"
 }
